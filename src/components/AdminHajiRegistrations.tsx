@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { HajiFinanceRecord, InquiryItem, KafelaGroup } from '../types';
 import { useAdmin } from '../context/AdminContext';
@@ -8,7 +8,11 @@ import {
   matchesKafelaGroupFilter,
   MAX_PILGRIMS_PER_GROUP
 } from '../data/kafelaGroups';
-import { HajiIdCard } from './HajiIdCard';
+import {
+  HajiIdCard,
+  BulkHajiIdCardA4Exporter,
+  type BulkHajiIdCardA4Item
+} from './HajiIdCard';
 import { EditLogBadge } from './EditLogBadge';
 import {
   Compass,
@@ -125,6 +129,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
   const [printHaji, setPrintHaji] = useState<InquiryItem | null>(null);
   const [idCardHaji, setIdCardHaji] = useState<InquiryItem | null>(null);
   const [quickJpgHaji, setQuickJpgHaji] = useState<InquiryItem | null>(null);
+  const [bulkIdCardExport, setBulkIdCardExport] = useState<{
+    items: BulkHajiIdCardA4Item[];
+    titleLabel: string;
+    fileSlug: string;
+  } | null>(null);
   const [selectedProfileHaji, setSelectedProfileHaji] = useState<InquiryItem | null>(null);
 
   useEffect(() => {
@@ -459,6 +468,49 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
     groupFilter,
     searchTerm
   ]);
+
+  const handleStartBulkIdCardExport = () => {
+    if (bulkIdCardExport) return;
+    if (filteredHajis.length === 0) {
+      showToast('ডাউনলোড করার জন্য তালিকায় কোনো হাজী পাওয়া যায়নি।');
+      return;
+    }
+    const items: BulkHajiIdCardA4Item[] = filteredHajis.map((h) => {
+      const latest = inquiries.find((i) => i.id === h.id) || h;
+      return {
+        haji: latest,
+        hajiType: getRegistrationType(latest)
+      };
+    });
+    const isDrill = viewMode === 'drill' && drillGroup;
+    const titleLabel = isDrill
+      ? `${drillGroup}${drillYear ? ` (${drillYear})` : ''}`
+      : groupFilter !== 'all'
+      ? groupFilter
+      : 'সকল হাজী';
+    const fileSlug = isDrill
+      ? `${drillType || 'haji'}-${drillYear || ''}-${drillGroup}`
+      : groupFilter !== 'all'
+      ? groupFilter
+      : 'all-hajis';
+    setBulkIdCardExport({ items, titleLabel, fileSlug });
+  };
+
+  const handleBulkIdCardDone = useCallback(
+    (result: { ok: boolean; cancelled?: boolean; count: number; pages: number; fileName?: string }) => {
+      setBulkIdCardExport(null);
+      if (result.cancelled) {
+        showToast('আইডি কার্ড A4 PDF ডাউনলোড বাতিল করা হয়েছে।');
+      } else if (result.ok) {
+        showToast(
+          `মোট ${result.count} জন হাজীর আইডি কার্ড ${result.pages}টি A4 পেজে PDF আকারে ডাউনলোড হয়েছে!`
+        );
+      } else {
+        showToast('আইডি কার্ড A4 PDF তৈরি করতে সমস্যা হয়েছে — অনুগ্রহ করে আবার চেষ্টা করুন।');
+      }
+    },
+    [showToast]
+  );
 
   // Financial summary for selected drillGroup
   const currentDrillGroupSummary = useMemo(() => {
@@ -1143,7 +1195,22 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={handleStartBulkIdCardExport}
+                disabled={filteredHajis.length === 0 || Boolean(bulkIdCardExport)}
+                className="px-3.5 py-2 rounded-xl bg-[#0f2922] hover:bg-[#163a30] disabled:opacity-50 disabled:cursor-not-allowed text-[#DCB473] font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                title="এই তালিকার সকল হাজীর আইডি কার্ড একসাথে A4 পেজে (প্রতি পেজে ৪টি) PDF আকারে ডাউনলোড করুন"
+              >
+                {bulkIdCardExport ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <IdCard className="w-3.5 h-3.5" />
+                )}
+                <span>আইডিকার্ড ডাউনলোড ({filteredHajis.length})</span>
+                <Download className="w-3 h-3 opacity-85" />
+              </button>
               <button
                 type="button"
                 onClick={() => setDrillGroup(null)}
@@ -1396,6 +1463,28 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
+          {viewMode === 'flat' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#FAF8F5] border-b border-stone-200">
+              <div className="text-xs font-bold text-[#0f2922]">
+                তালিকায় মোট হাজী: <span className="tabular-nums">{filteredHajis.length}</span> জন
+              </div>
+              <button
+                type="button"
+                onClick={handleStartBulkIdCardExport}
+                disabled={filteredHajis.length === 0 || Boolean(bulkIdCardExport)}
+                className="px-3.5 py-1.5 rounded-xl bg-[#0f2922] hover:bg-[#163a30] disabled:opacity-50 disabled:cursor-not-allowed text-[#DCB473] font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                title="এই তালিকার সকল হাজীর আইডি কার্ড একসাথে A4 পেজে (প্রতি পেজে ৪টি) PDF আকারে ডাউনলোড করুন"
+              >
+                {bulkIdCardExport ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <IdCard className="w-3.5 h-3.5" />
+                )}
+                <span>আইডিকার্ড ডাউনলোড ({filteredHajis.length})</span>
+                <Download className="w-3 h-3 opacity-85" />
+              </button>
+            </div>
+          )}
           {/* Desktop & Tablet Table View (matches user screenshot) */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -2521,6 +2610,15 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
             }
           }}
           onClose={() => setQuickJpgHaji(null)}
+        />
+      )}
+
+      {bulkIdCardExport && (
+        <BulkHajiIdCardA4Exporter
+          items={bulkIdCardExport.items}
+          titleLabel={bulkIdCardExport.titleLabel}
+          fileSlug={bulkIdCardExport.fileSlug}
+          onDone={handleBulkIdCardDone}
         />
       )}
 
