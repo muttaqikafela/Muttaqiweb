@@ -853,6 +853,21 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-200" />
                   <span>৪. হাজীদের তালিকা ({filteredHajis.length} জন)</span>
                 </span>
+                <button
+                  type="button"
+                  onClick={handleStartBulkIdCardExport}
+                  disabled={filteredHajis.length === 0 || Boolean(bulkIdCardExport)}
+                  className="px-3 py-1.5 rounded-xl bg-[#0f2922] hover:bg-[#163a30] disabled:opacity-50 disabled:cursor-not-allowed text-[#DCB473] font-extrabold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-[#DCB473]/60"
+                  title="এই তালিকার সকল হাজীর আইডি কার্ড একসাথে A4 পেজে (প্রতি পেজে ৪টি) PDF আকারে ডাউনলোড করুন"
+                >
+                  {bulkIdCardExport ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <IdCard className="w-3.5 h-3.5" />
+                  )}
+                  <span>আইডিকার্ড ডাউনলোড</span>
+                  <Download className="w-3 h-3 opacity-90" />
+                </button>
               </>
             )}
           </div>
@@ -1463,28 +1478,31 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
-          {viewMode === 'flat' && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#FAF8F5] border-b border-stone-200">
-              <div className="text-xs font-bold text-[#0f2922]">
-                তালিকায় মোট হাজী: <span className="tabular-nums">{filteredHajis.length}</span> জন
-              </div>
-              <button
-                type="button"
-                onClick={handleStartBulkIdCardExport}
-                disabled={filteredHajis.length === 0 || Boolean(bulkIdCardExport)}
-                className="px-3.5 py-1.5 rounded-xl bg-[#0f2922] hover:bg-[#163a30] disabled:opacity-50 disabled:cursor-not-allowed text-[#DCB473] font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                title="এই তালিকার সকল হাজীর আইডি কার্ড একসাথে A4 পেজে (প্রতি পেজে ৪টি) PDF আকারে ডাউনলোড করুন"
-              >
-                {bulkIdCardExport ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <IdCard className="w-3.5 h-3.5" />
-                )}
-                <span>আইডিকার্ড ডাউনলোড ({filteredHajis.length})</span>
-                <Download className="w-3 h-3 opacity-85" />
-              </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#FAF8F5] border-b border-stone-200">
+            <div className="text-xs font-bold text-[#0f2922] flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#0f2922]" />
+              <span>
+                {viewMode === 'drill' && drillGroup
+                  ? `৪. হাজীদের তালিকা (${drillGroup}) — মোট ${filteredHajis.length} জন`
+                  : `তালিকায় মোট হাজী: ${filteredHajis.length} জন`}
+              </span>
             </div>
-          )}
+            <button
+              type="button"
+              onClick={handleStartBulkIdCardExport}
+              disabled={filteredHajis.length === 0 || Boolean(bulkIdCardExport)}
+              className="px-3.5 py-2 rounded-xl bg-[#0f2922] hover:bg-[#163a30] disabled:opacity-50 disabled:cursor-not-allowed text-[#DCB473] font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer border border-[#DCB473]/50"
+              title="এই তালিকার সকল হাজীর আইডি কার্ড একসাথে A4 পেজে (প্রতি পেজে ৪টি) PDF আকারে ডাউনলোড করুন"
+            >
+              {bulkIdCardExport ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <IdCard className="w-3.5 h-3.5" />
+              )}
+              <span>আইডিকার্ড ডাউনলোড ({filteredHajis.length} জন · A4 PDF)</span>
+              <Download className="w-3.5 h-3.5 opacity-90" />
+            </button>
+          </div>
           {/* Desktop & Tablet Table View (matches user screenshot) */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
