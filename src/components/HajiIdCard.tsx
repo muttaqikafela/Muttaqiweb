@@ -152,6 +152,517 @@ async function waitForCardImages(container: HTMLElement) {
   );
 }
 
+const ID_CARD_FONT = "'Poppins', 'Hind Siliguri', Arial, sans-serif";
+
+function loadCanvasImage(
+  src: string,
+  cache?: Map<string, HTMLImageElement | null>
+): Promise<HTMLImageElement | null> {
+  if (!src) return Promise.resolve(null);
+  if (cache && cache.has(src)) {
+    return Promise.resolve(cache.get(src) ?? null);
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const isInline = src.startsWith('data:') || src.startsWith('blob:');
+    if (!isInline) {
+      img.crossOrigin = 'anonymous';
+    }
+    let settled = false;
+    const finish = (result: HTMLImageElement | null) => {
+      if (settled) return;
+      settled = true;
+      if (cache && !isInline) {
+        cache.set(src, result);
+      }
+      resolve(result);
+    };
+    const timeout = window.setTimeout(() => finish(null), 6000);
+    img.onload = () => {
+      window.clearTimeout(timeout);
+      finish(img.naturalWidth > 0 ? img : null);
+    };
+    img.onerror = () => {
+      window.clearTimeout(timeout);
+      finish(null);
+    };
+    img.src = src;
+  });
+}
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function drawImageContain(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const scale = Math.min(w / iw, h / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function drawTruncatedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number
+) {
+  if (!text) return;
+  if (ctx.measureText(text).width <= maxWidth) {
+    ctx.fillText(text, x, y);
+    return;
+  }
+  const ellipsis = '…';
+  let end = text.length;
+  while (end > 0 && ctx.measureText(text.slice(0, end) + ellipsis).width > maxWidth) {
+    end--;
+  }
+  ctx.fillText(text.slice(0, end) + ellipsis, x, y);
+}
+
+function wrapCardLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const paragraphs = text.split(/\r?\n/);
+  const lines: string[] = [];
+  for (const para of paragraphs) {
+    const words = para.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) continue;
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const candidate = `${current} ${words[i]}`;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+  }
+  return lines;
+}
+
+async function renderIdCardToCanvas(
+  form: EditableCardState,
+  scale = 2.2,
+  assetCache?: Map<string, HTMLImageElement | null>
+): Promise<HTMLCanvasElement> {
+  if (document.fonts && document.fonts.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Ignore font readiness rejection
+    }
+  }
+
+  const [cornerImg, emblemImg, plaqueImg, qrImg, saudiImg, photoImg] = await Promise.all([
+    loadCanvasImage(CORNER_ORNAMENT_URL, assetCache),
+    loadCanvasImage(MUTTAQI_EMBLEM_URL, assetCache),
+    loadCanvasImage(NAME_PLAQUE_URL, assetCache),
+    loadCanvasImage(UNIVERSAL_VISA_QR_URL, assetCache),
+    loadCanvasImage(SAUDI_EMBLEM_URL, assetCache),
+    form.photoUrl ? loadCanvasImage(form.photoUrl) : Promise.resolve(null)
+  ]);
+
+  const W = 550;
+  const H = 800;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(W * scale);
+  canvas.height = Math.round(H * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Could not initialize 2D canvas context');
+  }
+
+  ctx.scale(scale, scale);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // White card background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer solid teal border band (#1d6e65)
+  ctx.fillStyle = '#1d6e65';
+  ctx.fillRect(0, 0, W, 19.5);
+  ctx.fillRect(0, H - 19.5, W, 19.5);
+  ctx.fillRect(0, 0, 12.5, H);
+  ctx.fillRect(W - 12.5, 0, 12.5, H);
+
+  // Inner solid teal border line (#1d6e65)
+  ctx.fillRect(14, 21, W - 28, 10);
+  ctx.fillRect(14, H - 21 - 7.5, W - 28, 7.5);
+  ctx.fillRect(14, 21, 6, H - 42);
+  ctx.fillRect(W - 14 - 6, 21, 6, H - 42);
+
+  // Top-left Muttaqi circular emblem
+  if (emblemImg) {
+    drawImageContain(ctx, emblemImg, 37, 43, 86, 86);
+  }
+
+  // Top-left Bangladesh flag (85 x 54.5)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(42, 145, 85, 54.5);
+  ctx.clip();
+  ctx.fillStyle = '#006a4e';
+  ctx.fillRect(42, 145, 85, 54.5);
+  ctx.fillStyle = '#f52b41';
+  ctx.beginPath();
+  ctx.arc(42 + 38.5, 145 + (27.5 * 54.5) / 55, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Top-left PILGRIM OF BANGLADESH label
+  ctx.fillStyle = '#005051';
+  ctx.font = `800 15px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  const labelLines = (form.pilgrimLabel || 'PILGRIM OF\nBANGLADESH')
+    .toUpperCase()
+    .split(/\r?\n/);
+  labelLines.forEach((line, idx) => {
+    ctx.fillText(line.trim(), 42, 204 + idx * (15 * 1.15));
+  });
+
+  // Top-center pilgrim portrait photo frame (202.5, 62, 144.5, 197.5, radius 12)
+  const fx = 202.5;
+  const fy = 62;
+  const fw = 144.5;
+  const fh = 197.5;
+  ctx.save();
+  drawRoundedRectPath(ctx, fx, fy, fw, fh, 12);
+  ctx.fillStyle = '#f4f7f6';
+  ctx.fill();
+  ctx.clip();
+
+  if (photoImg) {
+    const iw = photoImg.naturalWidth || photoImg.width;
+    const ih = photoImg.naturalHeight || photoImg.height;
+    const baseScale = Math.max(fw / iw, fh / ih);
+    const dw = iw * baseScale;
+    const dh = ih * baseScale;
+    const posY = Math.max(0, Math.min(100, form.photoPositionY ?? 25)) / 100;
+    const dx = fx + (fw - dw) * 0.5;
+    const dy = fy + (fh - dh) * posY;
+    const zoom = Math.max(0.5, (form.photoZoom ?? 100) / 100);
+    ctx.save();
+    ctx.translate(fx + fw / 2, fy + fh / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-(fx + fw / 2), -(fy + fh / 2));
+    ctx.drawImage(photoImg, dx, dy, dw, dh);
+    ctx.restore();
+  } else {
+    // Clean placeholder silhouette when no photo or blocked by external CORS
+    ctx.strokeStyle = 'rgba(123, 154, 150, 0.6)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(fx + fw / 2, fy + fh / 2 - 20, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(fx + fw / 2, fy + fh / 2 + 22, 24, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.fillStyle = '#7b9a96';
+    ctx.font = `600 11px ${ID_CARD_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('Pilgrim Photo', fx + fw / 2, fy + fh / 2 + 22);
+  }
+  ctx.restore();
+
+  // Photo frame border (3.5px #a5beba)
+  ctx.save();
+  drawRoundedRectPath(ctx, fx + 1.75, fy + 1.75, fw - 3.5, fh - 3.5, 10.5);
+  ctx.strokeStyle = '#a5beba';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Ornate Islamic crown & teal/gold name plaque (78, 246, 394, 160)
+  if (plaqueImg) {
+    ctx.drawImage(plaqueImg, 78, 246, 394, 160);
+  } else {
+    ctx.fillStyle = '#1d6e65';
+    drawRoundedRectPath(ctx, 118, 320, 314, 62, 10);
+    ctx.fill();
+  }
+
+  // Pilgrim full name centered inside plaque box (left: 128, right: 422, top: 324, height: 56)
+  const displayFullName = (form.fullName.trim() || 'PILGRIM FULL NAME').toUpperCase();
+  let nameFontSize = getNameFontSize(displayFullName);
+  const nameMaxW = 286;
+  ctx.font = `700 ${nameFontSize}px ${ID_CARD_FONT}`;
+  let nameLines = wrapCardLines(ctx, displayFullName, nameMaxW);
+  while (nameLines.length > 2 && nameFontSize > 11) {
+    nameFontSize -= 1;
+    ctx.font = `700 ${nameFontSize}px ${ID_CARD_FONT}`;
+    nameLines = wrapCardLines(ctx, displayFullName, nameMaxW);
+  }
+  if (nameLines.length > 2) {
+    nameLines = [nameLines[0], nameLines.slice(1).join(' ')];
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const nameLineH = nameFontSize * 1.2;
+  const nameCenterY = 246 + 78 + 28;
+  const startNameY = nameCenterY - ((nameLines.length - 1) * nameLineH) / 2;
+  nameLines.forEach((line, idx) => {
+    drawTruncatedText(ctx, line, 275, startNameY + idx * nameLineH, nameMaxW);
+  });
+
+  // Details grid: Nationality / Passport No / Visa No
+  const detailRows: Array<[string, string]> = [
+    ['Nationality', form.nationality || 'Bangladeshi'],
+    ['Passport No', form.passportNo || '—'],
+    ['Visa No', form.visaNo || '—']
+  ];
+  const rowStep = 19 * 1.25 + 9; // 32.75px matching leading-[1.25] + gap-y-[9px]
+  ctx.fillStyle = '#005051';
+  ctx.textBaseline = 'top';
+  detailRows.forEach(([label, value], idx) => {
+    const ry = 409 + idx * rowStep;
+    ctx.textAlign = 'left';
+    ctx.font = `700 19px ${ID_CARD_FONT}`;
+    ctx.fillText(label, 124, ry);
+    ctx.textAlign = 'center';
+    ctx.font = `600 19px ${ID_CARD_FONT}`;
+    ctx.fillText(':', 124 + 126 + 9, ry);
+    ctx.textAlign = 'left';
+    ctx.font = `400 19px ${ID_CARD_FONT}`;
+    drawTruncatedText(ctx, value, 124 + 126 + 18, ry, 212);
+  });
+
+  // Travel purpose label above green banner
+  ctx.fillStyle = '#111111';
+  ctx.font = `500 13.8px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  drawTruncatedText(ctx, form.travelPurpose || '', 102.5 + 244.5 / 2, 528, 244);
+
+  // Solid green visa inquiry banner (102.5, 551, 244.5, 72.5)
+  ctx.fillStyle = '#1e7265';
+  ctx.fillRect(102.5, 551, 244.5, 72.5);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  const bannerContentH = 22.5 * 1.12 + 3 + 13 * 1.2;
+  const bannerStartY = 551 + (72.5 - bannerContentH) / 2;
+  ctx.font = `700 22.5px ${ID_CARD_FONT}`;
+  drawTruncatedText(ctx, form.visaBannerTitle || 'Visa Inquiry', 102.5 + 12, bannerStartY, 220);
+  ctx.font = `700 13px ${ID_CARD_FONT}`;
+  drawTruncatedText(
+    ctx,
+    form.visaBannerSubtitle || '',
+    102.5 + 12,
+    bannerStartY + 22.5 * 1.12 + 3,
+    220
+  );
+
+  // Universal Visa Inquiry QR Code box (347, 529.5, 115, 115)
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(347, 529.5, 115, 115);
+  ctx.strokeStyle = '#1e7265';
+  ctx.lineWidth = 1.8;
+  ctx.strokeRect(347 + 0.9, 529.5 + 0.9, 115 - 1.8, 115 - 1.8);
+  if (qrImg) {
+    drawImageContain(ctx, qrImg, 347 + 6.8, 529.5 + 6.8, 115 - 13.6, 115 - 13.6);
+  }
+
+  // Bottom guide role title (red bold underlined)
+  const guideTitle = form.guideTitle || '';
+  if (guideTitle) {
+    ctx.fillStyle = '#fd332f';
+    ctx.font = `700 16.5px ${ID_CARD_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(guideTitle, W / 2, 645);
+    const titleW = Math.min(ctx.measureText(guideTitle).width, 460);
+    ctx.fillRect(W / 2 - titleW / 2, 645 + 16.5 * 1.15 + 1, titleW, 2);
+  }
+
+  // Bottom guide name (big bold teal)
+  const guideName = (form.guideName || '').toUpperCase();
+  if (guideName) {
+    ctx.fillStyle = '#1e6e65';
+    let guideFont = 27;
+    ctx.font = `800 ${guideFont}px ${ID_CARD_FONT}`;
+    while (ctx.measureText(guideName).width > 474 && guideFont > 15) {
+      guideFont -= 1;
+      ctx.font = `800 ${guideFont}px ${ID_CARD_FONT}`;
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(guideName, W / 2, 668 + (27 - guideFont) * 0.4);
+  }
+
+  // Contact Row 1: Saudi number + Saudi emblem
+  const row1CenterY = 703 + 15.5;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 21px ${ID_CARD_FONT}`;
+  ctx.fillStyle = '#005051';
+  const contactPrefix = 'Contact :';
+  ctx.fillText(contactPrefix, 81, row1CenterY);
+  const prefixW = ctx.measureText(contactPrefix).width;
+  ctx.fillStyle = '#000000';
+  drawTruncatedText(ctx, form.saudiContact || '', 81 + prefixW + 6, row1CenterY, 435 - (81 + prefixW + 6));
+  if (saudiImg) {
+    drawImageContain(ctx, saudiImg, W - 77 - 30, 703, 30, 31);
+  }
+
+  // Contact Row 2: WhatsApp icon + BD number + circular BD flag
+  const row2CenterY = 737 + 13.5;
+  ctx.save();
+  ctx.translate(160, 737);
+  ctx.scale(27 / 32, 27 / 32);
+  if (typeof Path2D !== 'undefined') {
+    const outerWa = new Path2D(
+      'M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z'
+    );
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2.3;
+    ctx.lineJoin = 'round';
+    ctx.stroke(outerWa);
+    const innerWa = new Path2D(
+      'M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z'
+    );
+    ctx.fillStyle = '#000000';
+    ctx.fill(innerWa);
+  }
+  ctx.restore();
+
+  ctx.fillStyle = '#000000';
+  ctx.font = `700 21.5px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  drawTruncatedText(ctx, form.bdContact || '', 160 + 27 + 9, row2CenterY, 440 - (160 + 27 + 9));
+
+  // Circular Bangladesh flag (diameter 27 at right: 77)
+  const flagCx = W - 77 - 13.5;
+  const flagCy = 737 + 13.5;
+  const flagScale = 27 / 32;
+  ctx.fillStyle = '#006a4e';
+  ctx.beginPath();
+  ctx.arc(flagCx, flagCy, 15 * flagScale, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f52b41';
+  ctx.beginPath();
+  ctx.arc(W - 77 - 27 + 15.2 * flagScale, flagCy, 7.5 * flagScale, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Top-right Islamic geometric corner ornament (z-20 above borders)
+  if (cornerImg) {
+    ctx.drawImage(cornerImg, W - 178, 0, 178, 168);
+  }
+
+  return canvas;
+}
+
+const UNSUPPORTED_COLOR_RE = /okl(?:ch|ab)\(|color-mix\(|\b(?:lab|lch|color)\(/i;
+
+function createColorConverter() {
+  const probeCanvas = document.createElement('canvas');
+  probeCanvas.width = 1;
+  probeCanvas.height = 1;
+  const probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
+  const cache = new Map<string, string>();
+
+  return (raw: string, fallback = 'transparent'): string => {
+    const key = `${raw}|${fallback}`;
+    const cached = cache.get(key);
+    if (cached !== undefined) return cached;
+    if (!probeCtx) {
+      cache.set(key, fallback);
+      return fallback;
+    }
+    try {
+      probeCtx.clearRect(0, 0, 1, 1);
+      probeCtx.fillStyle = 'rgba(0, 0, 0, 0)';
+      probeCtx.fillStyle = raw;
+      probeCtx.fillRect(0, 0, 1, 1);
+      const data = probeCtx.getImageData(0, 0, 1, 1).data;
+      const alpha = +(data[3] / 255).toFixed(3);
+      const result =
+        alpha === 0
+          ? 'transparent'
+          : alpha === 1
+          ? `rgb(${data[0]}, ${data[1]}, ${data[2]})`
+          : `rgba(${data[0]}, ${data[1]}, ${data[2]}, ${alpha})`;
+      cache.set(key, result);
+      return result;
+    } catch {
+      cache.set(key, fallback);
+      return fallback;
+    }
+  };
+}
+
+function sanitizeStyleText(cssText: string): string {
+  if (!UNSUPPORTED_COLOR_RE.test(cssText)) return cssText;
+  let out = cssText
+    .replace(/okl(?:ch|ab)\([^()]*\)/gi, 'rgb(15, 41, 34)')
+    .replace(/\b(?:lab|lch|color)\([^()]*\)/gi, 'rgb(15, 41, 34)');
+  // Strip nested color-mix(...) safely across multiple passes
+  for (let i = 0; i < 4 && /color-mix\(/i.test(out); i++) {
+    out = out.replace(/color-mix\([^()]*\)/gi, 'transparent');
+  }
+  return out;
+}
+
+const COLOR_CSS_PROPS: Array<{ prop: string; fallback: string }> = [
+  { prop: 'color', fallback: '#005051' },
+  { prop: 'background-color', fallback: 'transparent' },
+  { prop: 'border-top-color', fallback: 'transparent' },
+  { prop: 'border-right-color', fallback: 'transparent' },
+  { prop: 'border-bottom-color', fallback: 'transparent' },
+  { prop: 'border-left-color', fallback: 'transparent' },
+  { prop: 'outline-color', fallback: 'transparent' },
+  { prop: 'text-decoration-color', fallback: '#005051' },
+  { prop: 'caret-color', fallback: '#000000' },
+  { prop: 'column-rule-color', fallback: 'transparent' },
+  { prop: 'accent-color', fallback: '#0f2922' },
+  { prop: 'fill', fallback: 'none' },
+  { prop: 'stroke', fallback: 'none' },
+  { prop: 'stop-color', fallback: '#000000' },
+  { prop: 'flood-color', fallback: 'transparent' },
+  { prop: 'lighting-color', fallback: '#ffffff' }
+];
+
+const COMPLEX_COLOR_PROPS = ['box-shadow', 'text-shadow', 'background-image'] as const;
+
 async function captureCardElement(
   el: HTMLElement,
   scale = 3,
@@ -161,6 +672,8 @@ async function captureCardElement(
     await document.fonts.ready;
   }
   await waitForCardImages(el);
+
+  const toSafeRgba = createColorConverter();
 
   return html2canvas(el, {
     scale,
@@ -173,19 +686,38 @@ async function captureCardElement(
     windowWidth: 550,
     windowHeight: 800,
     onclone: (clonedDoc) => {
+      // 1. Sanitize inline <style> tags
       clonedDoc.querySelectorAll('style').forEach((styleTag) => {
         if (!styleTag.textContent) return;
-        if (/okl(?:ch|ab)|color-mix/i.test(styleTag.textContent)) {
-          styleTag.textContent = styleTag.textContent
-            .replace(/okl(?:ch|ab)\([^)]*\)/gi, 'rgb(15, 41, 34)')
-            .replace(/color-mix\([^;{}]*\)/gi, 'transparent');
+        const cleaned = sanitizeStyleText(styleTag.textContent);
+        if (cleaned !== styleTag.textContent) {
+          styleTag.textContent = cleaned;
         }
       });
 
-      clonedDoc.documentElement.style.color = '#000000';
-      clonedDoc.documentElement.style.backgroundColor = '#ffffff';
-      clonedDoc.body.style.color = '#000000';
-      clonedDoc.body.style.backgroundColor = '#ffffff';
+      // 2. Also sanitize same-origin <link rel="stylesheet"> by converting to sanitized inline <style>
+      clonedDoc.querySelectorAll('link[rel="stylesheet"]').forEach((linkEl) => {
+        const link = linkEl as HTMLLinkElement;
+        try {
+          const sheet = link.sheet;
+          if (!sheet) return;
+          const rules = Array.from(sheet.cssRules || []);
+          const rawCss = rules.map((r) => r.cssText).join('\n');
+          if (UNSUPPORTED_COLOR_RE.test(rawCss)) {
+            const replacement = clonedDoc.createElement('style');
+            replacement.textContent = sanitizeStyleText(rawCss);
+            link.parentNode?.insertBefore(replacement, link);
+            link.remove();
+          }
+        } catch {
+          // Cross-origin stylesheet (e.g. Google Fonts) — safe to keep as-is
+        }
+      });
+
+      clonedDoc.documentElement.style.setProperty('color', '#000000', 'important');
+      clonedDoc.documentElement.style.setProperty('background-color', '#ffffff', 'important');
+      clonedDoc.body.style.setProperty('color', '#000000', 'important');
+      clonedDoc.body.style.setProperty('background-color', '#ffffff', 'important');
       clonedDoc.body.style.margin = '0';
       clonedDoc.body.style.padding = '0';
 
@@ -199,10 +731,11 @@ async function captureCardElement(
           ancestor.style.left = '0';
           ancestor.style.top = '0';
           ancestor.style.transform = 'none';
-          ancestor.style.backgroundColor = '#ffffff';
-          ancestor.style.boxShadow = 'none';
-          ancestor.style.backdropFilter = 'none';
-          ancestor.style.borderColor = 'transparent';
+          ancestor.style.setProperty('background-color', '#ffffff', 'important');
+          ancestor.style.setProperty('box-shadow', 'none', 'important');
+          ancestor.style.setProperty('backdrop-filter', 'none', 'important');
+          ancestor.style.setProperty('border-color', 'transparent', 'important');
+          ancestor.style.setProperty('outline-color', 'transparent', 'important');
           ancestor = ancestor.parentElement;
         }
 
@@ -211,19 +744,36 @@ async function captureCardElement(
         clonedEl.style.left = '0';
         clonedEl.style.top = '0';
         clonedEl.style.margin = '0';
-        clonedEl.style.color = '#005051';
-        clonedEl.style.backgroundColor = '#ffffff';
+        clonedEl.style.setProperty('color', '#005051', 'important');
+        clonedEl.style.setProperty('background-color', '#ffffff', 'important');
 
+        // 3. Sanitize computed styles on ALL elements (HTML + SVG) inside clonedEl
+        // Avoid cross-realm `instanceof HTMLElement` because clonedDoc lives in an iframe!
         const view = clonedDoc.defaultView;
         if (view) {
-          clonedEl.querySelectorAll('*').forEach((node) => {
-            if (!(node instanceof HTMLElement)) return;
+          const nodes: Element[] = [
+            clonedDoc.documentElement,
+            clonedDoc.body,
+            clonedEl,
+            ...Array.from(clonedEl.querySelectorAll('*'))
+          ];
+          for (const node of nodes) {
+            const style = (node as unknown as { style?: CSSStyleDeclaration }).style;
+            if (!style || typeof style.setProperty !== 'function') continue;
             const cs = view.getComputedStyle(node);
-            if (/okl(?:ch|ab)|color-mix/i.test(cs.color)) node.style.color = '#005051';
-            if (/okl(?:ch|ab)|color-mix/i.test(cs.backgroundColor)) node.style.backgroundColor = 'transparent';
-            if (/okl(?:ch|ab)|color-mix/i.test(cs.borderColor)) node.style.borderColor = 'transparent';
-            if (/okl(?:ch|ab)|color-mix/i.test(cs.outlineColor)) node.style.outlineColor = 'transparent';
-          });
+            for (const { prop, fallback } of COLOR_CSS_PROPS) {
+              const val = cs.getPropertyValue(prop);
+              if (val && UNSUPPORTED_COLOR_RE.test(val)) {
+                style.setProperty(prop, toSafeRgba(val, fallback), 'important');
+              }
+            }
+            for (const prop of COMPLEX_COLOR_PROPS) {
+              const val = cs.getPropertyValue(prop);
+              if (val && UNSUPPORTED_COLOR_RE.test(val)) {
+                style.setProperty(prop, 'none', 'important');
+              }
+            }
+          }
         }
       }
     }
@@ -518,8 +1068,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
   };
 
   const captureCardCanvas = async (): Promise<HTMLCanvasElement | null> => {
-    if (!cardRef.current) return null;
-    return captureCardElement(cardRef.current, 3, 'data-haji-id-canvas');
+    return renderIdCardToCanvas(form, 3);
   };
 
   const getSafeFileSlug = () => {
@@ -1367,66 +1916,31 @@ export const BulkHajiIdCardA4Exporter: React.FC<BulkHajiIdCardA4ExporterProps> =
   fileSlug = 'all-hajis',
   onDone
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
   const cancelledRef = useRef(false);
-  const pdfRef = useRef<jsPDF | null>(null);
-  const startedRef = useRef(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const [currentIndex, setCurrentIndex] = useState(0);
-  const sharedDefaultsRef = useRef<SharedGuideDefaults>(readSharedDefaults());
 
   const total = items.length;
   const totalPages = Math.max(1, Math.ceil(total / 4));
-  const currentItem = items[currentIndex] || null;
-  const currentForm = currentItem
-    ? buildInitialCardState(currentItem.haji, currentItem.hajiType, sharedDefaultsRef.current)
-    : null;
+  const currentItem = items[Math.min(currentIndex, Math.max(0, total - 1))] || null;
 
   useEffect(() => {
     if (total === 0) {
       onDoneRef.current({ ok: false, count: 0, pages: 0 });
       return;
     }
-    if (!startedRef.current) {
-      startedRef.current = true;
-      pdfRef.current = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    }
-  }, [total]);
-
-  useEffect(() => {
-    if (!currentItem || !pdfRef.current || cancelledRef.current) return;
 
     let unmounted = false;
-    const timer = window.setTimeout(async () => {
-      if (unmounted || cancelledRef.current || !cardRef.current || !pdfRef.current) return;
+    cancelledRef.current = false;
+
+    const runExport = async () => {
       try {
-        // Wait two animation frames so DOM and updated <img> src settle
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        if (unmounted || cancelledRef.current || !cardRef.current || !pdfRef.current) return;
-
-        const captured = await captureCardElement(cardRef.current, 2.2, 'data-bulk-haji-id-canvas');
-        if (unmounted || cancelledRef.current || !pdfRef.current) return;
-
-        // Composite onto opaque white canvas and encode high-quality JPEG (334 DPI at 92mm wide)
-        const jpgCanvas = document.createElement('canvas');
-        jpgCanvas.width = captured.width;
-        jpgCanvas.height = captured.height;
-        const ctx = jpgCanvas.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
-          ctx.drawImage(captured, 0, 0);
-        }
-        const imgData = (ctx ? jpgCanvas : captured).toDataURL('image/jpeg', 0.92);
+        const sharedDefaults = readSharedDefaults();
+        const assetCache = new Map<string, HTMLImageElement | null>();
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
         // 2x2 grid on A4 Portrait (210mm x 297mm) with balanced margins & cutting borders
-        const pdf = pdfRef.current;
-        const slotOnPage = currentIndex % 4;
-        if (currentIndex > 0 && slotOnPage === 0) {
-          pdf.addPage('a4', 'portrait');
-        }
-
         const cardW = 92;
         const cardH = (800 / 550) * cardW; // 133.82mm
         const gapX = 8;
@@ -1434,123 +1948,117 @@ export const BulkHajiIdCardA4Exporter: React.FC<BulkHajiIdCardA4ExporterProps> =
         const marginX = (210 - (cardW * 2 + gapX)) / 2; // 9mm
         const marginY = (297 - (cardH * 2 + gapY)) / 2; // 10.68mm
 
-        const col = slotOnPage % 2;
-        const row = Math.floor(slotOnPage / 2);
-        const x = marginX + col * (cardW + gapX);
-        const y = marginY + row * (cardH + gapY);
+        for (let i = 0; i < total; i++) {
+          if (unmounted || cancelledRef.current) return;
+          setCurrentIndex(i);
+          // Yield to paint progress bar smoothly
+          await new Promise((r) => window.setTimeout(r, 15));
+          if (unmounted || cancelledRef.current) return;
 
-        pdf.addImage(imgData, 'JPEG', x, y, cardW, cardH, undefined, 'FAST');
-        pdf.setDrawColor(195, 202, 200);
-        pdf.setLineWidth(0.2);
-        pdf.rect(x, y, cardW, cardH);
+          const item = items[i];
+          const form = buildInitialCardState(item.haji, item.hajiType, sharedDefaults);
+          const cardCanvas = await renderIdCardToCanvas(form, 2.2, assetCache);
+          if (unmounted || cancelledRef.current) return;
 
-        if (currentIndex + 1 < total) {
-          setCurrentIndex((prev) => prev + 1);
-        } else {
-          const safeSlug = fileSlug
+          const imgData = cardCanvas.toDataURL('image/jpeg', 0.92);
+
+          const slotOnPage = i % 4;
+          if (i > 0 && slotOnPage === 0) {
+            pdf.addPage('a4', 'portrait');
+          }
+
+          const col = slotOnPage % 2;
+          const row = Math.floor(slotOnPage / 2);
+          const x = marginX + col * (cardW + gapX);
+          const y = marginY + row * (cardH + gapY);
+
+          pdf.addImage(imgData, 'JPEG', x, y, cardW, cardH, undefined, 'FAST');
+          pdf.setDrawColor(195, 202, 200);
+          pdf.setLineWidth(0.2);
+          pdf.rect(x, y, cardW, cardH);
+        }
+
+        if (unmounted || cancelledRef.current) return;
+
+        const safeSlug =
+          fileSlug
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'hajis';
-          const dateTag = new Date().toISOString().slice(0, 10);
-          const fileName = `muttaqi-id-cards-a4-${safeSlug}-${dateTag}.pdf`;
-          pdf.save(fileName);
-          onDoneRef.current({ ok: true, count: total, pages: totalPages, fileName });
-        }
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const fileName = `muttaqi-id-cards-a4-${safeSlug}-${dateTag}.pdf`;
+        pdf.save(fileName);
+        onDoneRef.current({ ok: true, count: total, pages: totalPages, fileName });
       } catch (err) {
         console.error('Bulk A4 ID Card export error:', err);
         if (!unmounted && !cancelledRef.current) {
           onDoneRef.current({ ok: false, count: currentIndex, pages: totalPages });
         }
       }
-    }, 60);
+    };
+
+    runExport();
 
     return () => {
       unmounted = true;
-      window.clearTimeout(timer);
     };
-  }, [currentIndex, currentItem, total, totalPages, fileSlug]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, fileSlug, total, totalPages]);
 
   const handleCancel = () => {
     cancelledRef.current = true;
     onDoneRef.current({ ok: false, cancelled: true, count: currentIndex, pages: totalPages });
   };
 
-  if (typeof document === 'undefined' || !currentForm || !currentItem) return null;
+  if (typeof document === 'undefined' || !currentItem) return null;
 
   const progressPct = Math.round(((currentIndex + 1) / Math.max(1, total)) * 100);
-  const currentName = currentItem.haji.nameBn || currentItem.haji.nameEn || currentItem.haji.name || '';
+  const currentName =
+    currentItem.haji.nameBn || currentItem.haji.nameEn || currentItem.haji.name || '';
 
   return createPortal(
-    <>
-      {/* Offscreen canonical 550x800 card rendered one pilgrim at a time */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'fixed',
-          left: '-9999px',
-          top: '0px',
-          width: '550px',
-          height: '800px',
-          overflow: 'hidden',
-          pointerEvents: 'none',
-          backgroundColor: '#ffffff',
-          zIndex: -1
-        }}
-      >
-        <div
-          ref={cardRef}
-          data-bulk-haji-id-canvas="true"
-          className="haji-id-card-canvas font-id-card relative bg-[#ffffff] overflow-hidden select-none"
-          style={{ width: '550px', height: '800px' }}
-        >
-          <CanonicalIdCardInner form={currentForm} />
-        </div>
-      </div>
-
-      {/* Live progress overlay */}
-      <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-        <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#DCB473]/60 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
-              <Loader2 className="w-5 h-5 animate-spin" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-base font-extrabold text-[#0f2922]">
-                A4 আইডি কার্ড PDF তৈরি হচ্ছে...
-              </h4>
-              <p className="text-xs text-stone-500 truncate">
-                {titleLabel ? `${titleLabel} · ` : ''}প্রতি A4 পেজে ৪টি কার্ড (মোট {totalPages} পেজ)
-              </p>
-            </div>
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#DCB473]/60 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
+            <Loader2 className="w-5 h-5 animate-spin" />
           </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#0f2922]">
-              <span className="truncate pr-2">{currentName}</span>
-              <span className="tabular-nums shrink-0">
-                {currentIndex + 1} / {total} ({progressPct}%)
-              </span>
-            </div>
-            <div className="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[#0f2922] to-[#1d6e65] transition-all duration-200"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end pt-1">
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="px-4 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
-            >
-              বাতিল করুন
-            </button>
+          <div className="min-w-0">
+            <h4 className="text-base font-extrabold text-[#0f2922]">
+              A4 আইডি কার্ড PDF তৈরি হচ্ছে...
+            </h4>
+            <p className="text-xs text-stone-500 truncate">
+              {titleLabel ? `${titleLabel} · ` : ''}প্রতি A4 পেজে ৪টি কার্ড (মোট {totalPages} পেজ)
+            </p>
           </div>
         </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-bold text-[#0f2922]">
+            <span className="truncate pr-2">{currentName}</span>
+            <span className="tabular-nums shrink-0">
+              {currentIndex + 1} / {total} ({progressPct}%)
+            </span>
+          </div>
+          <div className="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#0f2922] to-[#1d6e65] transition-all duration-200"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="px-4 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
+          >
+            বাতিল করুন
+          </button>
+        </div>
       </div>
-    </>,
+    </div>,
     document.body
   );
 };
