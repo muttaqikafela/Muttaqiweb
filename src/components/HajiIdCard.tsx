@@ -16,14 +16,14 @@ import {
   Loader2
 } from 'lucide-react';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import type { HajiIdCardData, InquiryItem } from '../types';
 
-const ID_CARD_DEFAULTS_STORAGE_KEY = 'muttaqi_haji_id_card_defaults_v1';
+const ID_CARD_DEFAULTS_STORAGE_KEY = 'muttaqi_haji_id_card_defaults_v2';
 const UNIVERSAL_VISA_QR_URL = '/assets/id-card/visa-inquiry-qr.png';
-const MUTTAQI_EMBLEM_URL = '/assets/id-card/muttaqi-emblem.png';
-const CORNER_ORNAMENT_URL = '/assets/id-card/corner-ornament.png';
-const NAME_PLAQUE_URL = '/assets/id-card/name-plaque.png';
+const V2_HEADER_URL = '/assets/id-card/v2-header.png';
+const V2_WORDMARK_URL = '/assets/id-card/v2-wordmark.png';
+const V2_FOOTER_BASE_URL = '/assets/id-card/v2-footer-base.png';
+const V2_WATERMARK_URL = '/assets/id-card/v2-watermark-emblem.png';
 const SAUDI_EMBLEM_URL = '/assets/id-card/saudi-emblem.png';
 
 interface SharedGuideDefaults {
@@ -35,16 +35,18 @@ interface SharedGuideDefaults {
 }
 
 const BASE_SHARED_DEFAULTS: SharedGuideDefaults = {
-  guideName: 'MD RAJU MIA',
+  guideName: 'MD. RAJU MIA (মোঃ রাজু মিয়া)',
   saudiContact: '+966 56 521 3812',
-  bdContact: '+88 01746 900 513',
+  bdContact: '+880 1746 900 513',
   pilgrimLabel: 'PILGRIM OF\nBANGLADESH',
   nationality: 'Bangladeshi'
 };
 
 function readSharedDefaults(): SharedGuideDefaults {
   try {
-    const raw = localStorage.getItem(ID_CARD_DEFAULTS_STORAGE_KEY);
+    const raw =
+      localStorage.getItem(ID_CARD_DEFAULTS_STORAGE_KEY) ||
+      localStorage.getItem('muttaqi_haji_id_card_defaults_v1');
     if (!raw) return BASE_SHARED_DEFAULTS;
     const parsed = JSON.parse(raw);
     return {
@@ -69,6 +71,7 @@ interface HajiIdCardProps {
 }
 
 interface EditableCardState {
+  userId: string;
   pilgrimLabel: string;
   fullName: string;
   nationality: string;
@@ -101,18 +104,23 @@ function buildInitialCardState(
     haji.nameBn ||
     '';
 
+  const rawUserId =
+    saved.userId ??
+    haji.hajiUserId ??
+    haji.registrationRef ??
+    '';
+
   return {
+    userId: String(rawUserId).trim().toUpperCase(),
     pilgrimLabel: saved.pilgrimLabel || sharedDefaults.pilgrimLabel,
     fullName: rawName.trim().toUpperCase(),
     nationality: saved.nationality || sharedDefaults.nationality,
     passportNo: saved.passportNo ?? haji.passportNo ?? haji.passportOrNid ?? '',
     visaNo: saved.visaNo ?? haji.visaNo ?? '',
-    travelPurpose:
-      saved.travelPurpose ||
-      (isUmrah ? 'Travel Purposes Holy Umrah' : 'Travel Purposes Holy Hajj'),
-    visaBannerTitle: saved.visaBannerTitle || 'For Visa Inquiry',
-    visaBannerSubtitle: saved.visaBannerSubtitle || 'Please Scan the QR Code',
-    guideTitle: saved.guideTitle || (isUmrah ? 'Umrah Guide' : 'Hajj Guide'),
+    travelPurpose: saved.travelPurpose || (isUmrah ? 'UMRAH' : 'HAJJ'),
+    visaBannerTitle: saved.visaBannerTitle || 'For VISA Inquiry',
+    visaBannerSubtitle: saved.visaBannerSubtitle || 'Scan the QR Code',
+    guideTitle: saved.guideTitle || (isUmrah ? 'UMRAH GUIDE:' : 'HAJJ GUIDE:'),
     guideName: saved.guideName || sharedDefaults.guideName,
     saudiContact: saved.saudiContact || sharedDefaults.saudiContact,
     bdContact: saved.bdContact || sharedDefaults.bdContact,
@@ -127,29 +135,42 @@ function getNameFontSize(name: string): number {
   const lines = clean.split('\n').filter(Boolean);
   const longestLine = lines.reduce((m, l) => Math.max(m, l.length), 0);
   if (lines.length === 1) {
-    if (clean.length <= 15) return 21;
-    if (clean.length <= 21) return 18.5;
-    if (clean.length <= 32) return 17.5;
-    return 15;
+    if (clean.length <= 18) return 26;
+    if (clean.length <= 24) return 23;
+    if (clean.length <= 30) return 20;
+    if (clean.length <= 36) return 17.5;
+    return 15.5;
   }
-  if (longestLine <= 19) return 18;
-  if (longestLine <= 24) return 16;
-  return 14.2;
+  if (longestLine <= 22) return 22;
+  if (longestLine <= 28) return 19;
+  return 16.5;
 }
 
-async function waitForCardImages(container: HTMLElement) {
-  const imgs = Array.from(container.querySelectorAll('img'));
-  await Promise.all(
-    imgs.map((img) => {
-      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-      return new Promise<void>((resolve) => {
-        const done = () => resolve();
-        img.addEventListener('load', done, { once: true });
-        img.addEventListener('error', done, { once: true });
-        window.setTimeout(done, 3000);
-      });
-    })
-  );
+function getTravelPurposeBadge(raw: string): string {
+  const clean = (raw || '').trim();
+  if (!clean) return 'UMRAH';
+  if (/^travel\s+purposes?\s+holy\s+umrah$/i.test(clean)) return 'UMRAH';
+  if (/^travel\s+purposes?\s+holy\s+hajj$/i.test(clean)) return 'HAJJ';
+  if (clean.length > 14 && /umrah/i.test(clean)) return 'UMRAH';
+  if (clean.length > 14 && /hajj/i.test(clean)) return 'HAJJ';
+  return clean.toUpperCase();
+}
+
+function formatGuideTitle(raw: string): string {
+  const clean = (raw || 'UMRAH GUIDE:').trim().toUpperCase();
+  return clean.endsWith(':') ? clean : `${clean}:`;
+}
+
+function splitGuideName(raw: string): { main: string; sub: string } {
+  const clean = (raw || '').trim();
+  const idx = clean.indexOf('(');
+  if (idx > 0) {
+    return {
+      main: clean.slice(0, idx).trim().toUpperCase(),
+      sub: clean.slice(idx).trim()
+    };
+  }
+  return { main: clean.toUpperCase(), sub: '' };
 }
 
 const ID_CARD_FONT = "'Poppins', 'Hind Siliguri', Arial, sans-serif";
@@ -287,14 +308,16 @@ async function renderIdCardToCanvas(
     }
   }
 
-  const [cornerImg, emblemImg, plaqueImg, qrImg, saudiImg, photoImg] = await Promise.all([
-    loadCanvasImage(CORNER_ORNAMENT_URL, assetCache),
-    loadCanvasImage(MUTTAQI_EMBLEM_URL, assetCache),
-    loadCanvasImage(NAME_PLAQUE_URL, assetCache),
-    loadCanvasImage(UNIVERSAL_VISA_QR_URL, assetCache),
-    loadCanvasImage(SAUDI_EMBLEM_URL, assetCache),
-    form.photoUrl ? loadCanvasImage(form.photoUrl) : Promise.resolve(null)
-  ]);
+  const [headerImg, watermarkImg, wordmarkImg, footerImg, qrImg, saudiImg, photoImg] =
+    await Promise.all([
+      loadCanvasImage(V2_HEADER_URL, assetCache),
+      loadCanvasImage(V2_WATERMARK_URL, assetCache),
+      loadCanvasImage(V2_WORDMARK_URL, assetCache),
+      loadCanvasImage(V2_FOOTER_BASE_URL, assetCache),
+      loadCanvasImage(UNIVERSAL_VISA_QR_URL, assetCache),
+      loadCanvasImage(SAUDI_EMBLEM_URL, assetCache),
+      form.photoUrl ? loadCanvasImage(form.photoUrl) : Promise.resolve(null)
+    ]);
 
   const W = 550;
   const H = 800;
@@ -310,122 +333,153 @@ async function renderIdCardToCanvas(
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // White card background
+  // 1. Clean white card background
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  // Outer solid teal border band (#1d6e65)
-  ctx.fillStyle = '#1d6e65';
-  ctx.fillRect(0, 0, W, 19.5);
-  ctx.fillRect(0, H - 19.5, W, 19.5);
-  ctx.fillRect(0, 0, 12.5, H);
-  ctx.fillRect(W - 12.5, 0, 12.5, H);
-
-  // Inner solid teal border line (#1d6e65)
-  ctx.fillRect(14, 21, W - 28, 10);
-  ctx.fillRect(14, H - 21 - 7.5, W - 28, 7.5);
-  ctx.fillRect(14, 21, 6, H - 42);
-  ctx.fillRect(W - 14 - 6, 21, 6, H - 42);
-
-  // Top-left Muttaqi circular emblem
-  if (emblemImg) {
-    drawImageContain(ctx, emblemImg, 37, 43, 86, 86);
+  // 2. Top diagonal charcoal + brushed gold header with exact brand emblems
+  if (headerImg) {
+    ctx.drawImage(headerImg, 0, 0, W, 225.6);
   }
 
-  // Top-left Bangladesh flag (85 x 54.5)
+  // 3. Subtle translucent center Kaaba + plane watermark behind name & details
+  if (watermarkImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.2;
+    drawImageContain(ctx, watermarkImg, 108, 255, 334, 295);
+    ctx.restore();
+  }
+
+  // 4. Pilgrim User ID pill extending right from bottom of diamond (e.g. MUP261201)
+  const displayUserId = form.userId.trim().toUpperCase();
+  if (displayUserId) {
+    const px = 186;
+    const py = 225.5;
+    const pw = 194;
+    const ph = 45;
+    ctx.save();
+    drawRoundedRectPath(ctx, px, py, pw, ph, ph / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    const pillGrad = ctx.createLinearGradient(px, py, px + pw, py);
+    pillGrad.addColorStop(0, '#E1BA6D');
+    pillGrad.addColorStop(1, '#B88E4A');
+    ctx.strokeStyle = pillGrad;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#3A8B4C';
+    let idFont = 22;
+    ctx.font = `700 ${idFont}px ${ID_CARD_FONT}`;
+    while (ctx.measureText(displayUserId).width > 142 && idFont > 12) {
+      idFont -= 1;
+      ctx.font = `700 ${idFont}px ${ID_CARD_FONT}`;
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(displayUserId, px + 111, py + ph / 2 + 0.5);
+    ctx.restore();
+  }
+
+  // 5. Rotated 45° diamond portrait photo frame with warm gold gradient border
+  const dCx = 189.5;
+  const dCy = 158;
+  const dSide = 148;
+  const dRadius = 11;
+
+  // Inner clipped diamond fill + upright portrait photo
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(42, 145, 85, 54.5);
-  ctx.clip();
-  ctx.fillStyle = '#006a4e';
-  ctx.fillRect(42, 145, 85, 54.5);
-  ctx.fillStyle = '#f52b41';
-  ctx.beginPath();
-  ctx.arc(42 + 38.5, 145 + (27.5 * 54.5) / 55, 17, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Top-left PILGRIM OF BANGLADESH label
-  ctx.fillStyle = '#005051';
-  ctx.font = `800 15px ${ID_CARD_FONT}`;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  const labelLines = (form.pilgrimLabel || 'PILGRIM OF\nBANGLADESH')
-    .toUpperCase()
-    .split(/\r?\n/);
-  labelLines.forEach((line, idx) => {
-    ctx.fillText(line.trim(), 42, 204 + idx * (15 * 1.15));
-  });
-
-  // Top-center pilgrim portrait photo frame (202.5, 62, 144.5, 197.5, radius 12)
-  const fx = 202.5;
-  const fy = 62;
-  const fw = 144.5;
-  const fh = 197.5;
-  ctx.save();
-  drawRoundedRectPath(ctx, fx, fy, fw, fh, 12);
-  ctx.fillStyle = '#f4f7f6';
+  ctx.translate(dCx, dCy);
+  ctx.rotate(Math.PI / 4);
+  drawRoundedRectPath(ctx, -dSide / 2, -dSide / 2, dSide, dSide, dRadius);
+  ctx.fillStyle = '#f3f4f4';
   ctx.fill();
   ctx.clip();
 
+  // Counter-rotate so photo draws upright inside the diamond
+  ctx.rotate(-Math.PI / 4);
+  const boxSize = dSide * Math.SQRT2; // ~209px bounding square of diamond
   if (photoImg) {
     const iw = photoImg.naturalWidth || photoImg.width;
     const ih = photoImg.naturalHeight || photoImg.height;
-    const baseScale = Math.max(fw / iw, fh / ih);
-    const dw = iw * baseScale;
-    const dh = ih * baseScale;
-    const posY = Math.max(0, Math.min(100, form.photoPositionY ?? 25)) / 100;
-    const dx = fx + (fw - dw) * 0.5;
-    const dy = fy + (fh - dh) * posY;
+    // Slight fit boost so head/shoulders sit cleanly inside the diamond
+    const baseScale = Math.max(boxSize / iw, boxSize / ih);
     const zoom = Math.max(0.5, (form.photoZoom ?? 100) / 100);
-    ctx.save();
-    ctx.translate(fx + fw / 2, fy + fh / 2);
-    ctx.scale(zoom, zoom);
-    ctx.translate(-(fx + fw / 2), -(fy + fh / 2));
+    const dw = iw * baseScale * zoom;
+    const dh = ih * baseScale * zoom;
+    const posY = Math.max(0, Math.min(100, form.photoPositionY ?? 20)) / 100;
+    const dx = -dw / 2;
+    const dy = -boxSize / 2 + (boxSize - dh) * posY;
     ctx.drawImage(photoImg, dx, dy, dw, dh);
-    ctx.restore();
   } else {
-    // Clean placeholder silhouette when no photo or blocked by external CORS
-    ctx.strokeStyle = 'rgba(123, 154, 150, 0.6)';
+    ctx.strokeStyle = 'rgba(130, 140, 138, 0.55)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(fx + fw / 2, fy + fh / 2 - 20, 14, 0, Math.PI * 2);
+    ctx.arc(0, -18, 18, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(fx + fw / 2, fy + fh / 2 + 22, 24, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.arc(0, 32, 30, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
-    ctx.fillStyle = '#7b9a96';
+    ctx.fillStyle = '#7c8280';
     ctx.font = `600 11px ${ID_CARD_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('Pilgrim Photo', fx + fw / 2, fy + fh / 2 + 22);
+    ctx.fillText('Pilgrim Photo', 0, 28);
   }
   ctx.restore();
 
-  // Photo frame border (3.5px #a5beba)
+  // Crisp gold gradient diamond border
   ctx.save();
-  drawRoundedRectPath(ctx, fx + 1.75, fy + 1.75, fw - 3.5, fh - 3.5, 10.5);
-  ctx.strokeStyle = '#a5beba';
-  ctx.lineWidth = 3.5;
+  ctx.translate(dCx, dCy);
+  ctx.rotate(Math.PI / 4);
+  drawRoundedRectPath(ctx, -dSide / 2, -dSide / 2, dSide, dSide, dRadius);
+  const borderGrad = ctx.createLinearGradient(-dSide / 2, -dSide / 2, dSide / 2, dSide / 2);
+  borderGrad.addColorStop(0, '#E4BE6F');
+  borderGrad.addColorStop(0.5, '#CFA45A');
+  borderGrad.addColorStop(1, '#B48B4A');
+  ctx.strokeStyle = borderGrad;
+  ctx.lineWidth = 6.2;
   ctx.stroke();
   ctx.restore();
 
-  // Ornate Islamic crown & teal/gold name plaque (78, 246, 394, 160)
-  if (plaqueImg) {
-    ctx.drawImage(plaqueImg, 78, 246, 394, 160);
-  } else {
-    ctx.fillStyle = '#1d6e65';
-    drawRoundedRectPath(ctx, 118, 320, 314, 62, 10);
-    ctx.fill();
-  }
+  // 6. Top-right PILGRIM OF BANGLADESH label + rounded Bangladesh flag
+  const flagX = 431.5;
+  const flagY = 158;
+  const flagW = 71.5;
+  const flagH = 41;
+  ctx.save();
+  drawRoundedRectPath(ctx, flagX, flagY, flagW, flagH, 6);
+  ctx.fillStyle = '#086C4D';
+  ctx.fill();
+  ctx.clip();
+  ctx.fillStyle = '#E72948';
+  ctx.beginPath();
+  ctx.arc(flagX + flagW * 0.445, flagY + flagH / 2, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
-  // Pilgrim full name centered inside plaque box (left: 128, right: 422, top: 324, height: 56)
+  ctx.fillStyle = '#383938';
+  ctx.font = `700 14px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const pLines = (form.pilgrimLabel || 'PILGRIM OF\nBANGLADESH')
+    .toUpperCase()
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const pLineH = 17.5;
+  const pStartY = flagY + flagH / 2 - ((pLines.length - 1) * pLineH) / 2;
+  pLines.forEach((line, idx) => {
+    ctx.fillText(line, flagX - 11, pStartY + idx * pLineH);
+  });
+
+  // 7. Pilgrim Full Name (centered bold dark charcoal uppercase)
   const displayFullName = (form.fullName.trim() || 'PILGRIM FULL NAME').toUpperCase();
   let nameFontSize = getNameFontSize(displayFullName);
-  const nameMaxW = 286;
+  const nameMaxW = 486;
   ctx.font = `700 ${nameFontSize}px ${ID_CARD_FONT}`;
   let nameLines = wrapCardLines(ctx, displayFullName, nameMaxW);
-  while (nameLines.length > 2 && nameFontSize > 11) {
+  while (nameLines.length > 2 && nameFontSize > 13) {
     nameFontSize -= 1;
     ctx.font = `700 ${nameFontSize}px ${ID_CARD_FONT}`;
     nameLines = wrapCardLines(ctx, displayFullName, nameMaxW);
@@ -433,449 +487,370 @@ async function renderIdCardToCanvas(
   if (nameLines.length > 2) {
     nameLines = [nameLines[0], nameLines.slice(1).join(' ')];
   }
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#383938';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const nameLineH = nameFontSize * 1.2;
-  const nameCenterY = 246 + 78 + 28;
-  const startNameY = nameCenterY - ((nameLines.length - 1) * nameLineH) / 2;
+  const nameLineH = nameFontSize * 1.18;
+  const nameCenterY = 319;
+  const nameStartY = nameCenterY - ((nameLines.length - 1) * nameLineH) / 2;
   nameLines.forEach((line, idx) => {
-    drawTruncatedText(ctx, line, 275, startNameY + idx * nameLineH, nameMaxW);
+    drawTruncatedText(ctx, line, W / 2, nameStartY + idx * nameLineH, nameMaxW);
   });
 
-  // Details grid: Nationality / Passport No / Visa No
+  // 8. 3 Detail rows: Passport No.: / Visa No.: / Nationality:
   const detailRows: Array<[string, string]> = [
-    ['Nationality', form.nationality || 'Bangladeshi'],
-    ['Passport No', form.passportNo || '—'],
-    ['Visa No', form.visaNo || '—']
+    ['Passport No.:', form.passportNo || '—'],
+    ['Visa No.:', form.visaNo || '—'],
+    ['Nationality:', form.nationality || 'Bangladeshi']
   ];
-  const rowStep = 19 * 1.25 + 9; // 32.75px matching leading-[1.25] + gap-y-[9px]
-  ctx.fillStyle = '#005051';
-  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#383938';
+  ctx.font = `400 20px ${ID_CARD_FONT}`;
+  ctx.textBaseline = 'middle';
   detailRows.forEach(([label, value], idx) => {
-    const ry = 409 + idx * rowStep;
+    const ry = 368 + idx * 39;
+    ctx.textAlign = 'right';
+    ctx.fillText(label, 256, ry);
     ctx.textAlign = 'left';
-    ctx.font = `700 19px ${ID_CARD_FONT}`;
-    ctx.fillText(label, 124, ry);
-    ctx.textAlign = 'center';
-    ctx.font = `600 19px ${ID_CARD_FONT}`;
-    ctx.fillText(':', 124 + 126 + 9, ry);
-    ctx.textAlign = 'left';
-    ctx.font = `400 19px ${ID_CARD_FONT}`;
-    drawTruncatedText(ctx, value, 124 + 126 + 18, ry, 212);
+    drawTruncatedText(ctx, value, 282, ry, 238);
   });
 
-  // Travel purpose label above green banner
-  ctx.fillStyle = '#111111';
-  ctx.font = `500 13.8px ${ID_CARD_FONT}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  drawTruncatedText(ctx, form.travelPurpose || '', 102.5 + 244.5 / 2, 528, 244);
-
-  // Solid green visa inquiry banner (102.5, 551, 244.5, 72.5)
-  ctx.fillStyle = '#1e7265';
-  ctx.fillRect(102.5, 551, 244.5, 72.5);
+  // 9. Center Visa Inquiry QR Code box (rounded white box with warm gold border)
+  const qx = 202;
+  const qy = 485;
+  const qw = 147;
+  const qh = 154;
+  ctx.save();
+  drawRoundedRectPath(ctx, qx, qy, qw, qh, 13);
   ctx.fillStyle = '#ffffff';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  const bannerContentH = 22.5 * 1.12 + 3 + 13 * 1.2;
-  const bannerStartY = 551 + (72.5 - bannerContentH) / 2;
-  ctx.font = `700 22.5px ${ID_CARD_FONT}`;
-  drawTruncatedText(ctx, form.visaBannerTitle || 'Visa Inquiry', 102.5 + 12, bannerStartY, 220);
-  ctx.font = `700 13px ${ID_CARD_FONT}`;
-  drawTruncatedText(
-    ctx,
-    form.visaBannerSubtitle || '',
-    102.5 + 12,
-    bannerStartY + 22.5 * 1.12 + 3,
-    220
-  );
-
-  // Universal Visa Inquiry QR Code box (347, 529.5, 115, 115)
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(347, 529.5, 115, 115);
-  ctx.strokeStyle = '#1e7265';
-  ctx.lineWidth = 1.8;
-  ctx.strokeRect(347 + 0.9, 529.5 + 0.9, 115 - 1.8, 115 - 1.8);
+  ctx.fill();
+  const qrBorderGrad = ctx.createLinearGradient(qx, qy, qx, qy + qh);
+  qrBorderGrad.addColorStop(0, '#E2BC6B');
+  qrBorderGrad.addColorStop(1, '#B88E4A');
+  ctx.strokeStyle = qrBorderGrad;
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.restore();
   if (qrImg) {
-    drawImageContain(ctx, qrImg, 347 + 6.8, 529.5 + 6.8, 115 - 13.6, 115 - 13.6);
+    drawImageContain(ctx, qrImg, qx + 11, qy + 11, qw - 22, qh - 22);
   }
 
-  // Bottom guide role title (red bold underlined)
-  const guideTitle = form.guideTitle || '';
-  if (guideTitle) {
-    ctx.fillStyle = '#fd332f';
-    ctx.font = `700 16.5px ${ID_CARD_FONT}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(guideTitle, W / 2, 645);
-    const titleW = Math.min(ctx.measureText(guideTitle).width, 460);
-    ctx.fillRect(W / 2 - titleW / 2, 645 + 16.5 * 1.15 + 1, titleW, 2);
+  // Left of QR: For VISA Inquiry / Scan the QR Code
+  ctx.fillStyle = '#383938';
+  ctx.font = `400 13.8px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  drawTruncatedText(ctx, form.visaBannerTitle || 'For VISA Inquiry', 117, 554, 152);
+  drawTruncatedText(ctx, form.visaBannerSubtitle || 'Scan the QR Code', 117, 575, 152);
+
+  // Right of QR: Travel Purpose + green rounded pill (UMRAH / HAJJ)
+  ctx.fillStyle = '#383938';
+  ctx.font = `400 14.5px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Travel Purpose', 435, 549);
+
+  const purposeText = getTravelPurposeBadge(form.travelPurpose);
+  const bW = Math.max(78, Math.min(126, ctx.measureText(purposeText).width + 32));
+  const bH = 21.5;
+  const bX = 435 - bW / 2;
+  const bY = 564;
+  ctx.save();
+  drawRoundedRectPath(ctx, bX, bY, bW, bH, bH / 2);
+  const badgeGrad = ctx.createLinearGradient(bX, bY, bX + bW, bY);
+  badgeGrad.addColorStop(0, '#309A49');
+  badgeGrad.addColorStop(1, '#4AB659');
+  ctx.fillStyle = badgeGrad;
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `500 11.5px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  drawTruncatedText(ctx, purposeText, 435, bY + bH / 2 + 0.5, bW - 14);
+  ctx.restore();
+
+  // 10. Horizontal MUTTAQI HAJJ & CONSULTANCY wordmark bar
+  if (wordmarkImg) {
+    ctx.drawImage(wordmarkImg, 0, 650, W, 38.4);
   }
 
-  // Bottom guide name (big bold teal)
-  const guideName = (form.guideName || '').toUpperCase();
-  if (guideName) {
-    ctx.fillStyle = '#1e6e65';
-    let guideFont = 27;
-    ctx.font = `800 ${guideFont}px ${ID_CARD_FONT}`;
-    while (ctx.measureText(guideName).width > 474 && guideFont > 15) {
-      guideFont -= 1;
-      ctx.font = `800 ${guideFont}px ${ID_CARD_FONT}`;
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(guideName, W / 2, 668 + (27 - guideFont) * 0.4);
+  // 11. Bottom footer base (left agency logo + socials + gold bar + right charcoal + muttaqi.com.bd QR)
+  if (footerImg) {
+    ctx.drawImage(footerImg, 0, 701.5, W, 98.5);
   }
 
-  // Contact Row 1: Saudi number + Saudi emblem
-  const row1CenterY = 703 + 15.5;
+  // 12. Editable Guide Block inside dark charcoal footer
+  const guideBadgeText = formatGuideTitle(form.guideTitle);
+  ctx.font = `700 8px ${ID_CARD_FONT}`;
+  const gPadX = 11;
+  const gTextW = ctx.measureText(guideBadgeText).width;
+  const gW = Math.max(74, Math.min(150, gTextW + gPadX * 2));
+  const gH = 14.5;
+  const gX = 225;
+  const gY = 711.5;
+  ctx.save();
+  drawRoundedRectPath(ctx, gX, gY, gW, gH, gH / 2);
+  const gGrad = ctx.createLinearGradient(gX, gY, gX + gW, gY);
+  gGrad.addColorStop(0, '#C49A56');
+  gGrad.addColorStop(1, '#E6C274');
+  ctx.fillStyle = gGrad;
+  ctx.fill();
+  ctx.fillStyle = '#2B2C2B';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  drawTruncatedText(ctx, guideBadgeText, gX + gW / 2, gY + gH / 2 + 0.3, gW - 10);
+  ctx.restore();
+
+  // Guide Name (English bold + optional Bengali parenthetical)
+  const { main: guideMain, sub: guideSub } = splitGuideName(form.guideName);
+  const guideAreaLeft = 240;
+  const guideAreaMaxW = 208;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 21px ${ID_CARD_FONT}`;
-  ctx.fillStyle = '#005051';
-  const contactPrefix = 'Contact :';
-  ctx.fillText(contactPrefix, 81, row1CenterY);
-  const prefixW = ctx.measureText(contactPrefix).width;
-  ctx.fillStyle = '#000000';
-  drawTruncatedText(ctx, form.saudiContact || '', 81 + prefixW + 6, row1CenterY, 435 - (81 + prefixW + 6));
-  if (saudiImg) {
-    drawImageContain(ctx, saudiImg, W - 77 - 30, 703, 30, 31);
+  const guideNameY = 738.5;
+  if (guideSub) {
+    let mainSz = 14.5;
+    let subSz = 12;
+    const measurePair = () => {
+      ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
+      const mw = ctx.measureText(guideMain).width;
+      ctx.font = `400 ${subSz}px ${ID_CARD_FONT}`;
+      const sw = ctx.measureText(` ${guideSub}`).width;
+      return { mw, sw, total: mw + sw };
+    };
+    let dims = measurePair();
+    while (dims.total > guideAreaMaxW && mainSz > 9.5) {
+      mainSz -= 0.5;
+      subSz = Math.max(8.5, mainSz - 2);
+      dims = measurePair();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
+    ctx.fillText(guideMain, guideAreaLeft, guideNameY);
+    ctx.font = `400 ${subSz}px ${ID_CARD_FONT}`;
+    ctx.fillStyle = '#f1f1f1';
+    drawTruncatedText(
+      ctx,
+      ` ${guideSub}`,
+      guideAreaLeft + dims.mw,
+      guideNameY,
+      guideAreaMaxW - dims.mw
+    );
+  } else {
+    let mainSz = 15;
+    ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
+    while (ctx.measureText(guideMain).width > guideAreaMaxW && mainSz > 10) {
+      mainSz -= 0.5;
+      ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
+    }
+    ctx.fillStyle = '#ffffff';
+    drawTruncatedText(ctx, guideMain, guideAreaLeft, guideNameY, guideAreaMaxW);
   }
 
-  // Contact Row 2: WhatsApp icon + BD number + circular BD flag
-  const row2CenterY = 737 + 13.5;
-  ctx.save();
-  ctx.translate(160, 737);
-  ctx.scale(27 / 32, 27 / 32);
+  // Contact Row 1: Contact: +966 56 521 3812 [green Saudi icon]
+  const c1Y = 758;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 11.5px ${ID_CARD_FONT}`;
+  ctx.fillStyle = '#39B54A';
+  const cLabel = 'Contact:';
+  ctx.fillText(cLabel, guideAreaLeft, c1Y);
+  const cLabelW = ctx.measureText(cLabel).width;
+  const numStartX = guideAreaLeft + cLabelW + 5;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 11.5px ${ID_CARD_FONT}`;
+  const saudiText = form.saudiContact || '';
+  drawTruncatedText(ctx, saudiText, numStartX, c1Y, 138);
+  const saudiTextW = Math.min(ctx.measureText(saudiText).width, 138);
+  const saudiBadgeX = numStartX + saudiTextW + 7;
+  ctx.fillStyle = '#0D8A4E';
+  ctx.beginPath();
+  ctx.arc(saudiBadgeX + 5.5, c1Y, 6, 0, Math.PI * 2);
+  ctx.fill();
+  if (saudiImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(saudiBadgeX + 5.5, c1Y, 5.2, 0, Math.PI * 2);
+    ctx.clip();
+    drawImageContain(ctx, saudiImg, saudiBadgeX + 1.2, c1Y - 4.3, 8.6, 8.6);
+    ctx.restore();
+  }
+
+  // Contact Row 2: +880 1746 900 513 [BD flag circle] [WhatsApp green circle]
+  const c2Y = 774;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 11.5px ${ID_CARD_FONT}`;
+  const bdText = form.bdContact || '';
+  drawTruncatedText(ctx, bdText, numStartX, c2Y, 128);
+  const bdTextW = Math.min(ctx.measureText(bdText).width, 128);
+  const bdBadgeX = numStartX + bdTextW + 7;
+  // Circular BD flag
+  ctx.fillStyle = '#086C4D';
+  ctx.beginPath();
+  ctx.arc(bdBadgeX + 5.5, c2Y, 5.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#E72948';
+  ctx.beginPath();
+  ctx.arc(bdBadgeX + 5.1, c2Y, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Circular green WhatsApp icon
+  const waX = bdBadgeX + 14.5;
+  ctx.fillStyle = '#25D366';
+  ctx.beginPath();
+  ctx.arc(waX + 5.5, c2Y, 5.8, 0, Math.PI * 2);
+  ctx.fill();
   if (typeof Path2D !== 'undefined') {
+    ctx.save();
+    ctx.translate(waX + 1.1, c2Y - 4.4);
+    ctx.scale(8.8 / 32, 8.8 / 32);
     const outerWa = new Path2D(
       'M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z'
     );
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 2.3;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.6;
     ctx.lineJoin = 'round';
     ctx.stroke(outerWa);
     const innerWa = new Path2D(
       'M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z'
     );
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = '#ffffff';
     ctx.fill(innerWa);
-  }
-  ctx.restore();
-
-  ctx.fillStyle = '#000000';
-  ctx.font = `700 21.5px ${ID_CARD_FONT}`;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  drawTruncatedText(ctx, form.bdContact || '', 160 + 27 + 9, row2CenterY, 440 - (160 + 27 + 9));
-
-  // Circular Bangladesh flag (diameter 27 at right: 77)
-  const flagCx = W - 77 - 13.5;
-  const flagCy = 737 + 13.5;
-  const flagScale = 27 / 32;
-  ctx.fillStyle = '#006a4e';
-  ctx.beginPath();
-  ctx.arc(flagCx, flagCy, 15 * flagScale, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#f52b41';
-  ctx.beginPath();
-  ctx.arc(W - 77 - 27 + 15.2 * flagScale, flagCy, 7.5 * flagScale, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Top-right Islamic geometric corner ornament (z-20 above borders)
-  if (cornerImg) {
-    ctx.drawImage(cornerImg, W - 178, 0, 178, 168);
+    ctx.restore();
   }
 
   return canvas;
 }
 
-const UNSUPPORTED_COLOR_RE = /okl(?:ch|ab)\(|color-mix\(|\b(?:lab|lch|color)\(/i;
-
-function createColorConverter() {
-  const probeCanvas = document.createElement('canvas');
-  probeCanvas.width = 1;
-  probeCanvas.height = 1;
-  const probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
-  const cache = new Map<string, string>();
-
-  return (raw: string, fallback = 'transparent'): string => {
-    const key = `${raw}|${fallback}`;
-    const cached = cache.get(key);
-    if (cached !== undefined) return cached;
-    if (!probeCtx) {
-      cache.set(key, fallback);
-      return fallback;
-    }
-    try {
-      probeCtx.clearRect(0, 0, 1, 1);
-      probeCtx.fillStyle = 'rgba(0, 0, 0, 0)';
-      probeCtx.fillStyle = raw;
-      probeCtx.fillRect(0, 0, 1, 1);
-      const data = probeCtx.getImageData(0, 0, 1, 1).data;
-      const alpha = +(data[3] / 255).toFixed(3);
-      const result =
-        alpha === 0
-          ? 'transparent'
-          : alpha === 1
-          ? `rgb(${data[0]}, ${data[1]}, ${data[2]})`
-          : `rgba(${data[0]}, ${data[1]}, ${data[2]}, ${alpha})`;
-      cache.set(key, result);
-      return result;
-    } catch {
-      cache.set(key, fallback);
-      return fallback;
-    }
-  };
-}
-
-function sanitizeStyleText(cssText: string): string {
-  if (!UNSUPPORTED_COLOR_RE.test(cssText)) return cssText;
-  let out = cssText
-    .replace(/okl(?:ch|ab)\([^()]*\)/gi, 'rgb(15, 41, 34)')
-    .replace(/\b(?:lab|lch|color)\([^()]*\)/gi, 'rgb(15, 41, 34)');
-  // Strip nested color-mix(...) safely across multiple passes
-  for (let i = 0; i < 4 && /color-mix\(/i.test(out); i++) {
-    out = out.replace(/color-mix\([^()]*\)/gi, 'transparent');
-  }
-  return out;
-}
-
-const COLOR_CSS_PROPS: Array<{ prop: string; fallback: string }> = [
-  { prop: 'color', fallback: '#005051' },
-  { prop: 'background-color', fallback: 'transparent' },
-  { prop: 'border-top-color', fallback: 'transparent' },
-  { prop: 'border-right-color', fallback: 'transparent' },
-  { prop: 'border-bottom-color', fallback: 'transparent' },
-  { prop: 'border-left-color', fallback: 'transparent' },
-  { prop: 'outline-color', fallback: 'transparent' },
-  { prop: 'text-decoration-color', fallback: '#005051' },
-  { prop: 'caret-color', fallback: '#000000' },
-  { prop: 'column-rule-color', fallback: 'transparent' },
-  { prop: 'accent-color', fallback: '#0f2922' },
-  { prop: 'fill', fallback: 'none' },
-  { prop: 'stroke', fallback: 'none' },
-  { prop: 'stop-color', fallback: '#000000' },
-  { prop: 'flood-color', fallback: 'transparent' },
-  { prop: 'lighting-color', fallback: '#ffffff' }
-];
-
-const COMPLEX_COLOR_PROPS = ['box-shadow', 'text-shadow', 'background-image'] as const;
-
-async function captureCardElement(
-  el: HTMLElement,
-  scale = 3,
-  selectorAttr = 'data-haji-id-canvas'
-): Promise<HTMLCanvasElement> {
-  if (document.fonts && document.fonts.ready) {
-    await document.fonts.ready;
-  }
-  await waitForCardImages(el);
-
-  const toSafeRgba = createColorConverter();
-
-  return html2canvas(el, {
-    scale,
-    useCORS: true,
-    allowTaint: false,
-    logging: false,
-    backgroundColor: '#ffffff',
-    width: 550,
-    height: 800,
-    windowWidth: 550,
-    windowHeight: 800,
-    onclone: (clonedDoc) => {
-      // 1. Sanitize inline <style> tags
-      clonedDoc.querySelectorAll('style').forEach((styleTag) => {
-        if (!styleTag.textContent) return;
-        const cleaned = sanitizeStyleText(styleTag.textContent);
-        if (cleaned !== styleTag.textContent) {
-          styleTag.textContent = cleaned;
-        }
-      });
-
-      // 2. Also sanitize same-origin <link rel="stylesheet"> by converting to sanitized inline <style>
-      clonedDoc.querySelectorAll('link[rel="stylesheet"]').forEach((linkEl) => {
-        const link = linkEl as HTMLLinkElement;
-        try {
-          const sheet = link.sheet;
-          if (!sheet) return;
-          const rules = Array.from(sheet.cssRules || []);
-          const rawCss = rules.map((r) => r.cssText).join('\n');
-          if (UNSUPPORTED_COLOR_RE.test(rawCss)) {
-            const replacement = clonedDoc.createElement('style');
-            replacement.textContent = sanitizeStyleText(rawCss);
-            link.parentNode?.insertBefore(replacement, link);
-            link.remove();
-          }
-        } catch {
-          // Cross-origin stylesheet (e.g. Google Fonts) — safe to keep as-is
-        }
-      });
-
-      clonedDoc.documentElement.style.setProperty('color', '#000000', 'important');
-      clonedDoc.documentElement.style.setProperty('background-color', '#ffffff', 'important');
-      clonedDoc.body.style.setProperty('color', '#000000', 'important');
-      clonedDoc.body.style.setProperty('background-color', '#ffffff', 'important');
-      clonedDoc.body.style.margin = '0';
-      clonedDoc.body.style.padding = '0';
-
-      const clonedEl = clonedDoc.querySelector(
-        `[${selectorAttr}="true"]`
-      ) as HTMLElement | null;
-      if (clonedEl) {
-        let ancestor = clonedEl.parentElement;
-        while (ancestor && ancestor !== clonedDoc.body) {
-          ancestor.style.position = 'static';
-          ancestor.style.left = '0';
-          ancestor.style.top = '0';
-          ancestor.style.transform = 'none';
-          ancestor.style.setProperty('background-color', '#ffffff', 'important');
-          ancestor.style.setProperty('box-shadow', 'none', 'important');
-          ancestor.style.setProperty('backdrop-filter', 'none', 'important');
-          ancestor.style.setProperty('border-color', 'transparent', 'important');
-          ancestor.style.setProperty('outline-color', 'transparent', 'important');
-          ancestor = ancestor.parentElement;
-        }
-
-        clonedEl.style.transform = 'none';
-        clonedEl.style.position = 'relative';
-        clonedEl.style.left = '0';
-        clonedEl.style.top = '0';
-        clonedEl.style.margin = '0';
-        clonedEl.style.setProperty('color', '#005051', 'important');
-        clonedEl.style.setProperty('background-color', '#ffffff', 'important');
-
-        // 3. Sanitize computed styles on ALL elements (HTML + SVG) inside clonedEl
-        // Avoid cross-realm `instanceof HTMLElement` because clonedDoc lives in an iframe!
-        const view = clonedDoc.defaultView;
-        if (view) {
-          const nodes: Element[] = [
-            clonedDoc.documentElement,
-            clonedDoc.body,
-            clonedEl,
-            ...Array.from(clonedEl.querySelectorAll('*'))
-          ];
-          for (const node of nodes) {
-            const style = (node as unknown as { style?: CSSStyleDeclaration }).style;
-            if (!style || typeof style.setProperty !== 'function') continue;
-            const cs = view.getComputedStyle(node);
-            for (const { prop, fallback } of COLOR_CSS_PROPS) {
-              const val = cs.getPropertyValue(prop);
-              if (val && UNSUPPORTED_COLOR_RE.test(val)) {
-                style.setProperty(prop, toSafeRgba(val, fallback), 'important');
-              }
-            }
-            for (const prop of COMPLEX_COLOR_PROPS) {
-              const val = cs.getPropertyValue(prop);
-              if (val && UNSUPPORTED_COLOR_RE.test(val)) {
-                style.setProperty(prop, 'none', 'important');
-              }
-            }
-          }
-        }
-      }
-    }
-  });
-}
-
 function CanonicalIdCardInner({ form }: { form: EditableCardState }) {
-  const displayFullName = form.fullName.trim() || 'PILGRIM FULL NAME';
+  const displayFullName = (form.fullName.trim() || 'PILGRIM FULL NAME').toUpperCase();
   const nameFontSize = getNameFontSize(displayFullName);
+  const displayUserId = form.userId.trim().toUpperCase();
+  const purposeBadge = getTravelPurposeBadge(form.travelPurpose);
+  const guideBadgeText = formatGuideTitle(form.guideTitle);
+  const { main: guideMain, sub: guideSub } = splitGuideName(form.guideName);
 
   return (
     <>
-      <div className="absolute top-0 left-0 right-0 h-[19.5px] bg-[#1d6e65]" />
-      <div className="absolute bottom-0 left-0 right-0 h-[19.5px] bg-[#1d6e65]" />
-      <div className="absolute top-0 bottom-0 left-0 w-[12.5px] bg-[#1d6e65]" />
-      <div className="absolute top-0 bottom-0 right-0 w-[12.5px] bg-[#1d6e65]" />
-      <div className="absolute top-[21px] left-[14px] right-[14px] h-[10px] bg-[#1d6e65]" />
-      <div className="absolute bottom-[21px] left-[14px] right-[14px] h-[7.5px] bg-[#1d6e65]" />
-      <div className="absolute top-[21px] bottom-[21px] left-[14px] w-[6px] bg-[#1d6e65]" />
-      <div className="absolute top-[21px] bottom-[21px] right-[14px] w-[6px] bg-[#1d6e65]" />
-
+      {/* 1. Top diagonal charcoal + brushed gold header with exact logos */}
       <img
-        src={CORNER_ORNAMENT_URL}
-        alt=""
-        crossOrigin="anonymous"
-        className="absolute top-0 right-0 w-[178px] h-[168px] block pointer-events-none z-20"
-      />
-      <img
-        src={MUTTAQI_EMBLEM_URL}
+        src={V2_HEADER_URL}
         alt="Muttaqi Hajj & Consultancy"
         crossOrigin="anonymous"
-        className="absolute left-[37px] top-[43px] w-[86px] h-[86px] object-contain block z-10"
+        className="absolute top-0 left-0 w-[550px] h-[225.6px] block pointer-events-none select-none z-0"
       />
-      <div className="absolute left-[42px] top-[145px] w-[85px] h-[54.5px] z-10 overflow-hidden">
-        <svg viewBox="0 0 85 55" className="w-full h-full block" aria-label="Bangladesh Flag">
-          <rect width="85" height="55" fill="#006a4e" />
-          <circle cx="38.5" cy="27.5" r="17" fill="#f52b41" />
+
+      {/* 2. Subtle center translucent Kaaba & airplane watermark */}
+      <img
+        src={V2_WATERMARK_URL}
+        alt=""
+        crossOrigin="anonymous"
+        className="absolute left-[108px] top-[255px] w-[334px] h-[295px] object-contain opacity-20 block pointer-events-none select-none z-[1]"
+      />
+
+      {/* 3. Pilgrim User ID pill extending right from bottom of diamond */}
+      {displayUserId && (
+        <div
+          className="absolute left-[186px] top-[225.5px] w-[194px] h-[45px] rounded-full bg-[#ffffff] border-[2.4px] border-[#C7A05B] flex items-center justify-center pl-[38px] pr-[12px] z-10"
+        >
+          <span
+            className="font-bold text-[#3A8B4C] uppercase tracking-[0.01em] leading-none truncate tabular-nums"
+            style={{ fontSize: displayUserId.length > 10 ? '16px' : '21px' }}
+          >
+            {displayUserId}
+          </span>
+        </div>
+      )}
+
+      {/* 4. Rotated 45° diamond portrait photo frame with warm gold border */}
+      <div
+        className="absolute z-20 flex items-center justify-center"
+        style={{
+          left: '115.5px',
+          top: '84px',
+          width: '148px',
+          height: '148px',
+          transform: 'rotate(45deg)',
+          borderRadius: '11px',
+          padding: '5.8px',
+          background: 'linear-gradient(135deg, #E4BE6F 0%, #CFA45A 50%, #B48B4A 100%)'
+        }}
+      >
+        <div
+          className="w-full h-full bg-[#f3f4f4] overflow-hidden relative flex items-center justify-center"
+          style={{ borderRadius: '7px' }}
+        >
+          {form.photoUrl ? (
+            <img
+              src={form.photoUrl}
+              alt={displayFullName}
+              crossOrigin="anonymous"
+              className="object-cover block max-w-none"
+              style={{
+                width: '212px',
+                height: '212px',
+                objectPosition: `50% ${form.photoPositionY}%`,
+                transform: `rotate(-45deg) scale(${form.photoZoom / 100})`,
+                transformOrigin: 'center center'
+              }}
+            />
+          ) : (
+            <div
+              className="flex flex-col items-center justify-center text-[#7c8280] text-center"
+              style={{ transform: 'rotate(-45deg)' }}
+            >
+              <User className="w-12 h-12 mb-1 opacity-60" />
+              <span className="text-[11px] font-semibold leading-tight">Pilgrim Photo</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 5. Top-right PILGRIM OF BANGLADESH label + rounded Bangladesh flag */}
+      <div className="absolute right-[129.5px] top-[158px] h-[41px] flex items-center z-10">
+        <div className="text-right text-[14px] font-bold leading-[1.22] text-[#383938] uppercase whitespace-pre-line">
+          {form.pilgrimLabel}
+        </div>
+      </div>
+      <div className="absolute left-[431.5px] top-[158px] w-[71.5px] h-[41px] rounded-[6px] overflow-hidden z-10">
+        <svg viewBox="0 0 72 41" className="w-full h-full block" aria-label="Bangladesh Flag">
+          <rect width="72" height="41" fill="#086C4D" />
+          <circle cx="32" cy="20.5" r="13" fill="#E72948" />
         </svg>
       </div>
-      <div className="absolute left-[42px] top-[204px] w-[145px] z-10 text-[15px] font-extrabold leading-[1.15] text-[#005051] uppercase whitespace-pre-line">
-        {form.pilgrimLabel}
-      </div>
-      <div className="absolute left-[202.5px] top-[62px] w-[144.5px] h-[197.5px] rounded-[12px] border-[3.5px] border-[#a5beba] bg-[#f4f7f6] overflow-hidden z-10 flex items-center justify-center">
-        {form.photoUrl ? (
-          <img
-            src={form.photoUrl}
-            alt={displayFullName}
-            crossOrigin="anonymous"
-            className="w-full h-full object-cover block"
-            style={{
-              objectPosition: `50% ${form.photoPositionY}%`,
-              transform: `scale(${form.photoZoom / 100})`,
-              transformOrigin: 'center center'
-            }}
-          />
-        ) : (
-          <div className="flex flex-col items-center justify-center text-[#7b9a96] px-2 text-center">
-            <User className="w-12 h-12 mb-1 opacity-60" />
-            <span className="text-[11px] font-semibold leading-tight">Pilgrim Photo</span>
-          </div>
-        )}
-      </div>
-      <div className="absolute left-[78px] top-[246px] w-[394px] h-[160px] z-10">
-        <img src={NAME_PLAQUE_URL} alt="" crossOrigin="anonymous" className="w-full h-full block" />
-        <div className="absolute top-[78px] left-[50px] right-[50px] h-[56px] flex items-center justify-center text-center px-1">
-          <div
-            className="text-[#ffffff] font-bold uppercase leading-[1.2] tracking-[0.02em] whitespace-pre-line break-words w-full"
-            style={{ fontSize: `${nameFontSize}px` }}
-          >
-            {displayFullName}
-          </div>
+
+      {/* 6. Pilgrim Full Name */}
+      <div className="absolute left-[28px] right-[28px] top-[289px] h-[60px] flex items-center justify-center text-center z-10">
+        <div
+          className="text-[#383938] font-bold uppercase leading-[1.18] tracking-[0.01em] whitespace-pre-line break-words w-full"
+          style={{ fontSize: `${nameFontSize}px` }}
+        >
+          {displayFullName}
         </div>
       </div>
-      <div className="absolute left-[124px] top-[409px] w-[356px] z-10 grid grid-cols-[126px_18px_1fr] gap-y-[9px] items-baseline text-[#005051]">
-        <span className="text-[19px] font-bold leading-[1.25]">Nationality</span>
-        <span className="text-[19px] font-semibold leading-[1.25] text-center">:</span>
-        <span className="text-[19px] font-normal leading-[1.25] truncate">
-          {form.nationality || 'Bangladeshi'}
-        </span>
-        <span className="text-[19px] font-bold leading-[1.25]">Passport No</span>
-        <span className="text-[19px] font-semibold leading-[1.25] text-center">:</span>
-        <span className="text-[19px] font-normal leading-[1.25] tabular-nums truncate">
-          {form.passportNo || '—'}
-        </span>
-        <span className="text-[19px] font-bold leading-[1.25]">Visa No</span>
-        <span className="text-[19px] font-semibold leading-[1.25] text-center">:</span>
-        <span className="text-[19px] font-normal leading-[1.25] tabular-nums truncate">
-          {form.visaNo || '—'}
-        </span>
+
+      {/* 7. Details Grid: Passport No.: / Visa No.: / Nationality: */}
+      <div className="absolute left-[40px] right-[30px] top-[351px] z-10 grid grid-cols-[216px_26px_1fr] gap-y-[12px] items-center text-[#383938] text-[20px] font-normal leading-[1.35]">
+        <span className="text-right">Passport No.:</span>
+        <span />
+        <span className="text-left tabular-nums truncate">{form.passportNo || '—'}</span>
+
+        <span className="text-right">Visa No.:</span>
+        <span />
+        <span className="text-left tabular-nums truncate">{form.visaNo || '—'}</span>
+
+        <span className="text-right">Nationality:</span>
+        <span />
+        <span className="text-left truncate">{form.nationality || 'Bangladeshi'}</span>
       </div>
-      <div className="absolute left-[102.5px] top-[528px] w-[244.5px] text-center text-[13.8px] font-medium text-[#111111] leading-tight z-10">
-        {form.travelPurpose}
+
+      {/* 8. Left of QR: For VISA Inquiry / Scan the QR Code */}
+      <div className="absolute left-[36px] top-[538px] w-[162px] text-center text-[#383938] text-[13.8px] font-normal leading-[1.48] z-10">
+        <div className="truncate">{form.visaBannerTitle || 'For VISA Inquiry'}</div>
+        <div className="truncate">{form.visaBannerSubtitle || 'Scan the QR Code'}</div>
       </div>
-      <div className="absolute left-[102.5px] top-[551px] w-[244.5px] h-[72.5px] bg-[#1e7265] px-[12px] flex flex-col justify-center z-10">
-        <div className="text-[22.5px] font-bold text-[#ffffff] leading-[1.12] tracking-[-0.01em] truncate">
-          {form.visaBannerTitle}
-        </div>
-        <div className="text-[13px] font-bold text-[#ffffff] leading-[1.2] mt-[3px] truncate">
-          {form.visaBannerSubtitle}
-        </div>
-      </div>
-      <div className="absolute left-[347px] top-[529.5px] w-[115px] h-[115px] bg-[#ffffff] border-[1.8px] border-[#1e7265] p-[5px] flex items-center justify-center z-10">
+
+      {/* 9. Center Universal Visa Inquiry QR Code Box */}
+      <div className="absolute left-[202px] top-[485px] w-[147px] h-[154px] rounded-[13px] bg-[#ffffff] border-[2.4px] border-[#C7A05B] p-[10px] flex items-center justify-center z-10">
         <img
           src={UNIVERSAL_VISA_QR_URL}
           alt="Visa Inquiry QR Code"
@@ -883,50 +858,86 @@ function CanonicalIdCardInner({ form }: { form: EditableCardState }) {
           className="w-full h-full object-contain block"
         />
       </div>
-      <div className="absolute top-[645px] left-[40px] right-[40px] flex justify-center z-10">
-        <span className="text-[16.5px] font-bold text-[#fd332f] border-b-[2px] border-[#fd332f] pb-[0.5px] leading-[1.15]">
-          {form.guideTitle}
+
+      {/* 10. Right of QR: Travel Purpose + Green Pill */}
+      <div className="absolute left-[358px] top-[538px] w-[154px] flex flex-col items-center gap-[6px] z-10">
+        <span className="text-[14.5px] font-normal text-[#383938] leading-tight">
+          Travel Purpose
+        </span>
+        <span
+          className="inline-flex items-center justify-center min-w-[78px] max-w-[132px] h-[21.5px] px-[14px] rounded-full text-[#ffffff] text-[11.5px] font-medium uppercase tracking-[0.03em] leading-none truncate"
+          style={{ background: 'linear-gradient(90deg, #309A49 0%, #4AB659 100%)' }}
+        >
+          {purposeBadge}
         </span>
       </div>
-      <div className="absolute top-[668px] left-[36px] right-[36px] text-center text-[27px] font-extrabold text-[#1e6e65] uppercase tracking-[0.02em] leading-[1.15] z-10 truncate">
-        {form.guideName}
+
+      {/* 11. Horizontal MUTTAQI HAJJ & CONSULTANCY wordmark */}
+      <img
+        src={V2_WORDMARK_URL}
+        alt="Muttaqi Hajj & Consultancy"
+        crossOrigin="anonymous"
+        className="absolute left-0 top-[650px] w-[550px] h-[38.4px] block pointer-events-none select-none z-10"
+      />
+
+      {/* 12. Bottom Footer Base Artwork */}
+      <img
+        src={V2_FOOTER_BASE_URL}
+        alt=""
+        crossOrigin="anonymous"
+        className="absolute left-0 top-[701.5px] w-[550px] h-[98.5px] block pointer-events-none select-none z-10"
+      />
+
+      {/* 13. Editable Guide Block on dark charcoal footer */}
+      <div
+        className="absolute left-[225px] top-[711.5px] h-[14.5px] min-w-[74px] max-w-[150px] px-[11px] rounded-full inline-flex items-center justify-center z-20"
+        style={{ background: 'linear-gradient(90deg, #C49A56 0%, #E6C274 100%)' }}
+      >
+        <span className="text-[8px] font-bold text-[#2B2C2B] uppercase tracking-[0.02em] leading-none truncate">
+          {guideBadgeText}
+        </span>
       </div>
-      <div className="absolute top-[703px] left-[81px] right-[77px] flex items-center justify-between z-10">
-        <div className="flex items-baseline gap-[6px]">
-          <span className="text-[21px] font-bold text-[#005051] leading-none">Contact :</span>
-          <span className="text-[21px] font-bold text-[#000000] tabular-nums leading-none">
-            {form.saudiContact}
-          </span>
-        </div>
-        <img
-          src={SAUDI_EMBLEM_URL}
-          alt="Saudi Emblem"
-          crossOrigin="anonymous"
-          className="w-[30px] h-[31px] object-contain block shrink-0"
-        />
+
+      <div className="absolute left-[240px] top-[729px] w-[208px] text-[#ffffff] leading-tight truncate z-20">
+        <span className="text-[14px] font-bold uppercase tracking-[0.01em]">{guideMain}</span>
+        {guideSub && (
+          <span className="text-[11.5px] font-normal text-[#f1f1f1] ml-[4px]">{guideSub}</span>
+        )}
       </div>
-      <div className="absolute top-[737px] left-[160px] right-[77px] flex items-center justify-between z-10">
-        <div className="flex items-center gap-[9px]">
-          <svg viewBox="0 0 32 32" className="w-[27px] h-[27px] shrink-0 block" fill="none" aria-label="WhatsApp">
+
+      <div className="absolute left-[240px] top-[750px] w-[208px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20">
+        <span className="text-[#39B54A] shrink-0">Contact:</span>
+        <span className="text-[#ffffff] tabular-nums truncate">{form.saudiContact}</span>
+        <span className="w-[12px] h-[12px] rounded-full bg-[#0D8A4E] inline-flex items-center justify-center shrink-0 overflow-hidden p-[1.5px]">
+          <img
+            src={SAUDI_EMBLEM_URL}
+            alt="Saudi"
+            crossOrigin="anonymous"
+            className="w-full h-full object-contain block"
+          />
+        </span>
+      </div>
+
+      <div className="absolute left-[292px] top-[767px] w-[156px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20">
+        <span className="text-[#ffffff] tabular-nums truncate">{form.bdContact}</span>
+        <svg viewBox="0 0 16 16" className="w-[11.5px] h-[11.5px] shrink-0 block" aria-label="BD">
+          <circle cx="8" cy="8" r="7.5" fill="#086C4D" />
+          <circle cx="7.4" cy="8" r="3.6" fill="#E72948" />
+        </svg>
+        <span className="w-[11.5px] h-[11.5px] rounded-full bg-[#25D366] inline-flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 32 32" className="w-[8px] h-[8px] block" fill="none" aria-label="WhatsApp">
             <path
               d="M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z"
-              stroke="#000000"
-              strokeWidth="2.3"
+              stroke="#ffffff"
+              strokeWidth="2.6"
               strokeLinejoin="round"
             />
             <path
               d="M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z"
-              fill="#000000"
+              fill="#ffffff"
             />
           </svg>
-          <span className="text-[21.5px] font-bold text-[#000000] tabular-nums leading-none">
-            {form.bdContact}
-          </span>
-        </div>
-        <svg viewBox="0 0 32 32" className="w-[27px] h-[27px] shrink-0 block" aria-label="Bangladesh">
-          <circle cx="16" cy="16" r="15" fill="#006a4e" />
-          <circle cx="15.2" cy="16" r="7.5" fill="#f52b41" />
-        </svg>
+        </span>
       </div>
     </>
   );
@@ -1008,6 +1019,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
 
   const handleSaveCard = () => {
     const payload: HajiIdCardData = {
+      userId: form.userId,
       pilgrimLabel: form.pilgrimLabel,
       fullName: form.fullName,
       nationality: form.nationality,
@@ -1048,15 +1060,16 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
     const isUmrah = hajiType === 'umrah';
     const rawName = haji.nameEn || haji.englishName || haji.name || haji.nameBn || '';
     setForm({
+      userId: String(haji.hajiUserId || haji.registrationRef || '').trim().toUpperCase(),
       pilgrimLabel: BASE_SHARED_DEFAULTS.pilgrimLabel,
       fullName: rawName.trim().toUpperCase(),
       nationality: BASE_SHARED_DEFAULTS.nationality,
       passportNo: haji.passportNo || haji.passportOrNid || '',
       visaNo: haji.visaNo || '',
-      travelPurpose: isUmrah ? 'Travel Purposes Holy Umrah' : 'Travel Purposes Holy Hajj',
-      visaBannerTitle: 'For Visa Inquiry',
-      visaBannerSubtitle: 'Please Scan the QR Code',
-      guideTitle: isUmrah ? 'Umrah Guide' : 'Hajj Guide',
+      travelPurpose: isUmrah ? 'UMRAH' : 'HAJJ',
+      visaBannerTitle: 'For VISA Inquiry',
+      visaBannerSubtitle: 'Scan the QR Code',
+      guideTitle: isUmrah ? 'UMRAH GUIDE:' : 'HAJJ GUIDE:',
       guideName: BASE_SHARED_DEFAULTS.guideName,
       saudiContact: BASE_SHARED_DEFAULTS.saudiContact,
       bdContact: BASE_SHARED_DEFAULTS.bdContact,
@@ -1220,8 +1233,6 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
     window.print();
   };
 
-  const displayFullName = form.fullName.trim() || 'PILGRIM FULL NAME';
-  const nameFontSize = getNameFontSize(displayFullName);
   const scaledWidth = Math.round(550 * previewScale);
   const scaledHeight = Math.round(800 * previewScale);
 
@@ -1385,202 +1396,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                   transformOrigin: 'top left'
                 }}
               >
-                {/* OUTER SOLID TEAL BORDER BAND (#1d6e65) */}
-                <div className="absolute top-0 left-0 right-0 h-[19.5px] bg-[#1d6e65]" />
-                <div className="absolute bottom-0 left-0 right-0 h-[19.5px] bg-[#1d6e65]" />
-                <div className="absolute top-0 bottom-0 left-0 w-[12.5px] bg-[#1d6e65]" />
-                <div className="absolute top-0 bottom-0 right-0 w-[12.5px] bg-[#1d6e65]" />
-
-                {/* INNER SOLID TEAL BORDER LINE (#1d6e65) WITH 1.5px WHITE GAP */}
-                <div className="absolute top-[21px] left-[14px] right-[14px] h-[10px] bg-[#1d6e65]" />
-                <div className="absolute bottom-[21px] left-[14px] right-[14px] h-[7.5px] bg-[#1d6e65]" />
-                <div className="absolute top-[21px] bottom-[21px] left-[14px] w-[6px] bg-[#1d6e65]" />
-                <div className="absolute top-[21px] bottom-[21px] right-[14px] w-[6px] bg-[#1d6e65]" />
-
-                {/* TOP-RIGHT ISLAMIC GEOMETRIC CORNER ORNAMENT */}
-                <img
-                  src={CORNER_ORNAMENT_URL}
-                  alt=""
-                  crossOrigin="anonymous"
-                  className="absolute top-0 right-0 w-[178px] h-[168px] block pointer-events-none z-20"
-                />
-
-                {/* TOP-LEFT MUTTAQI CIRCULAR EMBLEM */}
-                <img
-                  src={MUTTAQI_EMBLEM_URL}
-                  alt="Muttaqi Hajj & Consultancy"
-                  crossOrigin="anonymous"
-                  className="absolute left-[37px] top-[43px] w-[86px] h-[86px] object-contain block z-10"
-                />
-
-                {/* TOP-LEFT BANGLADESH FLAG */}
-                <div className="absolute left-[42px] top-[145px] w-[85px] h-[54.5px] z-10 overflow-hidden">
-                  <svg
-                    viewBox="0 0 85 55"
-                    className="w-full h-full block"
-                    aria-label="Bangladesh Flag"
-                  >
-                    <rect width="85" height="55" fill="#006a4e" />
-                    <circle cx="38.5" cy="27.5" r="17" fill="#f52b41" />
-                  </svg>
-                </div>
-
-                {/* TOP-LEFT PILGRIM OF BANGLADESH LABEL */}
-                <div className="absolute left-[42px] top-[204px] w-[145px] z-10 text-[15px] font-extrabold leading-[1.15] text-[#005051] uppercase whitespace-pre-line">
-                  {form.pilgrimLabel}
-                </div>
-
-                {/* TOP-CENTER PILGRIM PORTRAIT PHOTO FRAME */}
-                <div className="absolute left-[202.5px] top-[62px] w-[144.5px] h-[197.5px] rounded-[12px] border-[3.5px] border-[#a5beba] bg-[#f4f7f6] overflow-hidden z-10 flex items-center justify-center">
-                  {form.photoUrl ? (
-                    <img
-                      src={form.photoUrl}
-                      alt={displayFullName}
-                      crossOrigin="anonymous"
-                      className="w-full h-full object-cover block"
-                      style={{
-                        objectPosition: `50% ${form.photoPositionY}%`,
-                        transform: `scale(${form.photoZoom / 100})`,
-                        transformOrigin: 'center center'
-                      }}
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-[#7b9a96] px-2 text-center">
-                      <User className="w-12 h-12 mb-1 opacity-60" />
-                      <span className="text-[11px] font-semibold leading-tight">
-                        Pilgrim Photo
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* ORNATE ISLAMIC CROWN & TEAL/GOLD NAME PLAQUE */}
-                <div className="absolute left-[78px] top-[246px] w-[394px] h-[160px] z-10">
-                  <img
-                    src={NAME_PLAQUE_URL}
-                    alt=""
-                    crossOrigin="anonymous"
-                    className="w-full h-full block"
-                  />
-                  <div className="absolute top-[78px] left-[50px] right-[50px] h-[56px] flex items-center justify-center text-center px-1">
-                    <div
-                      className="text-[#ffffff] font-bold uppercase leading-[1.2] tracking-[0.02em] whitespace-pre-line break-words w-full"
-                      style={{ fontSize: `${nameFontSize}px` }}
-                    >
-                      {displayFullName}
-                    </div>
-                  </div>
-                </div>
-
-                {/* DETAILS GRID: NATIONALITY / PASSPORT NO / VISA NO */}
-                <div className="absolute left-[124px] top-[409px] w-[356px] z-10 grid grid-cols-[126px_18px_1fr] gap-y-[9px] items-baseline text-[#005051]">
-                  <span className="text-[19px] font-bold leading-[1.25]">Nationality</span>
-                  <span className="text-[19px] font-semibold leading-[1.25] text-center">:</span>
-                  <span className="text-[19px] font-normal leading-[1.25] truncate">
-                    {form.nationality || 'Bangladeshi'}
-                  </span>
-
-                  <span className="text-[19px] font-bold leading-[1.25]">Passport No</span>
-                  <span className="text-[19px] font-semibold leading-[1.25] text-center">:</span>
-                  <span className="text-[19px] font-normal leading-[1.25] tabular-nums truncate">
-                    {form.passportNo || '—'}
-                  </span>
-
-                  <span className="text-[19px] font-bold leading-[1.25]">Visa No</span>
-                  <span className="text-[19px] font-semibold leading-[1.25] text-center">:</span>
-                  <span className="text-[19px] font-normal leading-[1.25] tabular-nums truncate">
-                    {form.visaNo || '—'}
-                  </span>
-                </div>
-
-                {/* TRAVEL PURPOSE LABEL ABOVE GREEN BANNER */}
-                <div className="absolute left-[102.5px] top-[528px] w-[244.5px] text-center text-[13.8px] font-medium text-[#111111] leading-tight z-10">
-                  {form.travelPurpose}
-                </div>
-
-                {/* SOLID GREEN VISA INQUIRY BANNER */}
-                <div className="absolute left-[102.5px] top-[551px] w-[244.5px] h-[72.5px] bg-[#1e7265] px-[12px] flex flex-col justify-center z-10">
-                  <div className="text-[22.5px] font-bold text-[#ffffff] leading-[1.12] tracking-[-0.01em] truncate">
-                    {form.visaBannerTitle}
-                  </div>
-                  <div className="text-[13px] font-bold text-[#ffffff] leading-[1.2] mt-[3px] truncate">
-                    {form.visaBannerSubtitle}
-                  </div>
-                </div>
-
-                {/* UNIVERSAL VISA INQUIRY QR CODE BOX (IDENTICAL ACROSS ALL CARDS) */}
-                <div className="absolute left-[347px] top-[529.5px] w-[115px] h-[115px] bg-[#ffffff] border-[1.8px] border-[#1e7265] p-[5px] flex items-center justify-center z-10">
-                  <img
-                    src={UNIVERSAL_VISA_QR_URL}
-                    alt="Visa Inquiry QR Code"
-                    crossOrigin="anonymous"
-                    className="w-full h-full object-contain block"
-                  />
-                </div>
-
-                {/* BOTTOM GUIDE ROLE TITLE (RED BOLD UNDERLINED) */}
-                <div className="absolute top-[645px] left-[40px] right-[40px] flex justify-center z-10">
-                  <span className="text-[16.5px] font-bold text-[#fd332f] border-b-[2px] border-[#fd332f] pb-[0.5px] leading-[1.15]">
-                    {form.guideTitle}
-                  </span>
-                </div>
-
-                {/* BOTTOM GUIDE NAME (BIG BOLD TEAL) */}
-                <div className="absolute top-[668px] left-[36px] right-[36px] text-center text-[27px] font-extrabold text-[#1e6e65] uppercase tracking-[0.02em] leading-[1.15] z-10 truncate">
-                  {form.guideName}
-                </div>
-
-                {/* CONTACT ROW 1: SAUDI NUMBER + SAUDI EMBLEM */}
-                <div className="absolute top-[703px] left-[81px] right-[77px] flex items-center justify-between z-10">
-                  <div className="flex items-baseline gap-[6px]">
-                    <span className="text-[21px] font-bold text-[#005051] leading-none">
-                      Contact :
-                    </span>
-                    <span className="text-[21px] font-bold text-[#000000] tabular-nums leading-none">
-                      {form.saudiContact}
-                    </span>
-                  </div>
-                  <img
-                    src={SAUDI_EMBLEM_URL}
-                    alt="Saudi Emblem"
-                    crossOrigin="anonymous"
-                    className="w-[30px] h-[31px] object-contain block shrink-0"
-                  />
-                </div>
-
-                {/* CONTACT ROW 2: WHATSAPP ICON + BD NUMBER + CIRCULAR BD FLAG */}
-                <div className="absolute top-[737px] left-[160px] right-[77px] flex items-center justify-between z-10">
-                  <div className="flex items-center gap-[9px]">
-                    <svg
-                      viewBox="0 0 32 32"
-                      className="w-[27px] h-[27px] shrink-0 block"
-                      fill="none"
-                      aria-label="WhatsApp"
-                    >
-                      <path
-                        d="M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z"
-                        stroke="#000000"
-                        strokeWidth="2.3"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z"
-                        fill="#000000"
-                      />
-                    </svg>
-                    <span className="text-[21.5px] font-bold text-[#000000] tabular-nums leading-none">
-                      {form.bdContact}
-                    </span>
-                  </div>
-                  <svg
-                    viewBox="0 0 32 32"
-                    className="w-[27px] h-[27px] shrink-0 block"
-                    aria-label="Bangladesh"
-                  >
-                    <circle cx="16" cy="16" r="15" fill="#006a4e" />
-                    <circle cx="15.2" cy="16" r="7.5" fill="#f52b41" />
-                  </svg>
-                </div>
+                <CanonicalIdCardInner form={form} />
               </div>
             </div>
 
@@ -1683,13 +1499,26 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-stone-600 mb-1">
-                    বাম পাশের পতাকার নিচের লেখা
+                    হাজী আইডি / কোড (যেমন: MUP261201)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.userId}
+                    onChange={(e) => updateField('userId', e.target.value.toUpperCase())}
+                    placeholder="MUP261201"
+                    className="w-full px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b88e4a]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-600 mb-1">
+                    পতাকার পাশের লেখা
                   </label>
                   <textarea
                     rows={2}
                     value={form.pilgrimLabel}
                     onChange={(e) => updateField('pilgrimLabel', e.target.value.toUpperCase())}
-                    className="w-full px-3 py-1.5 text-xs font-semibold uppercase rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#1d6e65] resize-none"
+                    className="w-full px-3 py-1.5 text-xs font-semibold uppercase rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b88e4a] resize-none"
                   />
                 </div>
               </div>

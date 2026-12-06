@@ -73,6 +73,7 @@ export interface CompanyInfo {
 }
 
 export interface HajiIdCardData {
+  userId?: string;
   pilgrimLabel?: string;
   fullName?: string;
   nationality?: string;
