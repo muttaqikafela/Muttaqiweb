@@ -392,7 +392,7 @@ async function renderIdCardToCanvas(
   ctx.translate(dCx, dCy);
   ctx.rotate(Math.PI / 4);
   drawRoundedRectPath(ctx, -dSide / 2, -dSide / 2, dSide, dSide, dRadius);
-  ctx.fillStyle = '#f3f4f4';
+  ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.clip();
 
@@ -402,15 +402,17 @@ async function renderIdCardToCanvas(
   if (photoImg) {
     const iw = photoImg.naturalWidth || photoImg.width;
     const ih = photoImg.naturalHeight || photoImg.height;
-    // Slight fit boost so head/shoulders sit cleanly inside the diamond
     const baseScale = Math.max(boxSize / iw, boxSize / ih);
-    const zoom = Math.max(0.5, (form.photoZoom ?? 100) / 100);
-    const dw = iw * baseScale * zoom;
-    const dh = ih * baseScale * zoom;
+    const dw = iw * baseScale;
+    const dh = ih * baseScale;
     const posY = Math.max(0, Math.min(100, form.photoPositionY ?? 20)) / 100;
     const dx = -dw / 2;
     const dy = -boxSize / 2 + (boxSize - dh) * posY;
+    const zoom = Math.max(0.3, (form.photoZoom ?? 100) / 100);
+    ctx.save();
+    ctx.scale(zoom, zoom);
     ctx.drawImage(photoImg, dx, dy, dw, dh);
+    ctx.restore();
   } else {
     ctx.strokeStyle = 'rgba(130, 140, 138, 0.55)';
     ctx.lineWidth = 3;
@@ -776,7 +778,7 @@ function CanonicalIdCardInner({ form }: { form: EditableCardState }) {
         }}
       >
         <div
-          className="w-full h-full bg-[#f3f4f4] overflow-hidden relative flex items-center justify-center"
+          className="w-full h-full bg-[#ffffff] overflow-hidden relative flex items-center justify-center"
           style={{ borderRadius: '7px' }}
         >
           {form.photoUrl ? (
@@ -1459,8 +1461,9 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                           </span>
                           <input
                             type="range"
-                            min={100}
-                            max={150}
+                            min={40}
+                            max={180}
+                            step={1}
                             value={form.photoZoom}
                             onChange={(e) => updateField('photoZoom', Number(e.target.value))}
                             className="w-full accent-[#0f2922] h-1.5"
