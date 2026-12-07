@@ -230,13 +230,74 @@
 }
 
 /* Animated Diagonal-Sweep Login Panel Styles (Black #231F20 + Gold Gradient #EAC471 -> #C09663) */
+/* Harmonized with Interactive Lamp Login V5 illumination stage */
 .auth-neon-shell {
   position: relative;
   background: #231F20;
-  border: 2px solid #EAC471;
-  box-shadow: 0 0 28px rgba(234, 196, 113, 0.52), 0 24px 60px rgba(0, 0, 0, 0.82);
+  border: 2px solid var(--lamp-hex, #EAC471);
+  box-shadow:
+    0 0 34px rgba(var(--lamp-rgb, 234, 196, 113), 0.42),
+    -18px 0 64px -18px rgba(var(--lamp-rgb, 234, 196, 113), 0.34),
+    0 24px 60px rgba(0, 0, 0, 0.82);
   overflow: hidden;
   color: #ffffff;
+  transition: border-color 550ms ease, box-shadow 650ms ease;
+}
+
+@keyframes lampKnobPulse {
+  0%, 100% {
+    opacity: 0.14;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.48;
+    transform: scale(1.45);
+  }
+}
+
+.lamp-knob-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lampKnobPulse 2.1s ease-in-out infinite;
+}
+
+.lamp-panel-reveal {
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+.lamp-panel-reveal.is-lit {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0px);
+}
+
+.lamp-panel-reveal.is-dark {
+  opacity: 0;
+  transform: translate3d(28px, 18px, 0) scale(0.95);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.lamp-column-shift {
+  transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-knob-pulse {
+    animation: none;
+    opacity: 0.28;
+  }
+  .lamp-panel-reveal,
+  .lamp-column-shift {
+    transition-duration: 180ms !important;
+    filter: none !important;
+  }
 }
 
 /* Mobile-first diagonal sweeping curtains (< 768px) */

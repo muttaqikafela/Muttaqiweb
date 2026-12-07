@@ -21,6 +21,7 @@ import {
 import { HajiRegistrationForm } from './HajiRegistrationForm';
 import { SubAdminRegistrationForm } from './SubAdminRegistrationForm';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { LampFloorUnit, LAMP_THEMES, type LampThemePreset } from './LampFloorUnit';
 import {
   subscribeGmailAuth,
   signInWithGmail,
@@ -68,6 +69,9 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   const [devSetupConfirm, setDevSetupConfirm] = useState('');
   const [viewMode, setViewMode] = useState<'login' | 'haji' | 'sub_admin'>(initialMode);
   const [loginTab, setLoginTab] = useState<'haji' | 'admin'>(initialTab);
+  const [isLampOn, setIsLampOn] = useState(false);
+  const [lampThemeId, setLampThemeId] = useState<LampThemePreset['id']>('gold');
+  const activeLampTheme = LAMP_THEMES.find((t) => t.id === lampThemeId) || LAMP_THEMES[0];
 
   // Forget Password (User ID + Email -> Direct Email Inbox Delivery via Gmail / SMTP) state
   const [isForgotPassword, setIsForgotPassword] = useState(false);
@@ -142,8 +146,20 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       setIsPendingApproval(false);
       setIsForgotPassword(false);
       setDevSetupMode(false);
+      setIsLampOn(false);
+      setLampThemeId('gold');
     }
   }, [isOpen, initialMode, initialTab]);
+
+  // Allow Escape key to close the login stage cleanly
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   // Global logout listener: When any user logs out, purge all credentials immediately
   useEffect(() => {
@@ -796,23 +812,129 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       </div>
     );
 
-  // View Mode 1: ANIMATED DIAGONAL-SWEEP LOGIN PANEL (Mobile + Desktop full video animation)
+  // View Mode 1: INTERACTIVE LAMP LOGIN STAGE + HARMONIZED DIAGONAL-SWEEP LOGIN PANEL
+  const lampCssVars = {
+    '--lamp-hex': activeLampTheme.hex,
+    '--lamp-rgb': activeLampTheme.rgb
+  } as React.CSSProperties;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-start lg:items-center justify-center p-3 sm:p-5 overflow-y-auto overflow-x-hidden transition-colors duration-700 animate-in fade-in"
+      style={{
+        backgroundColor: isLampOn ? '#0c0b0e' : '#06070a',
+        ...lampCssVars
+      }}
+    >
+      {/* Room ambient wall illumination radiating from the floor lamp */}
       <div
-        className={`auth-neon-shell my-auto rounded-xl w-full max-w-[430px] md:max-w-[820px] md:min-h-[580px] ${
-          isAdminActive ? 'is-active' : ''
-        }`}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 transition-opacity duration-700 ease-out"
+        style={{
+          opacity: isLampOn ? 1 : 0,
+          background: `radial-gradient(ellipse 68% 68% at 22% 42%, rgba(${activeLampTheme.beamRgb}, 0.24) 0%, rgba(${activeLampTheme.beamRgb}, 0.08) 44%, rgba(8,8,11,0.92) 82%)`
+        }}
+      />
+
+      {/* Diagonal soft light beam casting across the room onto the login card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 hidden lg:block transition-opacity duration-700 ease-out"
+        style={{
+          opacity: isLampOn ? 0.55 : 0,
+          background: `linear-gradient(112deg, rgba(${activeLampTheme.beamRgb}, 0.16) 8%, rgba(${activeLampTheme.beamRgb}, 0.05) 45%, transparent 72%)`
+        }}
+      />
+
+      {/* Subtle room floor horizon line */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-[24vh] transition-opacity duration-700"
+        style={{
+          opacity: isLampOn ? 0.85 : 0.3,
+          background: `linear-gradient(180deg, transparent 0%, rgba(${activeLampTheme.beamRgb}, ${isLampOn ? 0.05 : 0.01}) 28%, rgba(0,0,0,0.85) 100%)`
+        }}
+      />
+
+      {/* Stage Close Button (always accessible whether lamp is ON or OFF) */}
+      <button
+        type="button"
+        onClick={onClose}
+        className="fixed top-4 right-4 z-40 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white/85 hover:text-white flex items-center justify-center backdrop-blur-md transition-all cursor-pointer"
+        aria-label="Close modal"
+        title="বন্ধ করুন"
       >
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-[#231F20]/80 hover:bg-[#231F20] border border-[#EAC471]/60 text-[#EAC471] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Close modal"
+        <X className="w-4 h-4" />
+      </button>
+
+      {/* Main Responsive Lamp + Login Panel Stage */}
+      <div className="relative z-10 my-auto w-full max-w-[1140px] flex flex-col lg:flex-row items-center justify-center gap-3 lg:gap-7 xl:gap-10 py-6 lg:py-2">
+        {/* LEFT / TOP: Interactive Tripod Floor Lamp */}
+        <div
+          className={`lamp-column-shift flex flex-col items-center shrink-0 ${
+            isLampOn
+              ? 'lg:translate-x-0'
+              : 'lg:translate-x-[390px] xl:translate-x-[405px]'
+          }`}
         >
-          <X className="w-4 h-4" />
-        </button>
+          {/* Minimal brand badge visible only while room is dark */}
+          <div
+            className={`text-center mb-2 transition-all duration-500 ${
+              isLampOn
+                ? 'opacity-0 -translate-y-2 max-h-0 overflow-hidden pointer-events-none'
+                : 'opacity-100 translate-y-0 max-h-24'
+            }`}
+          >
+            <p className="text-sm sm:text-base font-bold tracking-wide text-[#EAC471]">
+              {siteBrandBn}
+            </p>
+            <p className="text-[11px] text-white/50 mt-0.5">
+              লগইন প্যানেল খুলতে ল্যাম্পের সুইচ টানুন বা ক্লিক করুন
+            </p>
+          </div>
+
+          <LampFloorUnit
+            isOn={isLampOn}
+            onToggle={() => setIsLampOn((prev) => !prev)}
+            theme={activeLampTheme}
+            onSelectTheme={setLampThemeId}
+            compact={isLampOn}
+          />
+        </div>
+
+        {/* RIGHT / BOTTOM: Existing Harmonized Diagonal-Sweep Login Panel */}
+        <div
+          aria-hidden={!isLampOn}
+          className={`lamp-panel-reveal w-full max-w-[430px] md:max-w-[780px] ${
+            isLampOn
+              ? 'is-lit max-h-[1400px]'
+              : 'is-dark max-h-0 lg:max-h-[1400px] overflow-hidden'
+          }`}
+        >
+          <div
+            className={`auth-neon-shell rounded-2xl w-full md:min-h-[580px] ${
+              isAdminActive ? 'is-active' : ''
+            }`}
+          >
+            {/* Subtle warm rim sheen illuminated from the left lamp */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 rounded-2xl transition-opacity duration-700"
+              style={{
+                opacity: isLampOn ? 1 : 0,
+                background: `radial-gradient(circle at 0% 28%, rgba(${activeLampTheme.beamRgb}, 0.16) 0%, transparent 48%)`
+              }}
+            />
+
+            {/* Panel Close Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-[#231F20]/80 hover:bg-[#231F20] border border-[#EAC471]/60 text-[#EAC471] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Close modal"
+            >
+              <X className="w-4 h-4" />
+            </button>
 
         {/* Dual Diagonal Sweeping Curtains — Active on BOTH Mobile & Desktop */}
         <div className="auth-curved-shape" aria-hidden="true" />
@@ -1303,6 +1425,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               </div>
             </div>
           </div>
+        </div>
+        </div>
         </div>
       </div>
     </div>
