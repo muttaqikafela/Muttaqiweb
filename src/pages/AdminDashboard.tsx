@@ -56,6 +56,8 @@ import {
   MapPin,
   Bell,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Check,
   AlertTriangle,
   AlertCircle,
@@ -178,10 +180,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
   const [showDevPanel, setShowDevPanel] = useState(false);
 
   const [activeTab, setActiveTab] = useState<TabType>('approvals');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const { containerRef: adminTabsContainerRef, pillRef: adminTabsPillRef } =
     useLiquidIndicator<HTMLDivElement>(activeTab, { radius: 12 });
   const { containerRef: adminSidebarContainerRef, pillRef: adminSidebarPillRef } =
-    useLiquidIndicator<HTMLDivElement>(activeTab, { radius: 12 });
+    useLiquidIndicator<HTMLDivElement>(isSidebarOpen ? activeTab : null, { radius: 12 });
 
   useEffect(() => {
     const strip = adminTabsContainerRef.current;
@@ -794,70 +797,95 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
           const CurrentIcon = currentTab?.icon || ShieldCheck;
 
           return (
-            <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-              {/* Desktop Vertical Dark Sidebar (Video Reference Elastic Liquid Pill) */}
-              <aside className="hidden lg:block w-64 shrink-0 sticky top-24 bg-[#0d221c] text-stone-200 rounded-3xl p-3 border border-[#DCB473]/25 shadow-xl max-h-[calc(100vh-7rem)] overflow-y-auto liquid-scroll-strip">
-                <div className="px-3 pt-1.5 pb-2.5 mb-2 border-b border-white/10 flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#DCB473]">
-                    ড্যাশবোর্ড মেনু
-                  </span>
-                  <span className="text-[10px] font-mono text-stone-400">
-                    {permittedTabs.length} বিভাগ
-                  </span>
-                </div>
-                <div
-                  ref={adminSidebarContainerRef}
-                  className="relative flex flex-col gap-1"
-                  role="tablist"
-                  aria-orientation="vertical"
-                  aria-label="অ্যাডমিন সাইডবার নেভিগেশন"
-                >
-                  <span
-                    ref={adminSidebarPillRef}
-                    aria-hidden="true"
-                    className="liquid-pill-bg liquid-pill-glow"
-                  />
-                  {permittedTabs.map((tab) => {
-                    const TabIcon = tab.icon;
-                    const isActive = tab.id === activeTab;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        data-liquid-active={isActive ? 'true' : undefined}
-                        onClick={() => setActiveTab(tab.id as TabType)}
-                        className={`relative z-10 w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-bold transition-colors duration-200 cursor-pointer ${
-                          isActive
-                            ? 'text-[#0a1d17]'
-                            : 'text-stone-200/90 hover:text-white'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          <TabIcon
-                            className={`w-4 h-4 shrink-0 transition-colors duration-200 ${
-                              isActive ? 'text-[#0a1d17]' : 'text-[#DCB473]/85'
-                            }`}
-                          />
-                          <span className="truncate">{tab.label}</span>
+            <div className={`flex flex-col lg:flex-row lg:items-start transition-all duration-300 ${isSidebarOpen ? 'lg:gap-6' : 'lg:gap-3'}`}>
+              {/* Desktop Vertical Dark Sidebar with Smooth Arrow Hide/Show Toggle */}
+              <div className="hidden lg:block sticky top-24 shrink-0 relative z-20">
+                {isSidebarOpen ? (
+                  <aside className="w-64 bg-[#0d221c] text-stone-200 rounded-3xl p-3 border border-[#DCB473]/25 shadow-xl max-h-[calc(100vh-7rem)] overflow-y-auto liquid-scroll-strip motion-tab-enter">
+                    <div className="px-2.5 pt-1 pb-2.5 mb-2 border-b border-white/10 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#DCB473] truncate">
+                        ড্যাশবোর্ড মেনু
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[10px] font-mono text-stone-400">
+                          {permittedTabs.length}
                         </span>
-                        {tab.count !== null && tab.count !== undefined && (
-                          <span
-                            className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none shrink-0 transition-colors duration-200 ${
+                        <button
+                          type="button"
+                          onClick={() => setIsSidebarOpen(false)}
+                          title="সাইডবার হাইড করুন"
+                          aria-label="সাইডবার হাইড করুন"
+                          className="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#DCB473] text-[#DCB473] hover:text-[#0a1d17] border border-[#DCB473]/30 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                    <div
+                      ref={adminSidebarContainerRef}
+                      className="relative flex flex-col gap-1"
+                      role="tablist"
+                      aria-orientation="vertical"
+                      aria-label="অ্যাডমিন সাইডবার নেভিগেশন"
+                    >
+                      <span
+                        ref={adminSidebarPillRef}
+                        aria-hidden="true"
+                        className="liquid-pill-bg liquid-pill-glow"
+                      />
+                      {permittedTabs.map((tab) => {
+                        const TabIcon = tab.icon;
+                        const isActive = tab.id === activeTab;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            data-liquid-active={isActive ? 'true' : undefined}
+                            onClick={() => setActiveTab(tab.id as TabType)}
+                            className={`relative z-10 w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-bold transition-colors duration-200 cursor-pointer ${
                               isActive
-                                ? 'bg-[#0a1d17]/15 text-[#0a1d17]'
-                                : 'bg-white/10 text-stone-200'
+                                ? 'text-[#0a1d17]'
+                                : 'text-stone-200/90 hover:text-white'
                             }`}
                           >
-                            {tab.count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </aside>
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <TabIcon
+                                className={`w-4 h-4 shrink-0 transition-colors duration-200 ${
+                                  isActive ? 'text-[#0a1d17]' : 'text-[#DCB473]/85'
+                                }`}
+                              />
+                              <span className="truncate">{tab.label}</span>
+                            </span>
+                            {tab.count !== null && tab.count !== undefined && (
+                              <span
+                                className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none shrink-0 transition-colors duration-200 ${
+                                  isActive
+                                    ? 'bg-[#0a1d17]/15 text-[#0a1d17]'
+                                    : 'bg-white/10 text-stone-200'
+                                }`}
+                              >
+                                {tab.count}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </aside>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsSidebarOpen(true)}
+                    title="সাইডবার ওপেন করুন"
+                    aria-label="সাইডবার ওপেন করুন"
+                    className="w-10 h-12 rounded-2xl bg-[#0d221c] hover:bg-[#163a30] text-[#DCB473] border border-[#DCB473]/40 shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-105"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
 
               {/* Main Admin Workspace Column */}
               <div className="flex-1 min-w-0">
