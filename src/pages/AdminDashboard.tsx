@@ -491,7 +491,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
     <div className="min-h-screen bg-stone-100/90 text-stone-800 pb-20">
       {/* Admin Header Bar */}
       <div className="bg-[#0b1f1a] text-white border-b border-[#DCB473]/30 sticky top-10 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div className="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 py-4 flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -647,7 +647,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         </div>
       </div>
 
-      <div id="admin-dashboard-export-area" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <div id="admin-dashboard-export-area" className="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 pt-6 sm:pt-8">
         {/* Navigation Dropdown System */}
         {(() => {
           const adminTabsList = [
