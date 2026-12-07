@@ -520,64 +520,52 @@ export const AdminPricingManager: React.FC = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
               <div className="flex items-center justify-between text-xs text-stone-500 font-semibold mb-1">
-                <span>মোট কাফেলা গ্রুপ</span>
+                <span>মোট গ্রুপ</span>
                 <Users className="w-4 h-4 text-[#b88e44]" />
               </div>
               <div className="text-xl font-bold text-stone-900 font-mono">
-                {kafelaGroups.length} টি গ্রুপ
+                {kafelaGroups.length} টি
               </div>
-              <p className="text-[10px] text-stone-400 mt-0.5">নিবন্ধন ড্রপডাউনে অন্তর্ভুক্ত</p>
             </div>
 
             <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
               <div className="flex items-center justify-between text-xs text-stone-500 font-semibold mb-1">
-                <span>মোট আসন ক্ষমতা</span>
+                <span>মোট আসন</span>
                 <Compass className="w-4 h-4 text-emerald-600" />
               </div>
               <div className="text-xl font-bold text-emerald-700 font-mono">
                 {totalGroupCapacity} জন
               </div>
-              <p className="text-[10px] text-emerald-600 mt-0.5">প্রতি গ্রুপে ৫০ জন সর্বোচ্চ</p>
             </div>
 
             <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
               <div className="flex items-center justify-between text-xs text-stone-500 font-semibold mb-1">
-                <span>বর্তমান হাজী নিবন্ধন</span>
+                <span>নিবন্ধিত</span>
                 <UserCheck className="w-4 h-4 text-blue-600" />
               </div>
               <div className="text-xl font-bold text-blue-700 font-mono">
                 {totalRegisteredInGroups} জন
               </div>
-              <p className="text-[10px] text-blue-500 mt-0.5">আবেদনে গ্রুপ সিলেক্ট করেছেন</p>
             </div>
 
             <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
               <div className="flex items-center justify-between text-xs text-stone-500 font-semibold mb-1">
-                <span>খালি আসন সংখ্যা</span>
+                <span>খালি আসন</span>
                 <ShieldCheck className="w-4 h-4 text-amber-600" />
               </div>
               <div className="text-xl font-bold text-amber-700 font-mono">
-                {totalSeatsLeftInGroups} টি আসন
+                {totalSeatsLeftInGroups} টি
               </div>
-              <p className="text-[10px] text-amber-600 mt-0.5">নতুন নিবন্ধনের জন্য অবশিষ্ট</p>
             </div>
           </div>
 
           {/* Group Filter Sub-bar */}
           <div className="bg-white rounded-3xl border border-stone-200 shadow-xs overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-stone-200 bg-stone-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
-                  <Users className="w-4 h-4 text-[#b88e44]" />
-                  <span>কাফেলা গ্রুপ তৈরি ও নিয়ন্ত্রণ তালিকা</span>
-                  <span className="text-xs text-stone-500 font-normal">
-                    ({filteredGroupsOccupancy.length} টি গ্রুপ প্রদর্শিত)
-                  </span>
-                </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  এখানে গ্রুপ তৈরি বা এডিট করলে স্বয়ংক্রিয়ভাবে হাজী নিবন্ধন ফরম ও হজ-ওমরাহ আয়-ব্যয় শিটের ড্রপডাউনে যুক্ত হবে।
-                </p>
-              </div>
+              <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#b88e44]" />
+                <span>কাফেলা গ্রুপ ({filteredGroupsOccupancy.length})</span>
+              </h3>
 
               <div className="flex items-center gap-2 shrink-0">
                 <div className="flex items-center bg-stone-100 p-0.5 rounded-xl border border-stone-200 text-xs font-semibold">

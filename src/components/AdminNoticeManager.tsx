@@ -420,25 +420,17 @@ export const AdminNoticeManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-[#0f2922] to-[#1a4438] text-white p-6 sm:p-8 rounded-3xl shadow-sm border border-[#DCB473]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <span className="text-xs uppercase tracking-wider text-[#DCB473] font-bold block mb-1">
-            বিজ্ঞপ্তি ও সার্কুলার সেন্টার
-          </span>
-          <h2 className="text-2xl font-bold">হোমপেজ নোটিশ বোর্ড ও ফটো বিজ্ঞপ্তি ব্যবস্থাপনা</h2>
-          <p className="text-xs sm:text-sm text-stone-300 mt-1">
-            এডমিন, সাব-এডমিন ও অনুমোদিত কর্মচারী এখান থেকে লিখিত নোটিশ ও ছবিসহ বিজ্ঞপ্তি প্রকাশ, সম্পাদনা, পিন ও মুছে ফেলতে পারবেন।
-          </p>
-        </div>
+      <div className="bg-gradient-to-r from-[#0f2922] to-[#1a4438] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-[#DCB473]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h2 className="text-xl sm:text-2xl font-bold">নোটিশ বোর্ড ও বিজ্ঞপ্তি</h2>
 
         {canSubAdminAdd('notices') ? (
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="px-5 py-3 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-2xl text-xs sm:text-sm flex items-center gap-2 transition shadow-md shrink-0 cursor-pointer"
+            className="px-5 py-2.5 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-2xl text-xs sm:text-sm flex items-center gap-2 transition shadow-md shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>নতুন নোটিশ প্রকাশ করুন</span>
+            <span>নতুন নোটিশ</span>
           </button>
         ) : (
           <span className="px-4 py-2 bg-amber-500/20 text-amber-200 border border-amber-400/40 rounded-2xl text-xs font-bold shrink-0">

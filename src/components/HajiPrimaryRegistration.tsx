@@ -138,19 +138,10 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
     <section id="haji-registration-section" className="py-12 sm:py-16 bg-gradient-to-b from-[#f8f5ee] via-white to-[#FAF8F5] border-y border-[#DCB473]/30 scroll-mt-24">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-bold tracking-wide uppercase shadow-xs mb-3 border border-[#DCB473]/40">
-            <Compass className="w-4 h-4 text-[#DCB473] animate-spin" style={{ animationDuration: '10s' }} />
-            <span>অনলাইন প্রাথমিক নিবন্ধন</span>
-          </div>
-
+        <div className="text-center mb-6 sm:mb-8">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0f2922] font-serif tracking-tight">
             হাজী প্রাথমিক রেজিস্ট্রেশন
           </h2>
-
-          <p className="mt-2 text-stone-600 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed">
-            নাম, মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ঘরে বসেই আপনার প্রাথমিক আবেদন জমা দিন। অ্যাডমিন প্যানেল থেকে তথ্য যাচাই ও <strong className="text-emerald-800">অনুমোদন (Approve)</strong> করার পর আপনি এই মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ওয়েবসাইটে লগইন করতে পারবেন।
-          </p>
         </div>
 
         {/* Form Container / Success Confirmation Card */}

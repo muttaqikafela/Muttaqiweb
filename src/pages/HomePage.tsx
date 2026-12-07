@@ -239,20 +239,13 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 4. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) */}
       <section className="motion-reveal py-16 sm:py-20 bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2 border border-emerald-200">
-              <Layers className="w-3.5 h-3.5 text-emerald-600" />
-              <span>নির্ধারিত কাফেলা প্যাকেজ ও পছন্দমতো খরচ</span>
-            </span>
+          <div className="text-center max-w-3xl mx-auto mb-8">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#06231a] font-serif">
               {siteSettings.body.packagesTitle}
             </h2>
-            <p className="mt-2 text-stone-600 text-sm">
-              প্যাকেজের সাথে আপনার সুবিধাজনক <strong>হোটেল ক্যাটাগরি</strong> ও <strong>বিমান টিকিট</strong> নির্বাচন করে সরাসরি মোট খরচ দেখতে পারবেন।
-            </p>
 
             {/* Category Filter Tabs (Liquid Inset Sliding Pill) */}
-            <div className="flex justify-center mt-6">
+            <div className="flex justify-center mt-5">
               <div
                 ref={pkgTabContainerRef}
                 className="relative inline-flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap p-1.5 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-inner"
@@ -272,7 +265,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       : 'text-stone-700 hover:text-[#06231a]'
                   }`}
                 >
-                  সকল প্যাকেজসমূহ
+                  সকল প্যাকেজ
                 </button>
                 <button
                   type="button"
@@ -284,7 +277,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       : 'text-stone-700 hover:text-[#06231a]'
                   }`}
                 >
-                  <span>পবিত্র হজ্ব প্যাকেজ</span>
+                  <span>হজ্ব প্যাকেজ</span>
                 </button>
                 <button
                   type="button"
@@ -296,7 +289,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       : 'text-stone-700 hover:text-[#06231a]'
                   }`}
                 >
-                  <span>পবিত্র ওমরাহ প্যাকেজ</span>
+                  <span>ওমরাহ প্যাকেজ</span>
                 </button>
               </div>
             </div>
@@ -573,17 +566,9 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="motion-reveal py-16 sm:py-20 bg-gradient-to-b from-stone-50 to-white border-t border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-12">
-            <div>
-              <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
-                গ্রাহকদের সন্তুষ্টি
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#06231a] font-serif">
-                হাজীদের অভিজ্ঞতা ও <span className="text-[#b88e44]">মতামত</span>
-              </h2>
-              <p className="mt-2 text-stone-600 text-sm">
-                মুত্তাকী কাফেলার সাথে সফর সম্পন্ন করা সম্মানিত হাজীদের মূল্যবান অনুভূতি।
-              </p>
-            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#06231a] font-serif">
+              হাজীদের <span className="text-[#b88e44]">মতামত</span>
+            </h2>
 
             <button
               onClick={() => setReviewModalOpen(true)}

@@ -701,16 +701,9 @@ export const VisaCheckPortal: React.FC = () => {
         {/* Compact Header + Search Row */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#06231a]/5 border border-[#DCB473]/50 text-[#06231a] text-[11px] font-bold tracking-wide mb-2">
-              <Globe className="w-3.5 h-3.5 text-[#b88e44]" />
-              <span>অফিশিয়াল ভিসা চেক ও পাসপোর্ট পোর্টাল · Saudi &amp; Worldwide</span>
-            </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#06231a] font-serif leading-tight">
-              সৌদি আরব ও <span className="text-[#b88e44]">বিশ্বের সকল দেশের</span> ভিসা চেক
+              ভিসা চেক ও <span className="text-[#b88e44]">ই-পাসপোর্ট</span>
             </h2>
-            <p className="mt-1.5 text-stone-600 text-xs sm:text-sm max-w-2xl">
-              যেকোনো দেশের কার্ডে ক্লিক করে সরাসরি সরকারি ওয়েবসাইটে ভিসা চেক করুন—নিচে বাংলাদেশ ই-পাসপোর্ট আবেদনের সরাসরি লিংকও রয়েছে।
-            </p>
           </div>
 
           {/* Live Country & Passport Search */}

@@ -652,129 +652,129 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
               id: 'approvals' as TabType,
               label: 'অনুমোদন কেন্দ্র',
               count: totalPendingCount,
-              badgeText: totalPendingCount > 0 ? `${totalPendingCount}টি অপেক্ষমাণ` : null,
+              badgeText: totalPendingCount > 0 ? `${totalPendingCount}` : null,
               icon: ShieldCheck,
               highlight: totalPendingCount > 0,
-              desc: 'পেন্ডিং হাজি নিবন্ধন, সার্ভিস ও রিভিউ অনুমোদন'
+              desc: ''
             },
             {
               id: 'finance' as TabType,
-              label: 'হজ ও ওমরাহ্ আয়-ব্যয়',
+              label: 'আয়-ব্যয়',
               count: pendingHajiPayments.length > 0 ? pendingHajiPayments.length : hajiFinanceRecords.length,
               badgeText: pendingHajiPayments.length > 0
-                ? `${pendingHajiPayments.length}টি পেন্ডিং পেমেন্ট`
-                : `${hajiFinanceRecords.length} জন`,
+                ? `${pendingHajiPayments.length}`
+                : `${hajiFinanceRecords.length}`,
               icon: Calculator,
               highlight: true,
-              desc: 'হাজীদের প্যাকেজ পেমেন্ট ও খরচের হিসাব'
+              desc: ''
             },
             {
               id: 'haji-registrations' as TabType,
               label: 'হাজী নিবন্ধন',
               count: hajiRegistrations.length,
-              badgeText: pendingHajiCount > 0 ? `${pendingHajiCount} নতুন` : `${hajiRegistrations.length} জন`,
+              badgeText: pendingHajiCount > 0 ? `${pendingHajiCount} নতুন` : `${hajiRegistrations.length}`,
               icon: Compass,
               highlight: pendingHajiCount > 0,
-              desc: 'নিবন্ধিত হাজীদের তালিকা, কাফেলা ও ট্র্যাকিং'
+              desc: ''
             },
             {
               id: 'notices' as TabType,
               label: 'নোটিশ বোর্ড',
               count: notices.length,
-              badgeText: `${notices.length}টি নোটিশ`,
+              badgeText: `${notices.length}`,
               icon: Bell,
               highlight: notices.some((n) => n.isPinned),
-              desc: 'জরুরি নোটিশ, সার্কুলার ও ফ্লাইট সূচি'
+              desc: ''
             },
             {
               id: 'inquiries' as TabType,
-              label: 'যোগাযোগ বার্তা ও অনুসন্ধান',
+              label: 'বার্তা ও অনুসন্ধান',
               count: contactMessages.length + generalPendingInquiries.length,
-              badgeText: contactMessages.length > 0 ? `${contactMessages.length}টি বার্তা` : `${inquiries.length}টি আবেদন`,
+              badgeText: `${contactMessages.length + inquiries.length}`,
               icon: Inbox,
               highlight: contactMessages.length > 0 || generalPendingInquiries.length > 0,
-              desc: 'যোগাযোগ পাতা থেকে প্রাপ্ত বার্তা ও প্যাকেজ অনুসন্ধান তালিকা'
+              desc: ''
             },
             {
               id: 'recycle-bin' as TabType,
-              label: 'রিসাইকেল বিন ও লগ হিস্টোরি',
+              label: 'রিসাইকেল বিন',
               count: recycleBin.length,
-              badgeText: recycleBin.length > 0 ? `${recycleBin.length}টি ডিলিটকৃত` : `${editLogs.length}টি লগ`,
+              badgeText: `${recycleBin.length}`,
               icon: Trash2,
               highlight: recycleBin.length > 0,
-              desc: 'ডিলিটকৃত তথ্য রিস্টোর, ক্লিন (শুধু সাব-অ্যাডমিন) ও স্থায়ী এডিট লগ'
+              desc: ''
             },
             {
               id: 'sub-admins' as TabType,
-              label: 'সাব-এডমিন ও কর্মচারী আইডি',
+              label: 'সাব-এডমিন ও স্টাফ',
               count: subAdmins.length,
-              badgeText: `${subAdmins.length} জন`,
+              badgeText: `${subAdmins.length}`,
               icon: UserCheck,
-              desc: 'সাব-এডমিন ও কর্মচারীদের লগিন আইডি ও পারমিশন কন্ট্রোল'
+              desc: ''
             },
             {
               id: 'pricing' as TabType,
-              label: 'মূল্য নির্ধারণ (প্যাকেজ, রুম, বিমান, খরচ)',
+              label: 'মূল্য নির্ধারণ',
               count: null,
-              badgeText: 'রেট কন্ট্রোল',
+              badgeText: null,
               icon: BadgePercent,
-              desc: 'হজ-ওমরাহ প্যাকেজ, বিমান টিকেট ও হোটেল রেট'
+              desc: ''
             },
             {
               id: 'services' as TabType,
               label: 'সেবাসমূহ',
               count: services.length,
-              badgeText: `${services.length}টি সেবা`,
+              badgeText: `${services.length}`,
               icon: Briefcase,
-              desc: 'সকল হজ, ওমরাহ ও ট্রাভেল সার্ভিস তালিকা'
+              desc: ''
             },
             {
               id: 'gallery' as TabType,
               label: 'গ্যালারি',
               count: galleryItems.length,
-              badgeText: `${galleryItems.length}টি ছবি`,
+              badgeText: `${galleryItems.length}`,
               icon: ImageIcon,
-              desc: 'ছবি ও ভিডিও অ্যালবাম ব্যবস্থাপনা'
+              desc: ''
             },
             {
               id: 'team' as TabType,
               label: 'পরিচালনা পর্ষদ',
               count: teamMembers.length,
-              badgeText: `${teamMembers.length} জন সদস্য`,
+              badgeText: `${teamMembers.length}`,
               icon: Users,
-              desc: 'পরিচালক ও কর্মকর্তাদের ছবি ও তথ্য'
+              desc: ''
             },
             {
               id: 'reviews' as TabType,
-              label: 'মতামত ও রিভিউ',
+              label: 'রিভিউ',
               count: reviews.length,
-              badgeText: `${reviews.length}টি মতামত`,
+              badgeText: `${reviews.length}`,
               icon: MessageSquareQuote,
-              desc: 'হাজীদের মূল্যবান মন্তব্য ও ফিডব্যাক'
+              desc: ''
             },
             {
               id: 'prayers' as TabType,
               label: 'নামাজের সময়',
               count: null,
-              badgeText: '৫ ওয়াক্ত',
+              badgeText: null,
               icon: Clock,
-              desc: 'দৈনিক পাঁচ ওয়াক্ত নামাজের সময়সূচি'
+              desc: ''
             },
             {
               id: 'stats' as TabType,
               label: 'পরিসংখ্যান',
               count: null,
-              badgeText: 'রিপোর্ট',
+              badgeText: null,
               icon: BarChart3,
-              desc: 'প্রতিষ্ঠানের সামগ্রিক অর্জন ও ডেটা'
+              desc: ''
             },
             {
               id: 'general' as TabType,
-              label: 'সাধারণ সেটিংস',
+              label: 'সেটিংস',
               count: null,
-              badgeText: 'কনফিগ',
+              badgeText: null,
               icon: Settings,
-              desc: 'প্রতিষ্ঠানের ঠিকানা, ফোন ও সাধারণ তথ্য'
+              desc: ''
             }
           ];
 
@@ -872,7 +872,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                     </div>
                     <div>
                       <div className="text-[11px] font-bold text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
-                        <span>অ্যাডমিন বিভাগ (Current Section)</span>
+                        <span>বিভাগ</span>
                         {currentTab?.badgeText && (
                           <span className="bg-[#DCB473]/20 text-[#0f2922] font-black text-[10px] px-2 py-0.5 rounded-full border border-[#DCB473]/40">
                             {currentTab.badgeText}
@@ -1066,17 +1066,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                 <Briefcase className="w-5 h-5 text-sky-300" />
               </div>
               <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-extrabold text-sm sm:text-base text-white">
-                    কর্মচারী প্যানেল ({activeSubAdmin?.designation || 'স্টাফ'})
-                  </span>
-                  <span className="text-[10px] font-bold bg-sky-500/25 text-sky-100 px-2.5 py-0.5 rounded-full border border-sky-300/40">
-                    অনুমোদিত তথ্য: শুধু ভিউ • নতুন ইনপুট: অনুমোদনের আগে এডিট/ডিলিট
-                  </span>
-                </div>
-                <p className="text-xs text-stone-200 mt-0.5">
-                  অ্যাডমিনের অনুমোদিত তথ্য আপনি দেখতে ও পিডিএফ ডাউনলোড করতে পারবেন কিন্তু ডিলিট বা পরিবর্তন করতে পারবেন না। আপনার ইনপুটকৃত তথ্য অ্যাডমিন কর্তৃক অ্যাপ্রুভ হওয়ার আগ পর্যন্ত এডিট ও ডিলিট করতে পারবেন।
-                </p>
+                <span className="font-extrabold text-sm sm:text-base text-white">
+                  কর্মচারী প্যানেল ({activeSubAdmin?.designation || 'স্টাফ'})
+                </span>
               </div>
             </div>
           </div>
@@ -1092,20 +1084,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {activeTab === 'approvals' && (
           <div className="space-y-8 motion-stagger">
             {/* Summary Banner */}
-            <div className="bg-gradient-to-r from-[#0f2922] to-[#164438] text-white p-6 sm:p-8 rounded-3xl shadow-sm border border-[#DCB473]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <span className="text-xs uppercase tracking-wider text-[#DCB473] font-bold block mb-1">
-                  কেন্দ্রীয় নিয়ন্ত্রণ
-                </span>
-                <h2 className="text-2xl font-bold">সকল ডাটা অনুমোদন ও নিয়ন্ত্রণ কেন্দ্র</h2>
-                <p className="text-xs sm:text-sm text-stone-300 mt-1">
-                  এখানে আপনি বুকিং অনুরোধ, রিভিউ, নতুন সেবা, গ্যালারি ছবি ও টিম মেম্বার অনুমোদন, সম্পাদন অথবা মুছে ফেলতে পারবেন।
-                </p>
-              </div>
+            <div className="bg-gradient-to-r from-[#0f2922] to-[#164438] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-[#DCB473]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <h2 className="text-xl sm:text-2xl font-bold">অনুমোদন কেন্দ্র</h2>
 
-              <div className="bg-white/10 px-5 py-3 rounded-2xl border border-white/20 text-center shrink-0">
+              <div className="bg-white/10 px-5 py-2.5 rounded-2xl border border-white/20 text-center shrink-0">
                 <span className="block text-2xl font-extrabold text-[#DCB473]">{totalPendingCount}</span>
-                <span className="text-[11px] text-stone-200">অপেক্ষমাণ আইটেম</span>
+                <span className="text-[11px] text-stone-200">অপেক্ষমাণ</span>
               </div>
             </div>
 
@@ -1126,16 +1110,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-lg font-bold text-[#0f2922]">
-                        অ্যাডমিন প্রেরিত তথ্য পরিবর্তন ও ডিলিট অনুমোদন (দ্বৈত-অনুমোদন অপেক্ষমাণ)
+                      <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
+                        পরিবর্তন ও ডিলিট অনুমোদন
                       </h3>
                       <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${pendingAdminActionCount > 0 ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse' : 'bg-stone-100 text-stone-600 border-stone-200'}`}>
-                        {pendingAdminActionCount} টি অপেক্ষমাণ
+                        {pendingAdminActionCount}
                       </span>
                     </div>
-                    <p className="text-xs text-stone-500 mt-0.5">
-                      সিস্টেম নিরাপত্তা নীতি অনুসারে অ্যাডমিন কোনো তথ্য এডিট বা মুছে ফেললে তা তালিকা থেকে ক্ষণস্থায়ীভাবে রিমুভ হয়ে এখানে জমা হয়। সাব-এডমিন পরিবর্তন হিস্টোরি ও কারণ যাচাই করে অনুমোদন করলে তথ্যটি আপডেট/মুছে ফেলা হবে, অন্যথায় পূর্বের অবস্থায় বহাল থাকবে।
-                    </p>
                   </div>
                 </div>
 
@@ -1295,18 +1276,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                   <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-700 border border-amber-300 flex items-center justify-center font-bold shrink-0">
                     <Compass className="w-5 h-5 text-amber-700" />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-bold text-[#0f2922]">
-                        অনুমোদনের অপেক্ষায় হাজী প্রাক-নিবন্ধন আবেদনসমূহ
-                      </h3>
-                      <span className="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full animate-pulse">
-                        {pendingHajiCount} টি অপেক্ষমাণ
-                      </span>
-                    </div>
-                    <p className="text-xs text-stone-500 mt-0.5">
-                      হাজী আবেদনকারীদের ছবি, পাসপোর্ট ও NID যাচাইপূর্বক এক ক্লিকে অনুমোদন, কাফেলা গ্রুপ নির্বাচন, এডিট বা ডিলিট করুন।
-                    </p>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
+                      পেন্ডিং হাজী নিবন্ধন
+                    </h3>
+                    <span className="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full animate-pulse">
+                      {pendingHajiCount}
+                    </span>
                   </div>
                 </div>
 
@@ -1777,24 +1753,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                   <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-700 border border-emerald-300 flex items-center justify-center font-bold shrink-0">
                     <Receipt className="w-5 h-5 text-emerald-700" />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-lg font-bold text-[#0f2922]">
-                        হাজী পোর্টাল হতে প্রেরিত পেন্ডিং পেমেন্ট ও মানি রিসিট অনুমোদন
-                      </h3>
-                      <span
-                        className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
-                          pendingHajiPayments.length > 0
-                            ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse'
-                            : 'bg-stone-100 text-stone-600 border-stone-200'
-                        }`}
-                      >
-                        {pendingHajiPayments.length} টি অপেক্ষমাণ
-                      </span>
-                    </div>
-                    <p className="text-xs text-stone-500 mt-0.5">
-                      নিবন্ধিত হাজী প্রোফাইল থেকে অনলাইনে টাকা জমা ও মানি রিসিট আপলোড করলে তা অনুমোদনের আগ পর্যন্ত এখানে পেন্ডিং থাকে।
-                    </p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
+                      পেন্ডিং পেমেন্ট অনুমোদন
+                    </h3>
+                    <span
+                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
+                        pendingHajiPayments.length > 0
+                          ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse'
+                          : 'bg-stone-100 text-stone-600 border-stone-200'
+                      }`}
+                    >
+                      {pendingHajiPayments.length}
+                    </span>
                   </div>
                 </div>
 
@@ -2387,12 +2358,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {activeTab === 'services' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-[#0f2922]">সেবাসমূহ ও প্যাকেজ নিয়ন্ত্রণ ({services.length})</h2>
-                <p className="text-xs text-stone-500">
-                  যেকোনো সেবা অনুমোদন, সম্পাদন অথবা মুছে ফেলুন। অননুমোদিত সেবাগুলো পাবলিক ওয়েবসাইটে প্রদর্শিত হবে না।
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-[#0f2922]">সেবাসমূহ ({services.length})</h2>
               {canSubAdminAdd('services') && (
                 <button
                   onClick={() => openServiceModal('new')}
@@ -2521,12 +2487,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {activeTab === 'gallery' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-[#0f2922]">ফটো গ্যালারি নিয়ন্ত্রণ ({galleryItems.length})</h2>
-                <p className="text-xs text-stone-500">
-                  ওয়েবসাইটে প্রদর্শিত পবিত্র স্থানসমূহ ও কাফেলার ছবি সরাসরি যুক্ত বা সম্পাদন করুন
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-[#0f2922]">গ্যালারি ({galleryItems.length})</h2>
 
               {canSubAdminAdd('gallery') && (
                 <button
@@ -2629,12 +2590,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {activeTab === 'team' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-[#0f2922]">পরিচালনা পর্ষদ নিয়ন্ত্রণ ({teamMembers.length})</h2>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  হোমপেজ ও আমাদের সম্পর্কে পেইজে প্রদর্শিত প্রতিষ্ঠাতা ও ব্যবস্থাপনা পরিচালকদের প্রোফাইল এবং পরিচালকের বার্তা (বাণী) নিয়ন্ত্রণ করুন
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-[#0f2922]">পরিচালনা পর্ষদ ({teamMembers.length})</h2>
               {canSubAdminAdd('team') && (
                 <button
                   onClick={() => openTeamModal('new')}
@@ -2756,12 +2712,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {activeTab === 'reviews' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-[#0f2922]">গ্রাহক মতামত ও রিভিউ নিয়ন্ত্রণ ({reviews.length})</h2>
-                <p className="text-xs text-stone-500">
-                  হাজীদের প্রদত্ত মতামত অনুমোদন করুন অথবা নতুন মতামত যুক্ত করুন
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-[#0f2922]">রিভিউ ({reviews.length})</h2>
               {canSubAdminAdd('reviews') && (
                 <button
                   onClick={() => openReviewModal('new')}
@@ -2864,12 +2815,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
             {/* Inquiries */}
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-4">
               <div className="flex justify-between items-center border-b pb-4">
-                <div>
-                  <h2 className="text-xl font-bold text-[#0f2922]">
-                    প্যাকেজ অনুসন্ধান ও আবেদন তালিকা ({inquiries.length})
-                  </h2>
-                  <p className="text-xs text-stone-500">অনলাইন থেকে গ্রাহকদের পাঠানো প্যাকেজ কোটেশন অনুরোধসমূহ</p>
-                </div>
+                <h2 className="text-xl font-bold text-[#0f2922]">
+                  অনুসন্ধান তালিকা ({inquiries.length})
+                </h2>
               </div>
 
               {inquiries.length === 0 ? (
@@ -3116,10 +3064,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {activeTab === 'prayers' && (
           <form onSubmit={handleSavePrayers} className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
             <div className="border-b border-stone-100 pb-4 flex justify-between items-center">
-              <div>
-                <h2 className="text-xl font-bold text-[#0f2922]">আজকের নামাজের সময়সূচী নিয়ন্ত্রণ</h2>
-                <p className="text-xs text-stone-500">দুপচাঁচিয়া ও বগুড়া এলাকার স্থানীয় সময় অনুযায়ী সময় সম্পাদন করুন</p>
-              </div>
+              <h2 className="text-xl font-bold text-[#0f2922]">নামাজের সময়সূচী</h2>
               <div className="flex items-center gap-2 flex-wrap">
                 <EditLogBadge targetId="prayer_schedule" targetTitle="নামাজের সময়সূচী" />
                 {!isEmployee && canSubAdminEdit('prayers') ? (
@@ -3172,10 +3117,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {activeTab === 'stats' && (
           <form onSubmit={handleSaveStats} className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
             <div className="border-b border-stone-100 pb-4 flex justify-between items-center">
-              <div>
-                <h2 className="text-xl font-bold text-[#0f2922]">পরিসংখ্যান ও মাইলফলক কাউন্টার</h2>
-                <p className="text-xs text-stone-500">আমাদের সম্পর্কে পেইজে প্রদর্শিত ৪টি প্রধান সংখ্যা সম্পাদন করুন</p>
-              </div>
+              <h2 className="text-xl font-bold text-[#0f2922]">পরিসংখ্যান</h2>
               <div className="flex items-center gap-2 flex-wrap">
                 <EditLogBadge targetId="site_stats" targetTitle="পরিসংখ্যান ও মাইলফলক" />
                 {!isEmployee && canSubAdminEdit('stats') ? (

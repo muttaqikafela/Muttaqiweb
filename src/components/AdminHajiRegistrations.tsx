@@ -888,7 +888,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               className="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
               <Layers className="w-3.5 h-3.5 text-[#0f2922]" />
-              <span>{viewMode === 'drill' ? 'একত্রে সকল আবেদন দেখুন (ফ্ল্যাট তালিকা)' : 'ধাপে ধাপে ড্রিল-ডাউন নেভিগেশন'}</span>
+              <span>{viewMode === 'drill' ? 'সকল তালিকা' : 'ধাপভিত্তিক দেখুন'}</span>
             </button>
           </div>
         </div>
@@ -924,7 +924,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   : 'text-stone-700 hover:text-[#0f2922]'
               }`}
             >
-              সব আবেদন ({totalCount})
+              সব ({totalCount})
             </button>
             <button
               type="button"
@@ -937,7 +937,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
-              <span>পেন্ডিং / অপেক্ষমাণ ({pendingCount})</span>
+              <span>পেন্ডিং ({pendingCount})</span>
             </button>
             <button
               type="button"
@@ -987,17 +987,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
       {/* STEP 1: হজের ধরন নির্বাচন (১। মূল হজ vs ২। ওমরাহ্ হজ) */}
       {viewMode === 'drill' && drillType === null && (
         <div className="motion-tab-enter bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-extrabold uppercase">
-              <Compass className="w-3.5 h-3.5" />
-              <span>ধাপ ১: হজের ধরন নির্বাচন</span>
-            </span>
+          <div className="text-center max-w-xl mx-auto">
             <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
-              হজের ধরন বাছাই করে রেজিস্ট্রেশন ও গ্রুপ দেখুন
+              হজের ধরন নির্বাচন করুন
             </h3>
-            <p className="text-xs sm:text-sm text-stone-500">
-              নিচের “১। মূল হজ” অথবা “২। ওমরাহ্ হজ” বাটনে ক্লিক করুন। এরপর হাজির রেজিস্ট্রেশনের সাল ও কাফেলা গ্রুপ নির্বাচন করে হাজীদের পূর্ণ তালিকা দেখতে পারবেন।
-            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto">
@@ -1078,18 +1071,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
       {viewMode === 'drill' && drillType !== null && drillYear === null && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-extrabold uppercase mb-1">
-                <Calendar className="w-3.5 h-3.5" />
-                <span>ধাপ ২: হাজির রেজিস্ট্রেশনের সাল / বছর</span>
-              </span>
-              <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
-                {drillType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'}: রেজিস্ট্রেশনের সাল নির্বাচন করুন
-              </h3>
-              <p className="text-xs sm:text-sm text-stone-500">
-                যে সালে হাজীরা রেজিস্ট্রেশন করেছেন সেই সালে ক্লিক করে রেজিস্ট্রেশনকৃত কাফেলা গ্রুপ দেখুন।
-              </p>
-            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+              {drillType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} — সাল নির্বাচন
+            </h3>
 
             <button
               type="button"
@@ -1144,18 +1128,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
       {viewMode === 'drill' && drillType !== null && drillYear !== null && drillGroup === null && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-extrabold uppercase mb-1">
-                <Users className="w-3.5 h-3.5" />
-                <span>ধাপ ৩: রেজিস্ট্রেশনকৃত কাফেলা গ্রুপ নির্বাচন</span>
-              </span>
-              <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
-                {drillType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} ({drillYear} সাল) — যে গ্রুপে রেজিস্ট্রেশন করেছে
-              </h3>
-              <p className="text-xs sm:text-sm text-stone-500">
-                নির্দিষ্ট কাফেলা গ্রুপে ক্লিক করে সেই গ্রুপে রেজিস্ট্রেশনকৃত হাজীদের পূর্ণ তালিকা দেখুন।
-              </p>
-            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+              {drillType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} ({drillYear}) — গ্রুপ নির্বাচন
+            </h3>
 
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <button

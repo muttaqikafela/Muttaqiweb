@@ -2031,8 +2031,7 @@ export const AdminFinanceManager: React.FC = () => {
           {/* সার্বিক আয়-ব্যয় ও লাভ/লসের পৃথক ড্যাশবোর্ড */}
           <section className="space-y-3" aria-labelledby="overall-finance-dashboard-heading">
             <div>
-              <h3 id="overall-finance-dashboard-heading" className="text-lg sm:text-xl font-black text-[#0f2922]">সার্বিক আয়-ব্যয় ও লাভ / লস</h3>
-              <p className="text-xs text-stone-500">মূল হজ ও ওমরাহ্ লেজারের আদায়কৃত অর্থ এবং অন্যান্য আয়-ব্যয়ের এন্ট্রি মিলিয়ে হিসাব।</p>
+              <h3 id="overall-finance-dashboard-heading" className="text-lg sm:text-xl font-black text-[#0f2922]">সার্বিক আয়-ব্যয়</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <article className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-5 shadow-xs">

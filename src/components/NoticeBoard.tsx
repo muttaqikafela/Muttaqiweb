@@ -456,16 +456,9 @@ export const NoticeBoard: React.FC = () => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 pb-4 border-b border-gray-200">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-              <Bell className="w-3.5 h-3.5 text-emerald-600" />
-              <span>মুত্তাকী বুলেটিন ও আপডেট</span>
-            </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0D3B2E] tracking-tight">
-              কাফেলা নোটিশ বোর্ড ও ফটো বিজ্ঞপ্তি
+              নোটিশ বোর্ড ও বিজ্ঞপ্তি
             </h2>
-            <p className="mt-1 text-sm sm:text-base text-gray-600 max-w-2xl">
-              পবিত্র হজ্ব ও ওমরাহর সর্বশেষ সময়সূচি, মোয়াল্লেম ঘোষণা, ফ্লাইট আপডেট এবং গুরুত্বপূর্ণ দিকনির্দেশনা।
-            </p>
           </div>
 
           {/* Action Bar for Admin/Sub-Admin */}
