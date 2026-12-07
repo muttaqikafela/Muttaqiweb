@@ -1417,18 +1417,13 @@ export const AdminFinanceManager: React.FC = () => {
                 <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
                   <Clock className="w-5 h-5" />
                 </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base sm:text-lg font-extrabold text-[#0f2922]">
-                      হাজীদের পেন্ডিং পেমেন্ট ও মানি রিসিট অনুমোদন
-                    </h3>
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-extrabold">
-                      {visiblePendingPilgrimPayments.length} টি পেন্ডিং
-                    </span>
-                  </div>
-                  <p className="text-xs text-stone-600 mt-0.5">
-                    হাজী প্রোফাইল থেকে জমা দেওয়া টাকা ও মানি রিসিট যাচাই করে <strong>অ্যাপ্রুভ</strong> করলে স্বয়ংক্রিয়ভাবে হাজীর প্রোফাইলে জমা যুক্ত হবে।
-                  </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#0f2922]">
+                    পেন্ডিং পেমেন্ট অনুমোদন
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-extrabold">
+                    {visiblePendingPilgrimPayments.length}
+                  </span>
                 </div>
               </div>
 
@@ -1908,18 +1903,9 @@ export const AdminFinanceManager: React.FC = () => {
           {/* সূত্র: রেজিস্ট্রেশনকৃত টাকার পরিমাণ - পরিশোধিত টাকার পরিমাণ = ডিউ টাকার পরিমাণ */}
           <div className="bg-gradient-to-br from-white via-[#FAF8F5] to-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-[#DCB473]/60 relative overflow-hidden space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-[11px] font-bold tracking-wide uppercase shadow-xs mb-1">
-                  <Calculator className="w-3.5 h-3.5 text-[#DCB473]" />
-                  <span>সার্বিক নিবন্ধন ও বকেয়া লেজার সমীকরণ</span>
-                </div>
-                <h3 className="text-lg sm:text-xl font-black text-[#0f2922]">
-                  হজ ও ওমরাহ্ নিবন্ধনকৃত টাকার সার্বিক হিসাব
-                </h3>
-                <p className="text-xs text-stone-500">
-                  রেজিস্ট্রেশনের সময় ধার্যকৃত মোট টাকা থেকে আদায়কৃত পরিশোধিত টাকা বাদ দিয়ে স্বয়ংক্রিয়ভাবে মোট ডিউ টাকার পরিমাণ হিসাব করা হয়েছে।
-                </p>
-              </div>
+              <h3 className="text-lg sm:text-xl font-black text-[#0f2922]">
+                নিবন্ধন ও বকেয়া হিসাব
+              </h3>
 
               <div className="inline-flex items-center gap-2 bg-[#0f2922]/5 px-3.5 py-2 rounded-2xl border border-[#0f2922]/10 text-xs font-bold text-[#0f2922] self-start sm:self-auto">
                 <span>মোট হজযাত্রী:</span>
@@ -2348,18 +2334,9 @@ export const AdminFinanceManager: React.FC = () => {
           {finViewMode === 'drill' && finDrillYear === null && (
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-extrabold uppercase mb-1">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>ধাপ ২: হাজির রেজিস্ট্রেশনের সাল / বছর</span>
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
-                    {activeTab === 'hajj' ? '১। মূল হজ' : '২। ওমরাহ্ হজ'}: রেজিস্ট্রেশনের সাল নির্বাচন করুন
-                  </h3>
-                  <p className="text-xs sm:text-sm text-stone-500">
-                    যে সালে হাজীরা রেজিস্ট্রেশন করেছেন সেই সালে ক্লিক করে রেজিস্ট্রেশনকৃত কাফেলা গ্রুপ ও তাদের লেজার হিসাব দেখুন।
-                  </p>
-                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+                  {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} — সাল নির্বাচন
+                </h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-3xl">
@@ -2416,18 +2393,9 @@ export const AdminFinanceManager: React.FC = () => {
           {finViewMode === 'drill' && finDrillYear !== null && finDrillGroup === null && (
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-extrabold uppercase mb-1">
-                    <Users className="w-3.5 h-3.5" />
-                    <span>ধাপ ৩: রেজিস্ট্রেশনকৃত কাফেলা গ্রুপ নির্বাচন</span>
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
-                    {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} ({finDrillYear} সাল) — যে গ্রুপে রেজিস্ট্রেশন করেছে
-                  </h3>
-                  <p className="text-xs sm:text-sm text-stone-500">
-                    নির্দিষ্ট কাফেলা গ্রুপে ক্লিক করে সেই গ্রুপের আর্থিক সমীকরণ ও হাজীদের লেজার হিসাব দেখুন।
-                  </p>
-                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+                  {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} ({finDrillYear}) — গ্রুপ নির্বাচন
+                </h3>
 
                 <div className="flex items-center gap-2 self-start sm:self-auto">
                   <button
@@ -2580,12 +2548,9 @@ export const AdminFinanceManager: React.FC = () => {
                     </div>
                     <h3 className="text-lg sm:text-xl font-black text-[#0f2922]">
                       {finViewMode === 'drill' && finDrillGroup
-                        ? `${finDrillGroup} — নিবন্ধিত টাকার আর্থিক হিসাব`
-                        : (activeTab === 'hajj' ? 'মূল হজ নিবন্ধনকৃত টাকার সার্বিক হিসাব' : 'পবিত্র ওমরাহ্ নিবন্ধনকৃত টাকার সার্বিক হিসাব')}
+                        ? `${finDrillGroup} — আর্থিক হিসাব`
+                        : (activeTab === 'hajj' ? 'মূল হজ হিসাব' : 'ওমরাহ্ হজ হিসাব')}
                     </h3>
-                    <p className="text-xs text-stone-500">
-                      রেজিস্ট্রেশনের সময় ধার্যকৃত মোট টাকা থেকে আদায়কৃত পরিশোধিত টাকা বাদ দিয়ে স্বয়ংক্রিয়ভাবে মোট ডিউ টাকার পরিমাণ হিসাব করা হয়েছে।
-                    </p>
                   </div>
 
                   <div className="inline-flex items-center gap-2 bg-[#0f2922]/5 px-3.5 py-2 rounded-2xl border border-[#0f2922]/10 text-xs font-bold text-[#0f2922] self-start sm:self-auto">
@@ -2749,13 +2714,8 @@ export const AdminFinanceManager: React.FC = () => {
                 <div className="bg-white p-12 rounded-2xl border border-stone-200 text-center space-y-3">
                   <AlertCircle className="w-10 h-10 text-stone-300 mx-auto" />
                   <h4 className="font-bold text-stone-700">
-                    {activeTab === 'hajj' ? 'কোনো মূল হজ যাত্রী নিবন্ধিত নেই' : 'কোনো ওমরাহ্ যাত্রী পাওয়া যায়নি'}
+                    {activeTab === 'hajj' ? 'কোনো মূল হজ যাত্রী নেই' : 'কোনো ওমরাহ্ যাত্রী নেই'}
                   </h4>
-                  <p className="text-xs text-stone-500 max-w-md mx-auto leading-relaxed">
-                    {activeTab === 'hajj'
-                      ? 'বর্তমানে কোনো মূল হজ যাত্রী নিবন্ধিত নেই। "হাজী নিবন্ধন" থেকে নতুন মূল হজ যাত্রী অনুমোদিত হলে বা "নতুন হজ যাত্রী যোগ করুন" বাটনে ক্লিক করে যুক্ত করলে উল্লেখিত সূত্র অনুযায়ী স্বয়ংক্রিয়ভাবে তার নির্ধারিত টাকা, পরিশোধিত ও ডিউ টাকার পৃথক স্টেটমেন্ট এখানে প্রদর্শিত হবে।'
-                      : 'এই ফিল্টারে কোনো ওমরাহ্ যাত্রী পাওয়া যায়নি। "হাজী নিবন্ধন" থেকে ওমরাহ্ যাত্রী নিবন্ধিত থাকলে উপরের "হাজী ডাটাবেজ সিঙ্ক" বাটনে ক্লিক করে এখনই লেজারে যুক্ত করতে পারবেন।'}
-                  </p>
                   {unimportedForActiveLedger.length > 0 && !isSubAdmin && !isEmployee && (
                     <button
                       type="button"

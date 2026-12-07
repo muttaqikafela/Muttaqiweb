@@ -508,13 +508,8 @@ export const AdminSubAdminManager: React.FC = () => {
           <div className="bg-white rounded-3xl p-10 text-center border border-stone-200 shadow-xs space-y-3">
             <UserCheck className="w-12 h-12 text-stone-300 mx-auto" />
             <h4 className="text-sm font-bold text-stone-700">
-              {roleFilter === 'employee' ? 'কোনো কর্মচারী আইডি পাওয়া যায়নি' : roleFilter === 'sub_admin' ? 'কোনো সাব-এডমিন পাওয়া যায়নি' : 'কোনো আইডি পাওয়া যায়নি'}
+              {roleFilter === 'employee' ? 'কোনো কর্মচারী আইডি নেই' : roleFilter === 'sub_admin' ? 'কোনো সাব-এডমিন নেই' : 'কোনো আইডি নেই'}
             </h4>
-            <p className="text-xs text-stone-500 max-w-sm mx-auto">
-              {isSubAdmin && !isDeveloper
-                ? 'উপরে "+ কর্মচারী আইডি" বাটনে ক্লিক করে নতুন কর্মচারী লগিন আইডি তৈরি করতে পারেন।'
-                : 'উপরে "+ সাব-অ্যাডমিন তৈরি" অথবা "+ কর্মচারী আইডি" বাটনে ক্লিক করে নতুন লগিন আইডি তৈরি করতে পারেন।'}
-            </p>
             {!isEmployee && (
               <div className="flex items-center justify-center gap-2 pt-2">
                 <button

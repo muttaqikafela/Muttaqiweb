@@ -861,9 +861,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
 
               {/* Main Admin Workspace Column */}
               <div className="flex-1 min-w-0">
-                <div className="mb-6 relative">
-                  {/* Main Dropdown Bar */}
-                  <div className="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-3 sm:p-4">
+                <div className="mb-5 relative lg:hidden">
+                  {/* Mobile/Tablet Compact Navigation Bar */}
+                  <div className="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   {/* Left Label & Current Selection Indicator */}
                   <div className="flex items-center gap-3">
@@ -1137,10 +1137,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                   <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2 shadow-2xs">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-sm text-emerald-950">বর্তমানে কোনো অপেক্ষমাণ এডিট বা ডিলিট অনুমোদন নেই</h4>
-                  <p className="text-xs text-stone-600 max-w-md mx-auto mt-0.5">
-                    অ্যাডমিন হাজী নিবন্ধন, আর্থিক হিসাব বা অফিস খরচ এডিট বা ডিলিট করার আবেদন করলে তা সরাসরি এখানে যাচাইয়ের জন্য প্রদর্শিত হবে।
-                  </p>
+                  <h4 className="font-bold text-sm text-emerald-950">কোনো অপেক্ষমাণ অনুমোদন নেই</h4>
                 </div>
               ) : (
                 <div className="space-y-3.5">
@@ -1302,10 +1299,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                   <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2 shadow-2xs">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
-                  <h4 className="font-bold text-sm text-emerald-950">বর্তমানে কোনো হাজী আবেদন অপেক্ষমাণ (পেন্ডিং) নেই</h4>
-                  <p className="text-xs text-stone-600 max-w-md mx-auto mt-1">
-                    লগইন প্যানেল বা ওয়েবসাইট থেকে নতুন কোনো হাজী রেজিস্ট্রেশন সম্পন্ন করা মাত্রই স্বয়ংক্রিয়ভাবে তার সকল তথ্য, ছবি ও স্লিপসহ এখানে পেন্ডিং হিসেবে যুক্ত হবে।
-                  </p>
+                  <h4 className="font-bold text-sm text-emerald-950">কোনো পেন্ডিং হাজী আবেদন নেই</h4>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -1782,10 +1776,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
               {pendingHajiPayments.length === 0 ? (
                 <div className="p-6 bg-emerald-50/40 rounded-2xl border border-emerald-200 text-center">
                   <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-1.5" />
-                  <p className="text-sm font-bold text-emerald-950">বর্তমানে কোনো পেন্ডিং হাজী পেমেন্ট নেই</p>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    হাজী পোর্টাল থেকে নতুন পেমেন্ট ও মানি রিসিট আপলোড করলে তা যাচাইয়ের জন্য এখানে প্রদর্শিত হবে।
-                  </p>
+                  <p className="text-sm font-bold text-emerald-950">কোনো পেন্ডিং পেমেন্ট নেই</p>
                 </div>
               ) : (
                 <div className="space-y-3">

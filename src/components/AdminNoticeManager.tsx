@@ -446,14 +446,9 @@ export const AdminNoticeManager: React.FC = () => {
             <div className="w-10 h-10 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
               <Landmark className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-[#0f2922]">
-                সরকারি হজ ওয়েবসাইট লিংক ও লাইভ নোটিশ সেটাপ
-              </h3>
-              <p className="text-[11px] text-stone-600">
-                হোমপেজে কাফেলা নোটিশ বোর্ডের ঠিক পাশে সরকারি হজ পোর্টালের সর্বশেষ বিজ্ঞপ্তি স্বয়ংক্রিয়ভাবে প্রদর্শিত হবে।
-              </p>
-            </div>
+            <h3 className="text-sm sm:text-base font-bold text-[#0f2922]">
+              সরকারি হজ ওয়েবসাইট ও লাইভ নোটিশ
+            </h3>
           </div>
           <span
             className={`px-3 py-1 rounded-full text-[11px] font-bold border ${

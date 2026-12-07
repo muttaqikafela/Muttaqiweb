@@ -438,12 +438,9 @@ export const AdminRecycleBin: React.FC = () => {
               <FolderOpen className="w-10 h-10 text-stone-300 mx-auto mb-3" />
               <h3 className="text-sm font-bold text-stone-800">
                 {recycleBin.length === 0
-                  ? 'রিসাইকেল বিন বর্তমানে খালি আছে'
-                  : 'অনুসন্ধানের সাথে কোনো ডিলিটকৃত তথ্য মেলেনি'}
+                  ? 'রিসাইকেল বিন খালি'
+                  : 'কোনো তথ্য মেলেনি'}
               </h3>
-              <p className="text-xs text-stone-500 mt-1">
-                অ্যাডমিন কোনো শীট থেকে কোনো তথ্য ডিলিট করলে সেটি স্বয়ংক্রিয়ভাবে এখানে জমা হবে।
-              </p>
             </div>
           ) : (
             <div className="space-y-3">

@@ -1012,19 +1012,14 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     {hajjRegistrationCount} জন নিবন্ধিত
                   </span>
                 </div>
-                <div>
-                  <h4 className="text-xl font-black text-[#0f2922] group-hover:text-amber-700 transition-colors flex items-center gap-2">
-                    <Compass className="w-5 h-5 text-[#DCB473]" />
-                    <span>১। মূল হজ</span>
-                  </h4>
-                  <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                    সরকারি ও বেসরকারি মূল হজ প্যাকেজে আবেদনকৃত সকল হজযাত্রী। ক্লিক করে মূল হজের রেজিস্ট্রেশনের সাল ও গ্রুপ দেখুন।
-                  </p>
-                </div>
+                <h4 className="text-xl font-black text-[#0f2922] group-hover:text-amber-700 transition-colors flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-[#DCB473]" />
+                  <span>১। মূল হজ</span>
+                </h4>
               </div>
 
               <div className="mt-5 pt-4 border-t border-amber-200/60 flex items-center justify-between text-xs font-bold text-amber-900 group-hover:text-[#0f2922]">
-                <span>মূল হজের সাল নির্বাচন করুন</span>
+                <span>সাল নির্বাচন</span>
                 <span className="text-base group-hover:translate-x-1 transition-transform">➔</span>
               </div>
             </div>
@@ -1047,19 +1042,14 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     {umrahRegistrationCount} জন নিবন্ধিত
                   </span>
                 </div>
-                <div>
-                  <h4 className="text-xl font-black text-emerald-950 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
-                    <Users className="w-5 h-5 text-emerald-600" />
-                    <span>২। ওমরাহ্ হজ</span>
-                  </h4>
-                  <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                    ডিসেম্বর, রমজান ও সারা বছরের পবিত্র ওমরাহ্ কাফেলায় নিবন্ধিত হজযাত্রী। ক্লিক করে ওমরাহ্ রেজিস্ট্রেশনের সাল ও গ্রুপ দেখুন।
-                  </p>
-                </div>
+                <h4 className="text-xl font-black text-emerald-950 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
+                  <Users className="w-5 h-5 text-emerald-600" />
+                  <span>২। ওমরাহ্ হজ</span>
+                </h4>
               </div>
 
               <div className="mt-5 pt-4 border-t border-emerald-200/60 flex items-center justify-between text-xs font-bold text-emerald-900 group-hover:text-emerald-700">
-                <span>ওমরাহ্ হজের সাল নির্বাচন করুন</span>
+                <span>সাল নির্বাচন</span>
                 <span className="text-base group-hover:translate-x-1 transition-transform">➔</span>
               </div>
             </div>

@@ -800,47 +800,14 @@ export const AdminPricingManager: React.FC = () => {
               </button>
             </div>
           )}
-
-          {/* Group Integration Notice Box */}
-          <div className="bg-purple-50/70 border border-purple-200/90 rounded-3xl p-5 sm:p-6 space-y-3">
-            <div className="flex items-center gap-2 text-purple-950 font-bold text-sm">
-              <Users className="w-5 h-5 text-purple-700" />
-              <span>কাফেলা গ্রুপ ড্রপডাউন ও হাজী রেজিস্ট্রেশন সংযোগ নির্দেশিকা</span>
-            </div>
-            <p className="text-xs text-purple-900 leading-relaxed">
-              আপনি এখানে যেকোনো নতুন কাফেলা গ্রুপ তৈরি, এডিট বা ডিলিট করলে সাথে সাথেই তা সমগ্র অ্যাপ্লিকেশনে কার্যকর হয়:
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
-              <div className="p-3 bg-white/80 rounded-xl border border-purple-200 text-stone-700">
-                <span className="font-bold text-stone-900 block mb-1">১. হাজী নিবন্ধন ফরম</span>
-                ওয়েবসাইটে লাইভ রেজিস্ট্রেশন ফরমের <strong>৩. কাফেলা গ্রুপ নির্বাচন</strong> ড্রপডাউনে তাৎক্ষণিক প্রদর্শিত হবে।
-              </div>
-              <div className="p-3 bg-white/80 rounded-xl border border-purple-200 text-stone-700">
-                <span className="font-bold text-stone-900 block mb-1">২. এডমিন হাজী আবেদন</span>
-                এডমিন প্যানেলে <strong>"হাজী নিবন্ধন"</strong> ও <strong>"নতুন হাজী যোগ করুন"</strong> মডালে উক্ত গ্রুপ সিলেক্ট করে হাজী এন্ট্রি দেওয়া যাবে।
-              </div>
-              <div className="p-3 bg-white/80 rounded-xl border border-purple-200 text-stone-700">
-                <span className="font-bold text-stone-900 block mb-1">৩. আয়-ব্যয় ও আসন সীমা</span>
-                <strong>"হজ ও ওমরাহ্ আয়-ব্যয়"</strong> সেকশনে গ্রুপভিত্তিক ফিল্টারিং কাজ করবে এবং ৫০ জনের বেশি হলে আসন পূর্ণ সতর্কবার্তা দিবে।
-              </div>
-            </div>
-          </div>
         </div>
       ) : (
         /* 4. PRICING ITEMS LIST (Package, Room, Airfare, Incidental) */
         <div className="bg-white rounded-3xl border border-stone-200 shadow-xs overflow-hidden">
           <div className="p-4 sm:p-5 border-b border-stone-200 bg-stone-50/60 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
-                <span>{tabMeta[activeTab].label} তালিকা</span>
-                <span className="text-xs text-stone-500 font-normal">
-                  ({filteredItems.length} টি আইটেম সক্রিয়)
-                </span>
-              </h3>
-              <p className="text-xs text-stone-500 mt-0.5">
-                {tabMeta[activeTab].desc}
-              </p>
-            </div>
+            <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+              <span>{tabMeta[activeTab].label} ({filteredItems.length})</span>
+            </h3>
 
             {!isEmployee && canSubAdminAdd('pricing') && (
               <button
@@ -951,31 +918,6 @@ export const AdminPricingManager: React.FC = () => {
           )}
         </div>
       )}
-
-      {/* 5. Haji Discount Feature Guidance Box */}
-      <div className="bg-amber-50/70 border border-amber-200/90 rounded-3xl p-5 sm:p-6 space-y-3">
-        <div className="flex items-center gap-2 text-amber-950 font-bold text-sm">
-          <BadgePercent className="w-5 h-5 text-amber-700" />
-          <span>হাজীদের জন্য বিশেষ ছাড় (ডিসকাউন্ট) পার্সেন্ট নিয়ন্ত্রণ নির্দেশিকা</span>
-        </div>
-        <p className="text-xs text-amber-900 leading-relaxed">
-          প্রতিটি নিবন্ধিত হাজীর প্রোফাইলে (<strong>"হাজী নিবন্ধন"</strong> ট্যাবে) যেকোনো হাজীর মোট খরচের ওপর এডমিন ইচ্ছামত যেকোনো শতাংশ (যেমন ৫%, ১০%, ১৫%, ২০% ইত্যাদি) বিশেষ ছাড় বা ডিসকাউন্ট প্রদান করতে পারেন। ডিসকাউন্ট দেওয়ার পর স্বয়ংক্রিয়ভাবে মোট প্রদেয় মূল্য সমন্বয় হয়ে যাবে এবং যেকোনো সময় এই ছাড় পরিবর্তন (এডিট) বা ডিলিট করা সম্ভব।
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
-          <div className="p-3 bg-white/80 rounded-xl border border-amber-200 text-stone-700">
-            <span className="font-bold text-stone-900 block mb-1">১. ফরমের হিসাব সংরক্ষণ</span>
-            হাজী নিবন্ধন ফরম পূরণের সময় выбран প্যাকেজ, রুম, বিমান ও সেবা অনুযায়ী মোট মূল্যের হিসাব কেন্দ্রীয়ভাবে ডেটাবেজে জমা থাকে।
-          </div>
-          <div className="p-3 bg-white/80 rounded-xl border border-amber-200 text-stone-700">
-            <span className="font-bold text-stone-900 block mb-1">২. পার্সেন্টেজ ডিসকাউন্ট</span>
-            এডমিন প্যানেলে সংশ্লিষ্ট হাজীর কার্ড থেকে সরাসরি "পার্সেন্ট ছাড় (%)" বাটনে ক্লিক করে ছাড় যুক্ত করতে পারবেন।
-          </div>
-          <div className="p-3 bg-white/80 rounded-xl border border-amber-200 text-stone-700">
-            <span className="font-bold text-stone-900 block mb-1">৩. রিসিপ্ট প্রিন্ট ও এডিট</span>
-            প্রিন্টেবল রসিদে মূল খরচ, ডিসকাউন্ট পার্সেন্ট এবং কর্তনকৃত নিট পরিশোধযোগ্য মূল্য স্বচ্ছভাবে দেখানো হয়।
-          </div>
-        </div>
-      </div>
 
       {/* MODAL: Create or Edit Kafela Group */}
       {isGroupModalOpen && (
