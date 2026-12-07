@@ -48,6 +48,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         : null,
       { radius: 10 }
     );
+  const { containerRef: mobileNavContainerRef, pillRef: mobileNavPillRef } =
+    useLiquidIndicator<HTMLDivElement>(
+      mobileMenuOpen &&
+        ['home', 'services', 'gallery', 'about', 'contact'].includes(currentPage)
+        ? currentPage
+        : null,
+      { radius: 10 }
+    );
 
   const activeHajiPendingPayments = activeHajiSession
     ? (
@@ -148,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span
                 ref={navPillRef}
                 aria-hidden="true"
-                className="liquid-pill-bg bg-[#0f2922] shadow-sm"
+                className="liquid-pill-bg bg-gradient-to-r from-[#0f2922] via-[#164035] to-[#0f2922]"
               />
               {navLinks.map((link) => {
                 const isActive = currentPage === link.id;
@@ -312,23 +320,32 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top-4 duration-200">
-          <div className="space-y-1">
-            {navLinks.map((link) => {
-              const isActive = currentPage === link.id;
-              return (
-                <button
-                  key={link.id}
-                  onClick={() => handleNavClick(link.id)}
-                  className={`w-full text-left px-4 py-3 rounded-lg text-lg font-medium transition-colors ${
-                    isActive
-                      ? 'bg-[#DCB473]/20 text-[#0f2922] font-semibold'
-                      : 'text-stone-700 hover:bg-stone-50'
-                  }`}
-                >
-                  {link.label}
-                </button>
-              );
-            })}
+          <div className="space-y-1 motion-tab-enter">
+            <div ref={mobileNavContainerRef} className="relative space-y-1 p-1 rounded-xl bg-stone-100/80 border border-stone-200/70">
+              <span
+                ref={mobileNavPillRef}
+                aria-hidden="true"
+                className="liquid-pill-bg bg-gradient-to-r from-[#0f2922] via-[#164035] to-[#0f2922]"
+              />
+              {navLinks.map((link) => {
+                const isActive = currentPage === link.id;
+                return (
+                  <button
+                    key={link.id}
+                    type="button"
+                    data-liquid-active={isActive ? 'true' : undefined}
+                    onClick={() => handleNavClick(link.id)}
+                    className={`relative z-10 w-full text-left px-4 py-3 rounded-lg text-lg font-semibold transition-colors duration-200 cursor-pointer ${
+                      isActive
+                        ? 'text-[#DCB473]'
+                        : 'text-stone-700 hover:text-[#0f2922]'
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                );
+              })}
+            </div>
 
             <button
               type="button"

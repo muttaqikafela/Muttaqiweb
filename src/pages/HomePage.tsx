@@ -260,7 +260,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span
                   ref={pkgTabPillRef}
                   aria-hidden="true"
-                  className="liquid-pill-bg bg-[#06231a] shadow-md"
+                  className="liquid-pill-bg bg-gradient-to-r from-[#06231a] via-[#104032] to-[#06231a]"
                 />
                 <button
                   type="button"

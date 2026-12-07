@@ -572,12 +572,20 @@
  * ========================================================================== */
 .liquid-pill-bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   pointer-events: none;
   z-index: 0;
   opacity: 0;
   will-change: clip-path;
   transform: translateZ(0);
+}
+
+.liquid-pill-glow {
+  background: linear-gradient(135deg, #ecc57b 0%, #d4a353 55%, #b88433 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .liquid-scroll-strip {
@@ -592,40 +600,46 @@
 @keyframes motionPageEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.992);
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    filter: blur(3px);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
 }
 
 @keyframes motionTabEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.994);
+    transform: translate3d(0, 18px, 0) scale(0.988);
+    filter: blur(2px);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
 }
 
 @keyframes motionStaggerItem {
   0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.978);
+    transform: translate3d(0, 26px, 0) scale(0.962);
+    filter: blur(2px);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
 }
 
 @keyframes motionBarGrow {
   0% {
-    transform: scaleY(0.08);
-    opacity: 0.35;
+    transform: scaleY(0.06);
+    opacity: 0.3;
   }
   100% {
     transform: scaleY(1);
@@ -634,40 +648,40 @@
 }
 
 .motion-page-enter {
-  animation: motionPageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: motionPageEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity, filter;
 }
 
 .motion-tab-enter {
-  animation: motionTabEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: motionTabEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity, filter;
 }
 
-/* Staggered card / KPI / column cascade (~40ms apart) */
+/* Staggered card / KPI / column cascade (~55ms apart, crisp overshoot settle) */
 .motion-stagger > * {
-  animation: motionStaggerItem 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: motionStaggerItem 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity, filter;
 }
 .motion-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.motion-stagger > *:nth-child(2) { animation-delay: 42ms; }
-.motion-stagger > *:nth-child(3) { animation-delay: 84ms; }
-.motion-stagger > *:nth-child(4) { animation-delay: 126ms; }
-.motion-stagger > *:nth-child(5) { animation-delay: 168ms; }
-.motion-stagger > *:nth-child(6) { animation-delay: 210ms; }
-.motion-stagger > *:nth-child(7) { animation-delay: 252ms; }
-.motion-stagger > *:nth-child(8) { animation-delay: 294ms; }
-.motion-stagger > *:nth-child(9) { animation-delay: 336ms; }
-.motion-stagger > *:nth-child(10) { animation-delay: 378ms; }
-.motion-stagger > *:nth-child(11) { animation-delay: 420ms; }
-.motion-stagger > *:nth-child(n+12) { animation-delay: 460ms; }
+.motion-stagger > *:nth-child(2) { animation-delay: 55ms; }
+.motion-stagger > *:nth-child(3) { animation-delay: 110ms; }
+.motion-stagger > *:nth-child(4) { animation-delay: 165ms; }
+.motion-stagger > *:nth-child(5) { animation-delay: 220ms; }
+.motion-stagger > *:nth-child(6) { animation-delay: 275ms; }
+.motion-stagger > *:nth-child(7) { animation-delay: 330ms; }
+.motion-stagger > *:nth-child(8) { animation-delay: 385ms; }
+.motion-stagger > *:nth-child(9) { animation-delay: 440ms; }
+.motion-stagger > *:nth-child(10) { animation-delay: 495ms; }
+.motion-stagger > *:nth-child(11) { animation-delay: 550ms; }
+.motion-stagger > *:nth-child(n+12) { animation-delay: 600ms; }
 
 /* IntersectionObserver scroll-reveal sections */
 .motion-reveal {
   opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(0.99);
+  transform: translate3d(0, 34px, 0) scale(0.985);
   transition:
-    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
@@ -679,41 +693,35 @@
 /* Tactile hover lift + micro-press */
 .motion-card {
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 220ms ease;
 }
 
 .motion-card:hover {
-  transform: translate3d(0, -3px, 0);
+  transform: translate3d(0, -4px, 0);
 }
 
 .motion-card:active {
-  transform: translate3d(0, 0, 0) scale(0.99);
+  transform: translate3d(0, 0, 0) scale(0.985);
 }
 
 .motion-bar-grow {
   transform-origin: bottom center;
-  animation: motionBarGrow 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: motionBarGrow 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .motion-page-enter,
   .motion-tab-enter,
-  .motion-stagger > *,
-  .motion-bar-grow {
-    animation: none !important;
+  .motion-stagger > * {
+    animation-duration: 220ms;
+    filter: none;
   }
 
   .motion-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-
-  .motion-card {
-    transition: none !important;
+    transition-duration: 240ms;
   }
 }
 

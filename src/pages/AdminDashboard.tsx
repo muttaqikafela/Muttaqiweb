@@ -180,10 +180,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
   const [activeTab, setActiveTab] = useState<TabType>('approvals');
   const { containerRef: adminTabsContainerRef, pillRef: adminTabsPillRef } =
     useLiquidIndicator<HTMLDivElement>(activeTab, { radius: 12 });
+  const { containerRef: adminSidebarContainerRef, pillRef: adminSidebarPillRef } =
+    useLiquidIndicator<HTMLDivElement>(activeTab, { radius: 12 });
 
   useEffect(() => {
     const strip = adminTabsContainerRef.current;
-    if (!strip) return;
+    if (!strip || strip.offsetWidth === 0) return;
     const activeBtn = strip.querySelector<HTMLElement>('[data-liquid-active="true"]');
     if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
       activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
@@ -642,7 +644,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         </div>
       </div>
 
-      <div id="admin-dashboard-export-area" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div id="admin-dashboard-export-area" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         {/* Navigation Dropdown System */}
         {(() => {
           const adminTabsList = [
@@ -792,9 +794,76 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
           const CurrentIcon = currentTab?.icon || ShieldCheck;
 
           return (
-            <div className="mb-6 relative">
-              {/* Main Dropdown Bar */}
-              <div className="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-3 sm:p-4">
+            <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+              {/* Desktop Vertical Dark Sidebar (Video Reference Elastic Liquid Pill) */}
+              <aside className="hidden lg:block w-64 shrink-0 sticky top-24 bg-[#0d221c] text-stone-200 rounded-3xl p-3 border border-[#DCB473]/25 shadow-xl max-h-[calc(100vh-7rem)] overflow-y-auto liquid-scroll-strip">
+                <div className="px-3 pt-1.5 pb-2.5 mb-2 border-b border-white/10 flex items-center justify-between">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#DCB473]">
+                    ড্যাশবোর্ড মেনু
+                  </span>
+                  <span className="text-[10px] font-mono text-stone-400">
+                    {permittedTabs.length} বিভাগ
+                  </span>
+                </div>
+                <div
+                  ref={adminSidebarContainerRef}
+                  className="relative flex flex-col gap-1"
+                  role="tablist"
+                  aria-orientation="vertical"
+                  aria-label="অ্যাডমিন সাইডবার নেভিগেশন"
+                >
+                  <span
+                    ref={adminSidebarPillRef}
+                    aria-hidden="true"
+                    className="liquid-pill-bg liquid-pill-glow"
+                  />
+                  {permittedTabs.map((tab) => {
+                    const TabIcon = tab.icon;
+                    const isActive = tab.id === activeTab;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        data-liquid-active={isActive ? 'true' : undefined}
+                        onClick={() => setActiveTab(tab.id as TabType)}
+                        className={`relative z-10 w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-bold transition-colors duration-200 cursor-pointer ${
+                          isActive
+                            ? 'text-[#0a1d17]'
+                            : 'text-stone-200/90 hover:text-white'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <TabIcon
+                            className={`w-4 h-4 shrink-0 transition-colors duration-200 ${
+                              isActive ? 'text-[#0a1d17]' : 'text-[#DCB473]/85'
+                            }`}
+                          />
+                          <span className="truncate">{tab.label}</span>
+                        </span>
+                        {tab.count !== null && tab.count !== undefined && (
+                          <span
+                            className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none shrink-0 transition-colors duration-200 ${
+                              isActive
+                                ? 'bg-[#0a1d17]/15 text-[#0a1d17]'
+                                : 'bg-white/10 text-stone-200'
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </aside>
+
+              {/* Main Admin Workspace Column */}
+              <div className="flex-1 min-w-0">
+                <div className="mb-6 relative">
+                  {/* Main Dropdown Bar */}
+                  <div className="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   {/* Left Label & Current Selection Indicator */}
                   <div className="flex items-center gap-3">
@@ -841,62 +910,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                   </div>
                 </div>
 
-                {/* Horizontal Elastic Liquid-Pill Quick-Tab Bar (Desktop & Tablet) */}
-                <div className="mt-3 pt-3 border-t border-stone-100">
-                  <div
-                    ref={adminTabsContainerRef}
-                    className="liquid-scroll-strip relative flex items-center gap-1 overflow-x-auto p-1 rounded-2xl bg-stone-100/90 border border-stone-200/80"
-                    role="tablist"
-                    aria-label="অ্যাডমিন কুইক ট্যাব"
-                  >
-                    <span
-                      ref={adminTabsPillRef}
-                      aria-hidden="true"
-                      className="liquid-pill-bg bg-gradient-to-r from-[#0f2922] to-[#173f34] shadow-md"
-                    />
-                    {permittedTabs.map((tab) => {
-                      const TabIcon = tab.icon;
-                      const isActive = tab.id === activeTab;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          data-liquid-active={isActive ? 'true' : undefined}
-                          onClick={() => setActiveTab(tab.id as TabType)}
-                          className={`relative z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
-                            isActive
-                              ? 'text-[#DCB473]'
-                              : 'text-stone-700 hover:text-[#0f2922]'
-                          }`}
-                        >
-                          <TabIcon
-                            className={`w-3.5 h-3.5 shrink-0 transition-colors duration-200 ${
-                              isActive ? 'text-[#DCB473]' : 'text-stone-500'
+                {/* Horizontal Elastic Liquid-Pill Quick-Tab Bar (Mobile & Tablet) */}
+                <div className="mt-3 pt-3 border-t border-stone-100 lg:hidden">
+                  <div className="liquid-scroll-strip overflow-x-auto rounded-2xl bg-[#0d221c] p-1 border border-[#DCB473]/25">
+                    <div
+                      ref={adminTabsContainerRef}
+                      className="relative inline-flex items-center gap-1 min-w-max"
+                      role="tablist"
+                      aria-label="অ্যাডমিন কুইক ট্যাব"
+                    >
+                      <span
+                        ref={adminTabsPillRef}
+                        aria-hidden="true"
+                        className="liquid-pill-bg liquid-pill-glow"
+                      />
+                      {permittedTabs.map((tab) => {
+                        const TabIcon = tab.icon;
+                        const isActive = tab.id === activeTab;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            data-liquid-active={isActive ? 'true' : undefined}
+                            onClick={() => setActiveTab(tab.id as TabType)}
+                            className={`relative z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
+                              isActive
+                                ? 'text-[#0a1d17]'
+                                : 'text-stone-200/90 hover:text-white'
                             }`}
-                          />
-                          <span>{tab.label}</span>
-                          {tab.count !== null && tab.count !== undefined && (
-                            <span
-                              className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none transition-colors duration-200 ${
-                                isActive
-                                  ? 'bg-[#DCB473]/25 text-[#f7e2b5]'
-                                  : 'bg-stone-200/90 text-stone-700'
+                          >
+                            <TabIcon
+                              className={`w-3.5 h-3.5 shrink-0 transition-colors duration-200 ${
+                                isActive ? 'text-[#0a1d17]' : 'text-[#DCB473]/85'
                               }`}
-                            >
-                              {tab.count}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                            />
+                            <span>{tab.label}</span>
+                            {tab.count !== null && tab.count !== undefined && (
+                              <span
+                                className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none transition-colors duration-200 ${
+                                  isActive
+                                    ? 'bg-[#0a1d17]/15 text-[#0a1d17]'
+                                    : 'bg-white/10 text-stone-200'
+                                }`}
+                              >
+                                {tab.count}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          );
-        })()}
 
         {/* DUAL-CONTROL / SUB-ADMIN APPROVAL REQUESTS BANNER (Requirement 2) */}
         {(() => {
@@ -3192,6 +3261,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {/* ======================================================== */}
         {activeTab === 'general' && (<AdminSettings />)}
         </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
             {isDeveloper && showDevPanel && (<DeveloperPanel onClose={() => setShowDevPanel(false)} />)}
