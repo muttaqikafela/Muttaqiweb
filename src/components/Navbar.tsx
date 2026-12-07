@@ -121,37 +121,37 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-[#DCB473]/30" style={{ fontFamily: 'var(--font-header)' }}>
       {/* Main Navbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+      <div className="w-full max-w-full mx-auto px-3 sm:px-5 lg:px-6 xl:px-8">
+        <div className="flex justify-between items-center h-20 gap-2 xl:gap-4">
           {/* Logo Branding */}
           <button
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none cursor-pointer min-w-0 flex-1 sm:flex-initial"
+            className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none cursor-pointer min-w-0 flex-1 md:flex-initial md:shrink-0"
           >
             {siteSettings.logoUrl ? (
-              <img src={siteSettings.logoUrl} alt="logo" className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full bg-white shrink-0" />
+              <img src={siteSettings.logoUrl} alt="logo" className="w-9 h-9 sm:w-11 sm:h-11 object-contain rounded-full bg-white shrink-0" />
             ) : (
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#DCB473] to-[#997334] p-0.5 shadow-md group-hover:scale-105 transition-transform shrink-0">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#DCB473] to-[#997334] p-0.5 shadow-md group-hover:scale-105 transition-transform shrink-0">
                 <div className="w-full h-full rounded-full bg-[#0f2922] flex items-center justify-center text-[#DCB473]">
                   <Compass className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
                 </div>
               </div>
             )}
-            <div className="min-w-0 pr-1">
-              <span className="block text-sm sm:text-xl lg:text-2xl font-bold tracking-tight text-[#0f2922] truncate leading-tight">
+            <div className="min-w-0 md:shrink-0">
+              <span className="block text-[13px] sm:text-base lg:text-[17px] xl:text-xl 2xl:text-2xl font-bold tracking-tight text-[#0f2922] leading-tight whitespace-nowrap">
                 {siteSettings.siteNameBn || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
               </span>
-              <span className="block text-[9px] sm:text-[11px] font-medium text-stone-500 tracking-wider truncate">
+              <span className="block text-[8.5px] sm:text-[10px] xl:text-[11px] font-medium text-stone-500 tracking-wider whitespace-nowrap">
                 {(siteSettings.siteNameEn || 'Muttaqi Hajj & Consultancy').toUpperCase()}
               </span>
             </div>
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2.5">
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 min-w-0">
             <div
               ref={navPillContainerRef}
-              className="relative flex items-center gap-0.5 lg:gap-1 p-1 rounded-xl bg-stone-100/70 border border-stone-200/70"
+              className="relative flex items-center gap-0.5 xl:gap-1 p-1 rounded-xl bg-stone-100/70 border border-stone-200/70"
             >
               <span
                 ref={navPillRef}
@@ -166,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     data-liquid-active={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(link.id)}
-                    className={`relative z-10 px-3 lg:px-3.5 py-1.5 text-sm lg:text-base font-semibold rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                    className={`relative z-10 px-2 xl:px-3 py-1.5 text-xs xl:text-[15px] font-semibold rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'text-[#DCB473]'
                         : 'text-stone-700 hover:text-[#0f2922]'
@@ -182,9 +182,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleJumpToVisaPortal}
-              className="px-3 py-2 text-sm lg:text-base font-bold rounded-md text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-2.5 xl:px-3 py-1.5 xl:py-2 text-xs xl:text-sm font-bold rounded-lg text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Globe className="w-4 h-4 text-[#b88e44]" />
+              <Globe className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#b88e44] shrink-0" />
               <span>ভিসা চেক</span>
             </button>
 
@@ -192,13 +192,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isAdminLoggedIn && (
               <button
                 onClick={() => handleNavClick('admin')}
-                className={`px-3.5 py-2 text-base font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-2.5 xl:px-3.5 py-1.5 xl:py-2 text-xs xl:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   currentPage === 'admin'
                     ? 'bg-[#0f2922] text-[#DCB473] shadow-md'
                     : 'bg-[#DCB473]/20 text-[#0f2922] hover:bg-[#DCB473]/30 border border-[#DCB473]/40'
                 }`}
               >
-                <ShieldCheck className="w-4 h-4 text-[#b88e44]" />
+                <ShieldCheck className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#b88e44] shrink-0" />
                 <span>এডমিন প্যানেল</span>
               </button>
             )}
@@ -304,7 +304,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 4. Mobile Hamburger Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-stone-700 hover:text-stone-900 hover:bg-stone-100 focus:outline-none cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-stone-700 hover:text-stone-900 hover:bg-stone-100 focus:outline-none cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
@@ -319,7 +319,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top-4 duration-200">
+        <div className="lg:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top-4 duration-200">
           <div className="space-y-1 motion-tab-enter">
             <div ref={mobileNavContainerRef} className="relative space-y-1 p-1 rounded-xl bg-stone-100/80 border border-stone-200/70">
               <span
