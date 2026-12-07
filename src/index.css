@@ -565,3 +565,155 @@
     animation-delay: 0ms !important;
   }
 }
+
+/* ==========================================================================
+ * Liquid Inset Pill & Dashboard Motion System (Video Reference Style)
+ * Leading edge: power3.out (240ms) | Trailing edge: power3.inOut (560ms)
+ * ========================================================================== */
+.liquid-pill-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: clip-path;
+  transform: translateZ(0);
+}
+
+.liquid-scroll-strip {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.liquid-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes motionPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes motionTabEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes motionStaggerItem {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.978);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes motionBarGrow {
+  0% {
+    transform: scaleY(0.08);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.motion-page-enter {
+  animation: motionPageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.motion-tab-enter {
+  animation: motionTabEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Staggered card / KPI / column cascade (~40ms apart) */
+.motion-stagger > * {
+  animation: motionStaggerItem 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+.motion-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.motion-stagger > *:nth-child(2) { animation-delay: 42ms; }
+.motion-stagger > *:nth-child(3) { animation-delay: 84ms; }
+.motion-stagger > *:nth-child(4) { animation-delay: 126ms; }
+.motion-stagger > *:nth-child(5) { animation-delay: 168ms; }
+.motion-stagger > *:nth-child(6) { animation-delay: 210ms; }
+.motion-stagger > *:nth-child(7) { animation-delay: 252ms; }
+.motion-stagger > *:nth-child(8) { animation-delay: 294ms; }
+.motion-stagger > *:nth-child(9) { animation-delay: 336ms; }
+.motion-stagger > *:nth-child(10) { animation-delay: 378ms; }
+.motion-stagger > *:nth-child(11) { animation-delay: 420ms; }
+.motion-stagger > *:nth-child(n+12) { animation-delay: 460ms; }
+
+/* IntersectionObserver scroll-reveal sections */
+.motion-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.99);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.motion-reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Tactile hover lift + micro-press */
+.motion-card {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.motion-card:hover {
+  transform: translate3d(0, -3px, 0);
+}
+
+.motion-card:active {
+  transform: translate3d(0, 0, 0) scale(0.99);
+}
+
+.motion-bar-grow {
+  transform-origin: bottom center;
+  animation: motionBarGrow 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-page-enter,
+  .motion-tab-enter,
+  .motion-stagger > *,
+  .motion-bar-grow {
+    animation: none !important;
+  }
+
+  .motion-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .motion-card {
+    transition: none !important;
+  }
+}
+

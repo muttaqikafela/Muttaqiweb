@@ -236,42 +236,44 @@ function AppContent() {
 
       {/* Main Page View */}
       <main className="flex-1" style={{ fontFamily: 'var(--font-body)' }}>
-        {currentPage === 'home' && (
-          <HomePage
-            setCurrentPage={handlePageChange}
-            onSelectService={handleSelectService}
-            onOpenInquiry={handleOpenInquiry}
-            onOpenLogin={() => setLoginModalOpen(true)}
-          />
-        )}
-        {currentPage === 'services' && (
-          <ServicesPage
-            setCurrentPage={handlePageChange}
-            onSelectService={handleSelectService}
-            onOpenInquiry={handleOpenInquiry}
-          />
-        )}
-        {currentPage === 'about' && (
-          <AboutPage
-            setCurrentPage={handlePageChange}
-            onOpenInquiry={handleOpenInquiry}
-          />
-        )}
-        {currentPage === 'gallery' && (
-          <GalleryPage
-            setCurrentPage={handlePageChange}
-          />
-        )}
-        {currentPage === 'contact' && (
-          <ContactPage
-            setCurrentPage={handlePageChange}
-          />
-        )}
-        {currentPage === 'admin' && (
-          <AdminDashboard
-            setCurrentPage={handlePageChange}
-          />
-        )}
+        <div key={currentPage} className="motion-page-enter">
+          {currentPage === 'home' && (
+            <HomePage
+              setCurrentPage={handlePageChange}
+              onSelectService={handleSelectService}
+              onOpenInquiry={handleOpenInquiry}
+              onOpenLogin={() => setLoginModalOpen(true)}
+            />
+          )}
+          {currentPage === 'services' && (
+            <ServicesPage
+              setCurrentPage={handlePageChange}
+              onSelectService={handleSelectService}
+              onOpenInquiry={handleOpenInquiry}
+            />
+          )}
+          {currentPage === 'about' && (
+            <AboutPage
+              setCurrentPage={handlePageChange}
+              onOpenInquiry={handleOpenInquiry}
+            />
+          )}
+          {currentPage === 'gallery' && (
+            <GalleryPage
+              setCurrentPage={handlePageChange}
+            />
+          )}
+          {currentPage === 'contact' && (
+            <ContactPage
+              setCurrentPage={handlePageChange}
+            />
+          )}
+          {currentPage === 'admin' && (
+            <AdminDashboard
+              setCurrentPage={handlePageChange}
+            />
+          )}
+        </div>
       </main>
 
       {/* Bottom Sponsored Ad (if configured for bottom or all) */}

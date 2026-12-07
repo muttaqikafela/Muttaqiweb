@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { useAdmin } from '../context/AdminContext';
+import { useLiquidIndicator } from '../utils/liquidMotion';
 import {
   PageId,
   ServiceItem,
@@ -177,6 +178,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
   const [showDevPanel, setShowDevPanel] = useState(false);
 
   const [activeTab, setActiveTab] = useState<TabType>('approvals');
+  const { containerRef: adminTabsContainerRef, pillRef: adminTabsPillRef } =
+    useLiquidIndicator<HTMLDivElement>(activeTab, { radius: 12 });
+
+  useEffect(() => {
+    const strip = adminTabsContainerRef.current;
+    if (!strip) return;
+    const activeBtn = strip.querySelector<HTMLElement>('[data-liquid-active="true"]');
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
+  }, [activeTab, adminTabsContainerRef]);
+
   const [previewDoc, setPreviewDoc] = useState<{ url: string; title: string; hajiName: string } | null>(null);
   const [isExportingDashboardPdf, setIsExportingDashboardPdf] = useState(false);
 
@@ -828,6 +841,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                   </div>
                 </div>
 
+                {/* Horizontal Elastic Liquid-Pill Quick-Tab Bar (Desktop & Tablet) */}
+                <div className="mt-3 pt-3 border-t border-stone-100">
+                  <div
+                    ref={adminTabsContainerRef}
+                    className="liquid-scroll-strip relative flex items-center gap-1 overflow-x-auto p-1 rounded-2xl bg-stone-100/90 border border-stone-200/80"
+                    role="tablist"
+                    aria-label="অ্যাডমিন কুইক ট্যাব"
+                  >
+                    <span
+                      ref={adminTabsPillRef}
+                      aria-hidden="true"
+                      className="liquid-pill-bg bg-gradient-to-r from-[#0f2922] to-[#173f34] shadow-md"
+                    />
+                    {permittedTabs.map((tab) => {
+                      const TabIcon = tab.icon;
+                      const isActive = tab.id === activeTab;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          data-liquid-active={isActive ? 'true' : undefined}
+                          onClick={() => setActiveTab(tab.id as TabType)}
+                          className={`relative z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
+                            isActive
+                              ? 'text-[#DCB473]'
+                              : 'text-stone-700 hover:text-[#0f2922]'
+                          }`}
+                        >
+                          <TabIcon
+                            className={`w-3.5 h-3.5 shrink-0 transition-colors duration-200 ${
+                              isActive ? 'text-[#DCB473]' : 'text-stone-500'
+                            }`}
+                          />
+                          <span>{tab.label}</span>
+                          {tab.count !== null && tab.count !== undefined && (
+                            <span
+                              className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none transition-colors duration-200 ${
+                                isActive
+                                  ? 'bg-[#DCB473]/25 text-[#f7e2b5]'
+                                  : 'bg-stone-200/90 text-stone-700'
+                              }`}
+                            >
+                              {tab.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
           );
@@ -949,10 +1014,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         )}
 
         {/* ======================================================== */}
+        {/* ACTIVE ADMIN TAB VIEWPORT (Smooth Motion Transition)     */}
+        {/* ======================================================== */}
+        <div key={activeTab} className="motion-tab-enter">
+        {/* ======================================================== */}
         {/* TAB 0: APPROVAL CENTER (অনুমোদন কেন্দ্র)                 */}
         {/* ======================================================== */}
         {activeTab === 'approvals' && (
-          <div className="space-y-8">
+          <div className="space-y-8 motion-stagger">
             {/* Summary Banner */}
             <div className="bg-gradient-to-r from-[#0f2922] to-[#164438] text-white p-6 sm:p-8 rounded-3xl shadow-sm border border-[#DCB473]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div>
@@ -3057,7 +3126,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="motion-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {statsForm.map((st, index) => (
                 <div key={index} className="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
                   <div>
@@ -3122,6 +3191,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
         {/* TAB 8: GENERAL SETTINGS                                  */}
         {/* ======================================================== */}
         {activeTab === 'general' && (<AdminSettings />)}
+        </div>
       </div>
 
             {isDeveloper && showDevPanel && (<DeveloperPanel onClose={() => setShowDevPanel(false)} />)}

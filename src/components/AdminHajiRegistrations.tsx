@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { HajiFinanceRecord, InquiryItem, KafelaGroup } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
+import { useLiquidIndicator } from '../utils/liquidMotion';
 import {
   getAllGroupsOccupancy,
   matchesKafelaGroupFilter,
@@ -111,6 +112,8 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
   const [searchTerm, setSearchTerm] = useState('');
   const [registrationTypeFilter, setRegistrationTypeFilter] = useState<'all' | 'hajj' | 'umrah'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'contacted' | 'rejected'>('all');
+  const { containerRef: statusFilterContainerRef, pillRef: statusFilterPillRef } =
+    useLiquidIndicator<HTMLDivElement>(statusFilter, { radius: 12 });
   const [packageFilter, setPackageFilter] = useState<string>('all');
   const [groupFilter, setGroupFilter] = useState<string>('all');
 
@@ -890,60 +893,90 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
           </div>
         </div>
 
-        {/* Status Filter Buttons */}
-        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-stone-100">
-          <button
-            onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              statusFilter === 'all'
-                ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
-                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
-            }`}
+        {/* Status Filter Buttons (Liquid Inset Sliding Pill) */}
+        <div className="pt-2 border-t border-stone-100">
+          <div
+            ref={statusFilterContainerRef}
+            className="relative inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-stone-100/90 border border-stone-200/80"
           >
-            সব আবেদন ({totalCount})
-          </button>
-          <button
-            onClick={() => setStatusFilter('pending')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              statusFilter === 'pending'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5" />
-            <span>পেন্ডিং / অপেক্ষমাণ ({pendingCount})</span>
-          </button>
-          <button
-            onClick={() => setStatusFilter('approved')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              statusFilter === 'approved'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>অনুমোদিত ({approvedCount})</span>
-          </button>
-          <button
-            onClick={() => setStatusFilter('contacted')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              statusFilter === 'contacted'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100'
-            }`}
-          >
-            যোগাযোগকৃত ({contactedCount})
-          </button>
-          <button
-            onClick={() => setStatusFilter('rejected')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              statusFilter === 'rejected'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
-            }`}
-          >
-            বাতিল ({rejectedCount})
-          </button>
+            <span
+              ref={statusFilterPillRef}
+              aria-hidden="true"
+              className={`liquid-pill-bg shadow-xs transition-colors duration-300 ${
+                statusFilter === 'pending'
+                  ? 'bg-amber-600'
+                  : statusFilter === 'approved'
+                    ? 'bg-emerald-700'
+                    : statusFilter === 'contacted'
+                      ? 'bg-blue-600'
+                      : statusFilter === 'rejected'
+                        ? 'bg-rose-600'
+                        : 'bg-[#0f2922]'
+              }`}
+            />
+            <button
+              type="button"
+              data-liquid-active={statusFilter === 'all' ? 'true' : undefined}
+              onClick={() => setStatusFilter('all')}
+              className={`relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer ${
+                statusFilter === 'all'
+                  ? 'text-[#DCB473]'
+                  : 'text-stone-700 hover:text-[#0f2922]'
+              }`}
+            >
+              সব আবেদন ({totalCount})
+            </button>
+            <button
+              type="button"
+              data-liquid-active={statusFilter === 'pending' ? 'true' : undefined}
+              onClick={() => setStatusFilter('pending')}
+              className={`relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
+                statusFilter === 'pending'
+                  ? 'text-white'
+                  : 'text-amber-800 hover:text-amber-950'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>পেন্ডিং / অপেক্ষমাণ ({pendingCount})</span>
+            </button>
+            <button
+              type="button"
+              data-liquid-active={statusFilter === 'approved' ? 'true' : undefined}
+              onClick={() => setStatusFilter('approved')}
+              className={`relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
+                statusFilter === 'approved'
+                  ? 'text-white'
+                  : 'text-emerald-800 hover:text-emerald-950'
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>অনুমোদিত ({approvedCount})</span>
+            </button>
+            <button
+              type="button"
+              data-liquid-active={statusFilter === 'contacted' ? 'true' : undefined}
+              onClick={() => setStatusFilter('contacted')}
+              className={`relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer ${
+                statusFilter === 'contacted'
+                  ? 'text-white'
+                  : 'text-blue-800 hover:text-blue-950'
+              }`}
+            >
+              যোগাযোগকৃত ({contactedCount})
+            </button>
+            <button
+              type="button"
+              data-liquid-active={statusFilter === 'rejected' ? 'true' : undefined}
+              onClick={() => setStatusFilter('rejected')}
+              className={`relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer ${
+                statusFilter === 'rejected'
+                  ? 'text-white'
+                  : 'text-rose-800 hover:text-rose-950'
+              }`}
+            >
+              বাতিল ({rejectedCount})
+            </button>
+          </div>
         </div>
       </div>
 
@@ -953,7 +986,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
 
       {/* STEP 1: হজের ধরন নির্বাচন (১। মূল হজ vs ২। ওমরাহ্ হজ) */}
       {viewMode === 'drill' && drillType === null && (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
+        <div className="motion-tab-enter bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6">
           <div className="text-center max-w-xl mx-auto space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-extrabold uppercase">
               <Compass className="w-3.5 h-3.5" />

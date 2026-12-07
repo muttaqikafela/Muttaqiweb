@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PageId } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
+import { useLiquidIndicator } from '../utils/liquidMotion';
 import {
   Phone,
   Mail,
@@ -40,6 +41,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { siteSettings, developerLogout } = useSite();
   const handleLogout = () => { developerLogout(); logout(); };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { containerRef: navPillContainerRef, pillRef: navPillRef } =
+    useLiquidIndicator<HTMLDivElement>(
+      ['home', 'services', 'gallery', 'about', 'contact'].includes(currentPage)
+        ? currentPage
+        : null,
+      { radius: 10 }
+    );
 
   const activeHajiPendingPayments = activeHajiSession
     ? (
@@ -132,26 +140,35 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-3">
-            {navLinks.map((link) => {
-              const isActive = currentPage === link.id;
-              return (
-                <button
-                  key={link.id}
-                  onClick={() => handleNavClick(link.id)}
-                  className={`px-3.5 py-2 text-base lg:text-lg font-medium rounded-md transition-all relative cursor-pointer ${
-                    isActive
-                      ? 'text-[#0f2922] font-semibold bg-[#DCB473]/15'
-                      : 'text-stone-700 hover:text-[#0f2922] hover:bg-stone-100/80'
-                  }`}
-                >
-                  {link.label}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#DCB473] rounded-full" />
-                  )}
-                </button>
-              );
-            })}
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2.5">
+            <div
+              ref={navPillContainerRef}
+              className="relative flex items-center gap-0.5 lg:gap-1 p-1 rounded-xl bg-stone-100/70 border border-stone-200/70"
+            >
+              <span
+                ref={navPillRef}
+                aria-hidden="true"
+                className="liquid-pill-bg bg-[#0f2922] shadow-sm"
+              />
+              {navLinks.map((link) => {
+                const isActive = currentPage === link.id;
+                return (
+                  <button
+                    key={link.id}
+                    type="button"
+                    data-liquid-active={isActive ? 'true' : undefined}
+                    onClick={() => handleNavClick(link.id)}
+                    className={`relative z-10 px-3 lg:px-3.5 py-1.5 text-sm lg:text-base font-semibold rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'text-[#DCB473]'
+                        : 'text-stone-700 hover:text-[#0f2922]'
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Direct Visa Check & Passport Link */}
             <button

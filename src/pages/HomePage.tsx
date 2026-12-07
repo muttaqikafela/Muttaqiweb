@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useLiquidIndicator, useScrollReveal } from '../utils/liquidMotion';
 import { PageId, ServiceItem, PricingItem } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
@@ -145,6 +146,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   
   // Package Selection & Customization (Hotel & Plane calculation on Homepage)
   const [packageCategoryTab, setPackageCategoryTab] = useState<'all' | 'hajj' | 'umrah'>('all');
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  useScrollReveal(pageRef, [packageCategoryTab]);
+  const { containerRef: pkgTabContainerRef, pillRef: pkgTabPillRef } =
+    useLiquidIndicator<HTMLDivElement>(packageCategoryTab, { radius: 12 });
   const [packageCustomizations, setPackageCustomizations] = useState<
     Record<string, { hotelId: string; planeId: string; travelers: number }>
   >({});
@@ -208,15 +213,17 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="space-y-0 bg-[#faf8f5]">
+    <div ref={pageRef} className="space-y-0 bg-[#faf8f5]">
       {/* 1. Hero Section */}
       <Hero setCurrentPage={setCurrentPage} onOpenInquiry={onOpenInquiry} />
 
       {/* 2. Official Visa Check Slider (Saudi Arabia & All Countries) + Bangladesh e-Passport Apply */}
-      <VisaCheckPortal />
+      <div className="motion-reveal">
+        <VisaCheckPortal />
+      </div>
 
       {/* 3. Dynamic Gallery Picture Slider */}
-      <section className="py-12 sm:py-16 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200">
+      <section className="motion-reveal py-12 sm:py-16 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div id="home-gallery" className="relative w-full">
             <HomeImageSlider setCurrentPage={setCurrentPage} />
@@ -225,10 +232,12 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 3. Notice Board & Photo Announcements, shown after the gallery */}
-      <NoticeBoard />
+      <div className="motion-reveal">
+        <NoticeBoard />
+      </div>
 
       {/* 4. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) */}
-      <section className="py-16 sm:py-20 bg-white border-b border-stone-200">
+      <section className="motion-reveal py-16 sm:py-20 bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2 border border-emerald-200">
@@ -242,45 +251,61 @@ export const HomePage: React.FC<HomePageProps> = ({
               প্যাকেজের সাথে আপনার সুবিধাজনক <strong>হোটেল ক্যাটাগরি</strong> ও <strong>বিমান টিকিট</strong> নির্বাচন করে সরাসরি মোট খরচ দেখতে পারবেন।
             </p>
 
-            {/* Category Filter Tabs */}
-            <div className="flex items-center justify-center gap-2 mt-6 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setPackageCategoryTab('all')}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                  packageCategoryTab === 'all'
-                    ? 'bg-[#06231a] text-[#DCB473] shadow-md'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                }`}
+            {/* Category Filter Tabs (Liquid Inset Sliding Pill) */}
+            <div className="flex justify-center mt-6">
+              <div
+                ref={pkgTabContainerRef}
+                className="relative inline-flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap p-1.5 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-inner"
               >
-                সকল প্যাকেজসমূহ
-              </button>
-              <button
-                type="button"
-                onClick={() => setPackageCategoryTab('hajj')}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  packageCategoryTab === 'hajj'
-                    ? 'bg-[#06231a] text-[#DCB473] shadow-md'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                }`}
-              >
-                <span>পবিত্র হজ্ব প্যাকেজ</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPackageCategoryTab('umrah')}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  packageCategoryTab === 'umrah'
-                    ? 'bg-[#06231a] text-[#DCB473] shadow-md'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                }`}
-              >
-                <span>পবিত্র ওমরাহ প্যাকেজ</span>
-              </button>
+                <span
+                  ref={pkgTabPillRef}
+                  aria-hidden="true"
+                  className="liquid-pill-bg bg-[#06231a] shadow-md"
+                />
+                <button
+                  type="button"
+                  data-liquid-active={packageCategoryTab === 'all' ? 'true' : undefined}
+                  onClick={() => setPackageCategoryTab('all')}
+                  className={`relative z-10 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer ${
+                    packageCategoryTab === 'all'
+                      ? 'text-[#DCB473]'
+                      : 'text-stone-700 hover:text-[#06231a]'
+                  }`}
+                >
+                  সকল প্যাকেজসমূহ
+                </button>
+                <button
+                  type="button"
+                  data-liquid-active={packageCategoryTab === 'hajj' ? 'true' : undefined}
+                  onClick={() => setPackageCategoryTab('hajj')}
+                  className={`relative z-10 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
+                    packageCategoryTab === 'hajj'
+                      ? 'text-[#DCB473]'
+                      : 'text-stone-700 hover:text-[#06231a]'
+                  }`}
+                >
+                  <span>পবিত্র হজ্ব প্যাকেজ</span>
+                </button>
+                <button
+                  type="button"
+                  data-liquid-active={packageCategoryTab === 'umrah' ? 'true' : undefined}
+                  onClick={() => setPackageCategoryTab('umrah')}
+                  className={`relative z-10 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
+                    packageCategoryTab === 'umrah'
+                      ? 'text-[#DCB473]'
+                      : 'text-stone-700 hover:text-[#06231a]'
+                  }`}
+                >
+                  <span>পবিত্র ওমরাহ প্যাকেজ</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          <div
+            key={packageCategoryTab}
+            className="motion-stagger grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch"
+          >
             {(pricingConfig.packages || [])
               .filter((p) => {
                 if (!p) return false;
@@ -525,7 +550,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Haji/Umrah registration choices and form, placed below the homepage packages */}
-      <div id="haji-registration-section" className="scroll-mt-16">
+      <div id="haji-registration-section" className="motion-reveal scroll-mt-16">
         <HajiPrimaryRegistration onOpenLogin={() => onOpenLogin && onOpenLogin()} />
       </div>
 
@@ -535,13 +560,17 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* 4. Islamic Pillars Section */}
-      <IslamicPillars />
+      <div className="motion-reveal">
+        <IslamicPillars />
+      </div>
 
       {/* 6. Prayer Times Schedule */}
-      <PrayerTimes />
+      <div className="motion-reveal">
+        <PrayerTimes />
+      </div>
 
       {/* 7. Approved Pilgrim Testimonials / Reviews Section */}
-      <section className="py-16 sm:py-20 bg-gradient-to-b from-stone-50 to-white border-t border-stone-200">
+      <section className="motion-reveal py-16 sm:py-20 bg-gradient-to-b from-stone-50 to-white border-t border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-12">
             <div>
@@ -558,18 +587,18 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <button
               onClick={() => setReviewModalOpen(true)}
-              className="px-5 py-2.5 bg-[#06231a] text-[#DCB473] hover:bg-[#0d382b] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-xs cursor-pointer shrink-0 border border-[#DCB473]/30"
+              className="px-5 py-2.5 bg-[#06231a] text-[#DCB473] hover:bg-[#0d382b] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-xs cursor-pointer shrink-0 border border-[#DCB473]/30 motion-card"
             >
               <Plus className="w-4 h-4" />
               <span>আপনার অভিজ্ঞতা জানান</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="motion-stagger grid grid-cols-1 md:grid-cols-3 gap-6">
             {displayReviews.map((rev) => (
               <div
                 key={rev.id}
-                className="bg-white p-6 rounded-3xl border border-stone-200/90 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                className="motion-card bg-white p-6 rounded-3xl border border-stone-200/90 shadow-sm hover:shadow-lg hover:border-[#DCB473]/60 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -606,7 +635,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 8. Call to Action (CTA) Banner */}
-      <section className="py-14 bg-gradient-to-r from-[#051c15] via-[#092c21] to-[#062018] text-white">
+      <section className="motion-reveal py-14 bg-gradient-to-r from-[#051c15] via-[#092c21] to-[#062018] text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#DCB473]/15 border border-[#DCB473]/40 text-[#DCB473] text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
