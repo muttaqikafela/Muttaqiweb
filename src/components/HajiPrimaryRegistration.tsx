@@ -27,7 +27,7 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [packageType, setPackageType] = useState<'hajj' | 'umrah'>('hajj');
+  const [packageType, setPackageType] = useState<'hajj' | 'umrah' | ''>('');
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,6 +48,11 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
     const cleanName = name.trim();
     const cleanPhone = toAsciiDigits(phone.trim()).replace(/\s+/g, '');
     const cleanPass = password.trim();
+
+    if (!packageType) {
+      setError('অনুগ্রহ করে নিবন্ধনের ধরণ (পবিত্র হজ্ব অথবা পবিত্র ওমরাহ্) নির্বাচন করুন।');
+      return;
+    }
 
     if (!cleanName) {
       setError('অনুগ্রহ করে হাজীর পূর্ণ নাম লিখুন।');
@@ -122,6 +127,7 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
       setName('');
       setPhone('');
       setPassword('');
+      setPackageType('');
       showToast('আলহামদুলিল্লাহ! আপনার প্রাথমিক হাজী রেজিস্ট্রেশন সফলভাবে গ্রহণ করা হয়েছে।');
     }, 400);
   };
@@ -130,6 +136,7 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
     setName('');
     setPhone('');
     setPassword('');
+    setPackageType('');
     setError(null);
     setRegisteredData(null);
   };

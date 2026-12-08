@@ -107,7 +107,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
     totalHajPartner: '০ জন (একক হাজী)',
     hajPartnerIdLink: '',
     partnerDetails: '',
-    serviceName: pricingConfig.packages[0]?.title || 'পবিত্র ওমরাহ কাফেলা প্যাকেজ (১৫ দিন)',
+    serviceName: '',
     selectedGroup: '',
     roomPreference: pricingConfig.rooms[0]?.title || 'শেয়ারিং ইকোনমি রুম (৪-৫ জন)',
     airfareOption: pricingConfig.airfares[0]?.title || 'বাংলাদেশ বিমান / সাউদিয়া ডিরেক্ট ফ্লাইট (ইকোনমি)',
@@ -130,10 +130,8 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
     confirmPassword: ''
   });
 
-  // Selected Incidental Services IDs (default first 3 included)
-  const [selectedIncidentalIds, setSelectedIncidentalIds] = useState<string[]>(() =>
-    pricingConfig.incidentals.slice(0, 3).map((i) => i.id)
-  );
+  // Selected Incidental Services IDs (none auto-checked by default)
+  const [selectedIncidentalIds, setSelectedIncidentalIds] = useState<string[]>([]);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -163,9 +161,9 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
     return match ? parseInt(match[0], 10) : 0;
   };
 
-  const selectedPackage =
-    pricingConfig.packages.find((p) => p.title === formData.serviceName) ||
-    pricingConfig.packages[0];
+  const selectedPackage = formData.serviceName
+    ? pricingConfig.packages.find((p) => p.title === formData.serviceName)
+    : undefined;
 
   const selectedRoom =
     pricingConfig.rooms.find((r) => r.title === formData.roomPreference) ||
@@ -418,6 +416,11 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+
+    if (!formData.serviceName.trim()) {
+      setFormError('অনুগ্রহ করে আগ্রহী হজ্ব/ওমরাহ প্যাকেজ নির্বাচন করুন।');
+      return;
+    }
 
     const cleanPass = formData.hajiPassword.trim();
     const cleanConfirm = formData.confirmPassword.trim();
@@ -711,7 +714,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   totalHajPartner: '০ জন (একক হাজী)',
                   hajPartnerIdLink: '',
                   partnerDetails: '',
-                  serviceName: pricingConfig.packages[0]?.title || 'পবিত্র ওমরাহ কাফেলা প্যাকেজ (১৫ দিন)',
+                  serviceName: '',
                   selectedGroup: defaultGroup,
                   roomPreference: pricingConfig.rooms[0]?.title || 'শেয়ারিং ইকোনমি রুম (৪-৫ জন)',
                   airfareOption: pricingConfig.airfares[0]?.title || 'বাংলাদেশ বিমান / সাউদিয়া ডিরেক্ট ফ্লাইট (ইকোনমি)',
@@ -731,6 +734,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   hajiPassword: '',
                   confirmPassword: ''
                 });
+                setSelectedIncidentalIds([]);
             }}
             className="px-5 py-2.5 text-xs font-bold text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors cursor-pointer"
           >
@@ -1260,10 +1264,12 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 </span>
               </label>
               <select
+                required
                 value={formData.serviceName}
                 onChange={(e) => setFormData({ ...formData, serviceName: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-medium text-stone-900"
               >
+                <option value="">-- প্যাকেজ নির্বাচন করুন --</option>
                 {pricingConfig.packages.map((pkg) => (
                   <option key={pkg.id} value={pkg.title}>
                     {pkg.title} — ৳ {pkg.price.toLocaleString('bn-BD')}

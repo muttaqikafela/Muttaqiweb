@@ -289,12 +289,10 @@ export const InquiryEditModal: React.FC = () => {
   // Initialize or update form
   useEffect(() => {
     if (editingInquiryModal === 'new-haji') {
-      const pkg = pricingConfig.packages[0];
       const room = pricingConfig.rooms[0];
       const air = pricingConfig.airfares[0];
-      const defaultIncidentals = pricingConfig.incidentals.slice(0, 3);
-      const incTotal = defaultIncidentals.reduce((sum, item) => sum + item.price, 0);
-      const initialPerPerson = (pkg?.price || 0) + (room?.price || 0) + (air?.price || 0) + incTotal;
+      const incTotal = 0;
+      const initialPerPerson = (room?.price || 0) + (air?.price || 0);
       const ref = `HAJI-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
       setForm({
@@ -322,16 +320,16 @@ export const InquiryEditModal: React.FC = () => {
         hajPartnerIdLink: '',
         partnerDetails: '',
         serviceId: 'haji-full-registration',
-        serviceName: pkg?.title || 'পবিত্র ওমরাহ কাফেলা প্যাকেজ (১৫ দিন)',
+        serviceName: '',
         selectedGroup: kafelaGroups[0]?.name || 'Group-A',
         roomPreference: room?.title || 'শেয়ারিং ইকোনমি রুম (৪-৫ জন)',
         airfareOption: air?.title || 'বাংলাদেশ বিমান / সাউদিয়া ডিরেক্ট ফ্লাইট (ইকোনমি)',
         travelers: '১ জন (নিবন্ধনকৃত)',
         travelersCount: 1,
-        packageBasePrice: pkg?.price || 0,
+        packageBasePrice: 0,
         roomPrice: room?.price || 0,
         airfarePrice: air?.price || 0,
-        incidentalItems: defaultIncidentals.map((i) => ({ id: i.id, title: i.title, price: i.price })),
+        incidentalItems: [],
         incidentalPrice: incTotal,
         perPersonTotal: initialPerPerson,
         subtotalAmount: initialPerPerson,
@@ -342,7 +340,7 @@ export const InquiryEditModal: React.FC = () => {
         dueAmount: initialPerPerson,
         paymentDate: new Date().toISOString().split('T')[0],
         paymentMethod: 'ব্যাংক ডিপোজিট',
-        registrationType: /ওমরা|উমরা|umra|omra/i.test(pkg?.title || '') ? 'umrah' : 'haji',
+        registrationType: 'haji',
         registrationRef: ref,
         hajiUserId: ref,
         hajiPassword: 'Haji12',
@@ -352,7 +350,7 @@ export const InquiryEditModal: React.FC = () => {
           ? 'কর্মচারী কর্তৃক দাখিলকৃত (অ্যাডমিন অনুমোদনের অপেক্ষায়)'
           : 'এডমিন কর্তৃক সরাসরি নিবন্ধিত'
       });
-      setSelectedIncidentalIds(defaultIncidentals.map((i) => i.id));
+      setSelectedIncidentalIds([]);
       setSameAsPresent(false);
       setPassportOcrStatus(null);
     } else if (editingInquiryModal) {
@@ -427,7 +425,7 @@ export const InquiryEditModal: React.FC = () => {
       if (hydratedLatest.incidentalItems && hydratedLatest.incidentalItems.length > 0) {
         setSelectedIncidentalIds(hydratedLatest.incidentalItems.map((i) => i.id));
       } else {
-        setSelectedIncidentalIds(pricingConfig.incidentals.slice(0, 3).map((i) => i.id));
+        setSelectedIncidentalIds([]);
       }
       setSameAsPresent(
         Boolean(
@@ -465,9 +463,9 @@ export const InquiryEditModal: React.FC = () => {
     : canEditRecord(isHajiOrUmrahForm ? 'haji-registrations' : 'approvals', isExistingApproved);
 
   // Selected package, room, airfare, incidentals
-  const selectedPackage =
-    pricingConfig.packages.find((p) => p.title === form.serviceName) ||
-    pricingConfig.packages[0];
+  const selectedPackage = form.serviceName
+    ? pricingConfig.packages.find((p) => p.title === form.serviceName)
+    : undefined;
 
   const selectedRoom =
     pricingConfig.rooms.find((r) => r.title === form.roomPreference) ||
@@ -490,7 +488,9 @@ export const InquiryEditModal: React.FC = () => {
     const currentIncidentals = pricingConfig.incidentals.filter((inc) => incIds.includes(inc.id));
     const incTotal = currentIncidentals.reduce((sum, item) => sum + item.price, 0);
 
-    const curPkg = pricingConfig.packages.find((p) => p.title === current.serviceName) || selectedPackage;
+    const curPkg = current.serviceName
+      ? pricingConfig.packages.find((p) => p.title === current.serviceName)
+      : undefined;
     const curRoom = pricingConfig.rooms.find((r) => r.title === current.roomPreference) || selectedRoom;
     const curAir = pricingConfig.airfares.find((a) => a.title === current.airfareOption) || selectedAirfare;
 
@@ -1215,10 +1215,12 @@ export const InquiryEditModal: React.FC = () => {
                   প্যাকেজ নির্বাচন *
                 </label>
                 <select
-                  value={form.serviceName}
+                  required
+                  value={form.serviceName || ''}
                   onChange={(e) => handlePackageChange(e.target.value)}
                   className="w-full px-2.5 py-2 rounded-xl border border-stone-700 bg-stone-800 text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
                 >
+                  <option value="">-- প্যাকেজ নির্বাচন করুন --</option>
                   {pricingConfig.packages.map((pkg) => (
                     <option key={pkg.id} value={pkg.title}>
                       {pkg.title} (৳{pkg.price.toLocaleString('bn-BD')})
