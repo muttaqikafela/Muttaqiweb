@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAdmin } from '../context/AdminContext';
-import { InquiryItem } from '../types';
+import { InquiryItem, PaymentMethod } from '../types';
 import { getAllGroupsOccupancy } from '../data/kafelaGroups';
 import {
   X,
@@ -54,6 +54,7 @@ export const InquiryEditModal: React.FC = () => {
     pricingConfig,
     linkHajiCompanion,
     unlinkHajiCompanion,
+    addPilgrimPayment,
     isSubAdmin,
     isEmployee,
     canApproveRecords,
@@ -75,6 +76,8 @@ export const InquiryEditModal: React.FC = () => {
   const isCreateMode = editingInquiryModal === 'new-haji';
   const [form, setForm] = useState<InquiryItem | null>(null);
   const [modalCompanionSelect, setModalCompanionSelect] = useState<string>('');
+  const [newCompanionDeposit, setNewCompanionDeposit] = useState<string>('');
+  const [companionDepositInputs, setCompanionDepositInputs] = useState<Record<string, string>>({});
   const [selectedIncidentalIds, setSelectedIncidentalIds] = useState<string[]>([]);
   const [sameAsPresent, setSameAsPresent] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -565,6 +568,124 @@ export const InquiryEditModal: React.FC = () => {
     }
   };
 
+  const resolvePaymentMethod = (raw?: string): PaymentMethod => {
+    const val = (raw || '').toLowerCase();
+    if (/বিকাশ|bkash/.test(val)) return 'bkash';
+    if (/নগদ|nagad/.test(val)) return 'nagad';
+    if (/ব্যাংক|bank|ট্রান্সফার|transfer/.test(val)) return 'bank';
+    if (/চেক|check|cheque/.test(val)) return 'check';
+    return 'cash';
+  };
+
+  const findFinanceRecordForHaji = (target: InquiryItem) => {
+    const normPhone = (val?: string) => (val || '').replace(/\D+/g, '').trim();
+    const normName = (val?: string) => (val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return (
+      hajiFinanceRecords.find((rec) => rec.inquiryId && rec.inquiryId === target.id) ||
+      hajiFinanceRecords.find(
+        (rec) =>
+          (target.hajiUserId && rec.hajiUserId && rec.hajiUserId === target.hajiUserId) ||
+          (target.registrationRef && rec.registrationRef && rec.registrationRef === target.registrationRef)
+      ) ||
+      hajiFinanceRecords.find(
+        (rec) =>
+          normPhone(target.phone) &&
+          normPhone(rec.phone) === normPhone(target.phone) &&
+          normName(target.nameBn || target.name) === normName(rec.hajiName)
+      )
+    );
+  };
+
+  const getCompanionPaidTotal = (companionId: string): number => {
+    const compInq = inquiries.find((i) => i.id === companionId);
+    if (!compInq) return 0;
+    const compFin = findFinanceRecordForHaji(compInq);
+    if (compFin) {
+      return Number(compFin.totalDeposited || 0);
+    }
+    return Number(compInq.paidAmount || 0);
+  };
+
+  const applyDepositToHajiProfile = (target: InquiryItem, amount: number, noteText: string) => {
+    const todayDate = form.paymentDate || new Date().toISOString().split('T')[0];
+    const method = resolvePaymentMethod(form.paymentMethod);
+    const finRec = findFinanceRecordForHaji(target);
+
+    if (finRec) {
+      addPilgrimPayment(finRec.id, {
+        amount,
+        date: todayDate,
+        method,
+        note: noteText
+      });
+    } else {
+      const prevPaid = Math.max(0, Number(target.paidAmount) || 0);
+      const nextPaid = prevPaid + amount;
+      const totalFee = Math.max(
+        0,
+        Number(target.finalTotalAmount ?? target.subtotalAmount ?? target.packageBasePrice) || 0
+      );
+      updateInquiry({
+        ...target,
+        paidAmount: nextPaid,
+        dueAmount: Math.max(0, totalFee - nextPaid),
+        paymentDate: todayDate
+      });
+    }
+  };
+
+  const handleDepositForCompanion = (companionId: string, rawVal: string, explicitLabel?: string) => {
+    const amount = Math.max(0, Math.round(Number(rawVal) || 0));
+    if (amount <= 0) {
+      showToast('অনুগ্রহ করে সঠিক জমার পরিমাণ লিখুন।');
+      return;
+    }
+    const compInq = inquiries.find((i) => i.id === companionId);
+    if (!compInq) {
+      showToast('সঙ্গী হাজীর প্রোফাইল খুঁজে পাওয়া যায়নি।');
+      return;
+    }
+    const compName = explicitLabel || compInq.nameBn || compInq.name;
+    const parentName = form.nameBn || form.name || 'প্রধান হাজী';
+
+    // 1. Add deposit to the linked companion's OWN Haji profile & finance ledger
+    applyDepositToHajiProfile(
+      compInq,
+      amount,
+      `সঙ্গী হিসেবে জমা (${parentName}-এর ফরম থেকে)`
+    );
+
+    // 2. Also add the exact same amount to the current parent Haji's total paid amount
+    const parentLive = inquiries.find((i) => i.id === form.id) || form;
+    const parentFin = findFinanceRecordForHaji(parentLive);
+    if (parentFin) {
+      const todayDate = form.paymentDate || new Date().toISOString().split('T')[0];
+      addPilgrimPayment(parentFin.id, {
+        amount,
+        date: todayDate,
+        method: resolvePaymentMethod(form.paymentMethod),
+        note: `সঙ্গী ${compName}-এর জমা`
+      });
+    } else {
+      const nextParentPaid = Math.max(0, Number(form.paidAmount) || 0) + amount;
+      const parentFinalTotal = Math.max(
+        0,
+        Number(form.finalTotalAmount ?? form.subtotalAmount) || 0
+      );
+      const nextParentDue = Math.max(0, parentFinalTotal - nextParentPaid);
+      const updatedParent: InquiryItem = {
+        ...form,
+        paidAmount: nextParentPaid,
+        dueAmount: nextParentDue
+      };
+      setForm(updatedParent);
+      updateInquiry(updatedParent);
+    }
+
+    setCompanionDepositInputs((prev) => ({ ...prev, [companionId]: '' }));
+    showToast(`${compName}-এর প্রোফাইলে এবং মোট জমায় ৳${amount.toLocaleString('bn-BD')} যোগ করা হয়েছে!`);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmitThisForm) {
@@ -589,6 +710,32 @@ export const InquiryEditModal: React.FC = () => {
       ? 'umrah'
       : 'haji';
 
+    // Process any un-submitted positive amounts typed inside companion deposit boxes on Save
+    let pendingCompTotal = 0;
+    const pendingEntries = Object.entries(companionDepositInputs)
+      .map(([cid, val]) => ({ cid, amount: Math.max(0, Math.round(Number(val) || 0)) }))
+      .filter((entry) => entry.amount > 0);
+
+    if (!isCreateMode && pendingEntries.length > 0) {
+      pendingEntries.forEach(({ cid, amount }) => {
+        const compInq = inquiries.find((i) => i.id === cid);
+        if (compInq) {
+          applyDepositToHajiProfile(
+            compInq,
+            amount,
+            `সঙ্গী হিসেবে জমা (${finalName}-এর ফরম থেকে)`
+          );
+          pendingCompTotal += amount;
+        }
+      });
+      setCompanionDepositInputs({});
+    }
+
+    const basePaid = Math.max(0, Number(form.paidAmount) || 0);
+    const mergedPaid = basePaid + pendingCompTotal;
+    const finalFeeRef = Math.max(0, Number(form.finalTotalAmount ?? form.subtotalAmount) || 0);
+    const mergedDue = Math.max(0, finalFeeRef - mergedPaid);
+
     if (isCreateMode) {
       const targetStatus = canApproveRecords ? (form.status || 'approved') : 'pending';
       addInquiry({
@@ -607,8 +754,22 @@ export const InquiryEditModal: React.FC = () => {
       const updatedStatus = canApproveRecords
         ? form.status
         : (form.status === 'rejected' ? 'rejected' : 'pending');
+      if (pendingCompTotal > 0) {
+        const parentLive = inquiries.find((i) => i.id === form.id) || form;
+        const parentFin = findFinanceRecordForHaji(parentLive);
+        if (parentFin) {
+          addPilgrimPayment(parentFin.id, {
+            amount: pendingCompTotal,
+            date: form.paymentDate || new Date().toISOString().split('T')[0],
+            method: resolvePaymentMethod(form.paymentMethod),
+            note: `যুক্ত সঙ্গীদের জমা (${pendingEntries.length} জন)`
+          });
+        }
+      }
       updateInquiry({
         ...form,
+        paidAmount: mergedPaid,
+        dueAmount: mergedDue,
         name: finalName,
         nameBn: finalName,
         phone: form.phone.trim(),
@@ -1114,53 +1275,113 @@ export const InquiryEditModal: React.FC = () => {
 
             {/* Linked Haji Companions (for existing records) */}
             {!isCreateMode && (
-              <div className="p-3 bg-white rounded-xl border border-emerald-300 space-y-2">
-                <div className="flex items-center justify-between pb-1.5 border-b border-stone-100">
+              <div className="p-3 bg-white rounded-xl border border-emerald-300 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-stone-100">
                   <span className="text-xs font-bold text-[#0f2922] flex items-center gap-1.5">
                     <LinkIcon className="w-3.5 h-3.5 text-emerald-700" />
                     কাফেলা নিবন্ধিত যুক্ত সঙ্গী হাজীদের তালিকা (Linked Companions)
                   </span>
-                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300">
-                    {form.linkedCompanions?.length || 0} জন সঙ্গী যুক্ত
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {(() => {
+                      const compSum = (form.linkedCompanions || []).reduce(
+                        (acc, c) => acc + getCompanionPaidTotal(c.id),
+                        0
+                      );
+                      return compSum > 0 ? (
+                        <span className="text-[10px] font-bold font-mono text-amber-900 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-300">
+                          সঙ্গীদের মোট জমা: ৳{compSum.toLocaleString('bn-BD')}
+                        </span>
+                      ) : null;
+                    })()}
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300">
+                      {form.linkedCompanions?.length || 0} জন সঙ্গী যুক্ত
+                    </span>
+                  </div>
                 </div>
 
                 {form.linkedCompanions && form.linkedCompanions.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {form.linkedCompanions.map((comp) => (
-                      <div
-                        key={comp.id}
-                        className="p-2 bg-emerald-50/60 rounded-xl border border-emerald-200 flex items-center justify-between gap-1.5 text-xs"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-bold text-[#0f2922] truncate">{comp.name}</div>
-                          <div className="text-[10px] text-stone-600 font-mono">
-                            আইডি: <strong>{comp.hajiUserId}</strong>
+                    {form.linkedCompanions.map((comp) => {
+                      const compPaid = getCompanionPaidTotal(comp.id);
+                      const draftVal = companionDepositInputs[comp.id] || '';
+                      return (
+                        <div
+                          key={comp.id}
+                          className="p-2 bg-emerald-50/60 rounded-xl border border-emerald-200 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-[#0f2922] truncate">{comp.name}</div>
+                            <div className="text-[10px] text-stone-600 font-mono truncate">
+                              আইডি: <strong>{comp.hajiUserId}</strong>
+                            </div>
+                            <div className="text-[10px] font-mono font-bold text-emerald-800 mt-0.5">
+                              জমা: ৳{compPaid.toLocaleString('bn-BD')}
+                            </div>
                           </div>
+
+                          {/* Per-companion deposit input & save button */}
+                          {!isSubAdmin && (
+                            <div className="flex items-center gap-1 shrink-0">
+                              <div className="relative">
+                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-800 pointer-events-none">
+                                  ৳
+                                </span>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  placeholder="টাকা জমা"
+                                  value={draftVal}
+                                  onChange={(e) =>
+                                    setCompanionDepositInputs((prev) => ({
+                                      ...prev,
+                                      [comp.id]: e.target.value
+                                    }))
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && Number(draftVal) > 0) {
+                                      e.preventDefault();
+                                      handleDepositForCompanion(comp.id, draftVal, comp.name);
+                                    }
+                                  }}
+                                  className="w-24 sm:w-28 pl-5 pr-1.5 py-1 text-[11px] font-mono font-bold rounded-lg border border-emerald-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                disabled={!draftVal || Number(draftVal) <= 0}
+                                onClick={() =>
+                                  handleDepositForCompanion(comp.id, draftVal, comp.name)
+                                }
+                                className="px-2 py-1 text-[10px] font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white transition-colors cursor-pointer whitespace-nowrap"
+                                title="এই সঙ্গীর প্রোফাইলে ও মোট জমায় যোগ করুন"
+                              >
+                                জমা
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => unlinkHajiCompanion(form.id, comp.id)}
+                                className="p-1 hover:bg-rose-100 text-rose-600 rounded transition-colors cursor-pointer"
+                                title="সঙ্গী বাদ দিন"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
                         </div>
-                        {!isSubAdmin && (
-                          <button
-                            type="button"
-                            onClick={() => unlinkHajiCompanion(form.id, comp.id)}
-                            className="p-1 hover:bg-rose-100 text-rose-600 rounded transition-colors"
-                            title="সঙ্গী বাদ দিন"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="text-[11px] text-stone-500 italic">বর্তমানে কোনো সঙ্গী হাজীর আইডি লিংক করা নেই।</p>
                 )}
 
                 {!isSubAdmin && (
-                  <div className="flex items-center gap-2 pt-1 border-t border-stone-100">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1.5 border-t border-stone-100">
                     <select
                       value={modalCompanionSelect}
                       onChange={(e) => setModalCompanionSelect(e.target.value)}
-                      className="flex-1 px-2.5 py-1 text-xs rounded-xl border border-stone-300 bg-white font-medium"
+                      className="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs rounded-xl border border-stone-300 bg-white font-medium"
                     >
                       <option value="">-- সঙ্গী হিসেবে যোগ করতে হাজী নির্বাচন করুন --</option>
                       {inquiries
@@ -1176,16 +1397,36 @@ export const InquiryEditModal: React.FC = () => {
                           </option>
                         ))}
                     </select>
+                    <div className="relative shrink-0">
+                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-emerald-800 pointer-events-none">
+                        ৳
+                      </span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder="জমা (ঐচ্ছিক)"
+                        value={newCompanionDeposit}
+                        onChange={(e) => setNewCompanionDeposit(e.target.value)}
+                        className="w-28 sm:w-32 pl-6 pr-2 py-1.5 text-xs font-mono font-bold rounded-xl border border-stone-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                      />
+                    </div>
                     <button
                       type="button"
                       disabled={!modalCompanionSelect}
                       onClick={() => {
                         if (modalCompanionSelect) {
-                          linkHajiCompanion(form.id, modalCompanionSelect);
+                          const targetId = modalCompanionSelect;
+                          const amtStr = newCompanionDeposit;
+                          linkHajiCompanion(form.id, targetId);
+                          if (Number(amtStr) > 0) {
+                            handleDepositForCompanion(targetId, amtStr);
+                          }
                           setModalCompanionSelect('');
+                          setNewCompanionDeposit('');
                         }
                       }}
-                      className="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
+                      className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white font-bold rounded-xl text-xs transition-colors shrink-0 cursor-pointer"
                     >
                       + যোগ করুন
                     </button>
