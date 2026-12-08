@@ -112,6 +112,16 @@ export const LampFloorUnit: React.FC<LampFloorUnitProps> = ({
   const [isBouncing, setIsBouncing] = useState(false);
   const dragStartRef = useRef<{ x: number; y: number; triggered: boolean } | null>(null);
   const bounceTimerRef = useRef<number | null>(null);
+  const isOnRef = useRef(isOn);
+  const onToggleRef = useRef(onToggle);
+
+  useEffect(() => {
+    isOnRef.current = isOn;
+  }, [isOn]);
+
+  useEffect(() => {
+    onToggleRef.current = onToggle;
+  }, [onToggle]);
 
   useEffect(() => {
     return () => {
@@ -122,8 +132,8 @@ export const LampFloorUnit: React.FC<LampFloorUnitProps> = ({
   const triggerWithTug = useCallback(() => {
     setIsBouncing(true);
     setPullOffset({ x: 0, y: 28 });
-    playPullSwitchClick(!isOn);
-    onToggle();
+    playPullSwitchClick(!isOnRef.current);
+    onToggleRef.current();
     if (bounceTimerRef.current) window.clearTimeout(bounceTimerRef.current);
     bounceTimerRef.current = window.setTimeout(() => {
       setPullOffset({ x: 0, y: 0 });
@@ -131,53 +141,63 @@ export const LampFloorUnit: React.FC<LampFloorUnitProps> = ({
         setIsBouncing(false);
       }, 360);
     }, 115);
-  }, [isOn, onToggle]);
+  }, []);
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const onWindowMove = (e: PointerEvent) => {
+      const start = dragStartRef.current;
+      if (!start) return;
+      const rawDy = e.clientY - start.y;
+      const rawDx = e.clientX - start.x;
+
+      // Gentle elastic resistance downward and slight horizontal sway
+      const clampedY = Math.max(-6, Math.min(58, rawDy * 0.78));
+      const clampedX = Math.max(-24, Math.min(24, rawDx * 0.38));
+      setPullOffset({ x: clampedX, y: clampedY });
+
+      if (rawDy >= 14 && !start.triggered) {
+        start.triggered = true;
+        playPullSwitchClick(!isOnRef.current);
+        onToggleRef.current();
+      }
+    };
+
+    const onWindowUp = (e: PointerEvent) => {
+      const start = dragStartRef.current;
+      if (!start) return;
+      const rawDy = e.clientY - start.y;
+      const absDx = Math.abs(e.clientX - start.x);
+      const wasTriggered = start.triggered;
+      dragStartRef.current = null;
+      setIsDragging(false);
+
+      // Zero dead-zone: any tap or slight downward tug toggles the lamp
+      if (!wasTriggered && ((absDx < 16 && Math.abs(rawDy) < 16) || rawDy >= 6)) {
+        triggerWithTug();
+        return;
+      }
+
+      setPullOffset({ x: 0, y: 0 });
+    };
+
+    window.addEventListener('pointermove', onWindowMove);
+    window.addEventListener('pointerup', onWindowUp);
+    window.addEventListener('pointercancel', onWindowUp);
+    return () => {
+      window.removeEventListener('pointermove', onWindowMove);
+      window.removeEventListener('pointerup', onWindowUp);
+      window.removeEventListener('pointercancel', onWindowUp);
+    };
+  }, [isDragging, triggerWithTug]);
 
   const handlePointerDown = (e: React.PointerEvent<SVGGElement>) => {
+    e.preventDefault();
     e.stopPropagation();
-    e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
     setIsBouncing(false);
     dragStartRef.current = { x: e.clientX, y: e.clientY, triggered: false };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<SVGGElement>) => {
-    if (!isDragging || !dragStartRef.current) return;
-    const rawDy = e.clientY - dragStartRef.current.y;
-    const rawDx = e.clientX - dragStartRef.current.x;
-
-    // Gentle elastic resistance downward and slight horizontal sway
-    const clampedY = Math.max(-6, Math.min(58, rawDy * 0.72));
-    const clampedX = Math.max(-24, Math.min(24, rawDx * 0.38));
-    setPullOffset({ x: clampedX, y: clampedY });
-
-    if (clampedY >= 26 && !dragStartRef.current.triggered) {
-      dragStartRef.current.triggered = true;
-      playPullSwitchClick(!isOn);
-      onToggle();
-    }
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<SVGGElement>) => {
-    if (!isDragging || !dragStartRef.current) return;
-    const dx = Math.abs(e.clientX - dragStartRef.current.x);
-    const dy = Math.abs(e.clientY - dragStartRef.current.y);
-    const wasTriggered = dragStartRef.current.triggered;
-    dragStartRef.current = null;
-    setIsDragging(false);
-
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      // ignore
-    }
-
-    if (!wasTriggered && dx < 8 && dy < 8) {
-      triggerWithTug();
-      return;
-    }
-
-    setPullOffset({ x: 0, y: 0 });
   };
 
   // Base pull-cord anchor under right side of pleated shade
@@ -436,19 +456,26 @@ export const LampFloorUnit: React.FC<LampFloorUnitProps> = ({
         {/* Interactive Pull-Chain / Cord */}
         <g
           onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
           className="cursor-grab active:cursor-grabbing"
           style={{ touchAction: 'none' }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              triggerWithTug();
+            }
+          }}
+          aria-label={isOn ? 'ল্যাম্প বন্ধ করতে টানুন' : 'ল্যাম্প চালু করতে টানুন'}
         >
-          {/* Generous invisible hit area for effortless drag or tap */}
+          {/* Generous invisible hit area covering cord, knob, and hint label */}
           <rect
-            x={Math.min(cordAnchorX, knobX) - 28}
-            y={cordAnchorY - 4}
-            width={Math.abs(knobX - cordAnchorX) + 64}
-            height={cordRestLen + Math.max(0, pullOffset.y) + 40}
+            x={Math.min(cordAnchorX, knobX) - 34}
+            y={cordAnchorY - 6}
+            width={Math.abs(knobX - cordAnchorX) + 150}
+            height={cordRestLen + Math.max(0, pullOffset.y) + 52}
             fill="transparent"
+            pointerEvents="all"
           />
 
           {/* Cord curve */}

@@ -871,7 +871,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       <div className="relative z-10 my-auto w-full max-w-[1140px] flex flex-col lg:flex-row items-center justify-center gap-3 lg:gap-7 xl:gap-10 py-6 lg:py-2">
         {/* LEFT / TOP: Interactive Tripod Floor Lamp */}
         <div
-          className={`lamp-column-shift flex flex-col items-center shrink-0 ${
+          className={`lamp-column-shift relative z-30 flex flex-col items-center shrink-0 ${
             isLampOn
               ? 'lg:translate-x-0'
               : 'lg:translate-x-[390px] xl:translate-x-[405px]'
@@ -905,7 +905,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
         {/* RIGHT / BOTTOM: Existing Harmonized Diagonal-Sweep Login Panel */}
         <div
           aria-hidden={!isLampOn}
-          className={`lamp-panel-reveal w-full max-w-[430px] md:max-w-[780px] ${
+          className={`lamp-panel-reveal relative z-10 w-full max-w-[430px] md:max-w-[780px] ${
             isLampOn
               ? 'is-lit max-h-[1400px]'
               : 'is-dark max-h-0 lg:max-h-[1400px] overflow-hidden'

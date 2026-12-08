@@ -280,7 +280,12 @@
   opacity: 0;
   transform: translate3d(28px, 18px, 0) scale(0.95);
   filter: blur(10px);
-  pointer-events: none;
+  pointer-events: none !important;
+  visibility: hidden;
+}
+
+.lamp-panel-reveal.is-dark * {
+  pointer-events: none !important;
 }
 
 .lamp-column-shift {
