@@ -647,35 +647,46 @@ export const InquiryEditModal: React.FC = () => {
     }
     const compName = explicitLabel || compInq.nameBn || compInq.name;
     const parentName = form.nameBn || form.name || 'প্রধান হাজী';
+    const parentLive = inquiries.find((i) => i.id === form.id) || form;
+    const parentFin = findFinanceRecordForHaji(parentLive);
+    const currentParentPaid = parentFin
+      ? Math.max(0, Number(parentFin.totalDeposited) || 0)
+      : Math.max(0, Number(form.paidAmount) || 0);
+
+    if (amount > currentParentPaid) {
+      showToast(
+        `বর্তমান হাজীর মোট জমাকৃত টাকা (৳${currentParentPaid.toLocaleString('bn-BD')})-এর চেয়ে বেশি বণ্টন করা যাবে না!`
+      );
+      return;
+    }
+
+    const remainingParentPaid = Math.max(0, currentParentPaid - amount);
 
     // 1. Add deposit to the linked companion's OWN Haji profile & finance ledger
     applyDepositToHajiProfile(
       compInq,
       amount,
-      `সঙ্গী হিসেবে জমা (${parentName}-এর ফরম থেকে)`
+      `সঙ্গী হিসেবে জমা (${parentName}-এর জমা থেকে স্থানান্তর)`
     );
 
-    // 2. Also add the exact same amount to the current parent Haji's total paid amount
-    const parentLive = inquiries.find((i) => i.id === form.id) || form;
-    const parentFin = findFinanceRecordForHaji(parentLive);
+    // 2. Deduct the exact same amount from the current parent Haji's total deposited balance
     if (parentFin) {
       const todayDate = form.paymentDate || new Date().toISOString().split('T')[0];
       addPilgrimPayment(parentFin.id, {
-        amount,
+        amount: -amount,
         date: todayDate,
         method: resolvePaymentMethod(form.paymentMethod),
-        note: `সঙ্গী ${compName}-এর জমা`
+        note: `সঙ্গী ${compName}-এর প্রোফাইলে স্থানান্তর`
       });
     } else {
-      const nextParentPaid = Math.max(0, Number(form.paidAmount) || 0) + amount;
       const parentFinalTotal = Math.max(
         0,
         Number(form.finalTotalAmount ?? form.subtotalAmount) || 0
       );
-      const nextParentDue = Math.max(0, parentFinalTotal - nextParentPaid);
+      const nextParentDue = Math.max(0, parentFinalTotal - remainingParentPaid);
       const updatedParent: InquiryItem = {
         ...form,
-        paidAmount: nextParentPaid,
+        paidAmount: remainingParentPaid,
         dueAmount: nextParentDue
       };
       setForm(updatedParent);
@@ -683,7 +694,9 @@ export const InquiryEditModal: React.FC = () => {
     }
 
     setCompanionDepositInputs((prev) => ({ ...prev, [companionId]: '' }));
-    showToast(`${compName}-এর প্রোফাইলে এবং মোট জমায় ৳${amount.toLocaleString('bn-BD')} যোগ করা হয়েছে!`);
+    showToast(
+      `${compName}-এর প্রোফাইলে ৳${amount.toLocaleString('bn-BD')} যোগ হয়েছে (বর্তমান হাজীর অবশিষ্ট জমা: ৳${remainingParentPaid.toLocaleString('bn-BD')})!`
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -711,11 +724,20 @@ export const InquiryEditModal: React.FC = () => {
       : 'haji';
 
     // Process any un-submitted positive amounts typed inside companion deposit boxes on Save
-    let pendingCompTotal = 0;
     const pendingEntries = Object.entries(companionDepositInputs)
       .map(([cid, val]) => ({ cid, amount: Math.max(0, Math.round(Number(val) || 0)) }))
       .filter((entry) => entry.amount > 0);
+    const pendingSumCheck = pendingEntries.reduce((sum, e) => sum + e.amount, 0);
+    const basePaid = Math.max(0, Number(form.paidAmount) || 0);
 
+    if (!isCreateMode && pendingSumCheck > basePaid) {
+      showToast(
+        `সঙ্গীদের জন্য মোট বণ্টন (৳${pendingSumCheck.toLocaleString('bn-BD')}) বর্তমান হাজীর জমাকৃত টাকা (৳${basePaid.toLocaleString('bn-BD')})-এর চেয়ে বেশি হতে পারবে না!`
+      );
+      return;
+    }
+
+    let pendingCompTotal = 0;
     if (!isCreateMode && pendingEntries.length > 0) {
       pendingEntries.forEach(({ cid, amount }) => {
         const compInq = inquiries.find((i) => i.id === cid);
@@ -723,7 +745,7 @@ export const InquiryEditModal: React.FC = () => {
           applyDepositToHajiProfile(
             compInq,
             amount,
-            `সঙ্গী হিসেবে জমা (${finalName}-এর ফরম থেকে)`
+            `সঙ্গী হিসেবে জমা (${finalName}-এর জমা থেকে স্থানান্তর)`
           );
           pendingCompTotal += amount;
         }
@@ -731,8 +753,8 @@ export const InquiryEditModal: React.FC = () => {
       setCompanionDepositInputs({});
     }
 
-    const basePaid = Math.max(0, Number(form.paidAmount) || 0);
-    const mergedPaid = basePaid + pendingCompTotal;
+    // Deduct allocated companion amounts from the current Haji's total deposited balance
+    const mergedPaid = Math.max(0, basePaid - pendingCompTotal);
     const finalFeeRef = Math.max(0, Number(form.finalTotalAmount ?? form.subtotalAmount) || 0);
     const mergedDue = Math.max(0, finalFeeRef - mergedPaid);
 
@@ -759,10 +781,10 @@ export const InquiryEditModal: React.FC = () => {
         const parentFin = findFinanceRecordForHaji(parentLive);
         if (parentFin) {
           addPilgrimPayment(parentFin.id, {
-            amount: pendingCompTotal,
+            amount: -pendingCompTotal,
             date: form.paymentDate || new Date().toISOString().split('T')[0],
             method: resolvePaymentMethod(form.paymentMethod),
-            note: `যুক্ত সঙ্গীদের জমা (${pendingEntries.length} জন)`
+            note: `যুক্ত সঙ্গীদের প্রোফাইলে স্থানান্তর (${pendingEntries.length} জন)`
           });
         }
       }
@@ -1354,7 +1376,7 @@ export const InquiryEditModal: React.FC = () => {
                                   handleDepositForCompanion(comp.id, draftVal, comp.name)
                                 }
                                 className="px-2 py-1 text-[10px] font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white transition-colors cursor-pointer whitespace-nowrap"
-                                title="এই সঙ্গীর প্রোফাইলে ও মোট জমায় যোগ করুন"
+                                title="বর্তমান হাজীর জমা থেকে বিয়োগ করে এই সঙ্গীর প্রোফাইলে যোগ করুন"
                               >
                                 জমা
                               </button>
