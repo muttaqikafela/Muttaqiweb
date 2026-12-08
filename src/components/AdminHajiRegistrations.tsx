@@ -2829,52 +2829,52 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
 
                     {/* Details (Removed: ইংরেজি নাম, ইউজার আইডি, সঙ্গীর আইডি/গ্রুপ) */}
                     <div className="text-[10.5px] print:text-[9.5px] space-y-0.5">
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                      <div className="grid grid-cols-2 gap-x-5 gap-y-0.5">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">হাজীর নাম:</span>
-                          <span className="font-bold text-stone-900 text-right truncate">
+                          <span className="font-bold text-stone-900 truncate">
                             {targetPrint.nameBn || targetPrint.name}
                           </span>
                         </div>
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">পাসওয়ার্ড:</span>
-                          <span className="font-mono font-bold text-stone-900 text-right">
+                          <span className="font-mono font-bold text-stone-900">
                             {targetPrint.hajiPassword || 'সেট করা নেই'}
                           </span>
                         </div>
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">মোবাইল নম্বর:</span>
-                          <span className="font-mono font-bold text-stone-800 text-right">
+                          <span className="font-mono font-bold text-stone-800">
                             {targetPrint.phone}
                           </span>
                         </div>
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">পাসপোর্ট নম্বর:</span>
-                          <span className="font-mono text-stone-800 text-right">
+                          <span className="font-mono text-stone-800">
                             {targetPrint.passportNo || 'নেই'}
                           </span>
                         </div>
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">NID নম্বর:</span>
-                          <span className="font-mono text-stone-800 text-right">
+                          <span className="font-mono text-stone-800">
                             {targetPrint.nidNo || 'নেই'}
                           </span>
                         </div>
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">মোট পার্টনার / যাত্রী:</span>
-                          <span className="font-semibold text-stone-800 text-right truncate">
+                          <span className="font-semibold text-stone-800 truncate">
                             {targetPrint.totalHajPartner || '১ জন (একক)'}
                           </span>
                         </div>
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">নির্বাচিত প্যাকেজ:</span>
-                          <span className="font-semibold text-emerald-900 text-right truncate">
+                          <span className="font-semibold text-emerald-900 truncate">
                             {targetPrint.serviceName}
                           </span>
                         </div>
-                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                        <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                           <span className="text-stone-500 shrink-0">কাফেলা গ্রুপ:</span>
-                          <span className="font-semibold text-purple-900 text-right truncate">
+                          <span className="font-semibold text-purple-900 truncate">
                             {targetPrint.selectedGroup ? `${targetPrint.selectedGroup} (সর্বোচ্চ ৫০ জন)` : 'নির্ধারিত নয়'}
                           </span>
                         </div>
@@ -2900,23 +2900,23 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                       )}
                     </div>
 
-                    {/* Financial Summary & Payment Box (Side by side for crisp A4 half-page fit) */}
+                    {/* Financial Summary & Payment Box (Labels & values placed side-by-side) */}
                     <div className="grid grid-cols-2 gap-2 text-[10px] print:text-[9px]">
                       <div className="bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 space-y-0.5 text-stone-700">
-                        <div className="flex justify-between">
-                          <span>মূল প্রাক্কলিত ফি (Subtotal):</span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="shrink-0">মূল প্রাক্কলিত ফি (Subtotal):</span>
                           <span className="font-mono font-bold text-stone-900">
                             ৳ {synced.subtotal.toLocaleString('bn-BD')}
                           </span>
                         </div>
                         {synced.discountAmount > 0 && (
-                          <div className="flex justify-between text-amber-700 font-semibold">
-                            <span>বিশেষ ছাড় {synced.discountPercent ? `(${synced.discountPercent}%)` : ''}:</span>
+                          <div className="flex items-baseline gap-1.5 text-amber-700 font-semibold">
+                            <span className="shrink-0">বিশেষ ছাড় {synced.discountPercent ? `(${synced.discountPercent}%)` : ''}:</span>
                             <span className="font-mono">- ৳ {synced.discountAmount.toLocaleString('bn-BD')}</span>
                           </div>
                         )}
-                        <div className="flex justify-between font-bold text-emerald-950 pt-0.5 border-t border-stone-200 text-[10.5px] print:text-[9.5px]">
-                          <span>{synced.discountAmount > 0 ? 'চূড়ান্ত নিট প্রদেয় ফি:' : 'মোট প্রদেয় ফি:'}</span>
+                        <div className="flex items-baseline gap-1.5 font-bold text-emerald-950 pt-0.5 border-t border-stone-200 text-[10.5px] print:text-[9.5px]">
+                          <span className="shrink-0">{synced.discountAmount > 0 ? 'চূড়ান্ত নিট প্রদেয় ফি:' : 'মোট প্রদেয় ফি:'}</span>
                           <span className="font-mono font-extrabold text-emerald-800">
                             ৳ {synced.finalTotal.toLocaleString('bn-BD')}
                           </span>
@@ -2924,20 +2924,20 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                       </div>
 
                       <div className="bg-amber-50/70 border border-amber-200 rounded-lg px-2.5 py-1.5 space-y-0.5 text-stone-800">
-                        <div className="flex justify-between">
-                          <span className="text-stone-600">টাকা জমার তারিখ:</span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-stone-600 shrink-0">টাকা জমার তারিখ:</span>
                           <span className="font-mono font-bold text-stone-900">
                             {targetPrint.paymentDate || targetPrint.date}
                           </span>
                         </div>
-                        <div className="flex justify-between text-emerald-900 font-semibold">
-                          <span>জমা দেওয়া টাকা (Paid):</span>
+                        <div className="flex items-baseline gap-1.5 text-emerald-900 font-semibold">
+                          <span className="shrink-0">জমা দেওয়া টাকা (Paid):</span>
                           <span className="font-mono font-bold">
                             ৳ {synced.paid.toLocaleString('bn-BD')}
                           </span>
                         </div>
-                        <div className="flex justify-between text-amber-950 font-bold border-t border-amber-200 pt-0.5 text-[10.5px] print:text-[9.5px]">
-                          <span>অবশিষ্ট বকেয়া (Due):</span>
+                        <div className="flex items-baseline gap-1.5 text-amber-950 font-bold border-t border-amber-200 pt-0.5 text-[10.5px] print:text-[9.5px]">
+                          <span className="shrink-0">অবশিষ্ট বকেয়া (Due):</span>
                           <span className="font-mono font-extrabold text-amber-900">
                             ৳ {synced.due.toLocaleString('bn-BD')}
                           </span>
@@ -2946,7 +2946,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     </div>
 
                     {/* Status row */}
-                    <div className="flex justify-between items-center text-[10px] print:text-[9px] border-b border-stone-200 pb-0.5">
+                    <div className="flex items-baseline gap-1.5 text-[10px] print:text-[9px] border-b border-stone-200 pb-0.5">
                       <span className="text-stone-500">বর্তমান স্ট্যাটাস:</span>
                       <span className="font-bold text-emerald-800">
                         {targetPrint.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষমাণ (পেন্ডিং)'}
