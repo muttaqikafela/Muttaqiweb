@@ -130,6 +130,15 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
   const [previewDoc, setPreviewDoc] = useState<{ url: string; title: string; hajiName: string } | null>(null);
   const [showPasswordMap, setShowPasswordMap] = useState<Record<string, boolean>>({});
   const [printHaji, setPrintHaji] = useState<InquiryItem | null>(null);
+  const [printMode, setPrintMode] = useState<'choose' | 'profile' | 'payment'>('choose');
+  const openPrintSelector = (haji: InquiryItem) => {
+    setPrintMode('choose');
+    setPrintHaji(haji);
+  };
+  const closePrintModal = () => {
+    setPrintHaji(null);
+    setPrintMode('choose');
+  };
   const [idCardHaji, setIdCardHaji] = useState<InquiryItem | null>(null);
   const [quickJpgHaji, setQuickJpgHaji] = useState<InquiryItem | null>(null);
   const [bulkIdCardExport, setBulkIdCardExport] = useState<{
@@ -1692,9 +1701,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                           </button>
                           <button
                             type="button"
-                            onClick={() => setPrintHaji(haji)}
+                            onClick={() => openPrintSelector(haji)}
                             className="p-1.5 text-stone-600 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
-                            title="প্রিন্ট স্লিপ"
+                            title="প্রিন্ট (প্রোফাইল / পেমেন্ট হিস্টোরি)"
                           >
                             <Printer className="w-4 h-4" />
                           </button>
@@ -1871,9 +1880,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                       </button>
                       <button
                         type="button"
-                        onClick={() => setPrintHaji(haji)}
-                        className="p-1.5 text-stone-600 hover:bg-stone-100 rounded-lg"
-                        title="প্রিন্ট স্লিপ"
+                        onClick={() => openPrintSelector(haji)}
+                        className="p-1.5 text-stone-600 hover:bg-stone-100 rounded-lg cursor-pointer"
+                        title="প্রিন্ট (প্রোফাইল / পেমেন্ট হিস্টোরি)"
                       >
                         <Printer className="w-3.5 h-3.5" />
                       </button>
@@ -2489,11 +2498,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
-                  onClick={() => setPrintHaji(activeProfileHaji)}
+                  onClick={() => openPrintSelector(activeProfileHaji)}
                   className="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Printer className="w-4 h-4 text-[#DCB473]" />
-                  <span>রেজিস্ট্রেশন স্লিপ প্রিন্ট</span>
+                  <span>প্রিন্ট অপশন</span>
                 </button>
 
                 <button
@@ -2684,248 +2693,600 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
         </div>
       )}
 
-      {/* HAJI PRINT SLIP MODAL */}
+      {/* HAJI PRINT MODAL — STEP 1: CHOOSE (1. প্রোফাইল | 2. পেমেন্ট হিস্টোরি) + PREVIEWS */}
       {printHaji &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-            <div className="haji-print-slip-card bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] print:border-0 print:rounded-none print:shadow-none max-h-[90vh] overflow-y-auto space-y-4 print:space-y-3">
-              <button
-                onClick={() => setPrintHaji(null)}
-                className="print:hidden absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
-                aria-label="বন্ধ করুন"
-              >
-                <X className="w-5 h-5" />
-              </button>
+          <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150">
+            {printMode === 'choose' ? (
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#DCB473] space-y-5">
+                <button
+                  type="button"
+                  onClick={closePrintModal}
+                  className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
+                  aria-label="বন্ধ করুন"
+                >
+                  <X className="w-5 h-5" />
+                </button>
 
-              {/* Print Header with Top-Left Pilgrim Photo & Live Website Info */}
-              <div className="pb-4 print:pb-3 border-b-2 border-stone-800 flex items-center gap-3 sm:gap-4">
-                <div className="w-20 sm:w-24 print:w-24 shrink-0">
-                  {printHaji.photoUrl ? (
-                    <img
-                      src={printHaji.photoUrl}
-                      alt={printHaji.nameBn || printHaji.name}
-                      className="w-20 sm:w-24 print:w-24 aspect-[7/9] object-contain bg-stone-50 border border-stone-300 rounded-lg"
-                    />
-                  ) : (
-                    <div className="w-20 sm:w-24 print:w-24 aspect-[7/9] border border-dashed border-stone-300 rounded-lg flex items-center justify-center text-[10px] text-stone-400 text-center p-1">
-                      হাজীর ছবি
+                <div className="text-center space-y-1 pt-1">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center mx-auto mb-2 shadow-sm">
+                    <Printer className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#0f2922]">প্রিন্টের ধরন নির্বাচন করুন</h3>
+                  <p className="text-xs font-semibold text-stone-600 truncate">
+                    {printHaji.nameBn || printHaji.name}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPrintMode('profile')}
+                    className="w-full p-4 rounded-2xl border-2 border-stone-200 hover:border-[#0f2922] bg-stone-50/70 hover:bg-emerald-50/60 transition-all flex items-center gap-3.5 text-left cursor-pointer group"
+                  >
+                    <div className="w-11 h-11 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0 font-extrabold text-base group-hover:scale-105 transition-transform">
+                      ১
                     </div>
-                  )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-extrabold text-[#0f2922] flex items-center gap-1.5">
+                        <User className="w-4 h-4 text-emerald-700" />
+                        <span>১। প্রোফাইল</span>
+                      </div>
+                      <p className="text-[11px] text-stone-500 mt-0.5">
+                        পূর্ণাঙ্গ নিবন্ধন আবেদন রশিদ ও প্রোফাইল স্লিপ
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPrintMode('payment')}
+                    className="w-full p-4 rounded-2xl border-2 border-[#DCB473]/60 hover:border-[#b88e44] bg-amber-50/50 hover:bg-amber-50 transition-all flex items-center gap-3.5 text-left cursor-pointer group"
+                  >
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#DCB473] to-[#b88e44] text-[#0f2922] flex items-center justify-center shrink-0 font-extrabold text-base group-hover:scale-105 transition-transform">
+                      ২
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-extrabold text-[#0f2922] flex items-center gap-1.5">
+                        <Receipt className="w-4 h-4 text-[#9a722c]" />
+                        <span>২। পেমেন্ট হিস্টোরি</span>
+                      </div>
+                      <p className="text-[11px] text-stone-600 mt-0.5">
+                        A4 পেজে ২ কপি (হাজির জন্য + অফিস কপি)
+                      </p>
+                    </div>
+                  </button>
                 </div>
 
-                <div className="flex-1 text-center space-y-1">
-                  <h2 className="text-2xl sm:text-[26px] print:text-[28px] font-extrabold text-[#0f2922] leading-tight">
-                    {printSlipSiteName}
-                  </h2>
-                  <h3 className="text-sm sm:text-base print:text-base font-bold text-[#b88e44] print:text-stone-800">
-                    হাজী প্রাক-নিবন্ধন আবেদন রশিদ ও সারসংক্ষেপ
-                  </h3>
-                  <p className="text-[11px] sm:text-xs print:text-xs text-stone-600 leading-snug">
-                    হেড অফিস: {printSlipAddress}
-                  </p>
-                  <p className="text-[11px] sm:text-xs print:text-xs font-semibold text-stone-700">
-                    মোবাইল: {printSlipPhone}
-                  </p>
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={closePrintModal}
+                    className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl text-xs cursor-pointer"
+                  >
+                    বন্ধ করুন
+                  </button>
                 </div>
-
-                <div className="hidden sm:block print:block w-20 sm:w-24 print:w-24 shrink-0" />
               </div>
+            ) : printMode === 'payment' ? (
+              /* ============================================================ */
+              /* MODE 2: PAYMENT HISTORY — A4 DUAL COPY (TOP: HAJI, BOT: OFFICE) */
+              /* ============================================================ */
+              (() => {
+                const targetPrint = activePrintHaji || printHaji;
+                const synced = getSyncedHajiAmounts(targetPrint);
+                const companions = targetPrint.linkedCompanions || [];
 
-              {/* Slip Details Table */}
-              <div className="border border-stone-300 rounded-2xl print:border-0 print:rounded-none overflow-hidden text-xs print:text-[13px]">
-                <div className="grid grid-cols-2 bg-stone-100 p-2.5 print:px-3 print:py-2 font-bold border-b border-stone-300">
-                  <span>রেফারেন্স আইডি: {printHaji.registrationRef || printHaji.id}</span>
-                  <span className="text-right">আবেদনের তারিখ: {printHaji.date}</span>
-                </div>
-              <div className="p-3 print:px-2 print:py-2.5 space-y-2 print:space-y-1.5">
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">হাজীর নাম:</span>
-                  <span className="font-bold text-stone-900">{printHaji.nameBn || printHaji.name}</span>
-                </div>
-                {printHaji.nameEn && (
-                  <div className="flex justify-between border-b pb-1 font-mono">
-                    <span className="text-stone-500 font-sans">ইংরেজি নাম:</span>
-                    <span className="font-semibold text-stone-800">{printHaji.nameEn}</span>
-                  </div>
-                )}
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">ইউজার আইডি (Login User ID):</span>
-                  <span className="font-mono font-bold text-emerald-800">
-                    {printHaji.hajiUserId || printHaji.registrationRef || printHaji.phone}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">রেজিস্ট্রেশনকৃত পাসওয়ার্ড (Password):</span>
-                  <span className="font-mono font-bold text-stone-900">
-                    {printHaji.hajiPassword || 'সেট করা নেই'}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">মোবাইল নম্বর:</span>
-                  <span className="font-mono font-bold text-stone-800">{printHaji.phone}</span>
-                </div>
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">পাসপোর্ট নম্বর:</span>
-                  <span className="font-mono text-stone-800">{printHaji.passportNo || 'নেই'}</span>
-                </div>
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">NID নম্বর:</span>
-                  <span className="font-mono text-stone-800">{printHaji.nidNo || 'নেই'}</span>
-                </div>
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">নির্বাচিত প্যাকেজ:</span>
-                  <span className="font-semibold text-emerald-900">{printHaji.serviceName}</span>
-                </div>
-                {printHaji.selectedGroup && (
-                  <div className="flex justify-between border-b pb-1">
-                    <span className="text-stone-500">কাফেলা গ্রুপ:</span>
-                    <span className="font-semibold text-purple-900 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                      {printHaji.selectedGroup} (সর্বোচ্চ ৫০ জন)
-                    </span>
-                  </div>
-                )}
-                {printHaji.linkedCompanions && printHaji.linkedCompanions.length > 0 && (
-                  <div className="border-b pb-1.5 space-y-1">
-                    <span className="text-stone-500 block">যুক্তকৃত কাফেলা সঙ্গী/সহযাত্রীগণ:</span>
-                    <div className="space-y-1">
-                      {printHaji.linkedCompanions.map((comp) => (
-                        <div key={comp.id} className="text-xs bg-emerald-50 text-emerald-950 px-2 py-1 rounded border border-emerald-200 flex justify-between">
-                          <span className="font-bold">{comp.name}</span>
-                          <span className="font-mono">আইডি: {comp.hajiUserId} {comp.group ? `(${comp.group})` : ''}</span>
-                        </div>
-                      ))}
+                const renderPaymentReceiptHalf = (copyBadge: string, copyKey: string) => (
+                  <div
+                    key={copyKey}
+                    className="haji-dual-receipt-half bg-white border border-stone-300 rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-1.5"
+                  >
+                    {/* Header: Top-Left Photo + Center Branding + Top-Right Copy Badge */}
+                    <div className="pb-2 border-b-2 border-stone-800 flex items-center gap-2.5">
+                      <div className="w-12 sm:w-14 print:w-[46px] shrink-0">
+                        {targetPrint.photoUrl ? (
+                          <img
+                            src={targetPrint.photoUrl}
+                            alt={targetPrint.nameBn || targetPrint.name}
+                            className="w-12 sm:w-14 print:w-[46px] aspect-[7/9] object-contain bg-stone-50 border border-stone-300 rounded"
+                          />
+                        ) : (
+                          <div className="w-12 sm:w-14 print:w-[46px] aspect-[7/9] border border-dashed border-stone-300 rounded flex items-center justify-center text-[8px] text-stone-400 text-center p-0.5">
+                            ছবি
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex-1 text-center leading-tight space-y-0.5">
+                        <h2 className="text-base sm:text-lg print:text-[17px] font-extrabold text-[#0f2922] leading-tight">
+                          {printSlipSiteName}
+                        </h2>
+                        <h3 className="text-[11px] sm:text-xs print:text-[10.5px] font-bold text-[#9a722c] print:text-stone-800">
+                          হাজী প্রাক-নিবন্ধন আবেদন রশিদ ও সারসংক্ষেপ
+                        </h3>
+                        <p className="text-[9.5px] print:text-[8.5px] text-stone-600 leading-tight">
+                          হেড অফিস: {printSlipAddress}
+                        </p>
+                        <p className="text-[9.5px] print:text-[8.5px] font-semibold text-stone-700 leading-tight">
+                          মোবাইল: {printSlipPhone}
+                        </p>
+                      </div>
+
+                      <div className="w-20 sm:w-24 print:w-[82px] shrink-0 flex flex-col items-end justify-start">
+                        <span className="inline-block px-2 py-0.5 rounded border border-[#0f2922] bg-[#0f2922] text-[#DCB473] text-[9.5px] print:text-[8.5px] font-extrabold whitespace-nowrap">
+                          {copyBadge}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                )}
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">মোট পার্টনার / যাত্রী:</span>
-                  <span className="font-semibold text-stone-800">
-                    {printHaji.totalHajPartner || '১ জন (একক)'}
-                  </span>
-                </div>
-                {/* Pricing & Payment in Print Slip (Synced with Finance Sheet) */}
-                {(() => {
-                  const targetPrint = activePrintHaji || printHaji;
-                  const synced = getSyncedHajiAmounts(targetPrint);
-                  return (
-                    <>
-                      <div className="pt-2 border-t border-stone-200 space-y-1 bg-stone-50 p-2.5 rounded-xl text-stone-700">
+
+                    {/* Reference & Date Bar */}
+                    <div className="grid grid-cols-2 bg-stone-100 px-2.5 py-1 text-[10.5px] print:text-[9.5px] font-bold border border-stone-300 rounded">
+                      <span>রেফারেন্স আইডি: {targetPrint.registrationRef || targetPrint.id}</span>
+                      <span className="text-right">আবেদনের তারিখ: {targetPrint.date}</span>
+                    </div>
+
+                    {/* Details (Removed: ইংরেজি নাম, ইউজার আইডি, সঙ্গীর আইডি/গ্রুপ) */}
+                    <div className="text-[10.5px] print:text-[9.5px] space-y-0.5">
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">হাজীর নাম:</span>
+                          <span className="font-bold text-stone-900 text-right truncate">
+                            {targetPrint.nameBn || targetPrint.name}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">পাসওয়ার্ড:</span>
+                          <span className="font-mono font-bold text-stone-900 text-right">
+                            {targetPrint.hajiPassword || 'সেট করা নেই'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">মোবাইল নম্বর:</span>
+                          <span className="font-mono font-bold text-stone-800 text-right">
+                            {targetPrint.phone}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">পাসপোর্ট নম্বর:</span>
+                          <span className="font-mono text-stone-800 text-right">
+                            {targetPrint.passportNo || 'নেই'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">NID নম্বর:</span>
+                          <span className="font-mono text-stone-800 text-right">
+                            {targetPrint.nidNo || 'নেই'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">মোট পার্টনার / যাত্রী:</span>
+                          <span className="font-semibold text-stone-800 text-right truncate">
+                            {targetPrint.totalHajPartner || '১ জন (একক)'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">নির্বাচিত প্যাকেজ:</span>
+                          <span className="font-semibold text-emerald-900 text-right truncate">
+                            {targetPrint.serviceName}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-stone-200 py-0.5 gap-2">
+                          <span className="text-stone-500 shrink-0">কাফেলা গ্রুপ:</span>
+                          <span className="font-semibold text-purple-900 text-right truncate">
+                            {targetPrint.selectedGroup ? `${targetPrint.selectedGroup} (সর্বোচ্চ ৫০ জন)` : 'নির্ধারিত নয়'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Linked Companions — NAMES ONLY (ID & Group removed per screenshot) */}
+                      {companions.length > 0 && (
+                        <div className="border-b border-stone-200 py-1">
+                          <span className="text-stone-500 block text-[9.5px] print:text-[8.5px] mb-0.5">
+                            যুক্তকৃত কাফেলা সঙ্গী/সহযাত্রীগণ:
+                          </span>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+                            {companions.map((comp) => (
+                              <div
+                                key={comp.id}
+                                className="text-[9.5px] print:text-[8.5px] bg-emerald-50 text-emerald-950 px-1.5 py-0.5 rounded border border-emerald-200 font-bold truncate"
+                              >
+                                {comp.name}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Financial Summary & Payment Box (Side by side for crisp A4 half-page fit) */}
+                    <div className="grid grid-cols-2 gap-2 text-[10px] print:text-[9px]">
+                      <div className="bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 space-y-0.5 text-stone-700">
                         <div className="flex justify-between">
                           <span>মূল প্রাক্কলিত ফি (Subtotal):</span>
                           <span className="font-mono font-bold text-stone-900">
                             ৳ {synced.subtotal.toLocaleString('bn-BD')}
                           </span>
                         </div>
-                        {synced.discountAmount > 0 ? (
-                          <>
-                            <div className="flex justify-between text-amber-700 font-semibold">
-                              <span>এডমিন বিশেষ ছাড় {synced.discountPercent ? `(${synced.discountPercent}%)` : ''}:</span>
-                              <span className="font-mono tabular-nums">
-                                - ৳ {synced.discountAmount.toLocaleString('bn-BD')}
-                              </span>
-                            </div>
-                            {targetPrint.discountNote && (
-                              <div className="text-[10px] text-stone-500 italic">
-                                নোট: {targetPrint.discountNote}
-                              </div>
-                            )}
-                            <div className="flex justify-between font-bold text-emerald-950 text-sm pt-1 border-t border-stone-200">
-                              <span>চূড়ান্ত নিট প্রদেয় ফি:</span>
-                              <span className="font-mono font-extrabold text-emerald-800">
-                                ৳ {synced.finalTotal.toLocaleString('bn-BD')}
-                              </span>
-                            </div>
-                          </>
-                        ) : (
-                          <div className="flex justify-between font-bold text-emerald-950 pt-1 border-t border-stone-200">
-                            <span>মোট প্রদেয় ফি:</span>
-                            <span className="font-mono font-extrabold text-emerald-800">
-                              ৳ {synced.finalTotal.toLocaleString('bn-BD')}
-                            </span>
+                        {synced.discountAmount > 0 && (
+                          <div className="flex justify-between text-amber-700 font-semibold">
+                            <span>বিশেষ ছাড় {synced.discountPercent ? `(${synced.discountPercent}%)` : ''}:</span>
+                            <span className="font-mono">- ৳ {synced.discountAmount.toLocaleString('bn-BD')}</span>
                           </div>
                         )}
+                        <div className="flex justify-between font-bold text-emerald-950 pt-0.5 border-t border-stone-200 text-[10.5px] print:text-[9.5px]">
+                          <span>{synced.discountAmount > 0 ? 'চূড়ান্ত নিট প্রদেয় ফি:' : 'মোট প্রদেয় ফি:'}</span>
+                          <span className="font-mono font-extrabold text-emerald-800">
+                            ৳ {synced.finalTotal.toLocaleString('bn-BD')}
+                          </span>
+                        </div>
                       </div>
 
-                      {/* Payment & Remaining Due in Print Slip */}
-                      <div className="pt-2 border-t border-stone-200 space-y-1 bg-amber-50/70 p-2.5 rounded-xl text-stone-800 text-xs">
+                      <div className="bg-amber-50/70 border border-amber-200 rounded-lg px-2.5 py-1.5 space-y-0.5 text-stone-800">
                         <div className="flex justify-between">
                           <span className="text-stone-600">টাকা জমার তারিখ:</span>
-                          <span className="font-mono font-bold text-stone-900">{targetPrint.paymentDate || targetPrint.date}</span>
+                          <span className="font-mono font-bold text-stone-900">
+                            {targetPrint.paymentDate || targetPrint.date}
+                          </span>
                         </div>
                         <div className="flex justify-between text-emerald-900 font-semibold">
-                          <span>জমা দেওয়া টাকা (Paid Amount):</span>
-                          <span className="font-mono font-bold text-sm">
+                          <span>জমা দেওয়া টাকা (Paid):</span>
+                          <span className="font-mono font-bold">
                             ৳ {synced.paid.toLocaleString('bn-BD')}
                           </span>
                         </div>
-                        <div className="flex justify-between text-amber-950 font-bold border-t border-amber-200 pt-1">
-                          <span>অবশিষ্ট বকেয়া (Due Balance):</span>
-                          <span className="font-mono font-extrabold text-sm text-amber-900">
+                        <div className="flex justify-between text-amber-950 font-bold border-t border-amber-200 pt-0.5 text-[10.5px] print:text-[9.5px]">
+                          <span>অবশিষ্ট বকেয়া (Due):</span>
+                          <span className="font-mono font-extrabold text-amber-900">
                             ৳ {synced.due.toLocaleString('bn-BD')}
                           </span>
                         </div>
-                        {targetPrint.paymentReceiptUrl && (
-                          <div className="flex justify-between text-[11px] text-emerald-800 pt-0.5">
-                            <span>টাকার রসিদ স্লিপ:</span>
-                            <span className="font-semibold">সংযুক্ত ও সংরক্ষিত</span>
-                          </div>
-                        )}
                       </div>
-                    </>
-                  );
-                })()}
+                    </div>
 
-                <div className="flex justify-between border-b pb-1">
-                  <span className="text-stone-500">বর্তমান স্ট্যাটাস:</span>
-                  <span className="font-bold uppercase text-emerald-800">
-                    {printHaji.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষমাণ (পেন্ডিং)'}
-                  </span>
+                    {/* Status row */}
+                    <div className="flex justify-between items-center text-[10px] print:text-[9px] border-b border-stone-200 pb-0.5">
+                      <span className="text-stone-500">বর্তমান স্ট্যাটাস:</span>
+                      <span className="font-bold text-emerald-800">
+                        {targetPrint.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষমাণ (পেন্ডিং)'}
+                      </span>
+                    </div>
+
+                    {/* Signatures — Uploaded signature image REMOVED per screenshot */}
+                    <div className="pt-5 print:pt-6 flex justify-between items-end text-[9.5px] print:text-[8.5px] text-stone-600">
+                      <div className="text-center min-w-[130px]">
+                        <div className="w-32 border-b border-stone-500 mb-0.5 mx-auto" />
+                        <span>আবেদনকারী হাজীর স্বাক্ষর</span>
+                      </div>
+                      <div className="text-center min-w-[130px]">
+                        <div className="w-32 border-b border-stone-500 mb-0.5 mx-auto" />
+                        <span>কাফেলা পরিচালকের স্বাক্ষর ও সিল</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+
+                return (
+                  <div className="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl relative border-2 border-[#DCB473] print:border-0 print:rounded-none print:shadow-none print:p-0 print:max-w-full max-h-[94vh] print:max-h-none overflow-y-auto print:overflow-visible">
+                    {/* Top Action / Mode Bar (Screen Only) */}
+                    <div className="print:hidden flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-stone-200">
+                      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200">
+                        <button
+                          type="button"
+                          onClick={() => setPrintMode('profile')}
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-[#0f2922] cursor-pointer"
+                        >
+                          ১। প্রোফাইল
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPrintMode('payment')}
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f2922] text-[#DCB473] shadow-xs cursor-pointer"
+                        >
+                          ২। পেমেন্ট হিস্টোরি (A4 ডুয়াল)
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => window.print()}
+                          className="px-4 py-2 bg-[#0f2922] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        >
+                          <Printer className="w-4 h-4" />
+                          <span>A4 প্রিন্ট করুন</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={closePrintModal}
+                          className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
+                          aria-label="বন্ধ করুন"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Printable A4 Dual Sheet (Top: ১। হাজির জন্য | Bottom: ২। অফিস কপি) */}
+                    <div className="haji-dual-receipt-card flex flex-col gap-2">
+                      {renderPaymentReceiptHalf('১। হাজির জন্য', 'haji-copy')}
+
+                      {/* Dashed Cut Divider */}
+                      <div className="haji-dual-cut-line flex items-center gap-2 my-1">
+                        <div className="flex-1 border-t border-dashed border-stone-400" />
+                        <span className="text-[9px] font-bold text-stone-400 tracking-wider select-none">
+                          ✂ এখান থেকে কাটুন
+                        </span>
+                        <div className="flex-1 border-t border-dashed border-stone-400" />
+                      </div>
+
+                      {renderPaymentReceiptHalf('২। অফিস কপি', 'office-copy')}
+                    </div>
+                  </div>
+                );
+              })()
+            ) : (
+              /* ============================================================ */
+              /* MODE 1: FULL PROFILE REGISTRATION SLIP                       */
+              /* ============================================================ */
+              <div className="haji-print-slip-card bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] print:border-0 print:rounded-none print:shadow-none max-h-[90vh] overflow-y-auto space-y-4 print:space-y-3">
+                {/* Screen-Only Mode Switcher */}
+                <div className="print:hidden flex items-center justify-between gap-2 pb-2 border-b border-stone-200">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200">
+                    <button
+                      type="button"
+                      onClick={() => setPrintMode('profile')}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f2922] text-[#DCB473] shadow-xs cursor-pointer"
+                    >
+                      ১। প্রোফাইল
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPrintMode('payment')}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-[#0f2922] cursor-pointer"
+                    >
+                      ২। পেমেন্ট হিস্টোরি (A4 ডুয়াল)
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closePrintModal}
+                    className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
+                    aria-label="বন্ধ করুন"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Print Header with Top-Left Pilgrim Photo & Live Website Info */}
+                <div className="pb-4 print:pb-3 border-b-2 border-stone-800 flex items-center gap-3 sm:gap-4">
+                  <div className="w-20 sm:w-24 print:w-24 shrink-0">
+                    {printHaji.photoUrl ? (
+                      <img
+                        src={printHaji.photoUrl}
+                        alt={printHaji.nameBn || printHaji.name}
+                        className="w-20 sm:w-24 print:w-24 aspect-[7/9] object-contain bg-stone-50 border border-stone-300 rounded-lg"
+                      />
+                    ) : (
+                      <div className="w-20 sm:w-24 print:w-24 aspect-[7/9] border border-dashed border-stone-300 rounded-lg flex items-center justify-center text-[10px] text-stone-400 text-center p-1">
+                        হাজীর ছবি
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 text-center space-y-1">
+                    <h2 className="text-2xl sm:text-[26px] print:text-[28px] font-extrabold text-[#0f2922] leading-tight">
+                      {printSlipSiteName}
+                    </h2>
+                    <h3 className="text-sm sm:text-base print:text-base font-bold text-[#b88e44] print:text-stone-800">
+                      হাজী প্রাক-নিবন্ধন আবেদন রশিদ ও সারসংক্ষেপ
+                    </h3>
+                    <p className="text-[11px] sm:text-xs print:text-xs text-stone-600 leading-snug">
+                      হেড অফিস: {printSlipAddress}
+                    </p>
+                    <p className="text-[11px] sm:text-xs print:text-xs font-semibold text-stone-700">
+                      মোবাইল: {printSlipPhone}
+                    </p>
+                  </div>
+
+                  <div className="hidden sm:block print:block w-20 sm:w-24 print:w-24 shrink-0" />
+                </div>
+
+                {/* Slip Details Table */}
+                <div className="border border-stone-300 rounded-2xl print:border-0 print:rounded-none overflow-hidden text-xs print:text-[13px]">
+                  <div className="grid grid-cols-2 bg-stone-100 p-2.5 print:px-3 print:py-2 font-bold border-b border-stone-300">
+                    <span>রেফারেন্স আইডি: {printHaji.registrationRef || printHaji.id}</span>
+                    <span className="text-right">আবেদনের তারিখ: {printHaji.date}</span>
+                  </div>
+                  <div className="p-3 print:px-2 print:py-2.5 space-y-2 print:space-y-1.5">
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">হাজীর নাম:</span>
+                      <span className="font-bold text-stone-900">{printHaji.nameBn || printHaji.name}</span>
+                    </div>
+                    {printHaji.nameEn && (
+                      <div className="flex justify-between border-b pb-1 font-mono">
+                        <span className="text-stone-500 font-sans">ইংরেজি নাম:</span>
+                        <span className="font-semibold text-stone-800">{printHaji.nameEn}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">ইউজার আইডি (Login User ID):</span>
+                      <span className="font-mono font-bold text-emerald-800">
+                        {printHaji.hajiUserId || printHaji.registrationRef || printHaji.phone}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">রেজিস্ট্রেশনকৃত পাসওয়ার্ড (Password):</span>
+                      <span className="font-mono font-bold text-stone-900">
+                        {printHaji.hajiPassword || 'সেট করা নেই'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">মোবাইল নম্বর:</span>
+                      <span className="font-mono font-bold text-stone-800">{printHaji.phone}</span>
+                    </div>
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">পাসপোর্ট নম্বর:</span>
+                      <span className="font-mono text-stone-800">{printHaji.passportNo || 'নেই'}</span>
+                    </div>
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">NID নম্বর:</span>
+                      <span className="font-mono text-stone-800">{printHaji.nidNo || 'নেই'}</span>
+                    </div>
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">নির্বাচিত প্যাকেজ:</span>
+                      <span className="font-semibold text-emerald-900">{printHaji.serviceName}</span>
+                    </div>
+                    {printHaji.selectedGroup && (
+                      <div className="flex justify-between border-b pb-1">
+                        <span className="text-stone-500">কাফেলা গ্রুপ:</span>
+                        <span className="font-semibold text-purple-900 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                          {printHaji.selectedGroup} (সর্বোচ্চ ৫০ জন)
+                        </span>
+                      </div>
+                    )}
+                    {printHaji.linkedCompanions && printHaji.linkedCompanions.length > 0 && (
+                      <div className="border-b pb-1.5 space-y-1">
+                        <span className="text-stone-500 block">যুক্তকৃত কাফেলা সঙ্গী/সহযাত্রীগণ:</span>
+                        <div className="space-y-1">
+                          {printHaji.linkedCompanions.map((comp) => (
+                            <div key={comp.id} className="text-xs bg-emerald-50 text-emerald-950 px-2 py-1 rounded border border-emerald-200 flex justify-between">
+                              <span className="font-bold">{comp.name}</span>
+                              <span className="font-mono">আইডি: {comp.hajiUserId} {comp.group ? `(${comp.group})` : ''}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">মোট পার্টনার / যাত্রী:</span>
+                      <span className="font-semibold text-stone-800">
+                        {printHaji.totalHajPartner || '১ জন (একক)'}
+                      </span>
+                    </div>
+                    {/* Pricing & Payment in Print Slip (Synced with Finance Sheet) */}
+                    {(() => {
+                      const targetPrint = activePrintHaji || printHaji;
+                      const synced = getSyncedHajiAmounts(targetPrint);
+                      return (
+                        <>
+                          <div className="pt-2 border-t border-stone-200 space-y-1 bg-stone-50 p-2.5 rounded-xl text-stone-700">
+                            <div className="flex justify-between">
+                              <span>মূল প্রাক্কলিত ফি (Subtotal):</span>
+                              <span className="font-mono font-bold text-stone-900">
+                                ৳ {synced.subtotal.toLocaleString('bn-BD')}
+                              </span>
+                            </div>
+                            {synced.discountAmount > 0 ? (
+                              <>
+                                <div className="flex justify-between text-amber-700 font-semibold">
+                                  <span>এডমিন বিশেষ ছাড় {synced.discountPercent ? `(${synced.discountPercent}%)` : ''}:</span>
+                                  <span className="font-mono tabular-nums">
+                                    - ৳ {synced.discountAmount.toLocaleString('bn-BD')}
+                                  </span>
+                                </div>
+                                {targetPrint.discountNote && (
+                                  <div className="text-[10px] text-stone-500 italic">
+                                    নোট: {targetPrint.discountNote}
+                                  </div>
+                                )}
+                                <div className="flex justify-between font-bold text-emerald-950 text-sm pt-1 border-t border-stone-200">
+                                  <span>চূড়ান্ত নিট প্রদেয় ফি:</span>
+                                  <span className="font-mono font-extrabold text-emerald-800">
+                                    ৳ {synced.finalTotal.toLocaleString('bn-BD')}
+                                  </span>
+                                </div>
+                              </>
+                            ) : (
+                              <div className="flex justify-between font-bold text-emerald-950 pt-1 border-t border-stone-200">
+                                <span>মোট প্রদেয় ফি:</span>
+                                <span className="font-mono font-extrabold text-emerald-800">
+                                  ৳ {synced.finalTotal.toLocaleString('bn-BD')}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Payment & Remaining Due in Print Slip */}
+                          <div className="pt-2 border-t border-stone-200 space-y-1 bg-amber-50/70 p-2.5 rounded-xl text-stone-800 text-xs">
+                            <div className="flex justify-between">
+                              <span className="text-stone-600">টাকা জমার তারিখ:</span>
+                              <span className="font-mono font-bold text-stone-900">{targetPrint.paymentDate || targetPrint.date}</span>
+                            </div>
+                            <div className="flex justify-between text-emerald-900 font-semibold">
+                              <span>জমা দেওয়া টাকা (Paid Amount):</span>
+                              <span className="font-mono font-bold text-sm">
+                                ৳ {synced.paid.toLocaleString('bn-BD')}
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-amber-950 font-bold border-t border-amber-200 pt-1">
+                              <span>অবশিষ্ট বকেয়া (Due Balance):</span>
+                              <span className="font-mono font-extrabold text-sm text-amber-900">
+                                ৳ {synced.due.toLocaleString('bn-BD')}
+                              </span>
+                            </div>
+                            {targetPrint.paymentReceiptUrl && (
+                              <div className="flex justify-between text-[11px] text-emerald-800 pt-0.5">
+                                <span>টাকার রসিদ স্লিপ:</span>
+                                <span className="font-semibold">সংযুক্ত ও সংরক্ষিত</span>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      );
+                    })()}
+
+                    <div className="flex justify-between border-b pb-1">
+                      <span className="text-stone-500">বর্তমান স্ট্যাটাস:</span>
+                      <span className="font-bold uppercase text-emerald-800">
+                        {printHaji.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষমাণ (পেন্ডিং)'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Seal and Signatures */}
+                <div className="pt-6 print:pt-8 flex justify-between items-end text-xs print:text-[13px] text-stone-600 break-inside-avoid">
+                  <div className="text-center min-w-[140px]">
+                    {printHaji.signatureUrl ? (
+                      <img
+                        src={printHaji.signatureUrl}
+                        alt="আবেদনকারী হাজীর স্বাক্ষর"
+                        className="h-12 w-36 object-contain mx-auto mb-1"
+                      />
+                    ) : (
+                      <div className="h-10" />
+                    )}
+                    <div className="w-36 border-b border-stone-400 mb-1 mx-auto" />
+                    <span>আবেদনকারী হাজীর স্বাক্ষর</span>
+                  </div>
+                  <div className="text-center min-w-[140px]">
+                    <div className="h-10" />
+                    <div className="w-36 border-b border-stone-400 mb-1 mx-auto" />
+                    <span>কাফেলা পরিচালকের স্বাক্ষর ও সিল</span>
+                  </div>
+                </div>
+
+                <div className="print:hidden flex justify-end gap-2.5 pt-4 border-t">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="px-5 py-2.5 bg-[#0f2922] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-sm"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>সরাসরি প্রিন্ট করুন</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={closePrintModal}
+                    className="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl text-xs cursor-pointer"
+                  >
+                    বন্ধ করুন
+                  </button>
                 </div>
               </div>
-            </div>
-
-            {/* Seal and Signatures */}
-            <div className="pt-6 print:pt-8 flex justify-between items-end text-xs print:text-[13px] text-stone-600 break-inside-avoid">
-              <div className="text-center min-w-[140px]">
-                {printHaji.signatureUrl ? (
-                  <img
-                    src={printHaji.signatureUrl}
-                    alt="আবেদনকারী হাজীর স্বাক্ষর"
-                    className="h-12 w-36 object-contain mx-auto mb-1"
-                  />
-                ) : (
-                  <div className="h-10" />
-                )}
-                <div className="w-36 border-b border-stone-400 mb-1 mx-auto" />
-                <span>আবেদনকারী হাজীর স্বাক্ষর</span>
-              </div>
-              <div className="text-center min-w-[140px]">
-                <div className="h-10" />
-                <div className="w-36 border-b border-stone-400 mb-1 mx-auto" />
-                <span>কাফেলা পরিচালকের স্বাক্ষর ও সিল</span>
-              </div>
-            </div>
-
-            <div className="print:hidden flex justify-end gap-2.5 pt-4 border-t">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="px-5 py-2.5 bg-[#0f2922] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-sm"
-              >
-                <Printer className="w-4 h-4" />
-                <span>সরাসরি প্রিন্ট করুন</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPrintHaji(null)}
-                className="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl text-xs cursor-pointer"
-              >
-                বন্ধ করুন
-              </button>
-            </div>
-          </div>
-        </div>,
+            )}
+          </div>,
           document.body
         )}
 
