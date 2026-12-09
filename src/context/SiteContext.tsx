@@ -50,6 +50,8 @@ export interface SiteBody {
   servicesText: string;
   reviewsTitle: string;
   reviewsText: string;
+  galleryTitle?: string;
+  galleryText?: string;
   ctaTitle: string;
   ctaText: string;
 }
@@ -321,6 +323,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     servicesText: 'হজ্ব, ওমরাহ, ভিসা, এয়ার টিকিট ও হোটেল বুকিং — সব সেবা এক জায়গায়।',
     reviewsTitle: 'হাজীদের মতামত',
     reviewsText: 'আমাদের কাফেলার হাজীদের অভিজ্ঞতা ও মতামত।',
+    galleryTitle: 'পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ',
+    galleryText:
+      'আমাদের সম্মানিত হাজীদের সফল হজ্ব ও ওমরাহ যাত্রা, হারামাইন শরীফাইনের মনোমুগ্ধকর দৃশ্য এবং কাফেলার কিছু খণ্ডচিত্র।',
     ctaTitle: 'আজই প্রাক-নিবন্ধন করুন',
     ctaText: 'পবিত্র যাত্রার জন্য আসন সীমিত — দেরি না করে যোগাযোগ করুন।'
   },
@@ -427,7 +432,18 @@ function normalizeSiteSettings(raw: Partial<SiteSettings> | null | undefined): S
     siteNameEn: typeof src.siteNameEn === 'string' && src.siteNameEn ? src.siteNameEn : DEFAULT_SITE_SETTINGS.siteNameEn,
     tagline: typeof src.tagline === 'string' && src.tagline ? src.tagline : DEFAULT_SITE_SETTINGS.tagline,
     domain: typeof src.domain === 'string' && src.domain ? src.domain : DEFAULT_SITE_SETTINGS.domain,
-    body: { ...DEFAULT_SITE_SETTINGS.body, ...rawBody },
+    body: {
+      ...DEFAULT_SITE_SETTINGS.body,
+      ...rawBody,
+      galleryTitle:
+        typeof rawBody.galleryTitle === 'string' && rawBody.galleryTitle.trim()
+          ? rawBody.galleryTitle
+          : DEFAULT_SITE_SETTINGS.body.galleryTitle,
+      galleryText:
+        typeof rawBody.galleryText === 'string' && rawBody.galleryText.trim()
+          ? rawBody.galleryText
+          : DEFAULT_SITE_SETTINGS.body.galleryText
+    },
     footer: {
       ...DEFAULT_SITE_SETTINGS.footer,
       ...rawFooter,

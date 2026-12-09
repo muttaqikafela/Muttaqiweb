@@ -81,7 +81,7 @@ import { AdminRecycleBin } from '../components/AdminRecycleBin';
 import { EditLogBadge } from '../components/EditLogBadge';
 import { DeveloperPanel } from '../components/DeveloperPanel';
 import { AdminPasswordRecoveryPanel } from '../components/AdminPasswordRecoveryPanel';
-import { useSite } from '../context/SiteContext';
+import { useSite, DEFAULT_SITE_SETTINGS } from '../context/SiteContext';
 
 interface AdminDashboardProps {
   setCurrentPage: (page: PageId) => void;
@@ -176,8 +176,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
     recycleBin,
     editLogs
   } = useAdmin();
-  const { isDeveloper, developerEmail, developerLogout, syncStatus, setSyncStatus, syncSiteData } = useSite();
+  const {
+    siteSettings,
+    saveSiteSettings,
+    isDeveloper,
+    developerEmail,
+    developerLogout,
+    syncStatus,
+    setSyncStatus,
+    syncSiteData
+  } = useSite();
   const [showDevPanel, setShowDevPanel] = useState(false);
+
+  const [galleryTitleDraft, setGalleryTitleDraft] = useState(
+    siteSettings.body.galleryTitle || DEFAULT_SITE_SETTINGS.body.galleryTitle || ''
+  );
+  const [galleryTextDraft, setGalleryTextDraft] = useState(
+    siteSettings.body.galleryText || DEFAULT_SITE_SETTINGS.body.galleryText || ''
+  );
+  const [isSavingGalleryHeader, setIsSavingGalleryHeader] = useState(false);
+
+  useEffect(() => {
+    setGalleryTitleDraft(
+      siteSettings.body.galleryTitle || DEFAULT_SITE_SETTINGS.body.galleryTitle || ''
+    );
+    setGalleryTextDraft(
+      siteSettings.body.galleryText || DEFAULT_SITE_SETTINGS.body.galleryText || ''
+    );
+  }, [siteSettings.body.galleryTitle, siteSettings.body.galleryText]);
+
+  const handleSaveGalleryHeaderTexts = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSubAdminEdit('gallery') && !canSubAdminEdit('general')) {
+      showToast('গ্যালারির লেখা সম্পাদনার অনুমতি নেই!');
+      return;
+    }
+    const cleanTitle = galleryTitleDraft.trim();
+    const cleanText = galleryTextDraft.trim();
+    if (!cleanTitle) {
+      showToast('গ্যালারির শিরোনাম খালি রাখা যাবে না!');
+      return;
+    }
+    setIsSavingGalleryHeader(true);
+    try {
+      await saveSiteSettings({
+        ...siteSettings,
+        body: {
+          ...siteSettings.body,
+          galleryTitle: cleanTitle,
+          galleryText: cleanText || DEFAULT_SITE_SETTINGS.body.galleryText || ''
+        }
+      });
+      showToast('ফটো গ্যালারির শিরোনাম ও বিবরণ সংরক্ষিত হয়েছে!');
+    } finally {
+      setIsSavingGalleryHeader(false);
+    }
+  };
 
   const [activeTab, setActiveTab] = useState<TabType>('approvals');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -2526,6 +2580,64 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                 </button>
               )}
             </div>
+
+            {/* Editable Photo Gallery Page Title & Subtitle */}
+            <form
+              onSubmit={handleSaveGalleryHeaderTexts}
+              className="bg-white p-5 sm:p-6 rounded-3xl border border-stone-200 shadow-sm space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+                <div>
+                  <h3 className="text-base font-bold text-[#0f2922] flex items-center gap-2">
+                    <Edit2 className="w-4 h-4 text-[#DCB473]" />
+                    <span>ফটো গ্যালারি পাতার শিরোনাম ও বিবরণ এডিট করুন</span>
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    এখানে পরিবর্তন করে সংরক্ষণ করলে ওয়েবসাইটের ফটো গ্যালারি পাতার উপরের লেখাগুলো সরাসরি আপডেট হয়ে যাবে।
+                  </p>
+                </div>
+                {(canSubAdminEdit('gallery') || canSubAdminEdit('general')) && (
+                  <button
+                    type="submit"
+                    disabled={isSavingGalleryHeader}
+                    className="px-4 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>{isSavingGalleryHeader ? 'সংরক্ষণ হচ্ছে...' : 'লেখা সংরক্ষণ করুন'}</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
+                    গ্যালারির মূল শিরোনাম (Heading)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    disabled={!canSubAdminEdit('gallery') && !canSubAdminEdit('general')}
+                    value={galleryTitleDraft}
+                    onChange={(e) => setGalleryTitleDraft(e.target.value)}
+                    placeholder="যেমন: পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] disabled:bg-stone-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
+                    গ্যালারির বিবরণ (Subtitle / Description)
+                  </label>
+                  <textarea
+                    rows={2}
+                    disabled={!canSubAdminEdit('gallery') && !canSubAdminEdit('general')}
+                    value={galleryTextDraft}
+                    onChange={(e) => setGalleryTextDraft(e.target.value)}
+                    placeholder="ফটো গ্যালারির সংক্ষিপ্ত বিবরণ লিখুন..."
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] disabled:bg-stone-50"
+                  />
+                </div>
+              </div>
+            </form>
 
             {/* Gallery Grid with Approve/Unapprove, Edit, Delete */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">

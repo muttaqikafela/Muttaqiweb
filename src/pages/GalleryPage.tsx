@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PageId, GalleryItem } from '../types';
 import { useAdmin } from '../context/AdminContext';
+import { useSite, DEFAULT_SITE_SETTINGS } from '../context/SiteContext';
 import {
   X,
   ChevronLeft,
@@ -11,7 +12,8 @@ import {
   EyeOff,
   Edit2,
   Trash2,
-  Plus
+  Plus,
+  Check
 } from 'lucide-react';
 
 interface GalleryPageProps {
@@ -28,13 +30,61 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
     canApproveRecords,
     isSubAdmin,
     toggleGalleryApproval,
+    canSubAdminEdit,
     openGalleryModal,
     deleteGalleryItem,
-    requestConfirm
+    requestConfirm,
+    showToast
   } = useAdmin();
+  const { siteSettings, saveSiteSettings } = useSite();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+  const [isEditingHeader, setIsEditingHeader] = useState(false);
+  const [galleryTitleInput, setGalleryTitleInput] = useState(
+    siteSettings.body.galleryTitle || DEFAULT_SITE_SETTINGS.body.galleryTitle || ''
+  );
+  const [galleryTextInput, setGalleryTextInput] = useState(
+    siteSettings.body.galleryText || DEFAULT_SITE_SETTINGS.body.galleryText || ''
+  );
+  const [isSavingHeader, setIsSavingHeader] = useState(false);
+
+  const canEditGalleryText = canSubAdminEdit('gallery') || canSubAdminEdit('general');
+
+  const handleOpenHeaderEditor = () => {
+    setGalleryTitleInput(
+      siteSettings.body.galleryTitle || DEFAULT_SITE_SETTINGS.body.galleryTitle || ''
+    );
+    setGalleryTextInput(
+      siteSettings.body.galleryText || DEFAULT_SITE_SETTINGS.body.galleryText || ''
+    );
+    setIsEditingHeader((prev) => !prev);
+  };
+
+  const handleSaveGalleryHeader = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanTitle = galleryTitleInput.trim();
+    const cleanText = galleryTextInput.trim();
+    if (!cleanTitle) {
+      showToast('গ্যালারির শিরোনাম খালি রাখা যাবে না!');
+      return;
+    }
+    setIsSavingHeader(true);
+    try {
+      await saveSiteSettings({
+        ...siteSettings,
+        body: {
+          ...siteSettings.body,
+          galleryTitle: cleanTitle,
+          galleryText: cleanText || DEFAULT_SITE_SETTINGS.body.galleryText || ''
+        }
+      });
+      setIsEditingHeader(false);
+      showToast('ফটো গ্যালারির শিরোনাম ও বিবরণ সফলভাবে আপডেট হয়েছে!');
+    } finally {
+      setIsSavingHeader(false);
+    }
+  };
 
   const categories = [
     { id: 'all', label: 'সব ছবি' },
@@ -112,33 +162,104 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-8">
             <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
-              মুত্তাকী হজ্ব ও কন্সাল্টেন্সি
+              {siteSettings.siteNameBn || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-[#0f2922]">
-              পবিত্র তীর্থযাত্রার <span>স্মরণীয় মুহূর্তসমূহ</span>
+              {siteSettings.body.galleryTitle ||
+                DEFAULT_SITE_SETTINGS.body.galleryTitle ||
+                'পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ'}
             </h2>
             <p className="mt-3 text-stone-600 text-sm sm:text-base">
-              আমাদের সম্মানিত হাজীদের সফল হজ্ব ও ওমরাহ যাত্রা, হারামাইন শরীফাইনের মনোমুগ্ধকর দৃশ্য এবং কাফেলার কিছু খণ্ডচিত্র।
+              {siteSettings.body.galleryText ||
+                DEFAULT_SITE_SETTINGS.body.galleryText ||
+                'আমাদের সম্মানিত হাজীদের সফল হজ্ব ও ওমরাহ যাত্রা, হারামাইন শরীফাইনের মনোমুগ্ধকর দৃশ্য এবং কাফেলার কিছু খণ্ডচিত্র।'}
             </p>
           </div>
 
-          {/* Admin Add Photo Banner */}
-          {isAdminLoggedIn && canSubAdminAdd('gallery') && (
-            <div className="mb-8 p-4 bg-[#0f2922]/5 border-2 border-dashed border-[#DCB473] rounded-2xl flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-bold text-[#0f2922]">
-                  গ্যালারি প্রশাসন: মোট {galleryItems.length}টি ছবি (ড্রাফট সহ)
-                </span>
+          {/* Admin Add Photo Banner + Quick Text Edit */}
+          {isAdminLoggedIn && (canSubAdminAdd('gallery') || canEditGalleryText) && (
+            <div className="mb-8 p-4 bg-[#0f2922]/5 border-2 border-dashed border-[#DCB473] rounded-2xl space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-bold text-[#0f2922]">
+                    গ্যালারি প্রশাসন: মোট {galleryItems.length}টি ছবি (ড্রাফট সহ)
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {canEditGalleryText && (
+                    <button
+                      type="button"
+                      onClick={handleOpenHeaderEditor}
+                      className="px-3.5 py-2 bg-white hover:bg-stone-100 text-[#0f2922] border border-stone-300 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 text-[#b88e44]" />
+                      <span>{isEditingHeader ? 'এডিট বন্ধ করুন' : 'শিরোনাম ও বিবরণ এডিট করুন'}</span>
+                    </button>
+                  )}
+
+                  {canSubAdminAdd('gallery') && (
+                    <button
+                      onClick={() => openGalleryModal('new')}
+                      className="px-4 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-transform hover:scale-102"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>নতুন ছবি যোগ করুন</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <button
-                onClick={() => openGalleryModal('new')}
-                className="px-4 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-transform hover:scale-102"
-              >
-                <Plus className="w-4 h-4" />
-                <span>নতুন ছবি যোগ করুন</span>
-              </button>
+              {isEditingHeader && canEditGalleryText && (
+                <form
+                  onSubmit={handleSaveGalleryHeader}
+                  className="pt-3 border-t border-[#DCB473]/40 grid grid-cols-1 gap-3"
+                >
+                  <div>
+                    <label className="block text-xs font-bold text-[#0f2922] mb-1">
+                      গ্যালারির মূল শিরোনাম *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={galleryTitleInput}
+                      onChange={(e) => setGalleryTitleInput(e.target.value)}
+                      placeholder="যেমন: পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ"
+                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#0f2922] mb-1">
+                      গ্যালারির বিবরণ / সাবটাইটেল
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={galleryTextInput}
+                      onChange={(e) => setGalleryTextInput(e.target.value)}
+                      placeholder="ফটো গ্যালারির সংক্ষিপ্ত বিবরণ লিখুন..."
+                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingHeader(false)}
+                      className="px-3.5 py-2 rounded-xl bg-white border border-stone-300 text-stone-700 text-xs font-bold cursor-pointer"
+                    >
+                      বাতিল
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSavingHeader}
+                      className="px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{isSavingHeader ? 'সংরক্ষণ হচ্ছে...' : 'সংরক্ষণ করুন'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           )}
 

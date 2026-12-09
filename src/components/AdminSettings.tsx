@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSite, DEFAULT_SITE_SETTINGS, DEFAULT_TYPOGRAPHY, type SiteSettings } from '../context/SiteContext';
 import { useAdmin } from '../context/AdminContext';
 import {
@@ -26,6 +26,10 @@ export const AdminSettings: React.FC = () => {
   const canEditSuperAdminCreds = !isSubAdmin && !isEmployee;
   const [form, setForm] = useState<SiteSettings>(siteSettings);
   const [companyForm, setCompanyForm] = useState(companyInfo);
+
+  useEffect(() => {
+    setForm(siteSettings);
+  }, [siteSettings]);
 
   // Admin login credentials state
   const [adminEmailInput, setAdminEmailInput] = useState(adminCredentials?.email || '');
@@ -253,12 +257,30 @@ export const AdminSettings: React.FC = () => {
       <section className="space-y-3">
         <h3 className="font-bold">৩. বডি কনটেন্ট</h3>
         <div className="grid sm:grid-cols-2 gap-3">
-          {(Object.keys(form.body) as (keyof SiteSettings['body'])[]).map((k) => (
-            <div key={k}>
-              <label className={labelCls}>{k}</label>
-              <input value={form.body[k]} onChange={(e) => setBody(k, e.target.value)} className={inputCls} />
-            </div>
-          ))}
+          {(Object.keys(form.body) as (keyof SiteSettings['body'])[]).map((k) => {
+            const bodyFieldLabels: Record<keyof SiteSettings['body'], string> = {
+              heroTitle: 'হিরো শিরোনাম',
+              heroText: 'হিরো বিবরণ',
+              aboutTitle: 'আমাদের সম্পর্কে শিরোনাম',
+              aboutText: 'আমাদের সম্পর্কে বিবরণ',
+              packagesTitle: 'প্যাকেজ সেকশন শিরোনাম',
+              packagesText: 'প্যাকেজ সেকশন বিবরণ',
+              servicesTitle: 'সেবাসমূহ শিরোনাম',
+              servicesText: 'সেবাসমূহ বিবরণ',
+              reviewsTitle: 'হাজীদের মতামত শিরোনাম',
+              reviewsText: 'হাজীদের মতামত বিবরণ',
+              galleryTitle: 'ফটো গ্যালারি শিরোনাম',
+              galleryText: 'ফটো গ্যালারি বিবরণ',
+              ctaTitle: 'প্রাক-নিবন্ধন কল-টু-অ্যাকশন শিরোনাম',
+              ctaText: 'প্রাক-নিবন্ধন কল-টু-অ্যাকশন বিবরণ'
+            };
+            return (
+              <div key={k}>
+                <label className={labelCls}>{bodyFieldLabels[k] || k}</label>
+                <input value={form.body[k] || ''} onChange={(e) => setBody(k, e.target.value)} className={inputCls} />
+              </div>
+            );
+          })}
         </div>
       </section>
 
