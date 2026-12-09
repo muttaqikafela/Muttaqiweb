@@ -1830,6 +1830,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return false;
   };
 
+  const normalizeInquiryPaymentMethod = (raw?: string): PaymentRecord['method'] => {
+    const val = (raw || '').toLowerCase().trim();
+    if (!val || val === 'bank' || /ব্যাংক|bank|transfer|ডিপোজিট|deposit/i.test(val)) return 'bank';
+    if (val === 'cash' || /নগদ\s*ক্যাশ|ক্যাশ|অফিস|cash/i.test(val)) return 'cash';
+    if (val === 'bkash' || /বিকাশ|bkash/i.test(val)) return 'bkash';
+    if (val === 'nagad' || /নগদ|nagad/i.test(val)) return 'nagad';
+    if (val === 'check' || /চেক|check|cheque/i.test(val)) return 'check';
+    return 'other';
+  };
+
   // Helper to reconcile approved payments list so their total equals an exact target paid amount
   // while keeping pending & rejected payments untouched
   const reconcilePaymentsToTargetPaid = (
@@ -1840,6 +1850,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       method?: PaymentRecord['method'];
       voucherNo?: string;
       note?: string;
+      receiptDataUrl?: string;
+      receiptFileName?: string;
+      receiptMimeType?: string;
+      syncReceipt?: boolean;
     } = {}
   ): PaymentRecord[] => {
     const targetPaid = Math.max(0, Math.round(Number(targetPaidRaw) || 0));
@@ -1852,6 +1866,29 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const currentApprovedSum = approved.reduce((sum, p) => sum + Number(p.amount || 0), 0);
     if (currentApprovedSum === targetPaid) {
+      if (approved.length > 0 && (meta.receiptDataUrl || meta.syncReceipt)) {
+        const firstNote = approved[0].note || '';
+        const isInitialEntry =
+          firstNote === 'রেজিস্ট্রেশনের সময় প্রাথমিক জমা/বুকিং মানি' || approved.length === 1;
+        if (meta.receiptDataUrl && !approved[0].receiptDataUrl) {
+          approved[0] = {
+            ...approved[0],
+            receiptDataUrl: meta.receiptDataUrl,
+            receiptFileName: meta.receiptFileName || approved[0].receiptFileName || 'অ্যাডমিশন রসিদ',
+            receiptMimeType: meta.receiptMimeType || approved[0].receiptMimeType
+          };
+          return [...approved, ...nonApproved];
+        }
+        if (isInitialEntry && meta.syncReceipt && firstNote === 'রেজিস্ট্রেশনের সময় প্রাথমিক জমা/বুকিং মানি') {
+          approved[0] = {
+            ...approved[0],
+            receiptDataUrl: meta.receiptDataUrl || undefined,
+            receiptFileName: meta.receiptFileName || undefined,
+            receiptMimeType: meta.receiptMimeType || undefined
+          };
+          return [...approved, ...nonApproved];
+        }
+      }
       return [...existingPayments];
     }
 
@@ -1869,6 +1906,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           voucherNo: meta.voucherNo || `TRX-${Date.now().toString().slice(-5)}`,
           receivedBy: 'মুত্তাকী হজ্ব ক্যাশ কাউন্টার',
           note: meta.note || 'রেজিস্ট্রেশনের সময় প্রাথমিক জমা/বুকিং মানি',
+          ...(meta.receiptDataUrl
+            ? {
+                receiptDataUrl: meta.receiptDataUrl,
+                receiptFileName: meta.receiptFileName || 'অ্যাডমিশন রসিদ',
+                ...(meta.receiptMimeType ? { receiptMimeType: meta.receiptMimeType } : {})
+              }
+            : {}),
           status: 'approved'
         },
         ...nonApproved
@@ -1876,10 +1920,21 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     if (approved.length === 1) {
+      const nextReceiptUrl =
+        meta.syncReceipt && approved[0].note === 'রেজিস্ট্রেশনের সময় প্রাথমিক জমা/বুকিং মানি'
+          ? meta.receiptDataUrl || undefined
+          : approved[0].receiptDataUrl || meta.receiptDataUrl || undefined;
+      const nextReceiptName =
+        meta.syncReceipt && approved[0].note === 'রেজিস্ট্রেশনের সময় প্রাথমিক জমা/বুকিং মানি'
+          ? meta.receiptFileName || (meta.receiptDataUrl ? 'অ্যাডমিশন রসিদ' : undefined)
+          : approved[0].receiptFileName || meta.receiptFileName || undefined;
+
       approved[0] = {
         ...approved[0],
         amount: targetPaid,
-        date: meta.date || approved[0].date || new Date().toISOString().split('T')[0]
+        date: meta.date || approved[0].date || new Date().toISOString().split('T')[0],
+        ...(nextReceiptUrl ? { receiptDataUrl: nextReceiptUrl } : { receiptDataUrl: undefined }),
+        ...(nextReceiptName ? { receiptFileName: nextReceiptName } : { receiptFileName: undefined })
       };
       return [...approved, ...nonApproved];
     }
@@ -2025,9 +2080,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const paidFromInq = hasExplicitPaid ? Math.max(0, Number(inq.paidAmount) || 0) : undefined;
     const paymentMeta = {
       date: inq.paymentDate || inq.date || new Date().toISOString().split('T')[0],
-      method: ((inq.paymentMethod as PaymentRecord['method']) || 'bank'),
+      method: normalizeInquiryPaymentMethod(inq.paymentMethod),
       voucherNo: inq.registrationRef || `TRX-${Date.now().toString().slice(-5)}`,
-      note: 'রেজিস্ট্রেশনের সময় প্রাথমিক জমা/বুকিং মানি'
+      note: 'রেজিস্ট্রেশনের সময় প্রাথমিক জমা/বুকিং মানি',
+      receiptDataUrl: inq.paymentReceiptUrl || undefined,
+      receiptFileName:
+        inq.paymentReceiptName || (inq.paymentReceiptUrl ? 'অ্যাডমিশন রসিদ' : undefined),
+      syncReceipt: Boolean(options?.syncPaidFromInquiry)
     };
 
     let payments: PaymentRecord[] = existing?.payments ? [...existing.payments] : [];
@@ -2060,6 +2119,24 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         payments = reconcilePaymentsToTargetPaid(payments, paidFromInq, paymentMeta);
       } else if (approvedExisting.length === 1 && paidFromInq > approvedExistingSum) {
         payments = reconcilePaymentsToTargetPaid(payments, paidFromInq, paymentMeta);
+      }
+    }
+
+    // Ensure admission receipt image attached on InquiryItem is always preserved on the initial approved payment
+    if (inq.paymentReceiptUrl && payments.length > 0) {
+      const firstApprovedIdx = payments.findIndex(
+        (p) => p.status !== 'pending' && p.status !== 'rejected'
+      );
+      if (firstApprovedIdx >= 0 && !payments[firstApprovedIdx].receiptDataUrl) {
+        payments = payments.map((p, idx) =>
+          idx === firstApprovedIdx
+            ? {
+                ...p,
+                receiptDataUrl: inq.paymentReceiptUrl,
+                receiptFileName: p.receiptFileName || inq.paymentReceiptName || 'অ্যাডমিশন রসিদ'
+              }
+            : p
+        );
       }
     }
 

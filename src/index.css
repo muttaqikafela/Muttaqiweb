@@ -161,30 +161,26 @@
     page: haji-dual-a4;
     width: 100% !important;
     max-width: 100% !important;
-    height: 283mm !important;
-    max-height: 283mm !important;
+    height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    overflow: hidden !important;
+    overflow: visible !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
-    break-inside: avoid-page !important;
-    page-break-inside: avoid !important;
+    justify-content: flex-start !important;
   }
 
   .haji-dual-receipt-half {
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
-    max-height: 137mm !important;
-    overflow: hidden !important;
+    flex: 0 0 auto !important;
+    min-height: 128mm !important;
+    overflow: visible !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    padding: 4mm 5mm !important;
+    padding: 3.5mm 4.5mm !important;
     border: 1px solid #a8a29e !important;
     border-radius: 6px !important;
     box-sizing: border-box !important;
@@ -193,7 +189,7 @@
   }
 
   .haji-dual-cut-line {
-    margin: 2.5mm 0 !important;
+    margin: 2mm 0 !important;
     flex-shrink: 0 !important;
   }
 

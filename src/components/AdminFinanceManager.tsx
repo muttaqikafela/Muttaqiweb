@@ -1,7 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useAdmin } from '../context/AdminContext';
+import { useSite } from '../context/SiteContext';
 import {
   HajiFinanceRecord,
+  InquiryItem,
   OfficeExpense,
   PilgrimExpenseItem,
   PaymentRecord,
@@ -186,8 +189,10 @@ export const AdminFinanceManager: React.FC = () => {
     approveHajiFinanceRecord,
     approveOfficeExpense,
     getSubAdminModuleRole,
-    silentRefreshFromSupabase
+    silentRefreshFromSupabase,
+    companyInfo
   } = useAdmin();
+  const { siteSettings } = useSite();
 
   // Pull latest Haji-submitted pending payments & receipts from Supabase when entering ledger
   useEffect(() => {
@@ -349,6 +354,91 @@ export const AdminFinanceManager: React.FC = () => {
 
   // Printable Voucher / Receipt Modal state
   const [printPilgrim, setPrintPilgrim] = useState<HajiFinanceRecord | null>(null);
+  const [printPaymentId, setPrintPaymentId] = useState<string | null>(null);
+  const [printReceiptViewMode, setPrintReceiptViewMode] = useState<'receipt' | 'expenses'>('receipt');
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (printPilgrim) {
+      document.body.classList.add('has-haji-print-slip');
+    } else {
+      document.body.classList.remove('has-haji-print-slip');
+    }
+    return () => {
+      document.body.classList.remove('has-haji-print-slip');
+    };
+  }, [printPilgrim]);
+
+  const printSlipSiteName =
+    siteSettings.siteNameBn || companyInfo.name || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি';
+  const printSlipAddress =
+    (siteSettings.footer?.address &&
+    siteSettings.footer.address !== 'দুপচাঁচিয়া, বগুড়া, বাংলাদেশ'
+      ? siteSettings.footer.address
+      : '') ||
+    companyInfo.address ||
+    'এ-১৬, মদিনা শপিং কমপ্লেক্স, দুপচাঁচিয়া, বগুড়া, বাংলাদেশ।';
+  const printSlipPhone =
+    siteSettings.footer?.phone ||
+    [companyInfo.phone1Display, companyInfo.phone2Display].filter(Boolean).join(' / ') ||
+    companyInfo.phone1 ||
+    '০১৭৬৮-২৩২৫০১';
+
+  const findLinkedInquiryForFinance = (rec: HajiFinanceRecord): InquiryItem | undefined =>
+    inquiries.find((i) => rec.inquiryId && i.id === rec.inquiryId) ||
+    inquiries.find((i) => rec.registrationRef && i.registrationRef === rec.registrationRef) ||
+    inquiries.find((i) => rec.hajiUserId && i.hajiUserId === rec.hajiUserId) ||
+    inquiries.find((i) => !rec.inquiryId && rec.phone && i.phone === rec.phone);
+
+  const getEffectivePaymentReceipt = (
+    pmt: PaymentRecord,
+    idx: number,
+    linkedInq?: InquiryItem
+  ): { url: string; fileName?: string; mimeType?: string } | null => {
+    if (pmt.receiptDataUrl) {
+      return {
+        url: pmt.receiptDataUrl,
+        fileName: pmt.receiptFileName,
+        mimeType: pmt.receiptMimeType
+      };
+    }
+    if (idx === 0 && linkedInq?.paymentReceiptUrl) {
+      return {
+        url: linkedInq.paymentReceiptUrl,
+        fileName: linkedInq.paymentReceiptName || 'অ্যাডমিশন রসিদ',
+        mimeType: undefined
+      };
+    }
+    return null;
+  };
+
+  const getDisplayPaymentsForRecord = (rec: HajiFinanceRecord): PaymentRecord[] => {
+    const linkedInq = findLinkedInquiryForFinance(rec);
+    if (rec.payments && rec.payments.length > 0) {
+      return rec.payments;
+    }
+    const fallbackPaid = Math.max(0, Number(rec.totalDeposited || linkedInq?.paidAmount || 0));
+    if (fallbackPaid > 0) {
+      return [
+        {
+          id: `adm-fallback-${rec.id}`,
+          amount: fallbackPaid,
+          date:
+            linkedInq?.paymentDate ||
+            linkedInq?.date ||
+            (rec.createdAt ? rec.createdAt.split('T')[0] : new Date().toISOString().split('T')[0]),
+          method: 'bank',
+          voucherNo: rec.registrationRef || 'ADMISSION',
+          note: 'অ্যাডমিশন জমা',
+          receiptDataUrl: linkedInq?.paymentReceiptUrl || undefined,
+          receiptFileName:
+            linkedInq?.paymentReceiptName || (linkedInq?.paymentReceiptUrl ? 'অ্যাডমিশন রসিদ' : undefined),
+          status: 'approved'
+        }
+      ];
+    }
+    return [];
+  };
 
   // Compute live financial summary
   const summary = useMemo(() => {
@@ -2906,9 +2996,14 @@ export const AdminFinanceManager: React.FC = () => {
                         )}
 
                         <button
-                          onClick={() => setPrintPilgrim(record)}
+                          type="button"
+                          onClick={() => {
+                            setPrintPaymentId(null);
+                            setPrintReceiptViewMode('receipt');
+                            setPrintPilgrim(record);
+                          }}
                           className="p-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-xs transition-colors cursor-pointer"
-                          title="মানি রিসিট ও খরচ বিবরণী প্রিন্ট"
+                          title="মানি রিসিট (A4 ডুয়াল কপি) প্রিন্ট"
                         >
                           <Printer className="w-4 h-4" />
                         </button>
@@ -2945,6 +3040,97 @@ export const AdminFinanceManager: React.FC = () => {
                         </button>
                       </div>
                     </div>
+
+                    {/* Always-Visible Deposit Dates, Amounts & Small Receipt Thumbnails (or 'অফিসে জমা') */}
+                    {(() => {
+                      const linkedInq = findLinkedInquiryForFinance(record);
+                      const rowPayments = getDisplayPaymentsForRecord(record);
+                      if (rowPayments.length === 0) return null;
+                      return (
+                        <div className="px-4 sm:px-5 pb-3 pt-2 border-t border-stone-100 bg-stone-50/40 flex flex-wrap items-center gap-2 text-xs">
+                          <span className="text-[11px] font-bold text-stone-600 flex items-center gap-1 shrink-0">
+                            <Receipt className="w-3.5 h-3.5 text-emerald-700" />
+                            <span>জমা ও রসিদ:</span>
+                          </span>
+                          {rowPayments.map((pmt, pmtIdx) => {
+                            const eff = getEffectivePaymentReceipt(pmt, pmtIdx, linkedInq);
+                            const isPdf = Boolean(
+                              eff &&
+                                (eff.mimeType === 'application/pdf' ||
+                                  eff.url.startsWith('data:application/pdf'))
+                            );
+                            const isAdm =
+                              pmtIdx === 0 &&
+                              (!pmt.note ||
+                                pmt.note.includes('রেজিস্ট্রেশন') ||
+                                pmt.note.includes('অ্যাডমিশন'));
+
+                            return (
+                              <div
+                                key={pmt.id || pmtIdx}
+                                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-xl border bg-white shadow-2xs ${
+                                  pmt.status === 'pending'
+                                    ? 'border-amber-300'
+                                    : pmt.status === 'rejected'
+                                    ? 'border-rose-200 opacity-70'
+                                    : 'border-stone-200'
+                                }`}
+                              >
+                                <span className="text-[10px] font-bold text-stone-500">
+                                  {isAdm ? '#১ অ্যাডমিশন' : `#${pmtIdx + 1}`}
+                                </span>
+                                <span className="text-[11px] font-mono text-stone-700">{pmt.date}</span>
+                                <span
+                                  className={`text-xs font-extrabold font-mono ${
+                                    pmt.status === 'pending'
+                                      ? 'text-amber-700'
+                                      : pmt.status === 'rejected'
+                                      ? 'text-stone-400 line-through'
+                                      : 'text-emerald-700'
+                                  }`}
+                                >
+                                  +{formatBDT(pmt.amount)}
+                                </span>
+
+                                {eff ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setReceiptViewer({
+                                        url: eff.url,
+                                        fileName: eff.fileName,
+                                        title: `${record.hajiName} - মানি রিসিট (${pmt.voucherNo || pmt.date})`,
+                                        amount: pmt.amount,
+                                        date: pmt.date
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer transition-colors"
+                                    title="মানি রিসিট বড় করে দেখুন"
+                                  >
+                                    {isPdf ? (
+                                      <FileText className="w-4 h-4 text-rose-600" />
+                                    ) : (
+                                      <img
+                                        src={eff.url}
+                                        alt="রসিদ"
+                                        className="w-6 h-6 object-cover rounded border border-amber-300 bg-white"
+                                      />
+                                    )}
+                                    <span className="text-[10px] font-bold text-amber-900">
+                                      {isPdf ? 'PDF' : 'রসিদ'}
+                                    </span>
+                                  </button>
+                                ) : (
+                                  <span className="px-1.5 py-0.5 rounded-md bg-stone-100 border border-stone-300 text-[10px] font-bold text-stone-700">
+                                    অফিসে জমা
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
 
                     {/* Expandable Details: Per-Person Purpose Expense Items & Payment Records */}
                     {isExpanded && (
@@ -2995,135 +3181,191 @@ export const AdminFinanceManager: React.FC = () => {
                             </div>
                           ) : (
                             <div className="space-y-2">
-                              {record.payments.map((pmt) => (
-                                <div
-                                  key={pmt.id}
-                                  className="bg-white p-3 rounded-xl border border-stone-200 text-xs flex flex-wrap items-center justify-between gap-3 shadow-2xs"
-                                >
-                                  <div className="flex flex-wrap items-center gap-2.5">
-                                    <span className="font-bold text-stone-800">{pmt.date}</span>
-                                    <span className="px-2 py-0.5 bg-stone-100 text-stone-700 rounded font-semibold text-[11px] border border-stone-200">
-                                      {(pmt.method || 'cash').toUpperCase()}
-                                    </span>
-                                    {pmt.voucherNo && (
-                                      <span className="font-mono text-stone-600 text-[11px]">
-                                        ভাউচার: <b>{pmt.voucherNo}</b>
-                                      </span>
-                                    )}
-                                    <span
-                                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                        pmt.status === 'pending'
-                                          ? 'bg-amber-100 text-amber-900 border-amber-300'
-                                          : pmt.status === 'rejected'
-                                          ? 'bg-rose-100 text-rose-800 border-rose-300 line-through'
-                                          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                      }`}
+                              {(() => {
+                                const linkedInq = findLinkedInquiryForFinance(record);
+                                return record.payments.map((pmt, pmtIdx) => {
+                                  const effectiveReceipt = getEffectivePaymentReceipt(
+                                    pmt,
+                                    pmtIdx,
+                                    linkedInq
+                                  );
+                                  const isReceiptPdf = Boolean(
+                                    effectiveReceipt &&
+                                      (effectiveReceipt.mimeType === 'application/pdf' ||
+                                        effectiveReceipt.url.startsWith('data:application/pdf'))
+                                  );
+                                  const isAdmissionDeposit =
+                                    pmtIdx === 0 &&
+                                    (!pmt.note ||
+                                      pmt.note.includes('রেজিস্ট্রেশন') ||
+                                      pmt.note.includes('অ্যাডমিশন'));
+
+                                  return (
+                                    <div
+                                      key={pmt.id}
+                                      className="bg-white p-3 rounded-xl border border-stone-200 text-xs flex flex-wrap items-center justify-between gap-3 shadow-2xs"
                                     >
-                                      {pmt.status === 'pending'
-                                        ? 'অনুমোদনের অপেক্ষায়'
-                                        : pmt.status === 'rejected'
-                                        ? 'বাতিল'
-                                        : 'অনুমোদিত'}
-                                    </span>
-                                    {pmt.submittedBy === 'haji' && (
-                                      <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium border border-blue-200">
-                                        হাজী পোর্টাল হতে
-                                      </span>
-                                    )}
-                                    {pmt.submittedBy === 'employee' && (
-                                      <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 text-[10px] font-medium border border-sky-200">
-                                        কর্মচারী দাখিলকৃত
-                                      </span>
-                                    )}
-                                    {pmt.note && <span className="text-stone-400 text-[11px] italic">({pmt.note})</span>}
-                                  </div>
-
-                                  <div className="flex items-center gap-2">
-                                    <span
-                                      className={`font-black text-sm ${
-                                        pmt.status === 'pending'
-                                          ? 'text-amber-700'
-                                          : pmt.status === 'rejected'
-                                          ? 'text-stone-400 line-through'
-                                          : 'text-emerald-700'
-                                      }`}
-                                    >
-                                      +{formatBDT(pmt.amount)}
-                                    </span>
-
-                                    {pmt.receiptDataUrl && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setReceiptViewer({
-                                            url: pmt.receiptDataUrl!,
-                                            fileName: pmt.receiptFileName,
-                                            title: `${record.hajiName} - মানি রিসিট (${pmt.voucherNo || pmt.date})`,
-                                            amount: pmt.amount,
-                                            date: pmt.date
-                                          })
-                                        }
-                                        className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-md text-[11px] font-bold border border-amber-200 flex items-center gap-1 cursor-pointer transition-colors"
-                                        title="মানি রিসিট বড় করে দেখুন"
-                                      >
-                                        <Eye className="w-3 h-3 text-amber-700" />
-                                        <span>রসিদ</span>
-                                      </button>
-                                    )}
-
-                                    {pmt.status === 'pending' && canApproveRecords && (
-                                      <div className="flex items-center gap-1">
-                                        <button
-                                          type="button"
-                                          onClick={() => approvePilgrimPayment(record.id, pmt.id)}
-                                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
-                                          title="পেমেন্ট অনুমোদন করুন"
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span className="px-2 py-0.5 rounded bg-[#0f2922]/10 text-[#0f2922] font-bold text-[10px]">
+                                          {isAdmissionDeposit
+                                            ? `#১ অ্যাডমিশন জমা`
+                                            : `#${pmtIdx + 1} কিস্তি`}
+                                        </span>
+                                        <span className="font-bold text-stone-800">{pmt.date}</span>
+                                        <span className="px-2 py-0.5 bg-stone-100 text-stone-700 rounded font-semibold text-[11px] border border-stone-200">
+                                          {(pmt.method || 'cash').toUpperCase()}
+                                        </span>
+                                        {pmt.voucherNo && (
+                                          <span className="font-mono text-stone-600 text-[11px]">
+                                            ভাউচার: <b>{pmt.voucherNo}</b>
+                                          </span>
+                                        )}
+                                        <span
+                                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                            pmt.status === 'pending'
+                                              ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                              : pmt.status === 'rejected'
+                                              ? 'bg-rose-100 text-rose-800 border-rose-300 line-through'
+                                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                          }`}
                                         >
-                                          <Check className="w-3 h-3" />
-                                          <span>অনুমোদন</span>
-                                        </button>
+                                          {pmt.status === 'pending'
+                                            ? 'অনুমোদনের অপেক্ষায়'
+                                            : pmt.status === 'rejected'
+                                            ? 'বাতিল'
+                                            : 'অনুমোদিত'}
+                                        </span>
+                                        {pmt.submittedBy === 'haji' && (
+                                          <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium border border-blue-200">
+                                            হাজী পোর্টাল হতে
+                                          </span>
+                                        )}
+                                        {pmt.submittedBy === 'employee' && (
+                                          <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 text-[10px] font-medium border border-sky-200">
+                                            কর্মচারী দাখিলকৃত
+                                          </span>
+                                        )}
+                                        {pmt.note && (
+                                          <span className="text-stone-400 text-[11px] italic">
+                                            ({pmt.note})
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span
+                                          className={`font-black text-sm ${
+                                            pmt.status === 'pending'
+                                              ? 'text-amber-700'
+                                              : pmt.status === 'rejected'
+                                              ? 'text-stone-400 line-through'
+                                              : 'text-emerald-700'
+                                          }`}
+                                        >
+                                          +{formatBDT(pmt.amount)}
+                                        </span>
+
+                                        {effectiveReceipt ? (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setReceiptViewer({
+                                                url: effectiveReceipt.url,
+                                                fileName: effectiveReceipt.fileName,
+                                                title: `${record.hajiName} - মানি রিসিট (${pmt.voucherNo || pmt.date})`,
+                                                amount: pmt.amount,
+                                                date: pmt.date
+                                              })
+                                            }
+                                            className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg text-[11px] font-bold border border-amber-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                                            title="মানি রিসিট বড় করে দেখুন"
+                                          >
+                                            {isReceiptPdf ? (
+                                              <FileText className="w-4 h-4 text-rose-600 shrink-0" />
+                                            ) : (
+                                              <img
+                                                src={effectiveReceipt.url}
+                                                alt="রসিদ"
+                                                className="w-7 h-7 object-cover rounded border border-amber-300 bg-white shrink-0"
+                                              />
+                                            )}
+                                            <span>{isReceiptPdf ? 'রসিদ (PDF)' : 'রসিদ'}</span>
+                                          </button>
+                                        ) : (
+                                          <span className="px-2.5 py-1 bg-stone-100 text-stone-700 rounded-lg text-[11px] font-bold border border-stone-300">
+                                            অফিসে জমা
+                                          </span>
+                                        )}
+
                                         <button
                                           type="button"
                                           onClick={() => {
-                                            setRejectPaymentReason('');
-                                            setRejectPaymentTarget({
-                                              recordId: record.id,
-                                              paymentId: pmt.id,
-                                              hajiName: record.hajiNameBn || record.hajiName,
-                                              amount: pmt.amount
-                                            });
+                                            setPrintPaymentId(pmt.id);
+                                            setPrintReceiptViewMode('receipt');
+                                            setPrintPilgrim(record);
                                           }}
-                                          className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-md text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors border border-rose-200"
-                                          title="পেমেন্ট বাতিল করুন"
+                                          className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-md text-[11px] font-bold border border-stone-200 flex items-center gap-1 cursor-pointer transition-colors"
+                                          title="এই পেমেন্ট ও রসিদের A4 ডুয়াল কপি প্রিন্ট করুন"
                                         >
-                                          <X className="w-3 h-3" />
-                                          <span>বাতিল</span>
+                                          <Printer className="w-3 h-3 text-stone-700" />
+                                          <span>প্রিন্ট</span>
                                         </button>
-                                      </div>
-                                    )}
 
-                                    {(canApproveRecords || (isEmployee && (pmt.status === 'pending' || pmt.status === 'rejected') && canSubAdminDelete('finance'))) ? (
-                                      <button
-                                        onClick={() => {
-                                          requestConfirm({
-                                            title: 'পেমেন্ট ভাউচার মুছবেন?',
-                                            message: `৳${pmt.amount} টাকার এই পেমেন্ট ভাউচারটি কি নিশ্চিতভাবে ডিলিট করবেন?`,
-                                            onConfirm: () => deletePilgrimPayment(record.id, pmt.id)
-                                          });
-                                        }}
-                                        className="p-1 text-stone-300 hover:text-rose-500 cursor-pointer transition-colors rounded"
-                                        title="ভাউচার বাতিল"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    ) : isEmployee ? (
-                                      <span className="p-1 text-stone-400" title="অ্যাডমিন অনুমোদিত পেমেন্ট ডিলিট করা যাবে না">
-                                        <Lock className="w-3 h-3" />
-                                      </span>
-                                    ) : null}
-                                  </div>
-                                </div>
-                              ))}
+                                        {pmt.status === 'pending' && canApproveRecords && (
+                                          <div className="flex items-center gap-1">
+                                            <button
+                                              type="button"
+                                              onClick={() => approvePilgrimPayment(record.id, pmt.id)}
+                                              className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                                              title="পেমেন্ট অনুমোদন করুন"
+                                            >
+                                              <Check className="w-3 h-3" />
+                                              <span>অনুমোদন</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setRejectPaymentReason('');
+                                                setRejectPaymentTarget({
+                                                  recordId: record.id,
+                                                  paymentId: pmt.id,
+                                                  hajiName: record.hajiNameBn || record.hajiName,
+                                                  amount: pmt.amount
+                                                });
+                                              }}
+                                              className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-md text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors border border-rose-200"
+                                              title="পেমেন্ট বাতিল করুন"
+                                            >
+                                              <X className="w-3 h-3" />
+                                              <span>বাতিল</span>
+                                            </button>
+                                          </div>
+                                        )}
+
+                                        {(canApproveRecords || (isEmployee && (pmt.status === 'pending' || pmt.status === 'rejected') && canSubAdminDelete('finance'))) ? (
+                                          <button
+                                            onClick={() => {
+                                              requestConfirm({
+                                                title: 'পেমেন্ট ভাউচার মুছবেন?',
+                                                message: `৳${pmt.amount} টাকার এই পেমেন্ট ভাউচারটি কি নিশ্চিতভাবে ডিলিট করবেন?`,
+                                                onConfirm: () => deletePilgrimPayment(record.id, pmt.id)
+                                              });
+                                            }}
+                                            className="p-1 text-stone-300 hover:text-rose-500 cursor-pointer transition-colors rounded"
+                                            title="ভাউচার বাতিল"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                          </button>
+                                        ) : isEmployee ? (
+                                          <span className="p-1 text-stone-400" title="অ্যাডমিন অনুমোদিত পেমেন্ট ডিলিট করা যাবে না">
+                                            <Lock className="w-3.5 h-3.5" />
+                                          </span>
+                                        ) : null}
+                                      </div>
+                                    </div>
+                                  );
+                                });
+                              })()}
                             </div>
                           )}
                         </div>
@@ -4430,151 +4672,555 @@ export const AdminFinanceManager: React.FC = () => {
       )}
 
       {/* ======================================================== */}
-      {/* MODAL 5: পেশাদার মানি রিসিট ও ভাউচার প্রিন্ট / ডাউনলোড    */}
+      {/* MODAL 5: পেশাদার A4 ডুয়াল মানি রিসিট ও পেমেন্ট প্রিন্ট    */}
       {/* ======================================================== */}
-      {printPilgrim && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-stone-200 max-h-[92vh] overflow-y-auto">
-            {/* Action Bar */}
-            <div className="flex justify-between items-center pb-4 mb-4 border-b border-stone-200 print:hidden">
-              <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-                অফিশিয়াল মানি রিসিট ও ব্যয় বিবরণী প্রিভিউ
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => window.print()}
-                  className="px-4 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>প্রিন্ট / PDF সংরক্ষণ</span>
-                </button>
-                <button
-                  onClick={() => setPrintPilgrim(null)}
-                  className="text-stone-400 hover:text-stone-700 text-xl font-bold p-1 cursor-pointer"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
+      {printPilgrim &&
+        (() => {
+          const livePrintPilgrim =
+            hajiFinanceRecords.find((r) => r.id === printPilgrim.id) || printPilgrim;
+          const liveInquiry = findLinkedInquiryForFinance(livePrintPilgrim);
+          const hajiPhotoUrl =
+            liveInquiry?.photoUrl || liveInquiry?.pilgrimPhoto || liveInquiry?.passportDocUrl;
+          const paymentsList = getDisplayPaymentsForRecord(livePrintPilgrim);
+          const selectedPayment =
+            (printPaymentId ? paymentsList.find((p) => p.id === printPaymentId) : undefined) ||
+            paymentsList[paymentsList.length - 1] ||
+            null;
 
-            {/* Printable Voucher Content */}
-            <div className="p-6 bg-[#fffdf9] rounded-2xl border border-[#DCB473]/30 space-y-6 text-stone-800">
-              {/* Header */}
-              <div className="text-center pb-4 border-b-2 border-[#0f2922]">
-                <h2 className="text-2xl font-black text-[#0f2922] tracking-wide">
-                  মুত্তাকী হজ্ব ও কন্সাল্টেন্সি
-                </h2>
-                <p className="text-xs text-stone-600 font-medium">
-                  এ-১৬, মদিনা শপিং কমপ্লেক্স, দুপচাঁচিয়া, বগুড়া | হটলাইন: ০১৭১১-২২৩৩৪৪, ০১৭৬৮-২৩২৫০১
-                </p>
-                <div className="inline-block mt-2 px-3 py-1 bg-[#0f2922] text-[#DCB473] text-xs font-bold rounded-full uppercase tracking-wider">
-                  মানি রিসিট ও হজযাত্রী হিসাব বিবরণী
+          const paymentMethodLabels: Record<string, string> = {
+            bank: 'ব্যাংক ট্রান্সফার',
+            cash: 'নগদ ক্যাশ',
+            bkash: 'বিকাশ',
+            nagad: 'নগদ',
+            check: 'ব্যাংক চেক',
+            other: 'অন্যান্য'
+          };
+
+          const resolvedGroup =
+            liveInquiry?.selectedGroup ||
+            extractItemGroup(livePrintPilgrim, inquiries, kafelaGroups) ||
+            'নির্ধারিত নয়';
+          const grossFee =
+            Number(livePrintPilgrim.packagePrice || 0) ||
+            Number(livePrintPilgrim.finalTotalAmount || 0) +
+              Number(livePrintPilgrim.discountAmount || 0);
+
+          const renderDualReceiptHalf = (copyBadge: string, copyKey: string) => (
+            <div
+              key={copyKey}
+              className="haji-dual-receipt-half bg-white border border-stone-300 rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-1.5"
+            >
+              {/* Mandatory Header: Left Haji Photo + Center Company Info + Right Copy Badge */}
+              <div className="pb-1.5 border-b-2 border-stone-800 flex items-center gap-2.5">
+                <div className="w-12 sm:w-14 print:w-[46px] shrink-0">
+                  {hajiPhotoUrl ? (
+                    <img
+                      src={hajiPhotoUrl}
+                      alt={livePrintPilgrim.hajiName}
+                      className="w-12 sm:w-14 print:w-[46px] aspect-[7/9] object-contain bg-stone-50 border border-stone-300 rounded"
+                    />
+                  ) : (
+                    <div className="w-12 sm:w-14 print:w-[46px] aspect-[7/9] border border-dashed border-stone-300 rounded flex items-center justify-center text-[8px] text-stone-400 text-center p-0.5">
+                      ছবি
+                    </div>
+                  )}
                 </div>
-              </div>
 
-              {/* Info Grid */}
-              <div className="grid grid-cols-2 gap-4 text-xs">
-                <div>
-                  <span className="text-stone-400 block">রেজিস্ট্রেশন নং:</span>
-                  <span className="font-mono font-bold text-sm text-stone-900">
-                    {printPilgrim.registrationRef || printPilgrim.id}
+                <div className="flex-1 text-center leading-tight space-y-0.5">
+                  <h2 className="text-base sm:text-lg print:text-[17px] font-extrabold text-[#0f2922] leading-tight">
+                    {printSlipSiteName}
+                  </h2>
+                  <h3 className="text-[11px] sm:text-xs print:text-[10.5px] font-bold text-[#9a722c] print:text-stone-800">
+                    হাজী পেমেন্ট জমা ও মানি রিসিট বিবরণী (
+                    {livePrintPilgrim.hajiType === 'hajj' ? 'মূল হজ লেজার' : 'ওমরাহ্‌ লেজার'})
+                  </h3>
+                  <p className="text-[9.5px] print:text-[8.5px] text-stone-600 leading-tight">
+                    হেড অফিস: {printSlipAddress}
+                  </p>
+                  <p className="text-[9.5px] print:text-[8.5px] font-semibold text-stone-700 leading-tight">
+                    মোবাইল: {printSlipPhone}
+                  </p>
+                </div>
+
+                <div className="w-20 sm:w-24 print:w-[82px] shrink-0 flex flex-col items-end justify-start">
+                  <span className="inline-block px-2 py-0.5 rounded border border-[#0f2922] bg-[#0f2922] text-[#DCB473] text-[9.5px] print:text-[8.5px] font-extrabold whitespace-nowrap">
+                    {copyBadge}
                   </span>
                 </div>
-                <div className="text-right">
-                  <span className="text-stone-400 block">তারিখ:</span>
-                  <span className="font-bold text-stone-800">
-                    {new Date().toLocaleDateString('bn-BD')}
+              </div>
+
+              {/* Reference & Print Date Bar */}
+              <div className="grid grid-cols-2 bg-stone-100 px-2.5 py-1 text-[10px] print:text-[9px] font-bold border border-stone-300 rounded">
+                <span>
+                  রেফারেন্স আইডি: {livePrintPilgrim.registrationRef || livePrintPilgrim.id}
+                </span>
+                <span className="text-right">
+                  {selectedPayment
+                    ? `সর্বশেষ জমার তারিখ: ${selectedPayment.date}`
+                    : `তারিখ: ${new Date().toLocaleDateString('bn-BD')}`}
+                </span>
+              </div>
+
+              {/* Pilgrim Info Rows (Side-by-Side Labels & Values) */}
+              <div className="grid grid-cols-2 gap-x-5 gap-y-0.5 text-[10px] print:text-[9px]">
+                <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
+                  <span className="text-stone-500 shrink-0">হাজীর নাম:</span>
+                  <span className="font-bold text-stone-900 truncate">
+                    {livePrintPilgrim.hajiName}
                   </span>
                 </div>
-                <div>
-                  <span className="text-stone-400 block">যাত্রীর নাম:</span>
-                  <span className="font-extrabold text-sm text-stone-900">{printPilgrim.hajiName}</span>
+                <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
+                  <span className="text-stone-500 shrink-0">মোবাইল নম্বর:</span>
+                  <span className="font-mono font-bold text-stone-800">
+                    {livePrintPilgrim.phone}
+                  </span>
                 </div>
-                <div className="text-right">
-                  <span className="text-stone-400 block">মোবাইল নম্বর:</span>
-                  <span className="font-bold text-stone-800">{printPilgrim.phone}</span>
+                <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
+                  <span className="text-stone-500 shrink-0">পাসপোর্ট নম্বর:</span>
+                  <span className="font-mono text-stone-800">
+                    {livePrintPilgrim.passportNo || liveInquiry?.passportNo || 'প্রক্রিয়াধীন'}
+                  </span>
                 </div>
-                <div>
-                  <span className="text-stone-400 block">পাসপোর্ট নং:</span>
-                  <span className="font-mono font-bold text-stone-800">{printPilgrim.passportNo || 'প্রক্রিয়াধীন'}</span>
+                <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
+                  <span className="text-stone-500 shrink-0">NID নম্বর:</span>
+                  <span className="font-mono text-stone-800">
+                    {livePrintPilgrim.nidNo || liveInquiry?.nidNo || liveInquiry?.passportOrNid || 'নেই'}
+                  </span>
                 </div>
-                <div className="text-right">
-                  <span className="text-stone-400 block">প্যাকেজের বিবরণ:</span>
-                  <span className="font-bold text-[#0f2922]">{printPilgrim.packageName}</span>
+                <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
+                  <span className="text-stone-500 shrink-0">নির্বাচিত প্যাকেজ:</span>
+                  <span className="font-semibold text-emerald-900 truncate">
+                    {livePrintPilgrim.packageName}
+                  </span>
                 </div>
-              </div>
-
-              {/* Financial Box with Explicit 1. রেজিস্ট্রেশনকৃত, 2. পরিশোধিত, 3. ডিউ and Formula */}
-              <div className="bg-stone-50 p-4 rounded-xl border border-stone-200">
-                <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="p-2 bg-white rounded-lg border border-stone-200">
-                    <span className="text-[11px] text-stone-500 font-bold block mb-0.5">১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ</span>
-                    <span className="font-black text-[#0f2922] text-sm">
-                      {formatBDT(printPilgrim.finalTotalAmount)}
-                    </span>
-                  </div>
-                  <div className="p-2 bg-emerald-50/70 rounded-lg border border-emerald-200">
-                    <span className="text-[11px] text-emerald-800 font-bold block mb-0.5">২. পরিশোধিত টাকার পরিমাণ</span>
-                    <span className="font-black text-emerald-700 text-sm">
-                      {formatBDT(printPilgrim.totalDeposited)}
-                    </span>
-                  </div>
-                  <div className="p-2 bg-rose-50/70 rounded-lg border border-rose-200">
-                    <span className="text-[11px] text-rose-800 font-bold block mb-0.5">৩. ডিউ টাকার পরিমাণ</span>
-                    <span className="font-black text-rose-600 text-sm">
-                      {formatBDT(printPilgrim.dueAmount)}
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-2 text-center text-[11px] font-semibold text-stone-600 bg-stone-100/80 py-1 px-2 rounded-md">
-                  হিসাব সূত্র: <span className="font-bold text-stone-800">রেজিস্ট্রেশনকৃত টাকার পরিমাণ</span> − <span className="font-bold text-emerald-700">পরিশোধিত টাকার পরিমাণ</span> = <span className="font-bold text-rose-700">ডিউ টাকার পরিমাণ</span>
+                <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
+                  <span className="text-stone-500 shrink-0">কাফেলা গ্রুপ:</span>
+                  <span className="font-semibold text-purple-900 truncate">{resolvedGroup}</span>
                 </div>
               </div>
 
-              {/* Itemized Expenses Table */}
-              <div>
-                <h5 className="font-bold text-xs text-stone-700 mb-2 uppercase tracking-wide">
-                  ব্যয়ের খাতসমূহ (Cost Incurred per Haji):
-                </h5>
-                <div className="border border-stone-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-stone-100 text-stone-600 font-bold">
-                      <tr>
-                        <th className="p-2.5">খাতের বিবরণ</th>
-                        <th className="p-2.5 text-right">পরিমাণ (৳)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-100">
-                      {printPilgrim.expenses.map((e) => (
-                        <tr key={e.id}>
-                          <td className="p-2.5">{e.title}</td>
-                          <td className="p-2.5 text-right font-bold text-stone-800">{formatBDT(e.amount)}</td>
-                        </tr>
-                      ))}
-                      <tr className="bg-stone-50 font-black">
-                        <td className="p-2.5 text-stone-900">মোট প্রতিজনে ব্যয়</td>
-                        <td className="p-2.5 text-right text-rose-600">{formatBDT(printPilgrim.totalExpense)}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+              {/* Financial Summary Bar (Package Fee, Discount, Net Total, Total Paid, Due) */}
+              <div className="bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-0.5 text-[9.5px] print:text-[8.5px] text-stone-700">
+                <div className="flex items-baseline gap-1">
+                  <span className="shrink-0">প্যাকেজ ফি:</span>
+                  <span className="font-mono font-bold text-stone-900">
+                    {formatBDT(grossFee)}
+                  </span>
+                  {livePrintPilgrim.discountAmount > 0 && (
+                    <span className="text-[8px] text-amber-700 font-semibold">
+                      (-{formatBDT(livePrintPilgrim.discountAmount)})
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-baseline gap-1">
+                  <span className="shrink-0">মোট প্রদেয়:</span>
+                  <span className="font-mono font-extrabold text-[#0f2922]">
+                    {formatBDT(livePrintPilgrim.finalTotalAmount)}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1 text-emerald-800 font-bold">
+                  <span className="shrink-0">সর্বমোট জমা:</span>
+                  <span className="font-mono">{formatBDT(livePrintPilgrim.totalDeposited)}</span>
+                </div>
+                <div className="flex items-baseline gap-1 text-rose-700 font-bold">
+                  <span className="shrink-0">বকেয়া (Due):</span>
+                  <span className="font-mono">{formatBDT(livePrintPilgrim.dueAmount)}</span>
                 </div>
               </div>
 
-              {/* Signatures */}
-              <div className="pt-10 flex justify-between items-end text-xs text-stone-600">
-                <div className="text-center">
-                  <div className="w-36 border-b border-stone-400 mb-1"></div>
-                  <span>হাজীর স্বাক্ষর</span>
+              {/* ALL Deposits List + Receipt Images Shown Together */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[9px] print:text-[8px]">
+                  <span className="font-extrabold text-stone-800">
+                    সকল টাকা জমার লিস্ট ও মানি রসিদের ছবি (তারিখসহ):
+                  </span>
+                  <span className="text-stone-500 font-semibold">
+                    মোট কিস্তি: {paymentsList.length}টি
+                  </span>
                 </div>
-                <div className="text-center">
-                  <div className="w-36 border-b border-stone-400 mb-1"></div>
-                  <span>মুত্তাকী অ্যাকাউন্টস সিল ও স্বাক্ষর</span>
+
+                {paymentsList.length === 0 ? (
+                  <div className="text-stone-500 py-2 text-center font-medium text-[9.5px] border border-dashed border-stone-300 rounded-lg bg-stone-50/50">
+                    এখনো কোনো পেমেন্ট কিস্তি জমা করা হয়নি
+                  </div>
+                ) : (
+                  <div
+                    className={`grid gap-1.5 ${
+                      paymentsList.length === 1
+                        ? 'grid-cols-1'
+                        : paymentsList.length === 2
+                        ? 'grid-cols-2'
+                        : 'grid-cols-2 sm:grid-cols-3'
+                    }`}
+                  >
+                    {paymentsList.map((pmt, idx) => {
+                      const eff = getEffectivePaymentReceipt(pmt, idx, liveInquiry);
+                      const isPdf = Boolean(
+                        eff?.url &&
+                          (eff.mimeType === 'application/pdf' ||
+                            eff.url.startsWith('data:application/pdf'))
+                      );
+                      const isAdm =
+                        idx === 0 &&
+                        (!pmt.note ||
+                          pmt.note.includes('রেজিস্ট্রেশন') ||
+                          pmt.note.includes('অ্যাডমিশন'));
+                      const isHighlighted = paymentsList.length > 1 && pmt.id === selectedPayment?.id;
+
+                      return (
+                        <div
+                          key={pmt.id || idx}
+                          className={`rounded-lg border p-1.5 flex items-center justify-between gap-2 ${
+                            isHighlighted
+                              ? 'bg-emerald-50/60 border-emerald-400'
+                              : 'bg-white border-stone-300'
+                          }`}
+                        >
+                          {/* Deposit Details */}
+                          <div className="min-w-0 flex-1 space-y-0.5 text-[8.5px] print:text-[7.8px] leading-tight">
+                            <div className="flex flex-wrap items-center gap-1">
+                              <span className="px-1 py-0.2 rounded bg-[#0f2922] text-[#DCB473] font-bold text-[8px] print:text-[7px]">
+                                {isAdm ? '#১ অ্যাডমিশন' : `#${idx + 1}`}
+                              </span>
+                              <span className="font-mono font-bold text-stone-700">{pmt.date}</span>
+                            </div>
+                            <div className="font-mono font-black text-emerald-800 text-[10px] print:text-[9.5px]">
+                              {formatBDT(pmt.amount)}
+                            </div>
+                            <div className="text-stone-600 truncate">
+                              {paymentMethodLabels[pmt.method] || pmt.method}
+                              {pmt.voucherNo ? ` • ${pmt.voucherNo}` : ''}
+                            </div>
+                            {pmt.status === 'pending' && (
+                              <span className="inline-block text-[7.5px] font-bold text-amber-800">
+                                (অপেক্ষমাণ)
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Receipt Image or 'অফিসে জমা' */}
+                          <div
+                            className={`shrink-0 flex flex-col items-center justify-center rounded border bg-stone-50 overflow-hidden ${
+                              paymentsList.length === 1
+                                ? 'w-32 h-[72px] print:h-[68px]'
+                                : 'w-16 h-12 print:w-[58px] print:h-[44px]'
+                            } border-amber-300`}
+                          >
+                            {eff?.url ? (
+                              isPdf ? (
+                                <div className="flex flex-col items-center justify-center p-1 text-center">
+                                  <FileText className="w-4 h-4 text-rose-600" />
+                                  <span className="text-[7px] font-bold text-stone-700">PDF রসিদ</span>
+                                </div>
+                              ) : (
+                                <img
+                                  src={eff.url}
+                                  alt={`রসিদ #${idx + 1}`}
+                                  className="w-full h-full object-contain bg-white"
+                                />
+                              )
+                            ) : (
+                              <span className="px-1 py-0.5 text-center font-extrabold text-stone-700 text-[7.5px] print:text-[7px] leading-tight">
+                                অফিসে জমা
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Mandatory Bottom Signatures */}
+              <div className="pt-3 print:pt-4 flex justify-between items-end text-[9.5px] print:text-[8.5px] text-stone-600">
+                <div className="text-center min-w-[130px]">
+                  <div className="w-32 border-b border-stone-500 mb-0.5 mx-auto" />
+                  <span>আবেদনকারী হাজীর স্বাক্ষর</span>
+                </div>
+                <div className="text-center min-w-[130px]">
+                  <div className="w-32 border-b border-stone-500 mb-0.5 mx-auto" />
+                  <span>কাফেলা পরিচালকের স্বাক্ষর ও সিল</span>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          );
+
+          const modalNode = (
+            <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+              <div className="bg-white rounded-3xl p-4 sm:p-6 max-w-3xl w-full shadow-2xl border-2 border-[#DCB473] max-h-[94vh] overflow-y-auto print:border-0 print:rounded-none print:shadow-none print:p-0 print:max-w-full print:max-h-none print:overflow-visible">
+                {/* Screen-Only Action & View Mode Bar */}
+                <div className="print:hidden space-y-2.5 pb-3 mb-3 border-b border-stone-200">
+                  <div className="flex flex-wrap justify-between items-center gap-2">
+                    <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200">
+                      <button
+                        type="button"
+                        onClick={() => setPrintReceiptViewMode('receipt')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                          printReceiptViewMode === 'receipt'
+                            ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                            : 'text-stone-600 hover:text-[#0f2922]'
+                        }`}
+                      >
+                        ১। পেমেন্ট রসিদ (A4 ডুয়াল)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPrintReceiptViewMode('expenses')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                          printReceiptViewMode === 'expenses'
+                            ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                            : 'text-stone-600 hover:text-[#0f2922]'
+                        }`}
+                      >
+                        ২। খরচ ও হিসাব বিবরণী
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="px-4 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>A4 প্রিন্ট / PDF সংরক্ষণ</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPrintPilgrim(null);
+                          setPrintPaymentId(null);
+                        }}
+                        className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
+                        aria-label="বন্ধ করুন"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {printReceiptViewMode === 'receipt' ? (
+                  /* Printable A4 Dual Sheet (Top: ১। হাজির জন্য | Bottom: ২। অফিস কপি) */
+                  <div className="haji-dual-receipt-card flex flex-col gap-2">
+                    {renderDualReceiptHalf('১। হাজির জন্য', 'finance-haji-copy')}
+
+                    {/* Dashed Cut Divider */}
+                    <div className="haji-dual-cut-line flex items-center gap-2 my-1">
+                      <div className="flex-1 border-t border-dashed border-stone-400" />
+                      <span className="text-[9px] font-bold text-stone-400 tracking-wider select-none">
+                        ✂ এখান থেকে কাটুন
+                      </span>
+                      <div className="flex-1 border-t border-dashed border-stone-400" />
+                    </div>
+
+                    {renderDualReceiptHalf('২। অফিস কপি', 'finance-office-copy')}
+                  </div>
+                ) : (
+                  /* Printable Expense & Account Statement */
+                  <div className="haji-print-slip-card p-6 bg-[#fffdf9] rounded-2xl border border-[#DCB473]/30 space-y-5 text-stone-800 print:p-2 print:border-0">
+                    <div className="text-center pb-4 border-b-2 border-[#0f2922]">
+                      <h2 className="text-2xl font-black text-[#0f2922] tracking-wide">
+                        {printSlipSiteName}
+                      </h2>
+                      <p className="text-xs text-stone-600 font-medium">
+                        {printSlipAddress} | মোবাইল: {printSlipPhone}
+                      </p>
+                      <div className="inline-block mt-2 px-3 py-1 bg-[#0f2922] text-[#DCB473] text-xs font-bold rounded-full uppercase tracking-wider">
+                        মানি রিসিট ও হজযাত্রী ব্যয় বিবরণী
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <span className="text-stone-400 block">রেজিস্ট্রেশন নং:</span>
+                        <span className="font-mono font-bold text-sm text-stone-900">
+                          {livePrintPilgrim.registrationRef || livePrintPilgrim.id}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-stone-400 block">তারিখ:</span>
+                        <span className="font-bold text-stone-800">
+                          {new Date().toLocaleDateString('bn-BD')}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-stone-400 block">যাত্রীর নাম:</span>
+                        <span className="font-extrabold text-sm text-stone-900">
+                          {livePrintPilgrim.hajiName}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-stone-400 block">মোবাইল নম্বর:</span>
+                        <span className="font-bold text-stone-800">{livePrintPilgrim.phone}</span>
+                      </div>
+                      <div>
+                        <span className="text-stone-400 block">পাসপোর্ট নং:</span>
+                        <span className="font-mono font-bold text-stone-800">
+                          {livePrintPilgrim.passportNo || 'প্রক্রিয়াধীন'}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-stone-400 block">প্যাকেজের বিবরণ:</span>
+                        <span className="font-bold text-[#0f2922]">
+                          {livePrintPilgrim.packageName}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-stone-50 p-4 rounded-xl border border-stone-200">
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div className="p-2 bg-white rounded-lg border border-stone-200">
+                          <span className="text-[11px] text-stone-500 font-bold block mb-0.5">
+                            ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ
+                          </span>
+                          <span className="font-black text-[#0f2922] text-sm">
+                            {formatBDT(livePrintPilgrim.finalTotalAmount)}
+                          </span>
+                        </div>
+                        <div className="p-2 bg-emerald-50/70 rounded-lg border border-emerald-200">
+                          <span className="text-[11px] text-emerald-800 font-bold block mb-0.5">
+                            ২. পরিশোধিত টাকার পরিমাণ
+                          </span>
+                          <span className="font-black text-emerald-700 text-sm">
+                            {formatBDT(livePrintPilgrim.totalDeposited)}
+                          </span>
+                        </div>
+                        <div className="p-2 bg-rose-50/70 rounded-lg border border-rose-200">
+                          <span className="text-[11px] text-rose-800 font-bold block mb-0.5">
+                            ৩. ডিউ টাকার পরিমাণ
+                          </span>
+                          <span className="font-black text-rose-600 text-sm">
+                            {formatBDT(livePrintPilgrim.dueAmount)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* All Payment Deposits + Receipt Images */}
+                    {paymentsList.length > 0 && (
+                      <div>
+                        <h5 className="font-bold text-xs text-stone-700 mb-2 uppercase tracking-wide">
+                          টাকা জমার তালিকা ও মানি রসিদসমূহ (তারিখসহ):
+                        </h5>
+                        <div className="border border-stone-200 rounded-xl overflow-hidden bg-white">
+                          <table className="w-full text-xs text-left">
+                            <thead className="bg-stone-100 text-stone-600 font-bold">
+                              <tr>
+                                <th className="p-2">কিস্তি ও তারিখ</th>
+                                <th className="p-2">মাধ্যম / ভাউচার</th>
+                                <th className="p-2 text-right">পরিমাণ (৳)</th>
+                                <th className="p-2 text-center">মানি রসিদ / ছবি</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-stone-100">
+                              {paymentsList.map((pmt, idx) => {
+                                const eff = getEffectivePaymentReceipt(pmt, idx, liveInquiry);
+                                const isPdf = Boolean(
+                                  eff?.url &&
+                                    (eff.mimeType === 'application/pdf' ||
+                                      eff.url.startsWith('data:application/pdf'))
+                                );
+                                return (
+                                  <tr key={pmt.id || idx}>
+                                    <td className="p-2">
+                                      <span className="font-bold text-stone-800">
+                                        {idx === 0 ? '#১ অ্যাডমিশন' : `#${idx + 1}`}
+                                      </span>
+                                      <div className="text-[11px] font-mono text-stone-500">
+                                        {pmt.date}
+                                      </div>
+                                    </td>
+                                    <td className="p-2 text-[11px] text-stone-700">
+                                      <div>{paymentMethodLabels[pmt.method] || pmt.method}</div>
+                                      {pmt.voucherNo && (
+                                        <div className="font-mono text-stone-500">{pmt.voucherNo}</div>
+                                      )}
+                                    </td>
+                                    <td className="p-2 text-right font-mono font-bold text-emerald-700">
+                                      {formatBDT(pmt.amount)}
+                                    </td>
+                                    <td className="p-2 text-center">
+                                      {eff?.url ? (
+                                        isPdf ? (
+                                          <span className="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-bold text-[10px]">
+                                            PDF রসিদ
+                                          </span>
+                                        ) : (
+                                          <img
+                                            src={eff.url}
+                                            alt={`রসিদ #${idx + 1}`}
+                                            className="w-16 h-12 object-contain mx-auto rounded border border-amber-300 bg-white"
+                                          />
+                                        )
+                                      ) : (
+                                        <span className="inline-block px-2 py-0.5 rounded bg-stone-100 border border-stone-300 text-stone-700 font-bold text-[10px]">
+                                          অফিসে জমা
+                                        </span>
+                                      )}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <h5 className="font-bold text-xs text-stone-700 mb-2 uppercase tracking-wide">
+                        ব্যয়ের খাতসমূহ (Cost Incurred per Haji):
+                      </h5>
+                      <div className="border border-stone-200 rounded-xl overflow-hidden">
+                        <table className="w-full text-xs text-left">
+                          <thead className="bg-stone-100 text-stone-600 font-bold">
+                            <tr>
+                              <th className="p-2.5">খাতের বিবরণ</th>
+                              <th className="p-2.5 text-right">পরিমাণ (৳)</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-stone-100">
+                            {livePrintPilgrim.expenses.map((e) => (
+                              <tr key={e.id}>
+                                <td className="p-2.5">{e.title}</td>
+                                <td className="p-2.5 text-right font-bold text-stone-800">
+                                  {formatBDT(e.amount)}
+                                </td>
+                              </tr>
+                            ))}
+                            <tr className="bg-stone-50 font-black">
+                              <td className="p-2.5 text-stone-900">মোট প্রতিজনে ব্যয়</td>
+                              <td className="p-2.5 text-right text-rose-600">
+                                {formatBDT(livePrintPilgrim.totalExpense)}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div className="pt-10 flex justify-between items-end text-xs text-stone-600">
+                      <div className="text-center">
+                        <div className="w-36 border-b border-stone-400 mb-1"></div>
+                        <span>আবেদনকারী হাজীর স্বাক্ষর</span>
+                      </div>
+                      <div className="text-center">
+                        <div className="w-36 border-b border-stone-400 mb-1"></div>
+                        <span>কাফেলা পরিচালকের স্বাক্ষর ও সিল</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+
+          return typeof document !== 'undefined'
+            ? createPortal(modalNode, document.body)
+            : modalNode;
+        })()}
 
       {/* ======================================================== */}
       {/* MODAL 4: হাজীর সম্পূর্ণ প্রোফাইল ও মানি রিসিট বিবরণী       */}
@@ -4657,7 +5303,12 @@ export const AdminFinanceManager: React.FC = () => {
                     </button>
                   )}
                   <button
-                    onClick={() => setPrintPilgrim(livePilgrim)}
+                    type="button"
+                    onClick={() => {
+                      setPrintPaymentId(null);
+                      setPrintReceiptViewMode('receipt');
+                      setPrintPilgrim(livePilgrim);
+                    }}
                     className="p-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                     title="প্রিন্ট বা PDF রসিদ"
                   >
@@ -4906,7 +5557,20 @@ export const AdminFinanceManager: React.FC = () => {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      {livePilgrim.payments.map((pmt, idx) => (
+                      {livePilgrim.payments.map((pmt, idx) => {
+                        const effectiveReceipt = getEffectivePaymentReceipt(pmt, idx, liveInquiry);
+                        const isReceiptPdf = Boolean(
+                          effectiveReceipt &&
+                            (effectiveReceipt.mimeType === 'application/pdf' ||
+                              effectiveReceipt.url.startsWith('data:application/pdf'))
+                        );
+                        const isAdmissionDeposit =
+                          idx === 0 &&
+                          (!pmt.note ||
+                            pmt.note.includes('রেজিস্ট্রেশন') ||
+                            pmt.note.includes('অ্যাডমিশন'));
+
+                        return (
                         <div
                           key={pmt.id}
                           className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3"
@@ -4917,6 +5581,9 @@ export const AdminFinanceManager: React.FC = () => {
                             </div>
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
+                                <span className="px-2 py-0.5 rounded bg-[#0f2922]/10 text-[#0f2922] text-[10px] font-bold">
+                                  {isAdmissionDeposit ? 'অ্যাডমিশন জমা' : `কিস্তি #${idx + 1}`}
+                                </span>
                                 <span className="font-extrabold text-stone-900 text-xs sm:text-sm">
                                   {pmt.date}
                                 </span>
@@ -4977,13 +5644,13 @@ export const AdminFinanceManager: React.FC = () => {
                               +{formatBDT(pmt.amount)}
                             </span>
 
-                            {pmt.receiptDataUrl && (
+                            {effectiveReceipt ? (
                               <button
                                 type="button"
                                 onClick={() =>
                                   setReceiptViewer({
-                                    url: pmt.receiptDataUrl!,
-                                    fileName: pmt.receiptFileName,
+                                    url: effectiveReceipt.url,
+                                    fileName: effectiveReceipt.fileName,
                                     title: `${livePilgrim.hajiName} - মানি রিসিট (${pmt.voucherNo || pmt.date})`,
                                     amount: pmt.amount,
                                     date: pmt.date
@@ -4992,10 +5659,36 @@ export const AdminFinanceManager: React.FC = () => {
                                 className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg text-xs font-bold border border-amber-200 flex items-center gap-1.5 cursor-pointer transition-colors"
                                 title="মানি রিসিট বড় করে দেখুন"
                               >
-                                <Eye className="w-3.5 h-3.5 text-amber-700" />
-                                <span>মানি রিসিট</span>
+                                {isReceiptPdf ? (
+                                  <FileText className="w-4 h-4 text-rose-600 shrink-0" />
+                                ) : (
+                                  <img
+                                    src={effectiveReceipt.url}
+                                    alt="মানি রিসিট"
+                                    className="w-8 h-8 object-cover rounded border border-amber-300 bg-white shrink-0"
+                                  />
+                                )}
+                                <span>{isReceiptPdf ? 'রসিদ (PDF)' : 'মানি রিসিট'}</span>
                               </button>
+                            ) : (
+                              <span className="px-2.5 py-1.5 bg-stone-100 text-stone-700 rounded-lg text-xs font-bold border border-stone-300">
+                                অফিসে জমা
+                              </span>
                             )}
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPrintPaymentId(pmt.id);
+                                setPrintReceiptViewMode('receipt');
+                                setPrintPilgrim(livePilgrim);
+                              }}
+                              className="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-xs font-bold border border-stone-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                              title="এই পেমেন্ট ও রসিদের A4 ডুয়াল কপি প্রিন্ট করুন"
+                            >
+                              <Printer className="w-3.5 h-3.5 text-stone-700" />
+                              <span>প্রিন্ট</span>
+                            </button>
 
                             {pmt.status === 'pending' && canApproveRecords && (
                               <div className="flex items-center gap-1">
@@ -5049,7 +5742,8 @@ export const AdminFinanceManager: React.FC = () => {
                             ) : null}
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>

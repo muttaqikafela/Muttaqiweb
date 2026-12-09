@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { HajiFinanceRecord, InquiryItem, KafelaGroup } from '../types';
+import { HajiFinanceRecord, InquiryItem, KafelaGroup, PaymentMethod, PaymentRecord } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { useLiquidIndicator } from '../utils/liquidMotion';
@@ -345,6 +345,39 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
           : 0;
 
     return { subtotal, discountAmount, discountPercent, finalTotal, paid, due, linkedFinance: undefined };
+  };
+
+  const getHajiPaymentHistory = (haji: InquiryItem): PaymentRecord[] => {
+    const linkedFinance = findLinkedFinance(haji);
+    if (linkedFinance?.payments && linkedFinance.payments.length > 0) {
+      return linkedFinance.payments.map((pmt, idx) =>
+        idx === 0 && !pmt.receiptDataUrl && haji.paymentReceiptUrl
+          ? {
+              ...pmt,
+              receiptDataUrl: haji.paymentReceiptUrl,
+              receiptFileName: pmt.receiptFileName || haji.paymentReceiptName || 'অ্যাডমিশন রসিদ'
+            }
+          : pmt
+      );
+    }
+    const initialPaid = Math.max(0, Number(haji.paidAmount || 0));
+    if (initialPaid > 0) {
+      return [
+        {
+          id: `adm-${haji.id}`,
+          amount: initialPaid,
+          date: haji.paymentDate || haji.date || new Date().toISOString().split('T')[0],
+          method: ((haji.paymentMethod as PaymentMethod) || 'bank'),
+          voucherNo: haji.registrationRef || 'ADMISSION',
+          receivedBy: 'অফিস ক্যাশ কাউন্টার',
+          note: 'অ্যাডমিশন / রেজিস্ট্রেশনের সময় প্রাথমিক জমা',
+          receiptDataUrl: haji.paymentReceiptUrl || undefined,
+          receiptFileName: haji.paymentReceiptName || (haji.paymentReceiptUrl ? 'অ্যাডমিশন রসিদ' : undefined),
+          status: 'approved'
+        }
+      ];
+    }
+    return [];
   };
 
   const hajjRegistrationCount = hajiList.filter((haji) => getRegistrationType(haji) === 'hajj').length;
@@ -1602,7 +1635,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                         <div className="text-sm font-black text-[#0f2922]">
                           ৳ {determinedTotal.toLocaleString('bn-BD')}
                         </div>
-                        <div className="mt-1 space-y-0.5 text-[11px]">
+                        <div className="mt-1 space-y-1 text-[11px]">
                           {dueAmt <= 0 ? (
                             <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                               <Check className="w-3 h-3 text-emerald-600" />
@@ -1618,6 +1651,62 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                               </span>
                             </div>
                           )}
+
+                          {/* Chronological Deposit Dates + Small Receipt Thumbnails or 'অফিসে জমা' */}
+                          {(() => {
+                            const payList = getHajiPaymentHistory(haji);
+                            if (payList.length === 0) return null;
+                            return (
+                              <div className="pt-1 space-y-1">
+                                {payList.map((pmt, pIdx) => {
+                                  const isPdf = Boolean(
+                                    pmt.receiptDataUrl &&
+                                      (pmt.receiptMimeType === 'application/pdf' ||
+                                        pmt.receiptDataUrl.startsWith('data:application/pdf'))
+                                  );
+                                  return (
+                                    <div
+                                      key={pmt.id || pIdx}
+                                      className="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-lg px-1.5 py-0.5 w-fit"
+                                    >
+                                      <span className="text-[10px] font-mono text-stone-500">{pmt.date}</span>
+                                      <span className="text-[10px] font-mono font-bold text-emerald-700">
+                                        ৳{Number(pmt.amount || 0).toLocaleString('bn-BD')}
+                                      </span>
+                                      {pmt.receiptDataUrl ? (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setPreviewDoc({
+                                              url: pmt.receiptDataUrl!,
+                                              title: `মানি রিসিট (৳${Number(pmt.amount || 0).toLocaleString('bn-BD')} • ${pmt.date})`,
+                                              hajiName: haji.nameBn || haji.name
+                                            })
+                                          }
+                                          className="inline-flex items-center gap-1 px-1 py-0.5 rounded bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer shrink-0"
+                                          title="রসিদ বড় করে দেখুন"
+                                        >
+                                          {isPdf ? (
+                                            <FileText className="w-3.5 h-3.5 text-rose-600" />
+                                          ) : (
+                                            <img
+                                              src={pmt.receiptDataUrl}
+                                              alt="রসিদ"
+                                              className="w-6 h-6 object-cover rounded border border-amber-300 bg-white"
+                                            />
+                                          )}
+                                        </button>
+                                      ) : (
+                                        <span className="px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-700 text-[9px] font-bold whitespace-nowrap">
+                                          অফিসে জমা
+                                        </span>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })()}
                         </div>
                       </td>
 
@@ -1836,6 +1925,60 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                           </span>
                         </div>
                       )}
+                      {(() => {
+                        const payList = getHajiPaymentHistory(haji);
+                        if (payList.length === 0) return null;
+                        return (
+                          <div className="mt-1 space-y-1">
+                            {payList.map((pmt, pIdx) => {
+                              const isPdf = Boolean(
+                                pmt.receiptDataUrl &&
+                                  (pmt.receiptMimeType === 'application/pdf' ||
+                                    pmt.receiptDataUrl.startsWith('data:application/pdf'))
+                              );
+                              return (
+                                <div
+                                  key={pmt.id || pIdx}
+                                  className="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-md px-1.5 py-0.5 w-fit"
+                                >
+                                  <span className="text-[9.5px] font-mono text-stone-500">{pmt.date}</span>
+                                  <span className="text-[9.5px] font-mono font-bold text-emerald-700">
+                                    ৳{Number(pmt.amount || 0).toLocaleString('bn-BD')}
+                                  </span>
+                                  {pmt.receiptDataUrl ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setPreviewDoc({
+                                          url: pmt.receiptDataUrl!,
+                                          title: `মানি রিসিট (৳${Number(pmt.amount || 0).toLocaleString('bn-BD')} • ${pmt.date})`,
+                                          hajiName: haji.nameBn || haji.name
+                                        })
+                                      }
+                                      className="inline-flex items-center p-0.5 rounded bg-amber-50 border border-amber-200 cursor-pointer shrink-0"
+                                      title="রসিদ বড় করে দেখুন"
+                                    >
+                                      {isPdf ? (
+                                        <FileText className="w-3.5 h-3.5 text-rose-600" />
+                                      ) : (
+                                        <img
+                                          src={pmt.receiptDataUrl}
+                                          alt="রসিদ"
+                                          className="w-5 h-5 object-cover rounded border border-amber-300 bg-white"
+                                        />
+                                      )}
+                                    </button>
+                                  ) : (
+                                    <span className="px-1 py-0.2 rounded bg-stone-200/70 text-stone-700 text-[9px] font-bold">
+                                      অফিসে জমা
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -2367,6 +2510,122 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   );
                 })()}
               </div>
+
+                {/* Grid 4.5: টাকা জমা ও রসিদ তালিকা (অ্যাডমিশন থেকে পরবর্তী সকল কিস্তি) */}
+                {(() => {
+                  const historyList = getHajiPaymentHistory(activeProfileHaji);
+                  return (
+                    <div className="p-4 rounded-2xl bg-white border border-stone-200 space-y-3">
+                      <div className="flex items-center justify-between border-b border-stone-200 pb-2">
+                        <h4 className="font-bold text-stone-900 text-sm flex items-center gap-2">
+                          <Receipt className="w-4 h-4 text-emerald-700" />
+                          <span>টাকা জমা ও রসিদের তালিকা (অ্যাডমিশন ও পরবর্তী কিস্তি)</span>
+                        </h4>
+                        <span className="text-[11px] font-bold text-stone-500">
+                          মোট কিস্তি: {historyList.length}টি
+                        </span>
+                      </div>
+
+                      {historyList.length === 0 ? (
+                        <p className="text-xs text-stone-400 italic py-2 text-center">
+                          এখনো কোনো টাকা জমার রেকর্ড নেই।
+                        </p>
+                      ) : (
+                        <div className="space-y-2">
+                          {historyList.map((pmt, idx) => {
+                            const isAdm =
+                              idx === 0 &&
+                              (!pmt.note ||
+                                pmt.note.includes('রেজিস্ট্রেশন') ||
+                                pmt.note.includes('অ্যাডমিশন'));
+                            const isPdf = Boolean(
+                              pmt.receiptDataUrl &&
+                                (pmt.receiptMimeType === 'application/pdf' ||
+                                  pmt.receiptDataUrl.startsWith('data:application/pdf'))
+                            );
+                            return (
+                              <div
+                                key={pmt.id || idx}
+                                className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+                              >
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="px-2 py-0.5 rounded bg-[#0f2922]/10 text-[#0f2922] font-bold text-[10px]">
+                                    {isAdm ? '#১ অ্যাডমিশন জমা' : `#${idx + 1} কিস্তি`}
+                                  </span>
+                                  <span className="font-mono font-bold text-stone-800">{pmt.date}</span>
+                                  {pmt.voucherNo && (
+                                    <span className="text-[11px] font-mono text-stone-500">
+                                      ({pmt.voucherNo})
+                                    </span>
+                                  )}
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                      pmt.status === 'pending'
+                                        ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                        : pmt.status === 'rejected'
+                                        ? 'bg-rose-100 text-rose-800 border-rose-300 line-through'
+                                        : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    }`}
+                                  >
+                                    {pmt.status === 'pending'
+                                      ? 'অপেক্ষমাণ'
+                                      : pmt.status === 'rejected'
+                                      ? 'বাতিল'
+                                      : 'অনুমোদিত'}
+                                  </span>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span
+                                    className={`font-mono font-extrabold text-sm ${
+                                      pmt.status === 'pending'
+                                        ? 'text-amber-700'
+                                        : pmt.status === 'rejected'
+                                        ? 'text-stone-400 line-through'
+                                        : 'text-emerald-700'
+                                    }`}
+                                  >
+                                    +৳ {Number(pmt.amount || 0).toLocaleString('bn-BD')}
+                                  </span>
+
+                                  {pmt.receiptDataUrl ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setPreviewDoc({
+                                          url: pmt.receiptDataUrl!,
+                                          title: `${isAdm ? 'অ্যাডমিশন রসিদ' : `কিস্তি #${idx + 1} রসিদ`} (${pmt.date})`,
+                                          hajiName: activeProfileHaji.nameBn || activeProfileHaji.name
+                                        })
+                                      }
+                                      className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-950 rounded-lg text-[11px] font-bold border border-amber-200 flex items-center gap-1.5 cursor-pointer"
+                                      title="রসিদ বড় করে দেখুন"
+                                    >
+                                      {isPdf ? (
+                                        <FileText className="w-4 h-4 text-rose-600 shrink-0" />
+                                      ) : (
+                                        <img
+                                          src={pmt.receiptDataUrl}
+                                          alt="রসিদ"
+                                          className="w-7 h-7 object-cover rounded border border-amber-300 bg-white shrink-0"
+                                        />
+                                      )}
+                                      <span>{isPdf ? 'রসিদ (PDF)' : 'রসিদ দেখুন'}</span>
+                                    </button>
+                                  ) : (
+                                    <span className="px-2.5 py-1 bg-white text-stone-700 rounded-lg text-[11px] font-bold border border-stone-300">
+                                      অফিসে জমা
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
               {/* Grid 5: Attached Documents & Proofs */}
               <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
@@ -2945,6 +3204,95 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                       </div>
                     </div>
 
+                    {/* All Deposit Installments + Receipt Images Shown Together */}
+                    {(() => {
+                      const paymentHistory = getHajiPaymentHistory(targetPrint);
+                      if (paymentHistory.length === 0) return null;
+                      return (
+                        <div className="border border-stone-200 rounded-lg px-2 py-1.5 bg-stone-50/70 space-y-1 text-[9px] print:text-[8px]">
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-stone-800">
+                              সকল টাকা জমার লিস্ট ও মানি রসিদের ছবি (তারিখসহ):
+                            </span>
+                            <span className="text-stone-500 font-semibold">
+                              মোট জমা: {paymentHistory.length}টি
+                            </span>
+                          </div>
+                          <div
+                            className={`grid gap-1.5 ${
+                              paymentHistory.length === 1
+                                ? 'grid-cols-1'
+                                : paymentHistory.length === 2
+                                ? 'grid-cols-2'
+                                : 'grid-cols-2 sm:grid-cols-3'
+                            }`}
+                          >
+                            {paymentHistory.map((pmt, pIdx) => {
+                              const isAdm =
+                                pIdx === 0 &&
+                                (!pmt.note ||
+                                  pmt.note.includes('রেজিস্ট্রেশন') ||
+                                  pmt.note.includes('অ্যাডমিশন'));
+                              const isPdf = Boolean(
+                                pmt.receiptDataUrl &&
+                                  (pmt.receiptMimeType === 'application/pdf' ||
+                                    pmt.receiptDataUrl.startsWith('data:application/pdf'))
+                              );
+                              return (
+                                <div
+                                  key={pmt.id || pIdx}
+                                  className="flex items-center justify-between gap-2 bg-white border border-stone-300 rounded-lg p-1.5"
+                                >
+                                  <div className="min-w-0 flex-1 space-y-0.5 leading-tight">
+                                    <div className="flex flex-wrap items-center gap-1">
+                                      <span className="px-1 py-0.2 rounded bg-[#0f2922] text-[#DCB473] font-bold text-[7.5px]">
+                                        {isAdm ? '#১ অ্যাডমিশন' : `#${pIdx + 1}`}
+                                      </span>
+                                      <span className="font-mono text-stone-700">{pmt.date}</span>
+                                    </div>
+                                    <div className="font-mono font-black text-emerald-800 text-[9.5px] print:text-[9px]">
+                                      ৳{Number(pmt.amount || 0).toLocaleString('bn-BD')}
+                                    </div>
+                                    {pmt.voucherNo && (
+                                      <div className="text-[7.5px] font-mono text-stone-500 truncate">
+                                        {pmt.voucherNo}
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div
+                                    className={`shrink-0 flex items-center justify-center rounded border border-amber-300 bg-stone-50 overflow-hidden ${
+                                      paymentHistory.length === 1
+                                        ? 'w-28 h-[60px] print:h-[56px]'
+                                        : 'w-14 h-12 print:w-[54px] print:h-[42px]'
+                                    }`}
+                                  >
+                                    {pmt.receiptDataUrl ? (
+                                      isPdf ? (
+                                        <span className="px-1 text-center text-[7.5px] font-bold text-amber-900">
+                                          PDF রসিদ
+                                        </span>
+                                      ) : (
+                                        <img
+                                          src={pmt.receiptDataUrl}
+                                          alt={`রসিদ #${pIdx + 1}`}
+                                          className="w-full h-full object-contain bg-white"
+                                        />
+                                      )
+                                    ) : (
+                                      <span className="px-1 text-center text-stone-700 font-extrabold text-[7.5px] print:text-[7px] leading-tight">
+                                        অফিসে জমা
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {/* Status row */}
                     <div className="flex items-baseline gap-1.5 text-[10px] print:text-[9px] border-b border-stone-200 pb-0.5">
                       <span className="text-stone-500">বর্তমান স্ট্যাটাস:</span>
@@ -3225,13 +3573,83 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                                 ৳ {synced.due.toLocaleString('bn-BD')}
                               </span>
                             </div>
-                            {targetPrint.paymentReceiptUrl && (
-                              <div className="flex justify-between text-[11px] text-emerald-800 pt-0.5">
-                                <span>টাকার রসিদ স্লিপ:</span>
-                                <span className="font-semibold">সংযুক্ত ও সংরক্ষিত</span>
-                              </div>
-                            )}
                           </div>
+
+                          {/* All Payment Deposits + Receipt Images Shown Together */}
+                          {(() => {
+                            const profilePayHistory = getHajiPaymentHistory(targetPrint);
+                            if (profilePayHistory.length === 0) return null;
+                            return (
+                              <div className="border border-stone-200 rounded-xl p-2.5 bg-white space-y-2 text-xs">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-bold text-stone-800">
+                                    সকল টাকা জমার লিস্ট ও মানি রসিদের ছবি (তারিখসহ):
+                                  </span>
+                                  <span className="text-[11px] text-stone-500 font-semibold">
+                                    মোট: {profilePayHistory.length}টি
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {profilePayHistory.map((pmt, pIdx) => {
+                                    const isAdm =
+                                      pIdx === 0 &&
+                                      (!pmt.note ||
+                                        pmt.note.includes('রেজিস্ট্রেশন') ||
+                                        pmt.note.includes('অ্যাডমিশন'));
+                                    const isPdf = Boolean(
+                                      pmt.receiptDataUrl &&
+                                        (pmt.receiptMimeType === 'application/pdf' ||
+                                          pmt.receiptDataUrl.startsWith('data:application/pdf'))
+                                    );
+                                    return (
+                                      <div
+                                        key={pmt.id || pIdx}
+                                        className="flex items-center justify-between gap-2 p-2 rounded-lg border border-stone-200 bg-stone-50/70"
+                                      >
+                                        <div className="space-y-0.5 min-w-0">
+                                          <div className="flex items-center gap-1.5">
+                                            <span className="px-1.5 py-0.5 rounded bg-[#0f2922] text-[#DCB473] text-[10px] font-bold">
+                                              {isAdm ? '#১ অ্যাডমিশন' : `#${pIdx + 1}`}
+                                            </span>
+                                            <span className="font-mono text-[11px] text-stone-700">
+                                              {pmt.date}
+                                            </span>
+                                          </div>
+                                          <div className="font-mono font-black text-emerald-800 text-xs">
+                                            ৳{Number(pmt.amount || 0).toLocaleString('bn-BD')}
+                                          </div>
+                                          {pmt.voucherNo && (
+                                            <div className="font-mono text-[10px] text-stone-500 truncate">
+                                              {pmt.voucherNo}
+                                            </div>
+                                          )}
+                                        </div>
+                                        <div className="w-20 h-14 shrink-0 rounded border border-amber-300 bg-white flex items-center justify-center overflow-hidden">
+                                          {pmt.receiptDataUrl ? (
+                                            isPdf ? (
+                                              <span className="text-[10px] font-bold text-amber-900">
+                                                PDF রসিদ
+                                              </span>
+                                            ) : (
+                                              <img
+                                                src={pmt.receiptDataUrl}
+                                                alt={`রসিদ #${pIdx + 1}`}
+                                                className="w-full h-full object-contain"
+                                              />
+                                            )
+                                          ) : (
+                                            <span className="text-[10px] font-extrabold text-stone-700 text-center px-1">
+                                              অফিসে জমা
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </>
                       );
                     })()}

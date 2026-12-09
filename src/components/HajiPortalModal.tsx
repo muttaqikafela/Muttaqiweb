@@ -605,38 +605,55 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                             </span>
                           </div>
 
-                          {/* View Receipt Button */}
-                          {pmt.receiptDataUrl ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setViewingReceipt({
-                                  url: pmt.receiptDataUrl!,
-                                  fileName: pmt.receiptFileName || `Money-Receipt-${pmt.voucherNo || pmt.id}`,
-                                  title: `মানি রিসিট (৳${pmt.amount.toLocaleString('bn-BD')})`,
-                                  amount: pmt.amount,
-                                  date: pmt.date
-                                })
-                              }
-                              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border border-emerald-300 transition-colors cursor-pointer"
-                              title="মানি রিসিট বড় করে দেখুন"
-                            >
-                              <Eye className="w-3.5 h-3.5 text-emerald-700" />
-                              <span>রসিদ দেখুন</span>
-                            </button>
-                          ) : idx === 0 && liveHaji.paymentReceiptUrl ? (
-                            <a
-                              href={liveHaji.paymentReceiptUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-[11px] font-bold flex items-center gap-1 border border-stone-300 transition-colors"
-                            >
-                              <ExternalLink className="w-3 h-3" />
-                              <span>মূল রসিদ</span>
-                            </a>
-                          ) : (
-                            <span className="text-[10px] text-stone-400 italic">রসিদ ফাইল নেই</span>
-                          )}
+                          {/* View Receipt Thumbnail / Button or 'অফিসে জমা' */}
+                          {(() => {
+                            const effUrl =
+                              pmt.receiptDataUrl ||
+                              (idx === 0 ? liveHaji.paymentReceiptUrl : undefined);
+                            const effName =
+                              pmt.receiptFileName ||
+                              (idx === 0 ? liveHaji.paymentReceiptName : undefined) ||
+                              `Money-Receipt-${pmt.voucherNo || pmt.id}`;
+                            const isPdf = Boolean(
+                              effUrl &&
+                                (pmt.receiptMimeType === 'application/pdf' ||
+                                  effUrl.startsWith('data:application/pdf'))
+                            );
+                            if (effUrl) {
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setViewingReceipt({
+                                      url: effUrl,
+                                      fileName: effName,
+                                      title: `মানি রিসিট (৳${pmt.amount.toLocaleString('bn-BD')})`,
+                                      amount: pmt.amount,
+                                      date: pmt.date
+                                    })
+                                  }
+                                  className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border border-emerald-300 transition-colors cursor-pointer"
+                                  title="মানি রিসিট বড় করে দেখুন"
+                                >
+                                  {isPdf ? (
+                                    <FileText className="w-4 h-4 text-rose-600 shrink-0" />
+                                  ) : (
+                                    <img
+                                      src={effUrl}
+                                      alt="মানি রিসিট"
+                                      className="w-8 h-8 object-cover rounded border border-emerald-300 bg-white shrink-0"
+                                    />
+                                  )}
+                                  <span>{isPdf ? 'রসিদ (PDF)' : 'রসিদ দেখুন'}</span>
+                                </button>
+                              );
+                            }
+                            return (
+                              <span className="px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-300 text-stone-700 text-[11px] font-bold">
+                                অফিসে জমা
+                              </span>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>

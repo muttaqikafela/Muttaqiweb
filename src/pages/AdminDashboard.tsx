@@ -1605,7 +1605,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                                 ৳ {due.toLocaleString('bn-BD')}
                               </span>
                             </div>
-                            {haji.paymentReceiptUrl && (
+                            {haji.paymentReceiptUrl ? (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -1620,7 +1620,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                                 <Receipt className="w-3.5 h-3.5 text-emerald-200" />
                                 <span>টাকার রসিদ দেখুন</span>
                               </button>
-                            )}
+                            ) : paid > 0 ? (
+                              <span className="px-2.5 py-1 bg-stone-800 text-amber-200 border border-stone-700 rounded-xl text-xs font-bold">
+                                অফিসে জমা
+                              </span>
+                            ) : null}
                           </div>
                         </div>
 
@@ -1841,7 +1845,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        {payment.receiptDataUrl && (
+                        {payment.receiptDataUrl ? (
                           <button
                             type="button"
                             onClick={() =>
@@ -1856,6 +1860,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                             <Eye className="w-3.5 h-3.5" />
                             <span>মানি রিসিট দেখুন</span>
                           </button>
+                        ) : (
+                          <span className="px-3 py-2 bg-stone-100 text-stone-700 border border-stone-300 rounded-xl text-xs font-bold">
+                            অফিসে জমা
+                          </span>
                         )}
 
                         {canApproveRecords ? (
