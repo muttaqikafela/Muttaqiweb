@@ -13,14 +13,14 @@ import {
   X
 } from 'lucide-react';
 
-type VisaRegion = 'all' | 'passport' | 'middle_east' | 'asia' | 'europe' | 'americas_oceania' | 'global';
+type VisaRegion = 'all' | 'hajj_umrah' | 'passport' | 'middle_east' | 'asia' | 'europe' | 'americas_oceania' | 'global';
 
 interface VisaPortalItem {
   id: string;
   countryBn: string;
   countryEn: string;
   flag: string;
-  region: Exclude<VisaRegion, 'all'>;
+  region: Exclude<VisaRegion, 'all' | 'hajj_umrah'>;
   portalName: string;
   domain: string;
   url: string;
@@ -28,6 +28,8 @@ interface VisaPortalItem {
   keywords: string;
   featuredSaudi?: boolean;
   featuredPassport?: boolean;
+  hajjUmrah?: boolean;
+  badgeLabel?: string;
   ctaLabel?: string;
 }
 
@@ -77,19 +79,69 @@ const PASSPORT_PORTALS: VisaPortalItem[] = [
 ];
 
 const ALL_VISA_PORTALS: VisaPortalItem[] = [
-  // Featured Saudi Arabia Official Portals (FIRST slides in default Visa Check slider!)
+  // Featured Hajj & Umrah Official Visa Check Portals (FIRST slides in default Visa Check slider!)
+  {
+    id: 'umrah-nusuk-masar',
+    countryBn: 'ওমরাহ্ ভিসা চেক (Nusuk Masar)',
+    countryEn: 'Umrah Visa & Permit Check — Nusuk Masar',
+    flag: '🕋',
+    region: 'middle_east',
+    portalName: 'Nusuk Masar (Ministry of Hajj & Umrah)',
+    domain: 'masar.nusuk.sa',
+    url: 'https://masar.nusuk.sa',
+    noteBn: 'সৌদি হজ ও ওমরাহ মন্ত্রণালয়ের অফিশিয়াল পোর্টালে ওমরাহ ভিসা, গ্রুপ ও ইটিনারারি যাচাই করুন',
+    keywords: 'umrah visa check nusuk masar saudi arabia ওমরাহ ওমরাহ্ ভিসা চেক নুসুক মাসার সৌদি',
+    featuredSaudi: true,
+    hajjUmrah: true,
+    badgeLabel: 'ওমরাহ ভিসা চেক',
+    ctaLabel: 'ওমরাহ চেক করুন'
+  },
+  {
+    id: 'hajj-nusuk-main',
+    countryBn: 'মেইন হজ ভিসা চেক (Nusuk Official)',
+    countryEn: 'Main Hajj Visa & Program — Nusuk',
+    flag: '🕌',
+    region: 'middle_east',
+    portalName: 'Nusuk Official Hajj Platform',
+    domain: 'www.nusuk.sa',
+    url: 'https://www.nusuk.sa',
+    noteBn: 'সৌদি সরকারের অফিশিয়াল নুসুক পোর্টালে মেইন হজ ও ওমরাহ ভিসা, পারমিট এবং প্যাকেজ যাচাই করুন',
+    keywords: 'hajj main hajj visa check nusuk official saudi মেইন হজ মূল হজ হজ্ব ভিসা চেক নুসুক',
+    featuredSaudi: true,
+    hajjUmrah: true,
+    badgeLabel: 'মেইন হজ ভিসা চেক',
+    ctaLabel: 'হজ চেক করুন'
+  },
+  {
+    id: 'bd-ehajj-portal',
+    countryBn: 'হজ ভিসা ও নিবন্ধন চেক (ই-হজ)',
+    countryEn: 'Bangladesh Official e-Hajj Portal',
+    flag: '🇧🇩',
+    region: 'middle_east',
+    portalName: 'Ministry of Religious Affairs (e-Hajj)',
+    domain: 'www.hajj.gov.bd',
+    url: 'https://www.hajj.gov.bd',
+    noteBn: 'ধর্ম বিষয়ক মন্ত্রণালয়ের পোর্টালে মেইন হজের নিবন্ধন, ভিসা স্ট্যাটাস, ফ্লাইট ও ট্র্যাকিং চেক করুন',
+    keywords: 'bangladesh hajj ehajj registration visa status tracking বাংলাদেশ হজ মেইন হজ ই-হজ নিবন্ধন ট্র্যাকিং',
+    featuredSaudi: true,
+    hajjUmrah: true,
+    badgeLabel: 'সরকারি হজ পোর্টাল',
+    ctaLabel: 'ই-হজ চেক করুন'
+  },
   {
     id: 'saudi-mofa',
     countryBn: 'সৌদি আরব (MOFA ভিসা চেক)',
-    countryEn: 'Saudi Arabia — MOFA Enjaz',
+    countryEn: 'Saudi Arabia — MOFA (Hajj / Umrah)',
     flag: '🇸🇦',
     region: 'middle_east',
     portalName: 'Ministry of Foreign Affairs (MOFA)',
     domain: 'visa.mofa.gov.sa',
     url: 'https://visa.mofa.gov.sa',
-    noteBn: 'হজ্ব, ওমরাহ, ওয়ার্ক, ফ্যামিলি ও ভিজিট ভিসা পাসপোর্ট বা ভিসা নম্বর দিয়ে যাচাই করুন',
-    keywords: 'saudi arabia ksa mofa enjaz hajj umrah work visit সৌদি আরব হজ ওমরাহ ভিসা',
-    featuredSaudi: true
+    noteBn: 'মেইন হজ্ব, ওমরাহ, ওয়ার্ক, ফ্যামিলি ও ভিজিট ভিসা পাসপোর্ট বা ভিসা নম্বর দিয়ে যাচাই করুন',
+    keywords: 'saudi arabia ksa mofa enjaz hajj umrah work visit সৌদি আরব হজ মেইন হজ ওমরাহ ওমরাহ্ ভিসা',
+    featuredSaudi: true,
+    hajjUmrah: true,
+    badgeLabel: 'হজ ও ওমরাহ (MOFA)'
   },
   {
     id: 'saudi-ksavisa',
@@ -100,9 +152,10 @@ const ALL_VISA_PORTALS: VisaPortalItem[] = [
     portalName: 'KSA Unified Visa Platform',
     domain: 'ksavisa.sa',
     url: 'https://ksavisa.sa',
-    noteBn: 'সৌদি ই-ভিসা ও অ্যাপ্লিকেশন স্ট্যাটাস অনলাইনে সরাসরি ট্র্যাক করুন',
-    keywords: 'saudi ksavisa evisa track application সৌদি ই-ভিসা ট্র্যাক',
-    featuredSaudi: true
+    noteBn: 'সৌদি ই-ভিসা, ওমরাহ ও হজ অ্যাপ্লিকেশন স্ট্যাটাস অনলাইনে সরাসরি ট্র্যাক করুন',
+    keywords: 'saudi ksavisa evisa track application hajj umrah সৌদি ই-ভিসা ট্র্যাক হজ ওমরাহ',
+    featuredSaudi: true,
+    hajjUmrah: true
   },
   {
     id: 'saudi-muqeem',
@@ -563,6 +616,7 @@ const ALL_VISA_PORTALS: VisaPortalItem[] = [
 
 const REGION_TABS: { id: VisaRegion; labelBn: string }[] = [
   { id: 'all', labelBn: 'সকল দেশের ভিসা চেক' },
+  { id: 'hajj_umrah', labelBn: '🕋 হজ ও ওমরাহ ভিসা চেক' },
   { id: 'middle_east', labelBn: 'সৌদি ও মধ্যপ্রাচ্য' },
   { id: 'asia', labelBn: 'এশিয়া' },
   { id: 'europe', labelBn: 'ইউরোপ ও শেনজেন' },
@@ -594,7 +648,9 @@ export const VisaCheckPortal: React.FC = () => {
     const regionFiltered =
       selectedRegion === 'all'
         ? ALL_VISA_PORTALS
-        : ALL_VISA_PORTALS.filter((item) => item.region === selectedRegion);
+        : selectedRegion === 'hajj_umrah'
+          ? ALL_VISA_PORTALS.filter((item) => Boolean(item.hajjUmrah))
+          : ALL_VISA_PORTALS.filter((item) => item.region === selectedRegion);
 
     if (!trimmedQuery) return regionFiltered;
 
@@ -880,7 +936,7 @@ export const VisaCheckPortal: React.FC = () => {
                             {isSaudi && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#DCB473] uppercase tracking-wider mb-0.5">
                                 <ShieldCheck className="w-3 h-3" />
-                                <span>অফিশিয়াল সৌদি পোর্টাল</span>
+                                <span>{item.badgeLabel || 'অফিশিয়াল সৌদি পোর্টাল'}</span>
                               </span>
                             )}
                             <h3
