@@ -558,7 +558,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                             )}
 
                             {isPending && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1 animate-pulse">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1">
                                 <Clock className="w-3 h-3 text-amber-600" />
                                 অনুমোদনের অপেক্ষায় (Pending)
                               </span>

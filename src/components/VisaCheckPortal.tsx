@@ -695,27 +695,27 @@ export const VisaCheckPortal: React.FC = () => {
   return (
     <section
       id="visa-check-portal"
-      className="py-12 sm:py-16 bg-gradient-to-b from-[#f6f2ea] via-[#faf8f5] to-white border-b border-stone-200 scroll-mt-20"
+      className="py-12 sm:py-16 bg-[#F8F9F7] border-b border-[#E3E7E2] scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact Header + Search Row */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
           <div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#06231a] font-serif leading-tight">
-              ভিসা চেক ও <span className="text-[#b88e44]">ই-পাসপোর্ট</span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0B3D2E] leading-tight">
+              ভিসা চেক ও <span className="text-[#8B6B23]">ই-পাসপোর্ট</span>
             </h2>
           </div>
 
           {/* Live Country & Passport Search */}
           <div className="relative w-full lg:w-88 shrink-0">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#4F5D57] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="দেশ খুঁজুন... (সৌদি, দুবাই, কাতার, মালয়েশিয়া, USA, পাসপোর্ট)"
               aria-label="ভিসা চেক বা পাসপোর্ট আবেদনের জন্য খুঁজুন"
-              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white text-stone-800 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-[#06231a]/25 focus:border-[#06231a] shadow-2xs transition-all"
+              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD3CE] bg-white text-[#1F2925] placeholder:text-[#6B7872] focus:outline-hidden focus:ring-2 focus:ring-[#0B3D2E]/25 focus:border-[#0B3D2E] shadow-xs transition-all"
             />
             {searchQuery && (
               <button

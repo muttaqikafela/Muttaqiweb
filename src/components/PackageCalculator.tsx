@@ -184,14 +184,14 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#06231a] text-[#DCB473] text-xs font-bold uppercase tracking-wider mb-3 shadow-xs border border-[#DCB473]/30">
-            <Calculator className="w-4 h-4 text-[#DCB473]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0B3D2E] text-[#E5C97B] text-xs font-semibold tracking-wide mb-3 border border-[#C9A24B]/30">
+            <Calculator className="w-4 h-4 text-[#C9A24B]" />
             <span>লাইভ প্যাকেজ, হোটেল ও বিমান খরচ ক্যালকুলেটর</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#06231a] font-serif leading-tight">
-            আপনার পছন্দের <span className="text-[#b88e44]">হজ্ব ও ওমরাহ প্যাকেজ</span> ও খরচ হিসাব
+          <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E] leading-tight">
+            আপনার পছন্দের <span className="text-[#8B6B23]">হজ্ব ও ওমরাহ প্যাকেজ</span> ও খরচ হিসাব
           </h2>
-          <p className="mt-2 text-stone-600 text-xs sm:text-sm leading-relaxed">
+          <p className="mt-2.5 text-[#4F5D57] text-sm sm:text-base leading-relaxed">
             প্যাকেজের ধরন, পছন্দসই হোটেল ও বিমানের টিকিট নির্বাচন করে সাথে সাথে দেখুন আপনার হজের সর্বমোট কত খরচ হবে।
           </p>
         </div>
@@ -201,13 +201,13 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
           {/* LEFT 7 COLUMNS: Selection Controls */}
           <div className="lg:col-span-7 space-y-6">
             {/* Step 1: Pilgrimage & Package Selection */}
-            <div className="bg-white rounded-3xl p-5 sm:p-7 border-2 border-stone-200/90 shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#E3E7E2] shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E3E7E2]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 rounded-lg bg-[#EEF4F0] text-[#0B3D2E] flex items-center justify-center font-bold text-sm">
                     ১
                   </div>
-                  <h3 className="font-bold text-base text-[#06231a]">
+                  <h3 className="font-bold text-base text-[#0B3D2E]">
                     মূল সফর ও কাফেলা প্যাকেজ নির্বাচন
                   </h3>
                 </div>
@@ -638,10 +638,10 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                   <button
                     type="button"
                     onClick={handleApplyClick}
-                    className="w-full py-3.5 px-4 bg-gradient-to-r from-[#DCB473] to-[#c99f5e] hover:from-[#c99f5e] hover:to-[#b88e44] text-[#06231a] font-extrabold rounded-2xl text-sm transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5"
+                    className="w-full py-3.5 px-4 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-bold rounded-xl text-sm transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>এই খরচে প্রাথমিক আবেদন ও কাফেলা বুকিং</span>
-                    <ChevronRight className="w-4 h-4 stroke-[3]" />
+                    <ChevronRight className="w-4 h-4 stroke-[2.5]" />
                   </button>
 
                   {/* WhatsApp consultation button */}

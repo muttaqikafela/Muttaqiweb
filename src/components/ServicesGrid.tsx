@@ -79,36 +79,31 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({
     <div className="space-y-6">
       {/* Admin Quick Add Bar */}
       {isAdminLoggedIn && canSubAdminAdd('services') && (
-        <div className="p-4 bg-[#0f2922]/5 border-2 border-dashed border-[#DCB473] rounded-2xl flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-bold text-[#0f2922]">
-              এডমিন সেবা নিয়ন্ত্রণ: মোট {services.length}টি সেবা তালিকাভুক্ত
-            </span>
-          </div>
+        <div className="p-4 bg-[#EEF4F0] border border-[#CFE0D5] rounded-xl flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs sm:text-sm font-semibold text-[#0B3D2E]">
+            এডমিন সেবা নিয়ন্ত্রণ · মোট {services.length}টি সেবা তালিকাভুক্ত
+          </span>
 
           <button
             onClick={() => openServiceModal('new')}
-            className="px-4 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-transform hover:scale-102"
+            className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-medium rounded-lg text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 text-[#C9A24B]" />
             <span>নতুন সেবা যোগ করুন</span>
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {displayServices.map((service) => (
           <div
             key={service.id}
-            className={`bg-white rounded-2xl p-6 sm:p-7 border shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden ${
+            className={`bg-white rounded-2xl p-6 sm:p-7 border transition-all duration-200 flex flex-col justify-between group relative ${
               service.isApproved === false
-                ? 'border-amber-400 bg-amber-50/20'
-                : 'border-stone-200 hover:border-[#DCB473]/70 hover:-translate-y-1'
+                ? 'border-amber-300 bg-amber-50/20'
+                : 'border-[#E3E7E2] shadow-[0_1px_2px_rgba(9,42,32,0.04)] hover:border-[#C9A24B]/70 hover:shadow-[0_10px_28px_rgba(9,42,32,0.07)]'
             }`}
           >
-            {/* Top highlight bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#DCB473] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
             {/* Admin control bar on each card */}
             {isAdminLoggedIn && (
@@ -172,55 +167,55 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({
             )}
 
             {service.badge && (
-              <span className="absolute top-4 right-4 bg-[#DCB473]/20 text-[#0f2922] font-semibold text-xs px-2.5 py-1 rounded-full border border-[#DCB473]/30">
+              <span className="inline-block self-start text-[11px] font-semibold text-[#8B6B23] mb-3">
                 {service.badge}
               </span>
             )}
 
             <div>
-              <div className="w-14 h-14 rounded-xl bg-stone-50 border border-stone-200 group-hover:bg-[#0f2922] group-hover:border-[#0f2922] flex items-center justify-center transition-colors duration-300 mb-5">
-                <div className="group-hover:text-white transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-[#EEF4F0] border border-[#DCE6DF] group-hover:bg-[#0B3D2E] group-hover:border-[#0B3D2E] flex items-center justify-center transition-colors duration-200 mb-5">
+                <div className="group-hover:text-[#C9A24B] transition-colors">
                   {getIcon(service.iconName)}
                 </div>
               </div>
 
-              <h3 className="text-xl font-bold text-stone-900 group-hover:text-[#0f2922] transition-colors mb-2">
+              <h3 className="text-lg sm:text-xl font-semibold text-[#1F2925] group-hover:text-[#0B3D2E] transition-colors mb-1.5">
                 {service.title}
               </h3>
 
               {service.subtitle && (
-                <p className="text-xs font-semibold text-[#b88e44] mb-3">
+                <p className="text-xs font-medium text-[#8B6B23] mb-3">
                   {service.subtitle}
                 </p>
               )}
 
-              <p className="text-sm text-stone-600 leading-relaxed mb-5">
+              <p className="text-sm text-[#4F5D57] leading-relaxed mb-5">
                 {service.shortDesc}
               </p>
 
               {/* Feature bullets snippet */}
-              <ul className="space-y-1.5 mb-6 text-xs text-stone-600">
+              <ul className="space-y-2 mb-6 text-xs sm:text-[13px] text-[#3B4943]">
                 {service.features.slice(0, 3).map((f, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                    <Check className="w-4 h-4 text-[#0B3D2E] mt-0.5 shrink-0" />
                     <span className="line-clamp-1">{f}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#ECEFE9] flex items-center justify-between gap-3">
               <button
                 onClick={() => onSelectService(service)}
-                className="text-sm font-semibold text-[#0f2922] hover:text-[#b88e44] transition-colors flex items-center gap-1 group/btn cursor-pointer"
+                className="text-sm font-semibold text-[#0B3D2E] hover:text-[#8B6B23] transition-colors flex items-center gap-1 group/btn cursor-pointer"
               >
                 <span>বিস্তারিত দেখুন</span>
-                <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
               </button>
 
               <button
                 onClick={() => onInquire(service.id)}
-                className="px-3.5 py-1.5 text-xs font-medium bg-[#DCB473] hover:bg-[#cba05f] text-[#0f2922] rounded-lg transition-colors shadow-2xs cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 পরামর্শ নিন
               </button>

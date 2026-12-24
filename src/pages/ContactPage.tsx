@@ -47,26 +47,26 @@ export const ContactPage: React.FC<ContactPageProps> = ({ setCurrentPage }) => {
   };
 
   return (
-    <div className="bg-[#FAF8F5] min-h-screen">
+    <div className="bg-[#F8F9F7] min-h-screen">
       {/* Page Title & Breadcrumb Banner */}
-      <section className="bg-gradient-to-r from-[#0a221b] via-[#0f2e26] to-[#0a221b] text-white py-14 sm:py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(#DCB473_1px,transparent_1px)] opacity-10 [background-size:24px_24px] pointer-events-none" />
+      <section className="bg-[#0B3D2E] text-white py-14 sm:py-20 relative overflow-hidden border-b border-[#C9A24B]/20">
+        <div className="absolute inset-0 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] opacity-12 [background-size:28px_28px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-3">
             যোগাযোগ করুন
           </h1>
-          <nav className="flex justify-center items-center gap-2 text-sm text-stone-300">
+          <nav className="flex justify-center items-center gap-2 text-sm text-emerald-100/80" aria-label="Breadcrumb">
             <button
               onClick={() => {
                 setCurrentPage('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-[#DCB473] transition-colors cursor-pointer"
+              className="hover:text-[#E5C97B] transition-colors cursor-pointer"
             >
               হোম
             </button>
-            <span className="text-[#DCB473]">/</span>
-            <span className="text-[#DCB473] font-medium">যোগাযোগ</span>
+            <span className="text-[#C9A24B]">/</span>
+            <span className="text-[#E5C97B] font-medium">যোগাযোগ</span>
           </nav>
         </div>
       </section>
@@ -265,7 +265,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ setCurrentPage }) => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-semibold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <span>পাঠানো হচ্ছে...</span>

@@ -142,62 +142,60 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
   };
 
   return (
-    <section id="haji-registration-section" className="py-12 sm:py-16 bg-gradient-to-b from-[#f8f5ee] via-white to-[#FAF8F5] border-y border-[#DCB473]/30 scroll-mt-24">
+    <section id="haji-registration-section" className="py-12 sm:py-16 bg-[#F8F9F7] border-y border-[#E3E7E2] scroll-mt-24">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-6 sm:mb-8">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0f2922] font-serif tracking-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0B3D2E] tracking-tight">
             হাজী প্রাথমিক রেজিস্ট্রেশন
           </h2>
         </div>
 
         {/* Form Container / Success Confirmation Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-9 shadow-xl border-2 border-[#DCB473]/40 relative overflow-hidden">
-          {/* Decorative Corner Islamic Background Element */}
-          <div className="absolute -top-12 -right-12 w-40 h-40 bg-gradient-to-br from-[#DCB473]/20 to-transparent rounded-full blur-2xl pointer-events-none" />
+        <div className="bg-white rounded-2xl p-6 sm:p-9 shadow-sm border border-[#E3E7E2] relative overflow-hidden">
 
           {registeredData ? (
             /* SUCCESS CONFIRMATION VIEW */
             <div className="text-center py-4 sm:py-6 space-y-5 animate-in fade-in zoom-in-95 duration-200">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto border-2 border-emerald-300 shadow-md">
-                <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-emerald-600" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#EEF4F0] text-[#0B3D2E] rounded-full flex items-center justify-center mx-auto border border-[#C9D8CF]">
+                <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-[#0B3D2E]" />
               </div>
 
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                <span className="text-xs font-semibold tracking-wide text-[#0B3D2E] bg-[#EEF4F0] px-3 py-1 rounded-md border border-[#C9D8CF]">
                   রেজিস্ট্রেশন সফল হয়েছে
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0f2922] font-serif mt-2">
+                <h3 className="text-2xl sm:text-3xl font-bold text-[#0B3D2E] mt-3">
                   আলহামদুলিল্লাহ! আপনার আবেদন জমা হয়েছে
                 </h3>
-                <p className="text-stone-600 text-xs sm:text-sm mt-1 max-w-lg mx-auto">
-                  সম্মানিত হাজী <strong className="text-stone-900">{registeredData.name}</strong>, আপনার প্রাথমিক তথ্য সফলভাবে গ্রহণ করা হয়েছে।
+                <p className="text-[#4F5D57] text-sm mt-1.5 max-w-lg mx-auto">
+                  সম্মানিত হাজী <strong className="text-[#1F2925]">{registeredData.name}</strong>, আপনার প্রাথমিক তথ্য সফলভাবে গ্রহণ করা হয়েছে।
                 </p>
               </div>
 
               {/* Pilgrim Details Box */}
-              <div className="bg-[#FAF8F5] p-4 sm:p-5 rounded-2xl border border-stone-200 text-left max-w-lg mx-auto space-y-2.5 text-xs sm:text-sm">
-                <div className="flex items-center justify-between pb-2 border-b border-stone-200">
-                  <span className="text-stone-500 font-medium">ট্র্যাকিং রেফারেন্স (Tracking ID):</span>
-                  <span className="font-mono font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded border border-emerald-300">
+              <div className="bg-[#F8F9F7] p-4 sm:p-5 rounded-xl border border-[#E3E7E2] text-left max-w-lg mx-auto space-y-2.5 text-xs sm:text-sm">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E3E7E2]">
+                  <span className="text-[#4F5D57] font-medium">ট্র্যাকিং রেফারেন্স (Tracking ID):</span>
+                  <span className="font-mono font-bold text-[#0B3D2E] bg-[#EEF4F0] px-2.5 py-0.5 rounded border border-[#C9D8CF] tabular-nums">
                     {registeredData.trackingRef}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pb-2 border-b border-stone-200">
-                  <span className="text-stone-500 font-medium">মোবাইল নম্বর (লগইন আইডি):</span>
-                  <span className="font-mono font-bold text-stone-800">{registeredData.phone}</span>
+                <div className="flex items-center justify-between pb-2 border-b border-[#E3E7E2]">
+                  <span className="text-[#4F5D57] font-medium">মোবাইল নম্বর (লগইন আইডি):</span>
+                  <span className="font-mono font-bold text-[#1F2925] tabular-nums">{registeredData.phone}</span>
                 </div>
 
-                <div className="flex items-center justify-between pb-2 border-b border-stone-200">
-                  <span className="text-stone-500 font-medium">কাফেলা সেবা:</span>
-                  <span className="font-semibold text-stone-800">{registeredData.packageType}</span>
+                <div className="flex items-center justify-between pb-2 border-b border-[#E3E7E2]">
+                  <span className="text-[#4F5D57] font-medium">কাফেলা সেবা:</span>
+                  <span className="font-semibold text-[#1F2925]">{registeredData.packageType}</span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-stone-500 font-medium">বর্তমান স্ট্যাটাস:</span>
-                  <span className="font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-amber-300 text-xs">
-                    <Clock className="w-3.5 h-3.5 animate-pulse" />
+                  <span className="text-[#4F5D57] font-medium">বর্তমান স্ট্যাটাস:</span>
+                  <span className="font-semibold text-[#8B6B23] bg-[#FBF6EA] px-2.5 py-0.5 rounded-md flex items-center gap-1 border border-[#E6D3A3] text-xs">
+                    <Clock className="w-3.5 h-3.5" />
                     এডমিন অনুমোদনের অপেক্ষায়
                   </span>
                 </div>

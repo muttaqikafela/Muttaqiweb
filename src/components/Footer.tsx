@@ -26,16 +26,16 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
   };
 
   return (
-    <footer className="bg-[#0b1e19] text-stone-300 pt-16 pb-8 border-t border-[#DCB473]/30" style={{ fontFamily: 'var(--font-footer)' }}>
+    <footer className="bg-[#072119] text-stone-200 pt-16 pb-8 border-t border-[#C9A24B]/25" style={{ fontFamily: 'var(--font-footer)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
           {/* Brand & Mission */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#DCB473] flex items-center justify-center text-[#0f2922]">
+              <div className="w-10 h-10 rounded-full bg-[#C9A24B] flex items-center justify-center text-[#072119] shrink-0">
                 <Compass className="w-5 h-5" />
               </div>
-              <span className="text-xl font-bold text-white tracking-wide">
+              <span className="text-lg font-bold text-white leading-snug">
                 {siteSettings.siteNameBn}
               </span>
             </div>
@@ -43,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
               {f.intro}
             </p>
             <div className="pt-2">
-              <span className="text-xs uppercase tracking-wider text-[#DCB473] font-semibold block mb-2">
+              <span className="text-xs tracking-wide text-[#C9A24B] font-semibold block mb-2.5">
                 যোগাযোগের তথ্য
               </span>
               <ul className="space-y-2.5 text-sm">
@@ -75,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-white text-base font-semibold mb-4 border-l-2 border-[#DCB473] pl-3">
+            <h3 className="text-white text-base font-semibold mb-4 pb-2 border-b border-white/10">
               দ্রুত লিংক
             </h3>
             <ul className="space-y-2 text-sm">
@@ -145,7 +145,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
 
           {/* Social & Resources */}
           <div>
-            <h3 className="text-white text-base font-semibold mb-4 border-l-2 border-[#DCB473] pl-3">
+            <h3 className="text-white text-base font-semibold mb-4 pb-2 border-b border-white/10">
               দরকারী লিংক
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -193,14 +193,14 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
 
           {/* Alhamdulillah Quote */}
           <div>
-            <h3 className="text-white text-base font-semibold mb-4 border-l-2 border-[#DCB473] pl-3">
+            <h3 className="text-white text-base font-semibold mb-4 pb-2 border-b border-white/10">
               আলহামদুলিল্লাহ
             </h3>
-            <div className="bg-[#123129] p-4 rounded-xl border border-[#DCB473]/20 relative">
-              <p className="text-sm italic text-stone-200 leading-relaxed font-serif">
+            <div className="bg-[#0B3D2E] p-5 rounded-xl border border-[#C9A24B]/25">
+              <p className="text-sm text-stone-100 leading-relaxed">
                 &ldquo;হজ্ব শুধু মাইল দূরত্বের যাত্রা নয়; এটি হৃদয়ের যাত্রা, বিশ্বাসের যাত্রা এবং আত্মার রূপান্তর।&rdquo;
               </p>
-              <div className="mt-3 pt-3 border-t border-white/10 text-xs text-[#DCB473] font-medium text-right">
+              <div className="mt-3 pt-3 border-t border-white/10 text-xs text-[#C9A24B] font-medium text-right">
                 — মুত্তাকী কাফেলা পরিবার
               </div>
             </div>

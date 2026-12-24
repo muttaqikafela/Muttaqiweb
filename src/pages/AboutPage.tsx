@@ -17,26 +17,26 @@ export const AboutPage: React.FC<AboutPageProps> = ({ setCurrentPage }) => {
   const { stats } = useAdmin();
 
   return (
-    <div className="bg-[#FAF8F5]">
+    <div className="bg-[#F8F9F7]">
       {/* Page Title & Breadcrumb Banner */}
-      <section className="bg-gradient-to-r from-[#0a221b] via-[#0f2e26] to-[#0a221b] text-white py-14 sm:py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(#DCB473_1px,transparent_1px)] opacity-10 [background-size:24px_24px] pointer-events-none" />
+      <section className="bg-[#0B3D2E] text-white py-14 sm:py-20 relative overflow-hidden border-b border-[#C9A24B]/20">
+        <div className="absolute inset-0 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] opacity-12 [background-size:28px_28px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-3">
             আমাদের সম্পর্কে
           </h1>
-          <nav className="flex justify-center items-center gap-2 text-sm text-stone-300">
+          <nav className="flex justify-center items-center gap-2 text-sm text-emerald-100/80" aria-label="Breadcrumb">
             <button
               onClick={() => {
                 setCurrentPage('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-[#DCB473] transition-colors cursor-pointer"
+              className="hover:text-[#E5C97B] transition-colors cursor-pointer"
             >
               হোম
             </button>
-            <span className="text-[#DCB473]">/</span>
-            <span className="text-[#DCB473] font-medium">আমাদের সম্পর্কে</span>
+            <span className="text-[#C9A24B]">/</span>
+            <span className="text-[#E5C97B] font-medium">আমাদের সম্পর্কে</span>
           </nav>
         </div>
       </section>
@@ -91,15 +91,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({ setCurrentPage }) => {
                 {stats.map((stat, i) => (
                   <div
                     key={i}
-                    className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs text-center hover:border-[#DCB473] transition-colors"
+                    className="bg-white p-6 rounded-2xl border border-[#E3E7E2] shadow-[0_1px_2px_rgba(9,42,32,0.04)] text-center hover:border-[#C9A24B]/70 transition-colors"
                   >
-                    <span className="block text-3xl sm:text-4xl font-extrabold text-[#0f2922] font-mono mb-1">
+                    <span className="block text-3xl sm:text-4xl font-bold text-[#0B3D2E] tabular-nums mb-1.5">
                       {stat.value}
                     </span>
-                    <span className="block text-sm font-bold text-stone-800 mb-0.5">
+                    <span className="block text-sm font-semibold text-[#1F2925] mb-0.5">
                       {stat.label}
                     </span>
-                    <span className="block text-xs text-stone-500">
+                    <span className="block text-xs text-[#4F5D57]">
                       {stat.sub}
                     </span>
                   </div>

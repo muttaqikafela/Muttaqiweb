@@ -1248,8 +1248,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 ৪. প্যাকেজ, রুম, বিমান ও আনুসঙ্গিক খরচ নির্বাচন (Package & Cost Options)
               </h4>
             </div>
-            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+            <span className="text-[10px] font-semibold text-[#0B3D2E] bg-[#EEF4F0] px-2.5 py-0.5 rounded-md border border-[#C9D8CF]">
               লাইভ খরচ হিসাব
             </span>
           </div>

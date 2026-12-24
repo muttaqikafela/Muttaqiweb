@@ -174,19 +174,19 @@ export const DEFAULT_ADS_SLOTS: AdSlot[] = [
 ];
 
 export const DEFAULT_THEME: SiteTheme = {
-  primary: '#DCB473',
-  accent: '#b88e44',
-  headerBg: '#0f2922',
-  footerBg: '#0b1e19',
-  buttonBg: '#0f2922',
-  background: '#FAF8F5',
-  text: '#1c1917'
+  primary: '#C9A24B',
+  accent: '#8B6B23',
+  headerBg: '#0B3D2E',
+  footerBg: '#072119',
+  buttonBg: '#0B3D2E',
+  background: '#F8F9F7',
+  text: '#1F2925'
 };
 
 export const DEFAULT_TYPOGRAPHY: SiteTypography = {
-  headerFont: "'Noto Serif Bengali', 'Tiro Bangla', serif",
-  bodyFont: "'Noto Serif Bengali', 'Tiro Bangla', serif",
-  footerFont: "'Noto Serif Bengali', 'Tiro Bangla', serif"
+  headerFont: "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif",
+  bodyFont: "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif",
+  footerFont: "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif"
 };
 
 export const DEFAULT_GOVT_HAJJ_NOTICE_CONFIG: GovtHajjNoticeConfig = {
@@ -449,8 +449,26 @@ function normalizeSiteSettings(raw: Partial<SiteSettings> | null | undefined): S
       ...rawFooter,
       quickLinks: validQuickLinks
     },
-    theme: { ...DEFAULT_SITE_SETTINGS.theme, ...rawTheme },
-    typography: { ...DEFAULT_TYPOGRAPHY, ...rawTypography },
+    theme: {
+      ...DEFAULT_SITE_SETTINGS.theme,
+      ...rawTheme,
+      ...(rawTheme.background === '#FAF8F5' ? { background: DEFAULT_THEME.background } : {}),
+      ...(rawTheme.text === '#1c1917' ? { text: DEFAULT_THEME.text } : {})
+    },
+    typography: (() => {
+      const migrateFont = (val?: string) => {
+        if (!val || typeof val !== 'string') return DEFAULT_TYPOGRAPHY.bodyFont;
+        if (/Noto Serif Bengali|Tiro Bangla|Kalpurush|SolaimanLipi|Anek Bangla|Georgia/i.test(val)) {
+          return DEFAULT_TYPOGRAPHY.bodyFont;
+        }
+        return val;
+      };
+      return {
+        headerFont: migrateFont(rawTypography.headerFont),
+        bodyFont: migrateFont(rawTypography.bodyFont),
+        footerFont: migrateFont(rawTypography.footerFont)
+      };
+    })(),
     govtHajjNotice: {
       ...DEFAULT_GOVT_HAJJ_NOTICE_CONFIG,
       ...rawGovt,

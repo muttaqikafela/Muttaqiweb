@@ -2876,7 +2876,7 @@ export const AdminFinanceManager: React.FC = () => {
                               </span>
                             )}
                             {record.payments.some((p) => p.status === 'pending') && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 animate-pulse">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 <span>পেমেন্ট অ্যাপ্রুভাল পেন্ডিং ({record.payments.filter((p) => p.status === 'pending').length})</span>
                               </span>

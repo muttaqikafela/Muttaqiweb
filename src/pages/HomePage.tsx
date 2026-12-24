@@ -239,21 +239,21 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 4. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) */}
       <section className="motion-reveal py-16 sm:py-20 bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-8">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#06231a] font-serif">
+          <div className="text-center max-w-3xl mx-auto mb-10">
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
               {siteSettings.body.packagesTitle}
             </h2>
 
-            {/* Category Filter Tabs (Liquid Inset Sliding Pill) */}
-            <div className="flex justify-center mt-5">
+            {/* Category Filter Tabs */}
+            <div className="flex justify-center mt-6">
               <div
                 ref={pkgTabContainerRef}
-                className="relative inline-flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap p-1.5 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-inner"
+                className="relative inline-flex items-center justify-center gap-1 flex-wrap p-1 rounded-xl bg-[#F2F4F0] border border-[#E3E7E2]"
               >
                 <span
                   ref={pkgTabPillRef}
                   aria-hidden="true"
-                  className="liquid-pill-bg bg-gradient-to-r from-[#06231a] via-[#104032] to-[#06231a]"
+                  className="liquid-pill-bg bg-[#0B3D2E]"
                 />
                 <button
                   type="button"
@@ -324,33 +324,26 @@ export const HomePage: React.FC<HomePageProps> = ({
                 return (
                   <div
                     key={pkg.id}
-                    className="group relative bg-[#faf8f5] hover:bg-gradient-to-b hover:from-white hover:to-[#fbf8f2] rounded-3xl p-6 sm:p-7 border-2 border-stone-200/90 hover:border-[#DCB473] transition-all duration-300 ease-out transform hover:-translate-y-2 hover:scale-[1.02] hover:shadow-2xl hover:z-20 flex flex-col justify-between"
+                    className="group relative bg-white rounded-2xl p-6 sm:p-7 border border-[#E3E7E2] shadow-[0_1px_2px_rgba(9,42,32,0.04)] hover:border-[#C9A24B]/70 hover:shadow-[0_12px_30px_rgba(9,42,32,0.08)] transition-all duration-200 flex flex-col justify-between"
                   >
-                    {/* Popular or Featured Badge */}
-                    {idx === 0 && (
-                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 bg-gradient-to-r from-amber-500 to-amber-600 text-white text-[11px] font-extrabold rounded-full shadow-md tracking-wider uppercase border border-amber-300 flex items-center gap-1 z-10">
-                        <Sparkles className="w-3 h-3 text-amber-200" />
-                        <span>জনপ্রিয় কাফেলা চয়েস</span>
-                      </div>
-                    )}
-
                     <div>
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="px-3 py-1 rounded-full bg-[#06231a] text-[#DCB473] text-xs font-bold shadow-xs group-hover:bg-[#0f3a2c] transition-colors">
+                      <div className="flex justify-between items-center mb-3 gap-2 text-xs">
+                        <span className="font-semibold text-[#0B3D2E]">
                           {pkg.durationDays ? `${pkg.durationDays} দিনের সফর` : 'কাফেলা সফর'}
+                          {idx === 0 ? ' · জনপ্রিয়' : ''}
                         </span>
-                        <span className="text-xs text-stone-500 font-semibold bg-stone-100 px-2.5 py-0.5 rounded-full">
+                        <span className="text-[#4F5D57] font-medium">
                           {pkg.unit || 'জনপ্রতি'}
                         </span>
                       </div>
 
-                      <h3 className="text-xl sm:text-2xl font-bold text-stone-900 group-hover:text-[#06231a] transition-colors mb-2 font-serif">
+                      <h3 className="text-xl sm:text-[22px] font-bold text-[#1F2925] group-hover:text-[#0B3D2E] transition-colors mb-2">
                         {pkg.title}
                       </h3>
 
                       {pkg.subtitle && (
-                        <p className="text-xs font-bold text-[#8d6928] mb-3 flex items-center gap-1.5">
-                          <Compass className="w-3.5 h-3.5 text-[#b88e44] shrink-0" />
+                        <p className="text-xs font-semibold text-[#8B6B23] mb-3 flex items-center gap-1.5">
+                          <Compass className="w-3.5 h-3.5 text-[#C9A24B] shrink-0" />
                           <span>{pkg.subtitle}</span>
                         </p>
                       )}
@@ -563,18 +556,18 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* 7. Approved Pilgrim Testimonials / Reviews Section */}
-      <section className="motion-reveal py-16 sm:py-20 bg-gradient-to-b from-stone-50 to-white border-t border-stone-200">
+      <section className="motion-reveal py-16 sm:py-20 bg-[#F8F9F7] border-t border-[#E3E7E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#06231a] font-serif">
-              হাজীদের <span className="text-[#b88e44]">মতামত</span>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
+              হাজীদের <span className="text-[#8B6B23]">মতামত</span>
             </h2>
 
             <button
               onClick={() => setReviewModalOpen(true)}
-              className="px-5 py-2.5 bg-[#06231a] text-[#DCB473] hover:bg-[#0d382b] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-xs cursor-pointer shrink-0 border border-[#DCB473]/30 motion-card"
+              className="px-5 py-2.5 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-semibold rounded-lg text-sm flex items-center gap-2 cursor-pointer shrink-0 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 text-[#C9A24B]" />
               <span>আপনার অভিজ্ঞতা জানান</span>
             </button>
           </div>
@@ -583,35 +576,33 @@ export const HomePage: React.FC<HomePageProps> = ({
             {displayReviews.map((rev) => (
               <div
                 key={rev.id}
-                className="motion-card bg-white p-6 rounded-3xl border border-stone-200/90 shadow-sm hover:shadow-lg hover:border-[#DCB473]/60 flex flex-col justify-between"
+                className="bg-white p-6 rounded-2xl border border-[#E3E7E2] shadow-[0_1px_2px_rgba(9,42,32,0.04)] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="flex text-amber-500 gap-0.5">
+                    <div className="flex text-[#C9A24B] gap-0.5" aria-label={`${rev.rating} স্টার রেটিং`}>
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
                           className={`w-4 h-4 ${
-                            i < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-stone-300'
+                            i < rev.rating ? 'fill-[#C9A24B] text-[#C9A24B]' : 'text-stone-300'
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-xs text-stone-400 font-mono">{rev.date}</span>
+                    <span className="text-xs text-[#4F5D57] tabular-nums">{rev.date}</span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-stone-700 leading-relaxed italic mb-4">
+                  <p className="text-sm text-[#31403A] leading-relaxed mb-5">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-                  <div>
-                    <h4 className="font-bold text-sm text-stone-900">{rev.name}</h4>
-                    <p className="text-xs text-stone-500">
-                      {rev.location} {rev.packageTaken ? `• ${rev.packageTaken}` : ''}
-                    </p>
-                  </div>
+                <div className="pt-4 border-t border-[#ECEFE9]">
+                  <h4 className="font-semibold text-sm text-[#1F2925]">{rev.name}</h4>
+                  <p className="text-xs text-[#4F5D57] mt-0.5">
+                    {rev.location} {rev.packageTaken ? `· ${rev.packageTaken}` : ''}
+                  </p>
                 </div>
               </div>
             ))}
@@ -620,27 +611,26 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 8. Call to Action (CTA) Banner */}
-      <section className="motion-reveal py-14 bg-gradient-to-r from-[#051c15] via-[#092c21] to-[#062018] text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#DCB473]/15 border border-[#DCB473]/40 text-[#DCB473] text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>পবিত্র সফর ২০২৬-২০২৭ প্রাক-নিবন্ধন</span>
-          </div>
+      <section className="motion-reveal py-16 bg-[#0B3D2E] text-white border-t border-[#C9A24B]/20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <p className="text-xs sm:text-sm font-semibold text-[#E5C97B] tracking-wide">
+            পবিত্র সফর ২০২৬–২০২৭ প্রাক-নিবন্ধন
+          </p>
 
-          <h2 className="text-2xl sm:text-4xl font-extrabold font-serif">
+          <h2 className="text-2xl sm:text-4xl font-bold text-white">
             {siteSettings.body.ctaTitle}
           </h2>
 
-          <p className="max-w-2xl mx-auto text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+          <p className="max-w-2xl mx-auto text-emerald-50/90 text-sm sm:text-base leading-relaxed">
             {siteSettings.body.ctaText}
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4 pt-2">
+          <div className="flex flex-wrap justify-center gap-4 pt-3">
             <a
               href={`tel:${companyInfo.phone1}`}
-              className="px-8 py-3.5 bg-gradient-to-r from-[#e5c165] via-[#DCB473] to-[#c59846] text-[#051c15] font-extrabold rounded-full shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center gap-2"
+              className="px-7 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums"
             >
-              <Phone className="w-5 h-5 text-[#051c15]" />
+              <Phone className="w-4 h-4 shrink-0" />
               <span>{companyInfo.phone1Display || companyInfo.phone1}</span>
             </a>
           </div>
@@ -812,7 +802,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </span>
                 </div>
 
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-[#06231a] font-serif mb-2">
+                <h3 className="text-2xl sm:text-3xl font-bold text-[#0B3D2E] mb-2">
                   {activePkg.title}
                 </h3>
 

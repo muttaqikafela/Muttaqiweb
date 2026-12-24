@@ -1195,7 +1195,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                       <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
                         পরিবর্তন ও ডিলিট অনুমোদন
                       </h3>
-                      <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${pendingAdminActionCount > 0 ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse' : 'bg-stone-100 text-stone-600 border-stone-200'}`}>
+                      <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${pendingAdminActionCount > 0 ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-stone-100 text-stone-600 border-stone-200'}`}>
                         {pendingAdminActionCount}
                       </span>
                     </div>
@@ -1359,7 +1359,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                     <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
                       পেন্ডিং হাজী নিবন্ধন
                     </h3>
-                    <span className="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full animate-pulse">
+                    <span className="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
                       {pendingHajiCount}
                     </span>
                   </div>
@@ -1437,7 +1437,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                                     {haji.nameEn}
                                   </span>
                                 )}
-                                <span className="text-xs font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 animate-pulse shadow-2xs">
+                                <span className="text-xs font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 shadow-2xs">
                                   <Clock className="w-3.5 h-3.5 text-amber-700" />
                                   <span>পেন্ডিং (অনুমোদনের অপেক্ষায়)</span>
                                 </span>
@@ -1840,7 +1840,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                     <span
                       className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                         pendingHajiPayments.length > 0
-                          ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse'
+                          ? 'bg-amber-100 text-amber-900 border-amber-300'
                           : 'bg-stone-100 text-stone-600 border-stone-200'
                       }`}
                     >

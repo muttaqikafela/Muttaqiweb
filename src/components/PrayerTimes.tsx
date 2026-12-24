@@ -42,24 +42,24 @@ export const PrayerTimes: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-[#DCB473] text-sm font-semibold mb-2">
+            <div className="flex items-center gap-2 text-[#E5C97B] text-sm font-semibold mb-2">
               <Moon className="w-4 h-4" />
               <span>আসসালামু আলাইকুম</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              আজকের নামাজের <span className="text-[#DCB473]">সময়সূচী</span>
+              আজকের নামাজের <span className="text-[#E5C97B]">সময়সূচী</span>
             </h2>
-            <div className="flex items-center gap-2 text-stone-300 text-sm mt-2">
-              <MapPin className="w-4 h-4 text-[#DCB473]" />
+            <div className="flex items-center gap-2 text-emerald-100/80 text-sm mt-2">
+              <MapPin className="w-4 h-4 text-[#C9A24B]" />
               <span>দুপচাঁচিয়া, বগুড়া ও পার্শ্ববর্তী এলাকা</span>
             </div>
           </div>
 
-          <div className="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 flex items-center gap-4 backdrop-blur-md self-start md:self-auto">
-            <Clock className="w-5 h-5 text-[#DCB473] animate-pulse" />
+          <div className="bg-white/10 border border-white/15 rounded-xl px-5 py-3 flex items-center gap-4 self-start md:self-auto">
+            <Clock className="w-5 h-5 text-[#C9A24B]" />
             <div>
-              <span className="text-xs text-stone-300 block">বর্তমান সময়</span>
-              <span className="text-lg font-bold text-white font-mono">{currentTime || 'সময় লোড হচ্ছে...'}</span>
+              <span className="text-xs text-emerald-100/75 block">বর্তমান সময়</span>
+              <span className="text-lg font-bold text-white font-mono tabular-nums">{currentTime || 'সময় লোড হচ্ছে...'}</span>
             </div>
           </div>
         </div>
@@ -71,39 +71,39 @@ export const PrayerTimes: React.FC = () => {
             return (
               <div
                 key={prayer.nameEn}
-                className={`rounded-2xl p-4 sm:p-5 transition-all duration-200 border text-center flex flex-col items-center relative ${
+                className={`rounded-xl p-4 sm:p-5 transition-colors duration-200 border text-center flex flex-col items-center relative ${
                   isActive
-                    ? 'bg-gradient-to-b from-[#DCB473]/30 to-[#DCB473]/10 border-[#DCB473] shadow-lg shadow-[#DCB473]/10 scale-105 z-10'
-                    : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20'
+                    ? 'bg-[#124B39] border-[#C9A24B] shadow-sm z-10'
+                    : 'bg-white/5 border-white/12 hover:bg-white/10 hover:border-white/25'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute -top-2.5 bg-[#DCB473] text-[#0f2922] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+                  <span className="absolute -top-2.5 bg-[#C9A24B] text-[#072119] text-[10px] font-bold px-2.5 py-0.5 rounded-md tracking-wide shadow-xs">
                     চলমান
                   </span>
                 )}
 
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 ${
-                  isActive ? 'bg-[#DCB473] text-[#0f2922]' : 'bg-white/10 text-[#DCB473]'
+                <div className={`w-11 h-11 rounded-lg flex items-center justify-center mb-3 ${
+                  isActive ? 'bg-[#C9A24B] text-[#072119]' : 'bg-white/10 text-[#E5C97B]'
                 }`}>
                   {prayer.nameEn === 'Sunrise' ? (
-                    <Sun className="w-6 h-6" />
+                    <Sun className="w-5 h-5" />
                   ) : prayer.nameEn === 'Fajr' || prayer.nameEn === 'Isha' ? (
-                    <Moon className="w-6 h-6" />
+                    <Moon className="w-5 h-5" />
                   ) : (
-                    <Bell className="w-6 h-6" />
+                    <Bell className="w-5 h-5" />
                   )}
                 </div>
 
                 <h3 className="text-lg font-bold text-white mb-0.5">
                   {prayer.nameBn}
                 </h3>
-                <span className="text-xs text-stone-300 mb-2 font-medium">
+                <span className="text-xs text-emerald-100/75 mb-2 font-medium">
                   {prayer.nameEn}
                 </span>
 
-                <div className={`mt-auto px-3 py-1 rounded-lg text-sm font-bold font-mono tracking-wide ${
-                  isActive ? 'bg-white text-[#0f2922]' : 'bg-white/10 text-[#DCB473]'
+                <div className={`mt-auto px-3 py-1 rounded-lg text-sm font-bold font-mono tabular-nums tracking-wide ${
+                  isActive ? 'bg-white text-[#0B3D2E]' : 'bg-white/10 text-[#E5C97B]'
                 }`}>
                   {prayer.time}
                 </div>

@@ -118,44 +118,42 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-[#DCB473]/30" style={{ fontFamily: 'var(--font-header)' }}>
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E3E7E2] shadow-[0_1px_3px_rgba(9,42,32,0.04)]" style={{ fontFamily: 'var(--font-header)' }}>
       {/* Main Navbar */}
-      <div className="w-full max-w-full mx-auto px-3 sm:px-5 lg:px-6 xl:px-8">
-        <div className="flex justify-between items-center h-20 gap-2 xl:gap-4">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-[74px] gap-4">
           {/* Logo Branding */}
           <button
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none cursor-pointer min-w-0 flex-1 md:flex-initial md:shrink-0"
+            className="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none cursor-pointer min-w-0 flex-1 md:flex-initial md:shrink-0"
           >
             {siteSettings.logoUrl ? (
-              <img src={siteSettings.logoUrl} alt="logo" className="w-9 h-9 sm:w-11 sm:h-11 object-contain rounded-full bg-white shrink-0" />
+              <img src={siteSettings.logoUrl} alt={siteSettings.siteNameBn || 'logo'} className="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full bg-white border border-[#E3E7E2] shrink-0" />
             ) : (
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#DCB473] to-[#997334] p-0.5 shadow-md group-hover:scale-105 transition-transform shrink-0">
-                <div className="w-full h-full rounded-full bg-[#0f2922] flex items-center justify-center text-[#DCB473]">
-                  <Compass className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
-                </div>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0B3D2E] border border-[#C9A24B]/60 flex items-center justify-center text-[#C9A24B] shrink-0">
+                <Compass className="w-5 h-5" />
               </div>
             )}
             <div className="min-w-0 md:shrink-0">
-              <span className="block text-[13px] sm:text-base lg:text-[17px] xl:text-xl 2xl:text-2xl font-bold tracking-tight text-[#0f2922] leading-tight whitespace-nowrap">
+              <span className="block text-sm sm:text-[17px] lg:text-lg font-bold tracking-tight text-[#0B3D2E] leading-tight whitespace-nowrap">
                 {siteSettings.siteNameBn || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
               </span>
-              <span className="block text-[8.5px] sm:text-[10px] xl:text-[11px] font-medium text-stone-500 tracking-wider whitespace-nowrap">
-                {(siteSettings.siteNameEn || 'Muttaqi Hajj & Consultancy').toUpperCase()}
+              <span className="block text-[10px] font-medium text-[#4F5D57] tracking-wide whitespace-nowrap mt-0.5">
+                {siteSettings.siteNameEn || 'Muttaqi Hajj & Consultancy'}
               </span>
             </div>
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 min-w-0">
+          <nav className="hidden lg:flex items-center gap-2 min-w-0" aria-label="প্রধান নেভিগেশন">
             <div
               ref={navPillContainerRef}
-              className="relative flex items-center gap-0.5 xl:gap-1 p-1 rounded-xl bg-stone-100/70 border border-stone-200/70"
+              className="relative flex items-center gap-1 p-1 rounded-xl bg-[#F2F4F0] border border-[#E3E7E2]"
             >
               <span
                 ref={navPillRef}
                 aria-hidden="true"
-                className="liquid-pill-bg bg-gradient-to-r from-[#0f2922] via-[#164035] to-[#0f2922]"
+                className="liquid-pill-bg bg-[#0B3D2E]"
               />
               {navLinks.map((link) => {
                 const isActive = currentPage === link.id;
@@ -165,10 +163,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     data-liquid-active={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(link.id)}
-                    className={`relative z-10 px-2 xl:px-3 py-1.5 text-xs xl:text-[15px] font-semibold rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                    className={`relative z-10 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive
-                        ? 'text-[#DCB473]'
-                        : 'text-stone-700 hover:text-[#0f2922]'
+                        ? 'text-white font-semibold'
+                        : 'text-[#31403A] hover:text-[#0B3D2E]'
                     }`}
                   >
                     {link.label}
@@ -181,9 +179,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleJumpToVisaPortal}
-              className="px-2.5 xl:px-3 py-1.5 xl:py-2 text-xs xl:text-sm font-bold rounded-lg text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3.5 py-2 text-sm font-medium rounded-lg text-[#0B3D2E] bg-[#EEF4F0] hover:bg-[#E1ECE5] border border-[#CFE0D5] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Globe className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#b88e44] shrink-0" />
+              <Globe className="w-4 h-4 text-[#8B6B23] shrink-0" />
               <span>ভিসা চেক</span>
             </button>
 
@@ -191,16 +189,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isAdminLoggedIn && currentPage !== 'admin' && (
               <button
                 onClick={() => handleNavClick('admin')}
-                className="px-2.5 xl:px-3.5 py-1.5 xl:py-2 text-xs xl:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 bg-[#DCB473]/20 text-[#0f2922] hover:bg-[#DCB473]/30 border border-[#DCB473]/40"
+                className="px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 bg-[#C9A24B]/15 text-[#0B3D2E] hover:bg-[#C9A24B]/25 border border-[#C9A24B]/40"
               >
-                <ShieldCheck className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#b88e44] shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#8B6B23] shrink-0" />
                 <span>এডমিন প্যানেল</span>
               </button>
             )}
           </nav>
 
           {/* Header Action Buttons (WhatsApp, Call, Login, Mobile Menu) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {/* 1. WhatsApp Button (হোয়াটস অ্যাপ বাটন) */}
             <a
               href={
@@ -209,20 +207,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center p-0 text-white bg-[#25D366] hover:bg-[#20ba59] rounded-full shadow-xs transition-all hover:shadow active:scale-95 cursor-pointer shrink-0"
+              className="inline-flex h-10 w-10 items-center justify-center p-0 text-white bg-[#1FA855] hover:bg-[#198E47] rounded-full transition-colors cursor-pointer shrink-0"
               title="হোয়াটসঅ্যাপে চ্যাট করুন"
               aria-label="হোয়াটসঅ্যাপে চ্যাট করুন"
             >
-              <WhatsAppIcon className="w-5 h-5 sm:w-[22px] sm:h-[22px] text-white shrink-0" />
+              <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
             </a>
 
             {/* 2. Call Button (কল করুন) */}
             <a
               href={`tel:${companyInfo.phone1}`}
-              className="hidden md:inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#0f2922] hover:bg-[#183d34] rounded-full shadow-xs transition-all hover:shadow active:scale-95 border border-[#DCB473]/30 whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-[#0B3D2E] hover:bg-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap shrink-0"
               title="সরাসরি কল করুন"
             >
-              <Phone className="w-3.5 h-3.5 text-[#DCB473] shrink-0" />
+              <Phone className="w-4 h-4 text-[#C9A24B] shrink-0" />
               <span>কল করুন</span>
             </a>
 
@@ -314,13 +312,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top-4 duration-200">
+        <div className="lg:hidden bg-white border-b border-[#E3E7E2] px-4 pt-3 pb-6 shadow-lg animate-in slide-in-from-top-4 duration-200">
           <div className="space-y-1 motion-tab-enter">
-            <div ref={mobileNavContainerRef} className="relative space-y-1 p-1 rounded-xl bg-stone-100/80 border border-stone-200/70">
+            <div ref={mobileNavContainerRef} className="relative space-y-1 p-1 rounded-xl bg-[#F4F6F3] border border-[#E3E7E2]">
               <span
                 ref={mobileNavPillRef}
                 aria-hidden="true"
-                className="liquid-pill-bg bg-gradient-to-r from-[#0f2922] via-[#164035] to-[#0f2922]"
+                className="liquid-pill-bg bg-[#0B3D2E]"
               />
               {navLinks.map((link) => {
                 const isActive = currentPage === link.id;
@@ -330,10 +328,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     data-liquid-active={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(link.id)}
-                    className={`relative z-10 w-full text-left px-4 py-3 rounded-lg text-lg font-semibold transition-colors duration-200 cursor-pointer ${
+                    className={`relative z-10 w-full text-left px-4 py-3 rounded-lg text-base font-semibold transition-colors duration-200 cursor-pointer ${
                       isActive
-                        ? 'text-[#DCB473]'
-                        : 'text-stone-700 hover:text-[#0f2922]'
+                        ? 'text-[#E5C97B]'
+                        : 'text-[#2D3A34] hover:text-[#0B3D2E]'
                     }`}
                   >
                     {link.label}
@@ -345,18 +343,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleJumpToDirectors}
-              className="w-full text-left px-4 py-3 rounded-lg text-lg font-semibold text-[#0f2922] hover:bg-stone-50 flex items-center gap-2 cursor-pointer"
+              className="w-full text-left px-4 py-3 rounded-lg text-base font-semibold text-[#0B3D2E] hover:bg-[#F4F6F3] flex items-center gap-2 cursor-pointer"
             >
-              <Users className="w-5 h-5 text-[#b88e44]" />
+              <Users className="w-5 h-5 text-[#8B6B23]" />
               <span>পরিচালনা পর্ষদ</span>
             </button>
 
             <button
               type="button"
               onClick={handleJumpToVisaPortal}
-              className="w-full text-left px-4 py-3 rounded-lg text-lg font-bold bg-emerald-50 text-[#0f2922] border border-emerald-200 flex items-center gap-2 cursor-pointer"
+              className="w-full text-left px-4 py-3 rounded-lg text-base font-semibold bg-[#EEF4F0] text-[#0B3D2E] border border-[#C9D8CF] flex items-center gap-2 cursor-pointer"
             >
-              <Globe className="w-5 h-5 text-[#b88e44]" />
+              <Globe className="w-5 h-5 text-[#8B6B23]" />
               <span>ভিসা চেক ও পাসপোর্ট আবেদন</span>
             </button>
 
@@ -364,7 +362,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isAdminLoggedIn && currentPage !== 'admin' && (
               <button
                 onClick={() => handleNavClick('admin')}
-                className="w-full text-left px-4 py-3 rounded-lg text-lg font-bold bg-[#0f2922] text-[#DCB473] flex items-center justify-between"
+                className="w-full text-left px-4 py-3 rounded-lg text-base font-semibold bg-[#0B3D2E] text-[#E5C97B] flex items-center justify-between"
               >
                 <span>এডমিন ড্যাশবোর্ড</span>
                 <ShieldCheck className="w-4 h-4" />
@@ -372,7 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          <div className="mt-4 pt-4 border-t border-stone-100 flex flex-col gap-2.5">
+          <div className="mt-4 pt-4 border-t border-[#E3E7E2] flex flex-col gap-2.5">
             {activeHajiSession ? (
               <div className="flex gap-2">
                 <button
@@ -381,9 +379,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     handleOpenProfile();
                   }}
-                  className="flex-1 py-2.5 px-4 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold rounded-lg text-center text-sm flex items-center justify-center gap-1.5 border border-emerald-300 cursor-pointer"
+                  className="flex-1 py-2.5 px-4 bg-[#EEF4F0] hover:bg-[#E1ECE5] text-[#0B3D2E] font-semibold rounded-lg text-center text-sm flex items-center justify-center gap-1.5 border border-[#C9D8CF] cursor-pointer"
                 >
-                  <User className="w-4 h-4 text-emerald-700" />
+                  <User className="w-4 h-4 text-[#0B3D2E]" />
                   <span className="truncate">আমার প্রোফাইল ({activeHajiSession.nameBn || activeHajiSession.name})</span>
                 </button>
                 <button
@@ -392,7 +390,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     hajiLogout();
                     setMobileMenuOpen(false);
                   }}
-                  className="py-2.5 px-4 bg-rose-50 text-rose-600 font-semibold rounded-lg text-center text-sm cursor-pointer"
+                  className="py-2.5 px-4 bg-rose-50 text-rose-700 font-semibold rounded-lg text-center text-sm cursor-pointer"
                 >
                   লগআউট
                 </button>
@@ -401,7 +399,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex gap-2">
                 <button
                   onClick={() => handleNavClick('admin')}
-                  className="flex-1 py-2.5 px-4 bg-[#0f2922] text-[#DCB473] font-bold rounded-lg text-center text-sm"
+                  className="flex-1 py-2.5 px-4 bg-[#0B3D2E] text-[#E5C97B] font-semibold rounded-lg text-center text-sm"
                 >
                   এডমিন প্যানেল
                 </button>
@@ -410,7 +408,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     handleLogout();
                     setMobileMenuOpen(false);
                   }}
-                  className="py-2.5 px-4 bg-rose-50 text-rose-600 font-semibold rounded-lg text-center text-sm"
+                  className="py-2.5 px-4 bg-rose-50 text-rose-700 font-semibold rounded-lg text-center text-sm"
                 >
                   লগআউট
                 </button>
@@ -421,9 +419,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenLogin();
                 }}
-                className="w-full py-2.5 px-4 bg-stone-100 hover:bg-stone-200 text-[#0f2922] font-bold rounded-lg text-center flex items-center justify-center gap-2 text-sm border border-stone-200"
+                className="w-full py-2.5 px-4 bg-[#F4F6F3] hover:bg-[#E8ECE8] text-[#0B3D2E] font-semibold rounded-lg text-center flex items-center justify-center gap-2 text-sm border border-[#E3E7E2]"
               >
-                <Lock className="w-4 h-4 text-[#b88e44]" />
+                <Lock className="w-4 h-4 text-[#8B6B23]" />
                 <span>লগইন (হাজী ও এডমিন পোর্টাল)</span>
               </button>
             )}
@@ -433,7 +431,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileMenuOpen(false);
                 onOpenInquiry();
               }}
-              className="w-full py-2.5 px-4 bg-[#DCB473] text-[#0f2922] font-semibold rounded-lg text-center shadow-sm"
+              className="w-full py-2.5 px-4 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg text-center shadow-xs"
             >
               প্যাকেজ অনুসন্ধান করুন
             </button>
@@ -445,7 +443,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold rounded-lg text-center flex items-center justify-center gap-2 text-sm shadow-xs transition-colors"
+              className="w-full py-2.5 px-4 bg-[#1FA855] hover:bg-[#199147] text-white font-semibold rounded-lg text-center flex items-center justify-center gap-2 text-sm shadow-xs transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
               <span>হোয়াটসঅ্যাপে চ্যাট করুন</span>
@@ -453,9 +451,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <a
               href={`tel:${companyInfo.phone1}`}
-              className="w-full py-2.5 px-4 bg-[#0f2922] text-white font-medium rounded-lg text-center flex items-center justify-center gap-2 text-sm"
+              className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-medium rounded-lg text-center flex items-center justify-center gap-2 text-sm"
             >
-              <Phone className="w-4 h-4 text-[#DCB473]" />
+              <Phone className="w-4 h-4 text-[#C9A24B]" />
               <span>সরাসরি কল: {companyInfo.phone1Display}</span>
             </a>
           </div>

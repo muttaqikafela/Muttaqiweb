@@ -1,40 +1,113 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --color-emerald-brand: #0B3D2E;
+  --color-emerald-deep: #072119;
+  --color-emerald-surface: #0F4C3A;
+  --color-gold-brand: #C9A24B;
+  --color-gold-hover: #B58E38;
+  --color-gold-ink: #8B6B23;
+  --color-canvas: #F8F9F7;
+  --color-ink: #1F2925;
+  --color-ink-muted: #4F5D57;
+  --color-hairline: #E3E7E2;
+}
+
 @layer base {
-  html, body {
-    font-family: 'Noto Serif Bengali', 'Tiro Bangla', 'SolaimanLipi', 'Kalpurush', Georgia, serif;
-    letter-spacing: -0.012em;
+  html {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     width: 100%;
     min-height: 100%;
     overflow-x: clip;
+    scroll-behavior: smooth;
   }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--theme-background);
+    color: var(--theme-text);
+    line-height: 1.65;
+    letter-spacing: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: clip;
+  }
+
   /* Smooth display & zoom scaling on large / 2K / 4K monitors */
   @media screen and (min-width: 1536px) {
     html {
-      font-size: clamp(16px, 0.72rem + 0.28vw, 20px);
+      font-size: clamp(16px, 0.78rem + 0.2vw, 18px);
     }
   }
+
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Noto Serif Bengali', 'Tiro Bangla', 'SolaimanLipi', Georgia, serif;
-    font-weight: 700;
+    font-family: var(--font-header);
     letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: inherit;
+  }
+
+  h1 {
+    font-weight: 700;
+    line-height: 1.22;
+  }
+
+  h2 {
+    font-weight: 700;
+    line-height: 1.28;
+  }
+
+  h3 {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  h4, h5, h6 {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  p {
+    line-height: 1.68;
+  }
+
+  /* WCAG 2.2 AA accessible keyboard focus indicator */
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #0B3D2E;
+    outline-offset: 2px;
+  }
+
+  /* Consistent comfortable touch targets and typography on form fields */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea {
+    font-family: var(--font-body);
+    letter-spacing: 0;
+  }
+
+  button, a {
+    font-family: inherit;
   }
 }
 
-/* Full-screen fluid layout containers on any desktop / ultrawide monitor or zoom level */
+/* Fluid comfortable containers on desktop without crowding edge-to-edge */
 @media screen and (min-width: 1280px) {
   header .max-w-7xl,
   main .max-w-7xl,
   main .max-w-6xl,
   footer .max-w-7xl,
   #root > div > .max-w-7xl {
-    max-width: 100% !important;
+    max-width: min(100%, 1440px) !important;
     width: 100%;
-    padding-left: clamp(1.25rem, 2.5vw, 3.5rem);
-    padding-right: clamp(1.25rem, 2.5vw, 3.5rem);
+    padding-left: clamp(1.5rem, 3vw, 3.5rem);
+    padding-right: clamp(1.5rem, 3vw, 3.5rem);
   }
 
   /* Keep popup modals & print dialogs cleanly sized and centered */
@@ -46,55 +119,79 @@
   }
 }
 
-.font-newspaper {
-  font-family: 'Noto Serif Bengali', 'Tiro Bangla', 'SolaimanLipi', serif;
-}
-
+.font-newspaper,
 .font-sans-bn {
-  font-family: 'Hind Siliguri', sans-serif;
+  font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
 }
 
 .font-arabic {
   font-family: 'Amiri', serif;
+  line-height: 1.7;
 }
 
 .font-id-card {
-  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+  font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
   letter-spacing: 0;
 }
 
-/* Custom scrollbar */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined minimal card surface & button utilities */
+.ui-card {
+  background-color: #ffffff;
+  border: 1px solid #E3E7E2;
+  box-shadow: 0 1px 2px rgba(9, 42, 32, 0.04), 0 6px 20px rgba(9, 42, 32, 0.03);
+}
+
+.ui-card-interactive {
+  background-color: #ffffff;
+  border: 1px solid #E3E7E2;
+  box-shadow: 0 1px 2px rgba(9, 42, 32, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.ui-card-interactive:hover {
+  border-color: rgba(201, 162, 75, 0.65);
+  box-shadow: 0 8px 24px rgba(9, 42, 32, 0.07);
+}
+
+/* Subtle scrollbar aligned with emerald & gold */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1ede4;
+  background: #F1F3EF;
 }
 ::-webkit-scrollbar-thumb {
-  background: #dcb473;
+  background: #BFC9C2;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b88e44;
+  background: #0B3D2E;
 }
 
-/* Islamic pattern background helper */
+/* Subtle Islamic geometric dot surface for dark emerald sections */
 .bg-islamic-pattern {
-  background-color: #0d2822;
-  background-image: radial-gradient(#dcb473 0.75px, transparent 0.75px), radial-gradient(#dcb473 0.75px, #0d2822 0.75px);
-  background-size: 30px 30px;
-  background-position: 0 0, 15px 15px;
+  background-color: #0B3D2E;
+  background-image: radial-gradient(rgba(201, 162, 75, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-/* Theme variables applied from Admin Settings (SiteContext) */
+/* Refined theme variables synced with Admin Settings (SiteContext) */
 :root {
-  --theme-primary: #DCB473;
-  --theme-accent: #b88e44;
-  --theme-header-bg: #0f2922;
-  --theme-footer-bg: #0b1e19;
-  --theme-button-bg: #0f2922;
-  --theme-background: #FAF8F5;
-  --theme-text: #1c1917;
+  --font-header: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --font-footer: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --theme-primary: #C9A24B;
+  --theme-accent: #8B6B23;
+  --theme-header-bg: #0B3D2E;
+  --theme-footer-bg: #072119;
+  --theme-button-bg: #0B3D2E;
+  --theme-background: #F8F9F7;
+  --theme-text: #1F2925;
 }
 
 @page {

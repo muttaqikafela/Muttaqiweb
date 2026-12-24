@@ -20,26 +20,26 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
   const { companyInfo } = useAdmin();
 
   return (
-    <div className="bg-[#FAF8F5]">
+    <div className="bg-[#F8F9F7]">
       {/* Page Title & Breadcrumb Banner */}
-      <section className="bg-gradient-to-r from-[#0a221b] via-[#0f2e26] to-[#0a221b] text-white py-14 sm:py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(#DCB473_1px,transparent_1px)] opacity-10 [background-size:24px_24px] pointer-events-none" />
+      <section className="bg-[#0B3D2E] text-white py-14 sm:py-20 relative overflow-hidden border-b border-[#C9A24B]/20">
+        <div className="absolute inset-0 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] opacity-12 [background-size:28px_28px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-3">
             আমাদের সেবাসমূহ
           </h1>
-          <nav className="flex justify-center items-center gap-2 text-sm text-stone-300">
+          <nav className="flex justify-center items-center gap-2 text-sm text-emerald-100/80" aria-label="Breadcrumb">
             <button
               onClick={() => {
                 setCurrentPage('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-[#DCB473] transition-colors cursor-pointer"
+              className="hover:text-[#E5C97B] transition-colors cursor-pointer"
             >
               হোম
             </button>
-            <span className="text-[#DCB473]">/</span>
-            <span className="text-[#DCB473] font-medium">আমাদের সেবাসমূহ</span>
+            <span className="text-[#C9A24B]">/</span>
+            <span className="text-[#E5C97B] font-medium">আমাদের সেবাসমূহ</span>
           </nav>
         </div>
       </section>
@@ -48,13 +48,13 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
       <section className="py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+            <span className="text-xs font-semibold text-[#8B6B23] tracking-wide block mb-1.5">
               মুত্তাকী হজ্ব ও কন্সাল্টেন্সি
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0f2922]">
-              আমরা আপনার জন্য যা <span>করছি</span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
+              আমরা আপনার জন্য যা করছি
             </h2>
-            <p className="mt-3 text-stone-600 text-sm sm:text-base">
+            <p className="mt-3 text-[#4F5D57] text-sm sm:text-base">
               বিশ্বস্ততা ও সুনামের সাথে প্রতিটি সেবায় আমরা সর্বোচ্চ পেশাদারিত্ব ও সততা বজায় রাখি।
             </p>
           </div>
@@ -160,28 +160,28 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
       </section>
 
       {/* Quick Consultation Banner */}
-      <section className="py-14 bg-[#0f2922] text-white">
+      <section className="py-14 bg-[#0B3D2E] text-white border-t border-[#C9A24B]/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
-            <h3 className="text-2xl font-bold text-white mb-1">
+            <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">
               যেকোনো সেবার ব্যাপারে সরাসরি কথা বলতে চান?
             </h3>
-            <p className="text-sm text-stone-300">
+            <p className="text-sm text-emerald-50/85">
               আমাদের অভিজ্ঞ কনসালট্যান্টরা আপনার প্রশ্নের উত্তর দিতে সার্বক্ষণিক প্রস্তুত।
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => onOpenInquiry()}
-              className="px-6 py-3 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-xl text-sm transition-colors shadow-md cursor-pointer"
+              className="px-6 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg text-sm transition-colors cursor-pointer"
             >
               অনুসন্ধান ফরম পূরণ করুন
             </button>
             <a
               href={`tel:${companyInfo.phone1}`}
-              className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-xl text-sm border border-white/20 transition-colors flex items-center gap-2"
+              className="px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-medium rounded-lg text-sm border border-white/25 transition-colors flex items-center gap-2 tabular-nums"
             >
-              <Phone className="w-4 h-4 text-[#DCB473]" />
+              <Phone className="w-4 h-4 text-[#C9A24B]" />
               <span>{companyInfo.phone1Display}</span>
             </a>
           </div>

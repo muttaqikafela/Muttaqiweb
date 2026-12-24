@@ -66,14 +66,14 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF8F5] text-stone-800 flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-[#DCB473]/60 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto border border-amber-300">
+        <div className="min-h-screen bg-[#F8F9F7] text-[#1F2925] flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E3E7E2] text-center space-y-4">
+            <div className="w-14 h-14 rounded-xl bg-[#FBF6EA] text-[#8B6B23] flex items-center justify-center mx-auto border border-[#E6D3A3]">
               <AlertTriangle className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-xl font-bold text-[#0f2922]">পেইজ লোড করতে সমস্যা হয়েছে</h1>
-              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              <h1 className="text-xl font-bold text-[#0B3D2E]">পেইজ লোড করতে সমস্যা হয়েছে</h1>
+              <p className="text-xs sm:text-sm text-[#4F5D57] leading-relaxed">
                 ব্রাউজারের পুরোনো ক্যাশ অথবা সাময়িক ত্রুটির কারণে পেইজটি প্রদর্শিত হতে পারেনি। নিচের বাটনে ক্লিক করে পুনরায় লোড করুন।
               </p>
             </div>
@@ -86,7 +86,7 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="w-full py-2.5 px-4 bg-[#0f2922] hover:bg-[#173d33] text-[#DCB473] font-bold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>পুনরায় রিফ্রেশ করুন</span>
@@ -170,8 +170,8 @@ function AppContent() {
     ? (activeHajiFinance.payments || []).filter((p) => p.status === 'pending').length
     : 0;
 
-  const themeBg = siteSettings?.theme?.background || '#FAF8F5';
-  const themeText = siteSettings?.theme?.text || '#1c1917';
+  const themeBg = siteSettings?.theme?.background || '#F8F9F7';
+  const themeText = siteSettings?.theme?.text || '#1F2925';
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: themeBg, color: themeText, fontFamily: 'var(--font-body)' }}>
@@ -186,28 +186,28 @@ function AppContent() {
 
       {/* Slim Logged-in Haji Profile Bar on Homepage & Public Pages */}
       {activeHajiSession && currentPage !== 'admin' && (
-        <div className="bg-[#0f2922] text-white border-b border-[#DCB473]/50">
+        <div className="bg-[#0B3D2E] text-white border-b border-[#C9A24B]/40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
               {activeHajiSession.photoUrl ? (
                 <img
                   src={activeHajiSession.photoUrl}
                   alt={activeHajiSession.nameBn || activeHajiSession.name}
-                  className="w-8 h-8 rounded-full object-cover border border-[#DCB473] shrink-0"
+                  className="w-8 h-8 rounded-full object-cover border border-[#C9A24B] shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-[#DCB473]/20 text-[#DCB473] border border-[#DCB473]/50 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#C9A24B]/20 text-[#E5C97B] border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
                   <User className="w-4 h-4" />
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-bold text-white truncate">
-                  আসসালামু আলাইকুম, <span className="text-[#DCB473]">{activeHajiSession.nameBn || activeHajiSession.name}</span>
+                <p className="text-xs sm:text-sm font-semibold text-white truncate">
+                  আসসালামু আলাইকুম, <span className="text-[#E5C97B]">{activeHajiSession.nameBn || activeHajiSession.name}</span>
                 </p>
-                <p className="text-[10px] sm:text-xs text-stone-300 truncate">
+                <p className="text-[11px] text-emerald-100/75 truncate tabular-nums">
                   আইডি: {activeHajiSession.hajiUserId || activeHajiSession.registrationRef || activeHajiSession.phone}
                   {activeHajiPendingCount > 0 && (
-                    <span className="ml-2 text-amber-300 font-semibold">
+                    <span className="ml-2 text-[#E5C97B] font-semibold">
                       • {activeHajiPendingCount}টি পেমেন্ট অনুমোদনের অপেক্ষায়
                     </span>
                   )}
@@ -218,7 +218,7 @@ function AppContent() {
             <button
               type="button"
               onClick={() => setHajiProfileOpen(true)}
-              className="px-3.5 py-1.5 bg-[#DCB473] hover:bg-[#e5c285] text-[#0f2922] font-bold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+              className="px-3.5 py-1.5 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>প্রোফাইল হিস্টোরি ও টাকা জমা</span>
@@ -333,8 +333,8 @@ function AppContent() {
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-24 right-6 z-[90] bg-[#0f2922] text-white px-5 py-3 rounded-2xl shadow-2xl border-2 border-[#DCB473] flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-200">
-          <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="fixed top-24 right-6 z-[90] bg-[#0B3D2E] text-white px-5 py-3 rounded-xl shadow-lg border border-[#C9A24B] flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-200">
+          <CheckCircle className="w-5 h-5 text-[#E5C97B] shrink-0" />
           <span className="text-xs sm:text-sm font-semibold">{toastMessage}</span>
         </div>
       )}

@@ -415,107 +415,92 @@ export const AdminSettings: React.FC = () => {
           {/* Header Font Selector */}
           <div className="p-4 rounded-2xl border border-stone-200 bg-stone-50/50 space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#0f2922] flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0f2922]" />
-                <span>হেডার লেখার ফন্ট (Header)</span>
+              <label className="text-xs font-bold text-[#0B3D2E]">
+                হেডার লেখার ফন্ট (Header)
               </label>
-              <span className="text-[10px] text-[#DCB473] font-bold bg-[#0f2922] px-2 py-0.5 rounded-md">
+              <span className="text-[11px] text-[#C9A24B] font-semibold bg-[#0B3D2E] px-2.5 py-0.5 rounded-md">
                 মেনু ও লোগো
               </span>
             </div>
             <select
               value={form.typography?.headerFont || DEFAULT_TYPOGRAPHY.headerFont}
               onChange={(e) => setTypography('headerFont', e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3 py-2.5 text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/30 focus:border-[#0B3D2E]"
             >
-              <option value="'Noto Serif Bengali', 'Tiro Bangla', serif">পত্রিকা সেরিফ (Noto Serif Bengali)</option>
-              <option value="'Tiro Bangla', 'Noto Serif Bengali', serif">ক্ল্যাসিক্যাল পত্রিকা (Tiro Bangla)</option>
-              <option value="'Hind Siliguri', sans-serif">আধুনিক সান্স-সেরিফ (Hind Siliguri)</option>
-              <option value="'Noto Sans Bengali', sans-serif">পরিষ্কার সান্স (Noto Sans Bengali)</option>
-              <option value="'Anek Bangla', sans-serif">আনেক বাংলা (Anek Bangla)</option>
-              <option value="'Kalpurush', 'Noto Serif Bengali', serif">কালপুরুষ লিপিকার (Kalpurush)</option>
-              <option value="'SolaimanLipi', 'Noto Serif Bengali', serif">সোলাইমান লিপি (SolaimanLipi)</option>
-              <option value="Georgia, 'Noto Serif Bengali', serif">সিস্টেম ক্লাসিক সেরিফ (Georgia)</option>
+              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter (ডিফল্ট)</option>
+              <option value="'Inter', 'Noto Sans Bengali', 'Hind Siliguri', system-ui, sans-serif">Noto Sans Bengali + Inter</option>
+              <option value="'Hind Siliguri', 'Inter', sans-serif">Hind Siliguri (বাংলা প্রাধান্য)</option>
+              <option value="'Noto Sans Bengali', 'Inter', sans-serif">Noto Sans Bengali (বাংলা প্রাধান্য)</option>
               <option value="system-ui, -apple-system, sans-serif">সিস্টেম ডিফল্ট (System UI)</option>
             </select>
             <div
-              className="p-3 rounded-xl bg-white border border-stone-200 text-xs shadow-2xs"
+              className="p-3 rounded-xl bg-white border border-stone-200 text-xs"
               style={{ fontFamily: form.typography?.headerFont || DEFAULT_TYPOGRAPHY.headerFont }}
             >
-              <p className="font-bold text-[#0f2922] text-sm">মুত্তাকী হজ্ব ও কন্সাল্টেন্সি</p>
-              <p className="text-stone-500 text-[11px] mt-0.5">হোম • প্যাকেজ • সেবাসমূহ • গ্যালারি</p>
+              <p className="font-bold text-[#0B3D2E] text-sm">মুত্তাকী হজ্ব ও কন্সাল্টেন্সি</p>
+              <p className="text-[#4F5D57] text-xs mt-0.5">হোম • প্যাকেজ • সেবাসমূহ • গ্যালারি</p>
             </div>
           </div>
 
           {/* Body Font Selector */}
-          <div className="p-4 rounded-2xl border border-stone-200 bg-stone-50/50 space-y-3">
+          <div className="p-4 rounded-2xl border border-stone-200 bg-[#F8F9F7] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#0f2922] flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
+              <label className="text-xs font-semibold text-[#0B3D2E] flex items-center gap-1.5">
                 <span>বডি লেখার ফন্ট (Body Content)</span>
               </label>
-              <span className="text-[10px] text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded-md">
+              <span className="text-[11px] text-[#0B3D2E] font-semibold bg-emerald-100/80 px-2.5 py-0.5 rounded-md">
                 মূল পেইজ ও লেখা
               </span>
             </div>
             <select
               value={form.typography?.bodyFont || DEFAULT_TYPOGRAPHY.bodyFont}
               onChange={(e) => setTypography('bodyFont', e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3 py-2.5 text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/30 focus:border-[#0B3D2E]"
             >
-              <option value="'Noto Serif Bengali', 'Tiro Bangla', serif">পত্রিকা সেরিফ (Noto Serif Bengali)</option>
-              <option value="'Tiro Bangla', 'Noto Serif Bengali', serif">ক্ল্যাসিক্যাল পত্রিকা (Tiro Bangla)</option>
-              <option value="'Hind Siliguri', sans-serif">আধুনিক সান্স-সেরিফ (Hind Siliguri)</option>
-              <option value="'Noto Sans Bengali', sans-serif">পরিষ্কার সান্স (Noto Sans Bengali)</option>
-              <option value="'Anek Bangla', sans-serif">আনেক বাংলা (Anek Bangla)</option>
-              <option value="'Kalpurush', 'Noto Serif Bengali', serif">কালপুরুষ লিপিকার (Kalpurush)</option>
-              <option value="'SolaimanLipi', 'Noto Serif Bengali', serif">সোলাইমান লিপি (SolaimanLipi)</option>
-              <option value="Georgia, 'Noto Serif Bengali', serif">সিস্টেম ক্লাসিক সেরিফ (Georgia)</option>
+              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter (ডিফল্ট)</option>
+              <option value="'Inter', 'Noto Sans Bengali', 'Hind Siliguri', system-ui, sans-serif">Noto Sans Bengali + Inter</option>
+              <option value="'Hind Siliguri', 'Inter', sans-serif">Hind Siliguri (বাংলা প্রাধান্য)</option>
+              <option value="'Noto Sans Bengali', 'Inter', sans-serif">Noto Sans Bengali (বাংলা প্রাধান্য)</option>
               <option value="system-ui, -apple-system, sans-serif">সিস্টেম ডিফল্ট (System UI)</option>
             </select>
             <div
-              className="p-3 rounded-xl bg-white border border-stone-200 text-xs shadow-2xs"
+              className="p-3 rounded-xl bg-white border border-stone-200 text-xs"
               style={{ fontFamily: form.typography?.bodyFont || DEFAULT_TYPOGRAPHY.bodyFont }}
             >
-              <p className="font-bold text-stone-800">পবিত্র হজ্ব ও ওমরাহ সেবায় বিশ্বস্ত কাফেলা</p>
-              <p className="text-stone-600 text-[11px] mt-0.5 leading-relaxed">
+              <p className="font-semibold text-[#1F2925]">পবিত্র হজ্ব ও ওমরাহ সেবায় বিশ্বস্ত কাফেলা</p>
+              <p className="text-[#4F5D57] text-xs mt-0.5 leading-relaxed">
                 অভিজ্ঞ আলেম ও মোয়াল্লিমদের সার্বক্ষণিক দিকনির্দেশনায় পবিত্র সফর সম্পন্ন করুন।
               </p>
             </div>
           </div>
 
           {/* Footer Font Selector */}
-          <div className="p-4 rounded-2xl border border-stone-200 bg-stone-50/50 space-y-3">
+          <div className="p-4 rounded-2xl border border-stone-200 bg-[#F8F9F7] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#0f2922] flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#b88e44]" />
+              <label className="text-xs font-semibold text-[#0B3D2E] flex items-center gap-1.5">
                 <span>ফুটার লেখার ফন্ট (Footer)</span>
               </label>
-              <span className="text-[10px] text-amber-900 font-bold bg-amber-100 px-2 py-0.5 rounded-md">
+              <span className="text-[11px] text-[#8B6B23] font-semibold bg-[#C9A24B]/15 px-2.5 py-0.5 rounded-md">
                 নিচের অংশ
               </span>
             </div>
             <select
               value={form.typography?.footerFont || DEFAULT_TYPOGRAPHY.footerFont}
               onChange={(e) => setTypography('footerFont', e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3 py-2.5 text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/30 focus:border-[#0B3D2E]"
             >
-              <option value="'Noto Serif Bengali', 'Tiro Bangla', serif">পত্রিকা সেরিফ (Noto Serif Bengali)</option>
-              <option value="'Tiro Bangla', 'Noto Serif Bengali', serif">ক্ল্যাসিক্যাল পত্রিকা (Tiro Bangla)</option>
-              <option value="'Hind Siliguri', sans-serif">আধুনিক সান্স-সেরিফ (Hind Siliguri)</option>
-              <option value="'Noto Sans Bengali', sans-serif">পরিষ্কার সান্স (Noto Sans Bengali)</option>
-              <option value="'Anek Bangla', sans-serif">আনেক বাংলা (Anek Bangla)</option>
-              <option value="'Kalpurush', 'Noto Serif Bengali', serif">কালপুরুষ লিপিকার (Kalpurush)</option>
-              <option value="'SolaimanLipi', 'Noto Serif Bengali', serif">সোলাইমান লিপি (SolaimanLipi)</option>
-              <option value="Georgia, 'Noto Serif Bengali', serif">সিস্টেম ক্লাসিক সেরিফ (Georgia)</option>
+              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter (ডিফল্ট)</option>
+              <option value="'Inter', 'Noto Sans Bengali', 'Hind Siliguri', system-ui, sans-serif">Noto Sans Bengali + Inter</option>
+              <option value="'Hind Siliguri', 'Inter', sans-serif">Hind Siliguri (বাংলা প্রাধান্য)</option>
+              <option value="'Noto Sans Bengali', 'Inter', sans-serif">Noto Sans Bengali (বাংলা প্রাধান্য)</option>
               <option value="system-ui, -apple-system, sans-serif">সিস্টেম ডিফল্ট (System UI)</option>
             </select>
             <div
-              className="p-3 rounded-xl bg-[#0b1e19] text-white border border-stone-700 text-xs shadow-2xs"
+              className="p-3 rounded-xl bg-[#072119] text-white border border-white/10 text-xs"
               style={{ fontFamily: form.typography?.footerFont || DEFAULT_TYPOGRAPHY.footerFont }}
             >
-              <p className="font-bold text-[#DCB473]">আল্লাহর ঘরের মেহমানদের সেবাই আমাদের ইবাদত</p>
-              <p className="text-stone-300 text-[11px] mt-0.5">মদিনা শপিং কমপ্লেক্স, দুপচাঁচিয়া, বগুড়া</p>
+              <p className="font-semibold text-[#C9A24B]">আল্লাহর ঘরের মেহমানদের সেবাই আমাদের ইবাদত</p>
+              <p className="text-stone-300 text-xs mt-0.5">মদিনা শপিং কমপ্লেক্স, দুপচাঁচিয়া, বগুড়া</p>
             </div>
           </div>
         </div>

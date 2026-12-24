@@ -74,7 +74,7 @@ export const AdminSupabaseManager: React.FC = () => {
               <Database className="w-3.5 h-3.5" />
               <span>ক্লাউড ডাটাবেজ ইন্টিগ্রেশন (PostgreSQL)</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-amber-300">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#E5C97B]">
               Supabase ডাটা স্টোরেজ কানেকশন
             </h2>
             <p className="text-emerald-100/90 text-sm max-w-2xl leading-relaxed">
@@ -119,8 +119,7 @@ export const AdminSupabaseManager: React.FC = () => {
               </div>
             </div>
             {supabaseStatus.isConnected ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEF4F0] text-[#0B3D2E] rounded-md text-xs font-semibold border border-[#C9D8CF]">
                 সংযুক্ত
               </span>
             ) : (

@@ -41,12 +41,11 @@ export const AdminActionBar: React.FC<AdminActionBarProps> = ({
     teamMembers.filter((t) => t.isApproved === false).length;
 
   return (
-    <div className="bg-[#0b1f1a] text-white border-b-2 border-[#DCB473] py-2 px-4 shadow-md sticky top-0 z-45">
+    <div className="bg-[#072119] text-white border-b border-[#C9A24B]/60 py-2 px-4 shadow-sm sticky top-0 z-45">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-          <div className="flex items-center gap-1.5 font-bold text-[#DCB473]">
-            <ShieldCheck className="w-4 h-4" />
+          <div className="flex items-center gap-1.5 font-semibold text-[#E5C97B]">
+            <ShieldCheck className="w-4 h-4 text-[#C9A24B]" />
             <span>
               {isDeveloper
                 ? 'ডেভেলপার মুড চালু:'

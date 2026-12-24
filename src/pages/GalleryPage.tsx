@@ -133,26 +133,26 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
   };
 
   return (
-    <div className="bg-[#FAF8F5] min-h-screen">
+    <div className="bg-[#F8F9F7] min-h-screen">
       {/* Page Title & Breadcrumb Banner */}
-      <section className="bg-gradient-to-r from-[#0a221b] via-[#0f2e26] to-[#0a221b] text-white py-14 sm:py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(#DCB473_1px,transparent_1px)] opacity-10 [background-size:24px_24px] pointer-events-none" />
+      <section className="bg-[#0B3D2E] text-white py-14 sm:py-20 relative overflow-hidden border-b border-[#C9A24B]/20">
+        <div className="absolute inset-0 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] opacity-12 [background-size:28px_28px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-3">
             ফটো গ্যালারি
           </h1>
-          <nav className="flex justify-center items-center gap-2 text-sm text-stone-300">
+          <nav className="flex justify-center items-center gap-2 text-sm text-emerald-100/80" aria-label="Breadcrumb">
             <button
               onClick={() => {
                 setCurrentPage('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-[#DCB473] transition-colors cursor-pointer"
+              className="hover:text-[#E5C97B] transition-colors cursor-pointer"
             >
               হোম
             </button>
-            <span className="text-[#DCB473]">/</span>
-            <span className="text-[#DCB473] font-medium">গ্যালারি</span>
+            <span className="text-[#C9A24B]">/</span>
+            <span className="text-[#E5C97B] font-medium">গ্যালারি</span>
           </nav>
         </div>
       </section>
@@ -160,16 +160,16 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
       {/* Gallery Section */}
       <section className="py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-xs font-semibold text-[#8B6B23] tracking-wide block mb-1.5">
               {siteSettings.siteNameBn || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0f2922]">
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
               {siteSettings.body.galleryTitle ||
                 DEFAULT_SITE_SETTINGS.body.galleryTitle ||
                 'পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ'}
             </h2>
-            <p className="mt-3 text-stone-600 text-sm sm:text-base">
+            <p className="mt-3 text-[#4F5D57] text-sm sm:text-base leading-relaxed">
               {siteSettings.body.galleryText ||
                 DEFAULT_SITE_SETTINGS.body.galleryText ||
                 'আমাদের সম্মানিত হাজীদের সফল হজ্ব ও ওমরাহ যাত্রা, হারামাইন শরীফাইনের মনোমুগ্ধকর দৃশ্য এবং কাফেলার কিছু খণ্ডচিত্র।'}
@@ -178,14 +178,11 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
 
           {/* Admin Add Photo Banner + Quick Text Edit */}
           {isAdminLoggedIn && (canSubAdminAdd('gallery') || canEditGalleryText) && (
-            <div className="mb-8 p-4 bg-[#0f2922]/5 border-2 border-dashed border-[#DCB473] rounded-2xl space-y-3">
+            <div className="mb-8 p-4 bg-[#EEF4F0] border border-[#CFE0D5] rounded-xl space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-xs font-bold text-[#0f2922]">
-                    গ্যালারি প্রশাসন: মোট {galleryItems.length}টি ছবি (ড্রাফট সহ)
-                  </span>
-                </div>
+                <span className="text-xs sm:text-sm font-semibold text-[#0B3D2E]">
+                  গ্যালারি প্রশাসন · মোট {galleryItems.length}টি ছবি (ড্রাফট সহ)
+                </span>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {canEditGalleryText && (
