@@ -60,7 +60,7 @@ function cleanPersonNameTokens(rawName: string): string {
     const isTwoLetterWatermarkJunk =
       tokens.length >= 2 &&
       last.length === 2 &&
-      !/^(?:DE|HO|LI|WU|XU|YU|NA|OM|AL)$/i.test(last);
+      !/^(?:PK|SK|AK|KM|SM|MM|MI|MA|MS|HA|SA|RA|BA|KH|SH|CH|MD|UL|UR|UZ|EL|DE|HO|LI|WU|XU|YU|NA|OM|AL)$/i.test(last);
     if (
       isSingleCharJunk ||
       isConsonantClusterJunk ||
@@ -1217,6 +1217,7 @@ export function parseBangladeshiPassportOcrText(
       [/\b(?:SDN|SQN|SCN|SOH|S0N|SOM|50M|S0M|SONG|SONE|5ON|SON6|CSON|SSON|GSON|SONN|BON|B0N|3ON|8ON|SUN|SGN|RON|DON|EON)\b/, 'SON'],
       [/\b(?:WIF|VVIFE|WIFB|W1FE|WIFS|NIFE)\b/, 'WIFE'],
       [/\b(?:HUSBANO|HUSBND|HUSBAN[DO]|HV?SBAND)\b/, 'HUSBAND'],
+      [/\b(?:SP0USE|SPOU5E|SPOUS|5POUSE|SROUSE|SPQUSE|SPOU8E|SPOUSEE)\b/, 'SPOUSE'],
       [/\b(?:DAUGIITER|DAUGHTR|DAUGTHER|DAUGHFER|DAUGTER)\b/, 'DAUGHTER'],
       [/\b(?:FATIIER|FATHR|FAIHER|FATHFR)\b/, 'FATHER'],
       [/\b(?:MOTIIER|MOTHR|MOIHER|MOTHFR)\b/, 'MOTHER'],

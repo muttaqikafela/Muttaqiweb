@@ -262,7 +262,7 @@ function cropAndEnhanceCanvas(
 }
 
 function buildUploadDataUrl(source: HTMLImageElement | HTMLCanvasElement): string {
-  const maxDim = 1100;
+  const maxDim = 1800;
   let w = source instanceof HTMLImageElement ? source.naturalWidth || source.width : source.width;
   let h = source instanceof HTMLImageElement ? source.naturalHeight || source.height : source.height;
   if (w > maxDim || h > maxDim) {
@@ -275,7 +275,7 @@ function buildUploadDataUrl(source: HTMLImageElement | HTMLCanvasElement): strin
   canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (ctx) ctx.drawImage(source, 0, 0, w, h);
-  return canvas.toDataURL('image/jpeg', 0.8);
+  return canvas.toDataURL('image/jpeg', 0.86);
 }
 
 function hasAnyExtractedField(data?: ExtractedPassportData): boolean {
@@ -675,7 +675,7 @@ async function tryServerExtractPassport(fileDataUrl: string): Promise<ExtractedP
   if (skipServerOcr) return null;
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), 25000);
     const response = await fetch('/api/extract-passport', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -686,7 +686,6 @@ async function tryServerExtractPassport(fileDataUrl: string): Promise<ExtractedP
 
     const contentType = response.headers.get('content-type') || '';
     if (!response.ok || !contentType.includes('application/json')) {
-      skipServerOcr = true;
       return null;
     }
 
@@ -694,9 +693,12 @@ async function tryServerExtractPassport(fileDataUrl: string): Promise<ExtractedP
       ok?: boolean;
       data?: Partial<ExtractedPassportData>;
       fallback?: string;
+      reason?: string;
     };
     if (json?.fallback === 'browser-ocr') {
-      skipServerOcr = true;
+      if (json.reason === 'missing-key') {
+        skipServerOcr = true;
+      }
       return null;
     }
     if (json?.ok && json.data) {
@@ -722,7 +724,6 @@ async function tryServerExtractPassport(fileDataUrl: string): Promise<ExtractedP
     }
     return null;
   } catch {
-    skipServerOcr = true;
     return null;
   }
 }
@@ -822,12 +823,12 @@ async function runBrowserPassportOcr(
         preserve_interword_spaces: '1'
       });
       const topRes = await worker.recognize(
-        cropAndEnhanceCanvas(source, 0.03, 0.02, 0.92, 0.48, 1400, 'watermark')
+        cropAndEnhanceCanvas(source, 0.02, 0.02, 0.95, 0.49, 1800, 'watermark')
       );
       if (topRes?.data?.text) pageTexts.push(topRes.data.text);
 
       const bioRes = await worker.recognize(
-        cropAndEnhanceCanvas(source, 0.22, 0.46, 0.72, 0.36, 1350, 'watermark')
+        cropAndEnhanceCanvas(source, 0.22, 0.46, 0.72, 0.36, 1550, 'watermark')
       );
       if (bioRes?.data?.text) pageTexts.push(bioRes.data.text);
 
@@ -862,21 +863,21 @@ async function runBrowserPassportOcr(
 
       if (missingTopGeneral || missingEmerg) {
         const topBackup = await worker.recognize(
-          cropAndEnhanceCanvas(source, 0.02, 0.02, 0.94, 0.48, 1350, 'gentle')
+          cropAndEnhanceCanvas(source, 0.02, 0.02, 0.95, 0.49, 1750, 'gentle')
         );
         if (topBackup?.data?.text) pageTexts.push(topBackup.data.text);
       }
 
       if (missingEmerg || !parsed.presentAddress || !parsed.postCode || !hasAddressDistrict) {
         const emergZoom = await worker.recognize(
-          cropAndEnhanceCanvas(source, 0.04, 0.18, 0.88, 0.31, 1300, 'gentle')
+          cropAndEnhanceCanvas(source, 0.03, 0.17, 0.90, 0.32, 1650, 'gentle')
         );
         if (emergZoom?.data?.text) pageTexts.push(emergZoom.data.text);
       }
 
       if (missingBio || !parsed.nameEn) {
         const bioGentle = await worker.recognize(
-          cropAndEnhanceCanvas(source, 0.22, 0.46, 0.72, 0.36, 1300, 'gentle')
+          cropAndEnhanceCanvas(source, 0.22, 0.46, 0.72, 0.36, 1500, 'gentle')
         );
         if (bioGentle?.data?.text) pageTexts.push(bioGentle.data.text);
 
@@ -885,7 +886,7 @@ async function runBrowserPassportOcr(
           tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<'
         });
         const mrzBackup = await worker.recognize(
-          cropAndEnhanceCanvas(source, 0.02, 0.72, 0.96, 0.27, 1350, 'gentle')
+          cropAndEnhanceCanvas(source, 0.02, 0.72, 0.96, 0.27, 1500, 'gentle')
         );
         if (mrzBackup?.data?.text) mrzTexts.push(mrzBackup.data.text);
       }

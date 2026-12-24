@@ -2406,7 +2406,8 @@ async function startServer() {
       if (!apiKey || apiKey === 'YOUR_API_KEY' || apiKey.length < 10) {
         res.status(200).json({
           ok: false,
-          fallback: 'browser-ocr'
+          fallback: 'browser-ocr',
+          reason: 'missing-key'
         });
         return;
       }
@@ -2429,51 +2430,65 @@ async function startServer() {
       });
 
       const prompt = [
-        'Analyze this uploaded passport image or PDF (commonly a Bangladeshi e-Passport, MRP data page, and/or personal/emergency information page).',
-        'Extract ONLY details clearly printed on the document. If a field is not visible or unreadable, return an empty string "" for that field (do NOT guess or invent values).',
+        'Analyze this uploaded passport image or PDF (commonly a Bangladeshi e-Passport with TWO pages: a Personal Data & Emergency Contact page on top/right and a Bio Data page on bottom/left, sometimes photographed with slight tilt or colored background patterns).',
+        'Ignore any colored annotation boxes, borders, or security guilloche wave patterns. Extract ONLY text clearly printed on the document. If a field is blank or unreadable, return "" (do NOT guess or invent values).',
         'Field extraction rules:',
-        '1. nameEn: Full name of the passport holder in English uppercase (read directly from "Name:" on the Personal Data page and verify with "Given Name" + "Surname" on the Bio Data page, e.g., "MD ABDUS SALAM" or "MD ALTAF ALI"; NEVER include MRZ "<" filler or stray C/K/L characters misread from "<").',
-        '2. dateOfBirth: Date of birth formatted strictly as YYYY-MM-DD (e.g., "1980-05-14").',
+        '1. nameEn: Full name of the passport holder in English uppercase (read directly from "Name:" on the Personal Data page and cross-check with "Given Name" + "Surname" on the Bio Data page, e.g., "MST NASIMA BIBI" or "MD ABDUS SALAM"; NEVER include MRZ "<" filler or stray C/K/L characters misread from "<").',
+        '2. dateOfBirth: Date of birth formatted strictly as YYYY-MM-DD (e.g., "1971-08-23").',
         '3. nidNo: National ID / NID / Personal No. (usually 10, 13, or 17 digits under Personal No. or NID No.). Remove spaces.',
-        '4. passportNo: Passport number in uppercase without spaces (e.g., "A01234567" or "A23557113").',
-        '5. guardianPhone: Emergency Contact telephone or mobile number printed under "Emergency Contact -> Telephone No:" (e.g., "+8801326292983" normalized cleanly to "01326292983").',
-        '6. guardianName: Emergency Contact Name printed under "Emergency Contact -> Name:" (e.g., "MD SHARIFUL ISLAM"), or "Legal Guardian\'s Name" only if Emergency Contact Name is blank.',
-        '7. guardianRelation: Emergency Contact Relationship printed under "Emergency Contact -> Relationship:" ONLY (e.g., "SON", "WIFE", "HUSBAND", "DAUGHTER", "FATHER", "MOTHER"). Never return "ADDRESS" or an address line; if unreadable, return "".',
+        '4. passportNo: Passport number in uppercase without spaces (e.g., "A24822873").',
+        '5. guardianPhone: Emergency Contact telephone or mobile number printed under "Emergency Contact -> Telephone No:" (e.g., "+8801724547524" normalized cleanly to "01724547524").',
+        '6. guardianName: Emergency Contact Name printed under "Emergency Contact -> Name:" (preserve exact initials/suffixes like "PK", "SK", "AK", e.g., "MD MOZAHAR ALI PK"). Use "Legal Guardian\'s Name" only if Emergency Contact Name is blank.',
+        '7. guardianRelation: Emergency Contact Relationship printed under "Emergency Contact -> Relationship:" ONLY (e.g., "SPOUSE", "SON", "WIFE", "HUSBAND", "DAUGHTER", "FATHER", "MOTHER", "BROTHER", "SISTER"). Never return "ADDRESS" or an address line; if unreadable, return "".',
         '8. fatherNameEn: Father\'s full name in English uppercase printed under "Father\'s Name:".',
         '9. motherNameEn: Mother\'s full name in English uppercase printed under "Mother\'s Name:".',
-        '10. presentAddress: Complete address printed under "Address:" (or "Permanent Address:" / "Present Address:") in English uppercase (e.g., "CHALK JHINAHAR, SHIBGANJ, BURIGANJ - 5810, BOGURA").',
-        '11. postCode: The 4-digit Bangladeshi postal code found inside that Address (e.g., "5810"), or "" if none.'
+        '10. presentAddress: Complete address printed under "Permanent Address:" (or "Emergency Contact -> Address:" / "Present Address:") in English uppercase including village, thana/upazila, post office, 4-digit postal code, and district (e.g., "KONKAI, DHUPCHANCHIA, DUPCHACHIA - 5880, BOGURA").',
+        '11. postCode: The 4-digit Bangladeshi postal code found inside that Address (e.g., "5880"), or "" if none.'
       ].join('\n');
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: {
-          parts: [
-            {
-              inlineData: {
-                mimeType: parsedPayload.mimeType,
-                data: parsedPayload.base64Data
-              }
-            },
-            { text: prompt }
-          ]
+      const inputContentBlock =
+        parsedPayload.mimeType === 'application/pdf'
+          ? {
+              type: 'document' as const,
+              mime_type: parsedPayload.mimeType,
+              data: parsedPayload.base64Data
+            }
+          : {
+              type: 'image' as const,
+              mime_type: parsedPayload.mimeType,
+              data: parsedPayload.base64Data
+            };
+
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        input: [
+          inputContentBlock,
+          {
+            type: 'text',
+            text: prompt
+          }
+        ],
+        generation_config: {
+          thinking_level: 'low'
         },
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
             properties: {
-              nameEn: { type: Type.STRING },
-              dateOfBirth: { type: Type.STRING },
-              nidNo: { type: Type.STRING },
-              passportNo: { type: Type.STRING },
-              guardianPhone: { type: Type.STRING },
-              guardianName: { type: Type.STRING },
-              guardianRelation: { type: Type.STRING },
-              fatherNameEn: { type: Type.STRING },
-              motherNameEn: { type: Type.STRING },
-              presentAddress: { type: Type.STRING },
-              postCode: { type: Type.STRING }
+              nameEn: { type: 'string' },
+              dateOfBirth: { type: 'string' },
+              nidNo: { type: 'string' },
+              passportNo: { type: 'string' },
+              guardianPhone: { type: 'string' },
+              guardianName: { type: 'string' },
+              guardianRelation: { type: 'string' },
+              fatherNameEn: { type: 'string' },
+              motherNameEn: { type: 'string' },
+              presentAddress: { type: 'string' },
+              postCode: { type: 'string' }
             },
             required: [
               'nameEn',
@@ -2492,13 +2507,13 @@ async function startServer() {
         }
       });
 
-      const rawText = response.text || '{}';
+      const rawText = interaction.output_text?.trim() || '{}';
       const rawJson = JSON.parse(rawText) as Record<string, unknown>;
 
       const cleanStr = (val: unknown) =>
         typeof val === 'string' ? val.replace(/\s+/g, ' ').trim() : '';
 
-      const presentAddress = cleanStr(rawJson.presentAddress);
+      const presentAddress = cleanStr(rawJson.presentAddress).toUpperCase();
       const rawPostCode = cleanStr(rawJson.postCode).replace(/\D/g, '');
       const derivedPostCode =
         rawPostCode.length === 4
@@ -2533,10 +2548,12 @@ async function startServer() {
       };
 
       res.json({ ok: true, data: extracted });
-    } catch {
+    } catch (err) {
+      console.error('[extract-passport] Gemini OCR error:', err instanceof Error ? err.message : err);
       res.status(200).json({
         ok: false,
-        fallback: 'browser-ocr'
+        fallback: 'browser-ocr',
+        reason: 'transient-error'
       });
     }
   });
