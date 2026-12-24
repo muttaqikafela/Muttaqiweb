@@ -427,7 +427,8 @@ export const AdminSettings: React.FC = () => {
               onChange={(e) => setTypography('headerFont', e.target.value)}
               className="w-full px-3 py-2.5 text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/30 focus:border-[#0B3D2E]"
             >
-              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter (ডিফল্ট)</option>
+              <option value="'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, sans-serif">Anek Bangla (ডিফল্ট — কি লাগবে স্টাইল)</option>
+              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter</option>
               <option value="'Inter', 'Noto Sans Bengali', 'Hind Siliguri', system-ui, sans-serif">Noto Sans Bengali + Inter</option>
               <option value="'Hind Siliguri', 'Inter', sans-serif">Hind Siliguri (বাংলা প্রাধান্য)</option>
               <option value="'Noto Sans Bengali', 'Inter', sans-serif">Noto Sans Bengali (বাংলা প্রাধান্য)</option>
@@ -457,7 +458,8 @@ export const AdminSettings: React.FC = () => {
               onChange={(e) => setTypography('bodyFont', e.target.value)}
               className="w-full px-3 py-2.5 text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/30 focus:border-[#0B3D2E]"
             >
-              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter (ডিফল্ট)</option>
+              <option value="'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, sans-serif">Anek Bangla (ডিফল্ট — কি লাগবে স্টাইল)</option>
+              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter</option>
               <option value="'Inter', 'Noto Sans Bengali', 'Hind Siliguri', system-ui, sans-serif">Noto Sans Bengali + Inter</option>
               <option value="'Hind Siliguri', 'Inter', sans-serif">Hind Siliguri (বাংলা প্রাধান্য)</option>
               <option value="'Noto Sans Bengali', 'Inter', sans-serif">Noto Sans Bengali (বাংলা প্রাধান্য)</option>
@@ -489,7 +491,8 @@ export const AdminSettings: React.FC = () => {
               onChange={(e) => setTypography('footerFont', e.target.value)}
               className="w-full px-3 py-2.5 text-sm rounded-xl border border-stone-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/30 focus:border-[#0B3D2E]"
             >
-              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter (ডিফল্ট)</option>
+              <option value="'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, sans-serif">Anek Bangla (ডিফল্ট — কি লাগবে স্টাইল)</option>
+              <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif">Hind Siliguri + Inter</option>
               <option value="'Inter', 'Noto Sans Bengali', 'Hind Siliguri', system-ui, sans-serif">Noto Sans Bengali + Inter</option>
               <option value="'Hind Siliguri', 'Inter', sans-serif">Hind Siliguri (বাংলা প্রাধান্য)</option>
               <option value="'Noto Sans Bengali', 'Inter', sans-serif">Noto Sans Bengali (বাংলা প্রাধান্য)</option>

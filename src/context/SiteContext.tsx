@@ -184,9 +184,9 @@ export const DEFAULT_THEME: SiteTheme = {
 };
 
 export const DEFAULT_TYPOGRAPHY: SiteTypography = {
-  headerFont: "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif",
-  bodyFont: "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif",
-  footerFont: "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif"
+  headerFont: "'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, sans-serif",
+  bodyFont: "'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, sans-serif",
+  footerFont: "'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, sans-serif"
 };
 
 export const DEFAULT_GOVT_HAJJ_NOTICE_CONFIG: GovtHajjNoticeConfig = {
@@ -458,7 +458,12 @@ function normalizeSiteSettings(raw: Partial<SiteSettings> | null | undefined): S
     typography: (() => {
       const migrateFont = (val?: string) => {
         if (!val || typeof val !== 'string') return DEFAULT_TYPOGRAPHY.bodyFont;
-        if (/Noto Serif Bengali|Tiro Bangla|Kalpurush|SolaimanLipi|Anek Bangla|Georgia/i.test(val)) {
+        const normalized = val.trim();
+        if (
+          normalized === "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" ||
+          normalized === "'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif" ||
+          /Noto Serif Bengali|Tiro Bangla|Kalpurush|SolaimanLipi|Georgia/i.test(normalized)
+        ) {
           return DEFAULT_TYPOGRAPHY.bodyFont;
         }
         return val;

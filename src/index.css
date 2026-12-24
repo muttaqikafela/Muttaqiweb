@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
   --color-emerald-brand: #0B3D2E;
   --color-emerald-deep: #072119;
   --color-emerald-surface: #0F4C3A;
@@ -55,27 +55,41 @@
   }
 
   h1 {
-    font-weight: 700;
-    line-height: 1.22;
+    font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: 'wdth' 75;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
   }
 
   h2 {
-    font-weight: 700;
-    line-height: 1.28;
+    font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: 'wdth' 75;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
   }
 
   h3 {
-    font-weight: 600;
-    line-height: 1.35;
+    font-weight: 700;
+    font-stretch: 85%;
+    font-variation-settings: 'wdth' 85;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
 
   h4, h5, h6 {
-    font-weight: 600;
-    line-height: 1.4;
+    font-weight: 700;
+    font-stretch: 100%;
+    font-variation-settings: 'wdth' 100;
+    line-height: 1.35;
   }
 
   p {
-    line-height: 1.68;
+    line-height: 1.6;
+    font-stretch: 100%;
+    font-variation-settings: 'wdth' 100;
+    text-wrap: pretty;
   }
 
   /* WCAG 2.2 AA accessible keyboard focus indicator */
@@ -121,7 +135,15 @@
 
 .font-newspaper,
 .font-sans-bn {
-  font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+  font-family: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-header);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+  letter-spacing: -0.015em;
 }
 
 .font-arabic {
@@ -182,9 +204,9 @@
 
 /* Refined theme variables synced with Admin Settings (SiteContext) */
 :root {
-  --font-header: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
-  --font-footer: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --font-header: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-footer: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
   --theme-primary: #C9A24B;
   --theme-accent: #8B6B23;
   --theme-header-bg: #0B3D2E;

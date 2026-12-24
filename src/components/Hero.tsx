@@ -39,7 +39,7 @@ export const Hero: React.FC<HeroProps> = ({ setCurrentPage }) => {
         )}
 
         {/* Main Headline */}
-        <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight text-white mb-5 max-w-4xl mx-auto leading-[1.2]">
+        <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold tracking-tight text-white mb-5 max-w-4xl mx-auto leading-[1.12]">
           {siteSettings.body.heroTitle}
         </h1>
 
