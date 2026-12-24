@@ -198,7 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Header Action Buttons (WhatsApp, Call, Login, Mobile Menu) */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-[6px] shrink-0">
             {/* 1. WhatsApp Button (হোয়াটস অ্যাপ বাটন) */}
             <a
               href={
@@ -207,20 +207,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 w-10 items-center justify-center p-0 text-white bg-[#1FA855] hover:bg-[#198E47] rounded-full transition-colors cursor-pointer shrink-0"
+              className="inline-flex h-[32px] w-[32px] items-center justify-center p-0 text-white bg-[#1FA855] hover:bg-[#198E47] rounded-full transition-colors cursor-pointer shrink-0"
               title="হোয়াটসঅ্যাপে চ্যাট করুন"
               aria-label="হোয়াটসঅ্যাপে চ্যাট করুন"
             >
-              <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
+              <WhatsAppIcon className="w-[16px] h-[16px] text-white shrink-0" />
             </a>
 
             {/* 2. Call Button (কল করুন) */}
             <a
               href={`tel:${companyInfo.phone1}`}
-              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-[#0B3D2E] hover:bg-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex h-[32px] items-center gap-[5px] px-[10px] text-[13px] font-medium text-white bg-[#0B3D2E] hover:bg-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap shrink-0 leading-none"
               title="সরাসরি কল করুন"
             >
-              <Phone className="w-4 h-4 text-[#C9A24B] shrink-0" />
+              <Phone className="w-[13px] h-[13px] text-[#C9A24B] shrink-0" />
               <span>কল করুন</span>
             </a>
 
@@ -286,24 +286,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 onClick={onOpenLogin}
-                className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center p-0 font-bold text-[#0f2922] bg-[#DCB473]/20 hover:bg-[#DCB473]/35 border border-[#DCB473]/70 rounded-full transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer shrink-0"
+                className="inline-flex h-[32px] w-[32px] items-center justify-center p-0 font-bold text-[#0B3D2E] bg-[#C9A24B]/18 hover:bg-[#C9A24B]/32 border border-[#C9A24B]/65 rounded-full transition-colors cursor-pointer shrink-0"
                 title="লগইন করুন"
                 aria-label="লগইন করুন"
               >
-                <Lock className="w-4 h-4 text-[#8d6928]" />
+                <Lock className="w-[14px] h-[14px] text-[#8B6B23]" />
               </button>
             )}
 
             {/* 4. Mobile Hamburger Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-stone-700 hover:text-stone-900 hover:bg-stone-100 focus:outline-none cursor-pointer"
+              className="lg:hidden inline-flex h-[32px] w-[32px] items-center justify-center rounded-lg text-[#0B3D2E] hover:bg-stone-100 focus:outline-none cursor-pointer shrink-0"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
-                <X className="w-6 h-6 text-[#0f2922]" />
+                <X className="w-[19px] h-[19px] text-[#0B3D2E]" />
               ) : (
-                <Menu className="w-6 h-6 text-[#0f2922]" />
+                <Menu className="w-[19px] h-[19px] text-[#0B3D2E]" />
               )}
             </button>
           </div>
