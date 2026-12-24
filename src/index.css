@@ -18,8 +18,8 @@
 @layer base {
   html {
     font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: 17.5px;
+    line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -27,6 +27,25 @@
     min-height: 100%;
     overflow-x: clip;
     scroll-behavior: smooth;
+  }
+
+  /* Larger readable base text on tablet, desktop, and widescreen displays */
+  @media screen and (min-width: 640px) {
+    html {
+      font-size: 18.5px;
+    }
+  }
+
+  @media screen and (min-width: 1024px) {
+    html {
+      font-size: 19px;
+    }
+  }
+
+  @media screen and (min-width: 1536px) {
+    html {
+      font-size: clamp(19px, 0.92rem + 0.25vw, 21px);
+    }
   }
 
   body {
@@ -38,13 +57,6 @@
     width: 100%;
     min-height: 100%;
     overflow-x: clip;
-  }
-
-  /* Smooth display & zoom scaling on large / 2K / 4K monitors */
-  @media screen and (min-width: 1536px) {
-    html {
-      font-size: clamp(16px, 0.78rem + 0.2vw, 18px);
-    }
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -130,6 +142,22 @@
   }
   .fixed .max-w-6xl {
     max-width: min(92vw, 76rem) !important;
+  }
+}
+
+/* Readable floor for micro-text on screens (excluding fixed-size ID cards & print receipts) */
+@media screen {
+  :is(.text-\[9px\], .text-\[10px\]):not(.haji-id-card-canvas *):not(.haji-dual-receipt-card *):not(.haji-print-slip-card *) {
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+  }
+  .text-\[11px\]:not(.haji-id-card-canvas *):not(.haji-dual-receipt-card *):not(.haji-print-slip-card *) {
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+  }
+  .text-\[12px\]:not(.haji-id-card-canvas *):not(.haji-dual-receipt-card *):not(.haji-print-slip-card *) {
+    font-size: 14.5px !important;
+    line-height: 1.5 !important;
   }
 }
 
@@ -224,6 +252,7 @@
 @media print {
   html,
   body {
+    font-size: 16px !important;
     width: 100% !important;
     height: auto !important;
     margin: 0 !important;
