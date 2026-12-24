@@ -507,8 +507,8 @@ export const InquiryEditModal: React.FC = () => {
     const perPerson = pkgPrice + roomPrice + airPrice + incTotal;
     const subtotal = perPerson * travelersCount;
 
-    const pct = Math.max(0, Math.min(100, Number(current.discountPercent) || 0));
-    const discAmt = Math.round((subtotal * pct) / 100);
+    const discAmt = Math.max(0, Math.min(subtotal, Math.round(Number(current.discountAmount) || 0)));
+    const discPct = subtotal > 0 ? Number(((discAmt / subtotal) * 100).toFixed(2)) : 0;
     const finalTotal = Math.max(0, subtotal - discAmt);
     const paid = Math.max(0, Number(current.paidAmount) || 0);
     const due = Math.max(0, finalTotal - paid);
@@ -526,6 +526,7 @@ export const InquiryEditModal: React.FC = () => {
         ? `১+ (${current.totalHajPartner})`
         : '১ জন (নিবন্ধনকৃত)',
       subtotalAmount: subtotal,
+      discountPercent: discPct,
       discountAmount: discAmt,
       finalTotalAmount: finalTotal,
       paidAmount: paid,
@@ -1601,14 +1602,15 @@ export const InquiryEditModal: React.FC = () => {
                     min="0"
                     value={form.subtotalAmount ?? 0}
                     onChange={(e) => {
-                      const nextSub = Math.max(0, Number(e.target.value) || 0);
-                      const pct = Math.max(0, Math.min(100, Number(form.discountPercent) || 0));
-                      const discAmt = pct > 0 ? Math.round((nextSub * pct) / 100) : Math.min(nextSub, Math.max(0, Number(form.discountAmount) || 0));
+                      const nextSub = Math.max(0, Math.round(Number(e.target.value) || 0));
+                      const discAmt = Math.max(0, Math.min(nextSub, Math.round(Number(form.discountAmount) || 0)));
+                      const discPct = nextSub > 0 ? Number(((discAmt / nextSub) * 100).toFixed(2)) : 0;
                       const finalTotal = Math.max(0, nextSub - discAmt);
                       const paid = Math.max(0, Number(form.paidAmount) || 0);
                       setForm({
                         ...form,
                         subtotalAmount: nextSub,
+                        discountPercent: discPct,
                         discountAmount: discAmt,
                         finalTotalAmount: finalTotal,
                         dueAmount: Math.max(0, finalTotal - paid)
@@ -1619,33 +1621,33 @@ export const InquiryEditModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-300 mb-1 flex items-center justify-between">
-                    <span>বিশেষ ছাড় (Discount %):</span>
-                    <span className="text-[#DCB473] font-mono font-bold">{form.discountPercent || 0}% ছাড়</span>
+                  <label className="block text-[11px] font-bold text-stone-300 mb-1 flex items-center justify-between gap-2">
+                    <span>বিশেষ ছাড় / টাকা কমানো (৳):</span>
+                    <span className="text-[#DCB473] font-mono font-bold shrink-0">
+                      -৳{(form.discountAmount || 0).toLocaleString('bn-BD')}
+                    </span>
                   </label>
                   <input
                     type="number"
                     min="0"
-                    max="100"
-                    step="any"
-                    value={form.discountPercent || 0}
+                    max={Number(form.subtotalAmount || 0) > 0 ? Number(form.subtotalAmount) : undefined}
+                    step="1"
+                    placeholder="কত টাকা কমাবেন লিখুন"
+                    value={form.discountAmount || 0}
                     onChange={(e) => {
-                      const newPct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                      const baseSub = Number(form.subtotalAmount || 0);
-                      if (baseSub > 0) {
-                        const discAmt = Math.round((baseSub * newPct) / 100);
-                        const finalTotal = Math.max(0, baseSub - discAmt);
-                        const paid = Math.max(0, Number(form.paidAmount) || 0);
-                        setForm({
-                          ...form,
-                          discountPercent: newPct,
-                          discountAmount: discAmt,
-                          finalTotalAmount: finalTotal,
-                          dueAmount: Math.max(0, finalTotal - paid)
-                        });
-                      } else {
-                        recalculateAmounts({ discountPercent: newPct });
-                      }
+                      const baseSub = Math.max(0, Math.round(Number(form.subtotalAmount || 0)));
+                      const rawAmt = Math.max(0, Math.round(Number(e.target.value) || 0));
+                      const discAmt = baseSub > 0 ? Math.min(baseSub, rawAmt) : rawAmt;
+                      const discPct = baseSub > 0 ? Number(((discAmt / baseSub) * 100).toFixed(2)) : 0;
+                      const finalTotal = Math.max(0, baseSub - discAmt);
+                      const paid = Math.max(0, Number(form.paidAmount) || 0);
+                      setForm({
+                        ...form,
+                        discountAmount: discAmt,
+                        discountPercent: discPct,
+                        finalTotalAmount: finalTotal,
+                        dueAmount: Math.max(0, finalTotal - paid)
+                      });
                     }}
                     className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-stone-600 bg-stone-800 text-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
                   />
