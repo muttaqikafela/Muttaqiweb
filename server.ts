@@ -2403,7 +2403,14 @@ async function startServer() {
   app.post('/api/extract-passport', async (req: Request, res: Response) => {
     try {
       const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-      if (!apiKey || apiKey === 'YOUR_API_KEY' || apiKey.length < 10) {
+      const isPlaceholderKey =
+        !apiKey ||
+        apiKey.length < 15 ||
+        apiKey === 'YOUR_API_KEY' ||
+        apiKey === 'MY_GEMINI_API_KEY' ||
+        /^(?:YOUR|MY|REPLACE|INSERT|ENTER)_[A-Z0-9_]+$/i.test(apiKey) ||
+        /^[A-Z_]+$/.test(apiKey);
+      if (isPlaceholderKey) {
         res.status(200).json({
           ok: false,
           fallback: 'browser-ocr',
@@ -2460,7 +2467,7 @@ async function startServer() {
             };
 
       const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         input: [
           inputContentBlock,
           {
@@ -2549,7 +2556,17 @@ async function startServer() {
 
       res.json({ ok: true, data: extracted });
     } catch (err) {
-      console.error('[extract-passport] Gemini OCR error:', err instanceof Error ? err.message : err);
+      const errStatus = (err as { status?: number })?.status;
+      const errMsg = err instanceof Error ? err.message : String(err);
+      if (errStatus === 400 || errStatus === 401 || errStatus === 403 || /API_KEY_INVALID|API key not valid/i.test(errMsg)) {
+        res.status(200).json({
+          ok: false,
+          fallback: 'browser-ocr',
+          reason: 'missing-key'
+        });
+        return;
+      }
+      console.error('[extract-passport] Gemini OCR error:', errMsg);
       res.status(200).json({
         ok: false,
         fallback: 'browser-ocr',

@@ -105,12 +105,26 @@ function cleanPersonNameTokens(rawName: string): string {
     }
   }
 
-  // Separate common glued Bangladeshi surname suffixes in >=10-char merged tokens (e.g. "SHARIFULISLAM" -> "SHARIFUL ISLAM")
+  // Separate common glued Bangladeshi surname/initial suffixes (e.g. "GEDUPK" -> "GEDU PK", "AMENABIBI" -> "AMENA BIBI", "SHARIFULISLAM" -> "SHARIFUL ISLAM")
   const expandedTokens: string[] = [];
   for (const tok of tokens) {
-    if (tok.length >= 10) {
+    if (tok.length >= 5) {
+      const pkMatch = tok.match(/^([A-Z]{3,}?)(PK)$/);
+      if (pkMatch) {
+        expandedTokens.push(pkMatch[1], pkMatch[2]);
+        continue;
+      }
+    }
+    if (tok.length >= 7) {
+      const femaleSuffixMatch = tok.match(/^([A-Z]{3,}?)(BIBI|BEGUM|KHATUN)$/);
+      if (femaleSuffixMatch) {
+        expandedTokens.push(femaleSuffixMatch[1], femaleSuffixMatch[2]);
+        continue;
+      }
+    }
+    if (tok.length >= 9) {
       const suffixMatch = tok.match(
-        /^([A-Z]{4,}?)(ISLAM|HOSSAIN|HOSSAN|RAHMAN|AHMED|AHAMED|UDDIN|KARIM|SALAM|ALAM|BEGUM|AKTER|AKHTER|KHATUN|BIBI|CHOWDHURY|BHUIYAN|SARKAR|HASAN)$/
+        /^([A-Z]{4,}?)(ISLAM|HOSSAIN|HOSSAN|RAHMAN|AHMED|AHAMED|UDDIN|KARIM|SALAM|ALAM|AKTER|AKHTER|CHOWDHURY|BHUIYAN|SARKAR|HASAN)$/
       );
       if (suffixMatch) {
         expandedTokens.push(suffixMatch[1], suffixMatch[2]);
