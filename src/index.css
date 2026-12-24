@@ -18,7 +18,7 @@
 @layer base {
   html {
     font-family: var(--font-body);
-    font-size: 17.5px;
+    font-size: 20px;
     line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -32,19 +32,19 @@
   /* Larger readable base text on tablet, desktop, and widescreen displays */
   @media screen and (min-width: 640px) {
     html {
-      font-size: 18.5px;
+      font-size: 21px;
     }
   }
 
   @media screen and (min-width: 1024px) {
     html {
-      font-size: 19px;
+      font-size: 22px;
     }
   }
 
   @media screen and (min-width: 1536px) {
     html {
-      font-size: clamp(19px, 0.92rem + 0.25vw, 21px);
+      font-size: clamp(22px, 1.05rem + 0.3vw, 24px);
     }
   }
 
@@ -148,15 +148,15 @@
 /* Readable floor for micro-text on screens (excluding fixed-size ID cards & print receipts) */
 @media screen {
   :is(.text-\[9px\], .text-\[10px\]):not(.haji-id-card-canvas *):not(.haji-dual-receipt-card *):not(.haji-print-slip-card *) {
-    font-size: 12.5px !important;
+    font-size: 14.5px !important;
     line-height: 1.45 !important;
   }
   .text-\[11px\]:not(.haji-id-card-canvas *):not(.haji-dual-receipt-card *):not(.haji-print-slip-card *) {
-    font-size: 13.5px !important;
+    font-size: 15.5px !important;
     line-height: 1.5 !important;
   }
   .text-\[12px\]:not(.haji-id-card-canvas *):not(.haji-dual-receipt-card *):not(.haji-print-slip-card *) {
-    font-size: 14.5px !important;
+    font-size: 16.5px !important;
     line-height: 1.5 !important;
   }
 }

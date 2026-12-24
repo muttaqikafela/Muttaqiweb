@@ -121,11 +121,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E3E7E2] shadow-[0_1px_3px_rgba(9,42,32,0.04)]" style={{ fontFamily: 'var(--font-header)' }}>
       {/* Main Navbar */}
       <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-[78px] gap-2.5 sm:gap-4">
+        <div className="flex justify-between items-center h-[84px] gap-2 sm:gap-3">
           {/* Logo Branding */}
           <button
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none cursor-pointer min-w-0 flex-1 lg:flex-initial lg:shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none cursor-pointer min-w-0 flex-1 lg:flex-initial lg:shrink-0"
           >
             {siteSettings.logoUrl ? (
               <img src={siteSettings.logoUrl} alt={siteSettings.siteNameBn || 'logo'} className="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full bg-white border border-[#E3E7E2] shrink-0" />
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
             <div className="min-w-0 lg:shrink-0">
-              <span className="block text-[15px] sm:text-base lg:text-lg font-extrabold tracking-tight text-[#0B3D2E] leading-tight truncate lg:whitespace-nowrap">
+              <span className="block text-[0.88rem] sm:text-[0.92rem] lg:text-[0.95rem] font-extrabold tracking-tight text-[#0B3D2E] leading-tight truncate lg:whitespace-nowrap">
                 {siteSettings.siteNameBn || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
               </span>
               <span className="block text-[10px] font-medium text-[#4F5D57] tracking-wide truncate lg:whitespace-nowrap mt-0.5">
@@ -145,10 +145,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2 min-w-0" aria-label="প্রধান নেভিগেশন">
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 min-w-0" aria-label="প্রধান নেভিগেশন">
             <div
               ref={navPillContainerRef}
-              className="relative flex items-center gap-0.5 xl:gap-1 p-1 rounded-xl bg-[#F2F4F0] border border-[#E3E7E2]"
+              className="relative flex items-center gap-0.5 p-1 rounded-xl bg-[#F2F4F0] border border-[#E3E7E2]"
             >
               <span
                 ref={navPillRef}
@@ -163,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     data-liquid-active={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(link.id)}
-                    className={`relative z-10 px-2.5 xl:px-3.5 py-2 text-[0.86rem] xl:text-sm font-medium rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`relative z-10 px-2 xl:px-3 py-1.5 text-[0.76rem] xl:text-[0.82rem] font-medium rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'text-white font-semibold'
                         : 'text-[#31403A] hover:text-[#0B3D2E]'
@@ -179,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleJumpToVisaPortal}
-              className="px-2.5 xl:px-3.5 py-2 text-[0.86rem] xl:text-sm font-medium rounded-lg text-[#0B3D2E] bg-[#EEF4F0] hover:bg-[#E1ECE5] border border-[#CFE0D5] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2 xl:px-3 py-1.5 text-[0.76rem] xl:text-[0.82rem] font-medium rounded-lg text-[#0B3D2E] bg-[#EEF4F0] hover:bg-[#E1ECE5] border border-[#CFE0D5] transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Globe className="w-4 h-4 text-[#8B6B23] shrink-0" />
               <span>ভিসা চেক</span>
@@ -189,7 +189,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isAdminLoggedIn && currentPage !== 'admin' && (
               <button
                 onClick={() => handleNavClick('admin')}
-                className="px-2.5 xl:px-3.5 py-2 text-[0.86rem] xl:text-sm font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 bg-[#C9A24B]/15 text-[#0B3D2E] hover:bg-[#C9A24B]/25 border border-[#C9A24B]/40"
+                className="px-2 xl:px-3 py-1.5 text-[0.76rem] xl:text-[0.82rem] font-semibold rounded-lg transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 bg-[#C9A24B]/15 text-[#0B3D2E] hover:bg-[#C9A24B]/25 border border-[#C9A24B]/40"
               >
                 <ShieldCheck className="w-4 h-4 text-[#8B6B23] shrink-0" />
                 <span>এডমিন প্যানেল</span>
