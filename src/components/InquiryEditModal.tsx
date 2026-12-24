@@ -820,29 +820,12 @@ export const InquiryEditModal: React.FC = () => {
         </button>
 
         {/* Modal Header Banner */}
-        <div className="border-b pb-4 mb-5">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider">
-              {isCreateMode ? 'নতুন হাজী নিবন্ধন' : 'বুকিং ও আবেদন ব্যবস্থাপনা'}
-            </span>
-            <span className="text-[10px] font-bold bg-emerald-700 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <Sparkles className="w-3 h-3" />
-              হাজী পূর্ণাঙ্গ রেজিস্ট্রেশন ফরম
-            </span>
-            {form.registrationRef && (
-              <span className="text-[10px] font-mono font-bold bg-stone-100 text-stone-700 px-2 py-0.5 rounded border border-stone-200">
-                রেফ: {form.registrationRef}
-              </span>
-            )}
-          </div>
+        <div className="border-b pb-3 mb-4 pr-10">
           <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
             {isCreateMode
               ? 'নতুন হাজী নিবন্ধন ও হিসাব তৈরি (Add New Haji)'
               : 'হাজীর বিস্তারিত তথ্য ও ডকুমেন্টস (Admin Edit Mode)'}
           </h3>
-          <p className="text-xs text-stone-500 mt-0.5">
-            হোমপেজের হাজী রেজিস্ট্রেশন ফরমের সকল ফিল্ড, প্যাকেজ রেট, রুম, বিমান, ডকুমেন্টস এবং পেমেন্ট লেজার এখানে সম্পূর্ণরূপে সংরক্ষিত ও সম্পাদনযোগ্য।
-          </p>
         </div>
 
         {isEmployee && (
@@ -871,30 +854,17 @@ export const InquiryEditModal: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* SMART PASSPORT UPLOAD & AUTO-FILL CARD */}
           <div className="p-4 bg-gradient-to-br from-[#0f2922]/5 via-amber-50/60 to-emerald-50/70 rounded-2xl border-2 border-[#DCB473]/80 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#DCB473]/30">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
-                  <ScanText className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#0f2922]">
-                    পাসপোর্ট আপলোড ও অটো-ফিল (Passport Smart Auto-Fill)
-                  </h4>
-                  <p className="text-[11px] text-stone-600">
-                    পাসপোর্টের ছবি বা PDF আপলোড করলে হাজীর ছবি, স্বাক্ষর (থাকলে), নাম (ইংরেজি), জন্ম তারিখ, NID, পাসপোর্ট নং, পিতা-মাতার নাম, অভিভাবকের নাম, সম্পর্ক, অভিভাবকের মোবাইল, ঠিকানা ও পোস্ট কোড অটো-পূরণ হবে।
-                  </p>
-                </div>
-              </div>
-              {form.passportDocUrl && (
+            {form.passportDocUrl && (
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={() => clearFile('passport')}
-                  className="text-[11px] font-bold text-rose-600 hover:underline self-start sm:self-auto cursor-pointer"
+                  className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
                 >
                   পাসপোর্ট সরান ✕
                 </button>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <label className="flex-1 border-2 border-dashed border-[#0f2922]/30 hover:border-[#0f2922] bg-white/90 hover:bg-white rounded-xl p-3 flex items-center justify-center gap-2.5 cursor-pointer transition-all">
