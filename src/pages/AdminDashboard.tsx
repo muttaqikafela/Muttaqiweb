@@ -851,17 +851,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
           const CurrentIcon = currentTab?.icon || ShieldCheck;
 
           return (
-            <div className={`flex flex-col lg:flex-row lg:items-start transition-all duration-300 ${isSidebarOpen ? 'lg:gap-6' : 'lg:gap-3'}`}>
+            <div className={`flex flex-col lg:flex-row lg:items-start transition-all duration-300 ${isSidebarOpen ? 'lg:gap-3' : 'lg:gap-2'}`}>
               {/* Desktop Vertical Dark Sidebar with Smooth Arrow Hide/Show Toggle */}
-              <div className="hidden lg:block sticky top-24 shrink-0 relative z-20">
+              <div className="hidden lg:block sticky top-[86px] shrink-0 relative z-20">
                 {isSidebarOpen ? (
-                  <aside className="w-64 bg-[#0d221c] text-stone-200 rounded-3xl p-3 border border-[#DCB473]/25 shadow-xl max-h-[calc(100vh-7rem)] overflow-y-auto liquid-scroll-strip motion-tab-enter">
-                    <div className="px-2.5 pt-1 pb-2.5 mb-2 border-b border-white/10 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#DCB473] truncate">
+                  <aside className="w-[196px] bg-[#0d221c] text-stone-200 rounded-2xl p-[8px] border border-[#DCB473]/25 shadow-lg max-h-[calc(100vh-5.75rem)] overflow-y-auto liquid-scroll-strip motion-tab-enter">
+                    <div className="px-[6px] pt-[2px] pb-[6px] mb-[6px] border-b border-white/10 flex items-center justify-between gap-1.5">
+                      <span className="text-[12.5px] font-extrabold tracking-wide text-[#DCB473] truncate">
                         ড্যাশবোর্ড মেনু
                       </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[10px] font-mono text-stone-400">
+                      <div className="flex items-center gap-[5px] shrink-0">
+                        <span className="text-[10.5px] font-mono text-stone-400">
                           {permittedTabs.length}
                         </span>
                         <button
@@ -869,15 +869,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                           onClick={() => setIsSidebarOpen(false)}
                           title="সাইডবার হাইড করুন"
                           aria-label="সাইডবার হাইড করুন"
-                          className="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#DCB473] text-[#DCB473] hover:text-[#0a1d17] border border-[#DCB473]/30 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                          className="w-[22px] h-[22px] rounded-md bg-white/10 hover:bg-[#DCB473] text-[#DCB473] hover:text-[#0a1d17] border border-[#DCB473]/30 flex items-center justify-center transition-all duration-200 cursor-pointer"
                         >
-                          <ChevronLeft className="w-4 h-4" />
+                          <ChevronLeft className="w-[13px] h-[13px]" />
                         </button>
                       </div>
                     </div>
                     <div
                       ref={adminSidebarContainerRef}
-                      className="relative flex flex-col gap-1"
+                      className="relative flex flex-col gap-[2px]"
                       role="tablist"
                       aria-orientation="vertical"
                       aria-label="অ্যাডমিন সাইডবার নেভিগেশন"
@@ -898,15 +898,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                             aria-selected={isActive}
                             data-liquid-active={isActive ? 'true' : undefined}
                             onClick={() => setActiveTab(tab.id as TabType)}
-                            className={`relative z-10 w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-bold transition-colors duration-200 cursor-pointer ${
+                            className={`relative z-10 w-full flex items-center justify-between gap-[5px] px-[8px] py-[6px] rounded-lg text-left text-[12.5px] font-bold transition-colors duration-200 cursor-pointer leading-snug ${
                               isActive
                                 ? 'text-[#0a1d17]'
                                 : 'text-stone-200/90 hover:text-white'
                             }`}
                           >
-                            <span className="flex items-center gap-2.5 min-w-0">
+                            <span className="flex items-center gap-[7px] min-w-0">
                               <TabIcon
-                                className={`w-4 h-4 shrink-0 transition-colors duration-200 ${
+                                className={`w-[14px] h-[14px] shrink-0 transition-colors duration-200 ${
                                   isActive ? 'text-[#0a1d17]' : 'text-[#DCB473]/85'
                                 }`}
                               />
@@ -914,7 +914,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                             </span>
                             {tab.count !== null && tab.count !== undefined && (
                               <span
-                                className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none shrink-0 transition-colors duration-200 ${
+                                className={`text-[10.5px] font-mono font-extrabold px-[5px] py-[2px] rounded-full leading-none shrink-0 transition-colors duration-200 ${
                                   isActive
                                     ? 'bg-[#0a1d17]/15 text-[#0a1d17]'
                                     : 'bg-white/10 text-stone-200'
@@ -934,9 +934,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
                     onClick={() => setIsSidebarOpen(true)}
                     title="সাইডবার ওপেন করুন"
                     aria-label="সাইডবার ওপেন করুন"
-                    className="w-10 h-12 rounded-2xl bg-[#0d221c] hover:bg-[#163a30] text-[#DCB473] border border-[#DCB473]/40 shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-105"
+                    className="w-[32px] h-[38px] rounded-xl bg-[#0d221c] hover:bg-[#163a30] text-[#DCB473] border border-[#DCB473]/40 shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer"
                   >
-                    <ChevronRight className="w-5 h-5" />
+                    <ChevronRight className="w-[16px] h-[16px]" />
                   </button>
                 )}
               </div>

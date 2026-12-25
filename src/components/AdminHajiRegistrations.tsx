@@ -1543,18 +1543,16 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               <Download className="w-3.5 h-3.5 opacity-90" />
             </button>
           </div>
-          {/* Desktop & Tablet Table View (matches user screenshot) */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          {/* Desktop & Tablet Table View — fits fully without horizontal scrolling */}
+          <div className="hidden md:block overflow-x-auto lg:overflow-x-visible">
+            <table className="w-full lg:table-fixed text-left border-collapse">
               <thead>
-                <tr className="border-b border-stone-200 bg-stone-50/70 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                  <th className="py-3.5 px-4 w-36">USER ID</th>
-                  <th className="py-3.5 px-4 min-w-[200px]">SHAREHOLDER NAME</th>
-                  <th className="py-3.5 px-4 w-36">SHARES / প্যাকেজ</th>
-                  <th className="py-3.5 px-4 min-w-[160px]">নির্ধারিত টাকার পরিমাণ</th>
-                  <th className="py-3.5 px-4 min-w-[170px]">CONTACT & EMAIL</th>
-                  <th className="py-3.5 px-4 w-32">STATUS</th>
-                  <th className="py-3.5 px-4 text-right w-44">ACTIONS</th>
+                <tr className="border-b border-stone-200 bg-stone-50/80 text-[12.5px] font-bold text-stone-600">
+                  <th className="py-2.5 px-2.5 lg:w-[27%]">হাজী ও আইডি</th>
+                  <th className="py-2.5 px-2 lg:w-[15%]">শেয়ার / প্যাকেজ</th>
+                  <th className="py-2.5 px-2 lg:w-[24%]">নির্ধারিত টাকা ও জমা</th>
+                  <th className="py-2.5 px-2 lg:w-[17%]">যোগাযোগ ও স্ট্যাটাস</th>
+                  <th className="py-2.5 px-2.5 text-right lg:w-[17%]">অ্যাকশন</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -1574,80 +1572,76 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   return (
                     <tr
                       key={haji.id}
-                      className="hover:bg-emerald-50/20 transition-colors group"
+                      className="hover:bg-emerald-50/25 transition-colors group"
                     >
-                      {/* 1. USER ID */}
-                      <td className="py-3.5 px-4 align-top">
-                        <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-blue-50 text-blue-700 border border-blue-200">
-                          {displayUserId}
-                        </div>
-                        <div className="flex items-center gap-1 text-[11px] font-medium mt-1">
-                          {hasCredentials ? (
-                            <span className="flex items-center gap-1 text-emerald-600">
-                              <KeyRound className="w-3 h-3 text-emerald-600 shrink-0" />
-                              Credentials Set
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-1 text-stone-400">
-                              <KeyRound className="w-3 h-3 text-stone-300 shrink-0" />
-                              No Password
-                            </span>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* 2. SHAREHOLDER NAME (Clickable to view full profile) */}
-                      <td className="py-3.5 px-4 align-top">
+                      {/* 1. হাজী ও আইডি (Clickable name + User ID + Credentials) */}
+                      <td className="py-2.5 px-2.5 align-top break-words">
                         <button
                           type="button"
                           onClick={() => setSelectedProfileHaji(haji)}
                           className="text-left group/btn cursor-pointer focus:outline-none block w-full"
                           title="সম্পূর্ণ প্রোফাইল দেখতে ক্লিক করুন"
                         >
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-stone-900 group-hover/btn:text-emerald-700 underline-offset-2 group-hover/btn:underline transition-colors uppercase">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-[14px] leading-snug text-stone-900 group-hover/btn:text-emerald-700 underline-offset-2 group-hover/btn:underline transition-colors uppercase break-words">
                               {haji.nameEn || haji.name || haji.nameBn}
                             </span>
                             {haji.selectedGroup && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                              <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 leading-tight">
                                 {haji.selectedGroup}
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-stone-500 font-medium mt-0.5">
+                          <div className="text-[12.5px] text-stone-600 font-medium mt-0.5 break-words">
                             {haji.nameBn || haji.name}
                           </div>
                         </button>
+                        <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold font-mono bg-blue-50 text-blue-700 border border-blue-200 break-all">
+                            {displayUserId}
+                          </span>
+                          {hasCredentials ? (
+                            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-emerald-600" title="পাসওয়ার্ড সেট করা আছে">
+                              <KeyRound className="w-3 h-3 shrink-0" />
+                              পাসওয়ার্ড সেট
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-stone-400" title="পাসওয়ার্ড নেই">
+                              <KeyRound className="w-3 h-3 shrink-0" />
+                              পাসওয়ার্ড নেই
+                            </span>
+                          )}
+                        </div>
                       </td>
 
-                      {/* 3. SHARES */}
-                      <td className="py-3.5 px-4 align-top">
-                        <div className="text-sm font-bold text-stone-900">
-                          {sharesCount} <span className="text-xs font-normal text-stone-500">shares</span>
+                      {/* 2. শেয়ার / প্যাকেজ */}
+                      <td className="py-2.5 px-2 align-top break-words">
+                        <div className="text-[13.5px] font-bold text-stone-900">
+                          {sharesCount} <span className="text-[11.5px] font-normal text-stone-500">shares</span>
                         </div>
-                        <div className="text-[11px] text-stone-500 truncate max-w-[140px]" title={haji.serviceName}>
+                        <div className="text-[11.5px] text-stone-600 leading-snug mt-0.5 break-words" title={haji.serviceName}>
                           {haji.serviceName || (regType === 'umrah' ? 'পবিত্র ওমরাহ কাফেলা প্যাকেজ' : 'বেসরকারি ভিআইপি হজ্ব প্যাকেজ')}
                         </div>
                       </td>
 
-                      {/* 4. নির্ধারিত টাকার পরিমাণ (Registration Determined Amount) */}
-                      <td className="py-3.5 px-4 align-top">
-                        <div className="text-sm font-black text-[#0f2922]">
+                      {/* 3. নির্ধারিত টাকা ও জমা */}
+                      <td className="py-2.5 px-2 align-top break-words">
+                        <div className="text-[14px] font-black text-[#0f2922] tabular-nums">
                           ৳ {determinedTotal.toLocaleString('bn-BD')}
                         </div>
-                        <div className="mt-1 space-y-1 text-[11px]">
+                        <div className="mt-1 space-y-1 text-[11.5px]">
                           {dueAmt <= 0 ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                              <Check className="w-3 h-3 text-emerald-600" />
-                              পরিশোধিত: ৳ {paidAmt.toLocaleString('bn-BD')}
+                            <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200 tabular-nums">
+                              <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                              পরিশোধিত: ৳{paidAmt.toLocaleString('bn-BD')}
                             </span>
                           ) : (
-                            <div className="flex flex-col gap-0.5">
-                              <span className="text-stone-500 font-medium">
-                                জমা: <b className="text-emerald-700">৳ {paidAmt.toLocaleString('bn-BD')}</b>
+                            <div className="flex flex-col gap-0.5 tabular-nums">
+                              <span className="text-stone-600 font-medium">
+                                জমা: <b className="text-emerald-700">৳{paidAmt.toLocaleString('bn-BD')}</b>
                               </span>
-                              <span className="text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 w-fit">
-                                ডিউ: ৳ {dueAmt.toLocaleString('bn-BD')}
+                              <span className="text-rose-700 font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 w-fit">
+                                ডিউ: ৳{dueAmt.toLocaleString('bn-BD')}
                               </span>
                             </div>
                           )}
@@ -1667,10 +1661,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                                   return (
                                     <div
                                       key={pmt.id || pIdx}
-                                      className="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-lg px-1.5 py-0.5 w-fit"
+                                      className="flex items-center flex-wrap gap-1 bg-stone-50 border border-stone-200 rounded-md px-1.5 py-0.5 w-fit max-w-full"
                                     >
-                                      <span className="text-[10px] font-mono text-stone-500">{pmt.date}</span>
-                                      <span className="text-[10px] font-mono font-bold text-emerald-700">
+                                      <span className="text-[10.5px] font-mono text-stone-500">{pmt.date}</span>
+                                      <span className="text-[10.5px] font-mono font-bold text-emerald-700 tabular-nums">
                                         ৳{Number(pmt.amount || 0).toLocaleString('bn-BD')}
                                       </span>
                                       {pmt.receiptDataUrl ? (
@@ -1683,7 +1677,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                                               hajiName: haji.nameBn || haji.name
                                             })
                                           }
-                                          className="inline-flex items-center gap-1 px-1 py-0.5 rounded bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer shrink-0"
+                                          className="inline-flex items-center gap-0.5 p-0.5 rounded bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer shrink-0"
                                           title="রসিদ বড় করে দেখুন"
                                         >
                                           {isPdf ? (
@@ -1692,12 +1686,12 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                                             <img
                                               src={pmt.receiptDataUrl}
                                               alt="রসিদ"
-                                              className="w-6 h-6 object-cover rounded border border-amber-300 bg-white"
+                                              className="w-5 h-5 object-cover rounded border border-amber-300 bg-white"
                                             />
                                           )}
                                         </button>
                                       ) : (
-                                        <span className="px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-700 text-[9px] font-bold whitespace-nowrap">
+                                        <span className="px-1 py-0.5 rounded bg-stone-200/75 text-stone-700 text-[10.5px] font-bold leading-none whitespace-nowrap">
                                           অফিসে জমা
                                         </span>
                                       )}
@@ -1710,46 +1704,44 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                         </div>
                       </td>
 
-                      {/* 5. CONTACT & EMAIL */}
-                      <td className="py-3.5 px-4 align-top">
-                        <div className="text-xs font-semibold text-stone-900 font-mono">
+                      {/* 4. যোগাযোগ ও স্ট্যাটাস */}
+                      <td className="py-2.5 px-2 align-top break-words">
+                        <div className="text-[12.5px] font-semibold text-stone-900 font-mono break-all">
                           {haji.phone}
                         </div>
-                        <div className="flex items-center gap-1 text-[11px] text-stone-500 mt-0.5">
-                          <Mail className="w-3 h-3 text-stone-400 shrink-0" />
-                          <span className="truncate max-w-[160px]" title={haji.email || ''}>
+                        <div className="flex items-start gap-1 text-[11.5px] text-stone-500 mt-0.5 min-w-0">
+                          <Mail className="w-3 h-3 text-stone-400 shrink-0 mt-0.5" />
+                          <span className="break-all leading-tight" title={haji.email || ''}>
                             {haji.email || 'N/A'}
                           </span>
                         </div>
+                        <div className="mt-1.5">
+                          {isApproved ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <Check className="w-3 h-3 text-emerald-600" />
+                              Approved
+                            </span>
+                          ) : isPending ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                              <Clock className="w-3 h-3 text-amber-600" />
+                              Pending
+                            </span>
+                          ) : isRejected ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                              <X className="w-3 h-3 text-rose-600" />
+                              Rejected
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                              <Phone className="w-3 h-3 text-blue-600" />
+                              Contacted
+                            </span>
+                          )}
+                        </div>
                       </td>
 
-                      {/* 5. STATUS */}
-                      <td className="py-3.5 px-4 align-top">
-                        {isApproved ? (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            Approved
-                          </span>
-                        ) : isPending ? (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                            <Clock className="w-3.5 h-3.5 text-amber-600" />
-                            Pending
-                          </span>
-                        ) : isRejected ? (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                            <X className="w-3.5 h-3.5 text-rose-600" />
-                            Rejected
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                            <Phone className="w-3.5 h-3.5 text-blue-600" />
-                            Contacted
-                          </span>
-                        )}
-                      </td>
-
-                      {/* 6. ACTIONS */}
-                      <td className="py-3.5 px-4 align-top text-right">
+                      {/* 5. অ্যাকশন */}
+                      <td className="py-2.5 px-2.5 align-top text-right">
                         <div className="flex items-center justify-end gap-1 flex-wrap">
                           <EditLogBadge
                             targetId={haji.id}
@@ -1760,66 +1752,66 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                           <button
                             type="button"
                             onClick={() => setSelectedProfileHaji(haji)}
-                            className="p-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1 text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
                             title="সম্পূর্ণ প্রোফাইল দেখুন"
                           >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-[16px] h-[16px]" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setIdCardHaji(haji)}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-[#0f2922] bg-[#DCB473]/25 hover:bg-[#DCB473]/45 border border-[#DCB473]/60 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 px-1.5 py-1 text-[11.5px] font-bold text-[#0f2922] bg-[#DCB473]/25 hover:bg-[#DCB473]/45 border border-[#DCB473]/60 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
                             title="হাজী আইডি কার্ড তৈরি ও এডিট করুন"
                           >
-                            <IdCard className="w-3.5 h-3.5 text-[#0f2922]" />
+                            <IdCard className="w-[13px] h-[13px] text-[#0f2922]" />
                             <span>আইডি কার্ড</span>
                           </button>
                           <button
                             type="button"
                             disabled={quickJpgHaji !== null}
                             onClick={() => setQuickJpgHaji(haji)}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 border border-emerald-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-1 text-[11.5px] font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 border border-emerald-300 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
                             title="হাজী আইডি কার্ড JPG আকারে ডাউনলোড করুন"
                           >
                             {quickJpgHaji?.id === haji.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700" />
+                              <Loader2 className="w-[13px] h-[13px] animate-spin text-emerald-700" />
                             ) : (
-                              <ImageDown className="w-3.5 h-3.5 text-emerald-700" />
+                              <ImageDown className="w-[13px] h-[13px] text-emerald-700" />
                             )}
                             <span>{quickJpgHaji?.id === haji.id ? '...' : 'JPG'}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => openPrintSelector(haji)}
-                            className="p-1.5 text-stone-600 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+                            className="p-1 text-stone-600 hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
                             title="প্রিন্ট (প্রোফাইল / পেমেন্ট হিস্টোরি)"
                           >
-                            <Printer className="w-4 h-4" />
+                            <Printer className="w-[16px] h-[16px]" />
                           </button>
                           {canEditRecord('haji-registrations', isApproved) && (
                             <button
                               type="button"
                               onClick={() => openInquiryModal(haji)}
-                              className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1 text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
                               title="সম্পাদনা করুন"
                             >
-                              <Edit className="w-4 h-4" />
+                              <Edit className="w-[16px] h-[16px]" />
                             </button>
                           )}
                           {canDeleteRecord('haji-registrations', isApproved) && (
                             <button
                               type="button"
                               onClick={() => handleDelete(haji)}
-                              className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1 text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
                               title="মুছে ফেলুন"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-[16px] h-[16px]" />
                             </button>
                           )}
                           {isEmployee && isApproved && (
                             <span
                               title="অ্যাডমিন অনুমোদিত — এডিট বা ডিলিট করা যাবে না"
-                              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 border border-stone-200 text-[10px] font-bold"
+                              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 border border-stone-200 text-[10.5px] font-bold"
                             >
                               <Lock className="w-3 h-3" />
                               লকড
