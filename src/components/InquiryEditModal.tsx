@@ -1993,21 +1993,21 @@ export const InquiryEditModal: React.FC = () => {
           </div>
 
           {/* Submit / Cancel Buttons */}
-          <div className="pt-4 border-t border-stone-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white py-2">
+          <div className="pt-3 border-t border-stone-200 flex items-center justify-end gap-[8px]">
             <button
               type="button"
               onClick={closeInquiryModal}
-              className="px-5 py-2.5 text-xs font-bold text-stone-600 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer"
+              className="px-[14px] py-[6px] text-[12.5px] font-semibold text-stone-600 hover:text-stone-900 hover:bg-stone-100 border border-stone-200 rounded-lg transition-colors cursor-pointer"
             >
               বাতিল
             </button>
             {canSubmitThisForm && (
               <button
                 type="submit"
-                className="px-7 py-2.5 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-md transition-colors cursor-pointer"
+                className="px-[16px] py-[6px] bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] font-bold rounded-lg text-[12.5px] flex items-center gap-[5px] shadow-xs transition-colors cursor-pointer"
               >
-                <Save className="w-4 h-4" />
-                <span>{isCreateMode ? 'নতুন হাজী ডাটাবেজে সংরক্ষণ করুন' : 'সকল তথ্য হালনাগাদ সংরক্ষণ করুন'}</span>
+                <Save className="w-[14px] h-[14px]" />
+                <span>{isCreateMode ? 'সংরক্ষণ করুন' : 'তথ্য সংরক্ষণ করুন'}</span>
               </button>
             )}
           </div>
