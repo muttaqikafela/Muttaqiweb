@@ -898,6 +898,20 @@ export const SupabaseService = {
         };
       }
 
+      // Detect Supabase quota / billing restriction (HTTP 402 - exceed_egress_quota)
+      const errText = `${inqError.message || ''} ${inqError.details || ''} ${inqError.hint || ''}`;
+      if (
+        String((inqError as any)?.status || '') === '402' ||
+        /exceed_egress_quota|exceed_.*quota|restricted due to/i.test(errText)
+      ) {
+        return {
+          connected: false,
+          tablesReady: false,
+          message:
+            'সুপাবেজ ডাটাবেজের Egress Quota শেষ হয়ে যাওয়ায় সেবাটি সাময়িকভাবে বন্ধ আছে (HTTP 402)। অন্য ব্রাউজারে ডাটা দেখতে ও সেভ করতে Supabase Dashboard থেকে প্ল্যান আপগ্রেড করুন অথবা Spend Cap রিমুভ করুন।'
+        };
+      }
+
       // Check if table missing error (PGRST205 or PGRST204)
       if (inqError.code === 'PGRST205' || inqError.message?.includes('Could not find the table')) {
         // Also test app_storage

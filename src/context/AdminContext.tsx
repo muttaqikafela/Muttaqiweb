@@ -2813,10 +2813,26 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
     }
 
+    const anyRemoteSucceeded = [
+      inquiriesList,
+      messagesList,
+      reviewsList,
+      financeList,
+      officeList,
+      servicesList,
+      galleryList,
+      teamList,
+      noticesList,
+      pricing,
+      company,
+      subAdminsList,
+      groupsList
+    ].some((v) => v !== null);
+
     setSupabaseStatus((prev) => ({
       ...prev,
-      isConnected: true,
-      lastSyncTime: new Date().toLocaleTimeString('bn-BD')
+      isConnected: anyRemoteSucceeded,
+      lastSyncTime: anyRemoteSucceeded ? new Date().toLocaleTimeString('bn-BD') : prev.lastSyncTime
     }));
 
     setRemoteSnapshotLoaded(true);
@@ -2868,8 +2884,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     };
 
+    // Throttle full-table re-pulls on tab switch (10 minutes) to prevent Supabase egress quota exhaustion
     const onVisibilityChange = () => {
-      if (isConnected && document.visibilityState === 'visible' && Date.now() - lastPullAt > 30000) {
+      if (isConnected && document.visibilityState === 'visible' && Date.now() - lastPullAt > 10 * 60 * 1000) {
         pull();
       }
     };
@@ -2917,19 +2934,30 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         SupabaseService.saveRecycleBin(recycleBin)
       ]);
 
-      setSupabaseStatus((prev) => ({
-        ...prev,
-        isConnected: true,
-        lastSyncTime: new Date().toLocaleTimeString('bn-BD'),
-        isTablesReady: result.success || prev.isTablesReady
-      }));
-
       if (result.success) {
+        setSupabaseStatus((prev) => ({
+          ...prev,
+          isConnected: true,
+          lastSyncTime: new Date().toLocaleTimeString('bn-BD'),
+          isTablesReady: true,
+          errorMessage: null
+        }));
         await applyRemoteSnapshot().catch(() => 0);
         showToast(`সিঙ্ক সফল হয়েছে — ${result.syncedInquiries} জন হাজী, ${result.syncedFinanceRecords} ফাইন্যান্স এন্ট্রি ও অফিস খরচ সংরক্ষিত হয়েছে।`);
         return true;
       } else {
-        showToast('সিঙ্ক ব্যর্থ হয়েছে — আবার চেষ্টা করুন');
+        const connCheck = await SupabaseService.checkConnection().catch(() => null);
+        setSupabaseStatus((prev) => ({
+          ...prev,
+          isConnected: connCheck ? connCheck.connected : false,
+          isTablesReady: connCheck ? connCheck.tablesReady : prev.isTablesReady,
+          errorMessage: connCheck && !connCheck.connected ? connCheck.message : prev.errorMessage
+        }));
+        showToast(
+          connCheck && !connCheck.connected
+            ? connCheck.message
+            : 'সিঙ্ক ব্যর্থ হয়েছে — আবার চেষ্টা করুন'
+        );
         return false;
       }
     } catch (e: any) {

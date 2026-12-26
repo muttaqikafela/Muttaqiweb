@@ -88,8 +88,9 @@ export const VisitorTrafficMonitor: React.FC = () => {
 
     recordOrFetch();
 
-    // Poll every 35 seconds to keep counts live across active visitors
+    // Poll every 5 minutes only while tab is visible to conserve Supabase egress quota
     const interval = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
       try {
         const latest = await SupabaseService.fetchVisitorTraffic();
         if (isMounted && latest) {
@@ -99,7 +100,7 @@ export const VisitorTrafficMonitor: React.FC = () => {
           } catch {}
         }
       } catch {}
-    }, 35000);
+    }, 5 * 60 * 1000);
 
     return () => {
       isMounted = false;
