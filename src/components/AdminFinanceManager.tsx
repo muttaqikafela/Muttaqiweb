@@ -390,6 +390,22 @@ export const AdminFinanceManager: React.FC = () => {
     inquiries.find((i) => rec.hajiUserId && i.hajiUserId === rec.hajiUserId) ||
     inquiries.find((i) => !rec.inquiryId && rec.phone && i.phone === rec.phone);
 
+  const getPilgrimPhotoForFinance = (rec: HajiFinanceRecord): string | undefined => {
+    const linked = findLinkedInquiryForFinance(rec);
+    return linked?.photoUrl || linked?.pilgrimPhoto || undefined;
+  };
+
+  const getPilgrimEnglishName = (rec: HajiFinanceRecord): string => {
+    const linked = findLinkedInquiryForFinance(rec);
+    return (
+      (linked?.nameEn || linked?.englishName || '').trim() ||
+      (rec.hajiName || '').trim() ||
+      (linked?.name || '').trim() ||
+      (rec.hajiNameBn || '').trim() ||
+      'হাজী'
+    );
+  };
+
   const getEffectivePaymentReceipt = (
     pmt: PaymentRecord,
     idx: number,
@@ -748,10 +764,10 @@ export const AdminFinanceManager: React.FC = () => {
     filteredPilgrimExpenseRecords.forEach((record) => {
       const expenses = Array.isArray(record.expenses) ? record.expenses : [];
       if (expenses.length === 0) {
-        rows.push(['হাজী বাবদ খরচ', record.hajiNameBn || record.hajiName, record.registrationRef || record.id, record.yearSeason, 'বিস্তারিত নেই', 'সংরক্ষিত মোট খরচ', '', '', '', '', String(getPilgrimExpenseAmount(record))]);
+        rows.push(['হাজী বাবদ খরচ', getPilgrimEnglishName(record), record.registrationRef || record.id, record.yearSeason, 'বিস্তারিত নেই', 'সংরক্ষিত মোট খরচ', '', '', '', '', String(getPilgrimExpenseAmount(record))]);
       } else {
         expenses.forEach((item) => rows.push([
-          'হাজী বাবদ খরচ', record.hajiNameBn || record.hajiName, record.registrationRef || record.id,
+          'হাজী বাবদ খরচ', getPilgrimEnglishName(record), record.registrationRef || record.id,
           record.yearSeason, getPilgrimExpenseCategoryLabel(item),
           item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title,
           item.note || '', item.voucherNo || '', item.receiptFileName || '', item.date || '', String(Number(item.amount) || 0)
@@ -797,7 +813,7 @@ export const AdminFinanceManager: React.FC = () => {
       const detailRows = expenses.length
         ? expenses.map((item) => `<tr><td>${escapeHtml(getPilgrimExpenseCategoryLabel(item))}</td><td>${escapeHtml(item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title)}${item.note ? `<small>${escapeHtml(item.note)}</small>` : ''}</td><td>${escapeHtml(item.voucherNo || '')}</td><td>${escapeHtml(item.receiptFileName || (item.receiptDataUrl ? 'আপলোড হয়েছে' : ''))}</td><td>${escapeHtml(item.date || '')}</td><td class="amount">${money(Number(item.amount) || 0)}</td></tr>`).join('')
         : `<tr><td colspan="5">বিস্তারিত খাত নেই</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr>`;
-      return `<section class="pilgrim"><h2>${escapeHtml(record.hajiNameBn || record.hajiName)}</h2><p>রেজিস্ট্রেশন: ${escapeHtml(record.registrationRef || record.id)} · ${escapeHtml(record.yearSeason)}</p><table><thead><tr><th>ক্যাটাগরি</th><th>খরচের বিবরণ</th><th>ভাউচার নং</th><th>মানি রিসিট</th><th>তারিখ</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${detailRows}<tr class="total"><td colspan="5">হাজী বাবদ মোট</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr></tbody></table></section>`;
+      return `<section class="pilgrim"><h2>${escapeHtml(getPilgrimEnglishName(record))}</h2><p>রেজিস্ট্রেশন: ${escapeHtml(record.registrationRef || record.id)} · ${escapeHtml(record.yearSeason)}</p><table><thead><tr><th>ক্যাটাগরি</th><th>খরচের বিবরণ</th><th>ভাউচার নং</th><th>মানি রিসিট</th><th>তারিখ</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${detailRows}<tr class="total"><td colspan="5">হাজী বাবদ মোট</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr></tbody></table></section>`;
     }).join('');
     const overheadRows = filteredPilgrimOfficeOverheads.map((expense) => `<tr><td>${escapeHtml(expense.date)}</td><td>${escapeHtml(expense.title)}</td><td>${escapeHtml(expense.voucherNo || '')}</td><td class="amount">${money(Number(expense.amount) || 0)}</td></tr>`).join('');
     const htmlContent = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(typeLabel)}</title><style>body{font-family:Arial,sans-serif;color:#171717;margin:24px;font-size:12px}h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:0 0 4px}.meta{color:#555;margin:0 0 18px}.summary{padding:12px;background:#f8f1e6;border:1px solid #dcb473;margin:14px 0;font-weight:bold}table{width:100%;border-collapse:collapse;margin:8px 0 18px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#f5f5f5}.amount{text-align:right;white-space:nowrap}.total{font-weight:bold;background:#fafafa}small{display:block;color:#666}.pilgrim{break-inside:avoid;margin-bottom:18px}@media print{body{margin:12mm}.pilgrim{break-inside:avoid}button{display:none}}</style></head><body><h1>হজ ও ওমরাহ্ হাজী বাবদ খরচ</h1><p class="meta">${escapeHtml(typeLabel)} · সেশন: ${escapeHtml(yearFilter === 'all' ? 'সকল সেশন' : yearFilter)} · তৈরি: ${new Date().toLocaleDateString('bn-BD')}</p><div class="summary">হাজীর ব্যক্তিগত খরচ — ${money(pilgrimExpenseTotal)} (${filteredPilgrimExpenseRecords.length} জন)</div>${pilgrimRows || '<p>এই ফিল্টারে কোনো হাজীর খরচ পাওয়া যায়নি।</p>'}<h2>অফিস ওভারহেড (আলাদা হিসাব)</h2><table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ভাউচার</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${overheadRows || '<tr><td colspan="4">কোনো ওভারহেড এন্ট্রি নেই</td></tr>'}<tr class="total"><td colspan="3">অফিস ওভারহেড মোট</td><td class="amount">${money(pilgrimOfficeOverheadTotal)}</td></tr></tbody></table></body></html>`;
@@ -1576,8 +1592,19 @@ export const AdminFinanceManager: React.FC = () => {
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-extrabold text-sm sm:text-base text-[#0f2922]">
-                            {record.hajiNameBn || record.hajiName}
+                          <div className="w-8 h-8 rounded-lg overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0">
+                            {getPilgrimPhotoForFinance(record) ? (
+                              <img
+                                src={getPilgrimPhotoForFinance(record)}
+                                alt={getPilgrimEnglishName(record)}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <User className="w-4 h-4 text-stone-400" />
+                            )}
+                          </div>
+                          <span className="font-extrabold text-sm sm:text-base text-[#0f2922] uppercase">
+                            {getPilgrimEnglishName(record)}
                           </span>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
@@ -1820,7 +1847,7 @@ export const AdminFinanceManager: React.FC = () => {
                       <div className="mt-3 space-y-3" role="group" aria-label="হাজীভিত্তিক মোট খরচের বার চার্ট">
                         {topPilgrimExpenseRecords.map(({ record, amount }) => (
                           <div key={record.id}>
-                            <div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate text-stone-700">{record.hajiNameBn || record.hajiName}</span><strong className="shrink-0 text-stone-900">{formatBDT(amount)}</strong></div>
+                            <div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate text-stone-700 uppercase font-semibold">{getPilgrimEnglishName(record)}</span><strong className="shrink-0 text-stone-900">{formatBDT(amount)}</strong></div>
                             <div className="h-2.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-emerald-700" style={{ width: `${Math.max(2, (amount / (topPilgrimExpenseRecords[0]?.amount || 1)) * 100)}%` }} /></div>
                           </div>
                         ))}
@@ -1839,12 +1866,22 @@ export const AdminFinanceManager: React.FC = () => {
                 <div className="space-y-3">
                   {filteredPilgrimExpenseRecords.map((record) => {
                     const expenseItems = Array.isArray(record.expenses) ? record.expenses : [];
+                    const pilgrimPhoto = getPilgrimPhotoForFinance(record);
+                    const englishName = getPilgrimEnglishName(record);
                     return (
                       <article key={record.id} className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
                         <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div>
+                          <div className="flex items-start gap-3">
+                            <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0">
+                              {pilgrimPhoto ? (
+                                <img src={pilgrimPhoto} alt={englishName} className="w-full h-full object-cover" />
+                              ) : (
+                                <User className="w-5 h-5 text-stone-400" />
+                              )}
+                            </div>
+                            <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <h5 className="font-extrabold text-stone-900">{record.hajiNameBn || record.hajiName}</h5>
+                              <h5 className="font-extrabold text-stone-900 uppercase">{englishName}</h5>
                               {record.isApproved === false && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
                                   <Clock className="w-2.5 h-2.5" />
@@ -1852,10 +1889,11 @@ export const AdminFinanceManager: React.FC = () => {
                                 </span>
                               )}
                             </div>
-                            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
-                              <span>রেজি: {record.registrationRef || record.id}</span>
-                              {record.phone && <span>মোবাইল: {record.phone}</span>}
-                              <span>{record.yearSeason}</span>
+                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
+                                <span>রেজি: {record.registrationRef || record.id}</span>
+                                {record.phone && <span>মোবাইল: {record.phone}</span>}
+                                <span>{record.yearSeason}</span>
+                              </div>
                             </div>
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-4">
@@ -2830,27 +2868,52 @@ export const AdminFinanceManager: React.FC = () => {
                     <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       {/* Left: Pilgrim Basic Info */}
                       <div className="flex items-start gap-3.5">
-                        <div
-                          className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-base shrink-0 ${
-                            record.hajiType === 'hajj'
-                              ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                              : 'bg-emerald-100 text-emerald-900 border border-emerald-200'
-                          }`}
-                        >
-                          {record.hajiType === 'hajj' ? 'হজ' : 'ওমরাহ'}
-                        </div>
+                        {(() => {
+                          const rowPhoto = getPilgrimPhotoForFinance(record);
+                          const rowEnglishName = getPilgrimEnglishName(record);
+                          return (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setProfilePilgrim(record)}
+                                className={`w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center shrink-0 cursor-pointer border shadow-2xs ${
+                                  record.hajiType === 'hajj'
+                                    ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                    : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                                }`}
+                                title="হাজীর সম্পূর্ণ প্রোফাইল দেখতে ক্লিক করুন"
+                              >
+                                {rowPhoto ? (
+                                  <img
+                                    src={rowPhoto}
+                                    alt={rowEnglishName}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <User className="w-5 h-5 opacity-70" />
+                                )}
+                              </button>
 
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setProfilePilgrim(record)}
-                              className="font-extrabold text-stone-900 text-base hover:text-emerald-700 hover:underline cursor-pointer text-left flex items-center gap-1.5 group"
-                              title="হাজীর সম্পূর্ণ প্রোফাইল, তথ্য ও মানি রিসিট দেখতে ক্লিক করুন"
-                            >
-                              <span>{record.hajiName}</span>
-                              <ExternalLink className="w-3.5 h-3.5 text-stone-400 group-hover:text-emerald-700" />
-                            </button>
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setProfilePilgrim(record)}
+                                    className="font-extrabold text-stone-900 text-base hover:text-emerald-700 hover:underline cursor-pointer text-left flex items-center gap-1.5 group uppercase"
+                                    title="হাজীর সম্পূর্ণ প্রোফাইল, তথ্য ও মানি রিসিট দেখতে ক্লিক করুন"
+                                  >
+                                    <span>{rowEnglishName}</span>
+                                    <ExternalLink className="w-3.5 h-3.5 text-stone-400 group-hover:text-emerald-700" />
+                                  </button>
+                                  <span
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                                      record.hajiType === 'hajj'
+                                        ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                        : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                                    }`}
+                                  >
+                                    {record.hajiType === 'hajj' ? 'হজ' : 'ওমরাহ'}
+                                  </span>
                             <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 border border-stone-200">
                               {record.registrationRef || record.id}
                             </span>
@@ -2898,6 +2961,9 @@ export const AdminFinanceManager: React.FC = () => {
                             <span className="text-stone-600 font-medium">{record.packageName}</span>
                           </div>
                         </div>
+                            </>
+                          );
+                        })()}
                       </div>
 
                       {/* Middle: Financial Metrics (Exact requested 1. রেজিস্ট্রেশনকৃত, 2. পরিশোধিত, 3. ডিউ) */}
@@ -4765,8 +4831,8 @@ export const AdminFinanceManager: React.FC = () => {
               <div className="grid grid-cols-2 gap-x-5 gap-y-0.5 text-[10px] print:text-[9px]">
                 <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
                   <span className="text-stone-500 shrink-0">হাজীর নাম:</span>
-                  <span className="font-bold text-stone-900 truncate">
-                    {livePrintPilgrim.hajiName}
+                  <span className="font-bold text-stone-900 truncate uppercase">
+                    {getPilgrimEnglishName(livePrintPilgrim)}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-1.5 border-b border-stone-200 py-0.5">
@@ -5250,14 +5316,9 @@ export const AdminFinanceManager: React.FC = () => {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-black text-stone-900 text-lg sm:text-xl">
-                        {livePilgrim.hajiName}
+                      <h3 className="font-black text-stone-900 text-lg sm:text-xl uppercase">
+                        {getPilgrimEnglishName(livePilgrim)}
                       </h3>
-                      {(liveInquiry?.nameEn || liveInquiry?.englishName) && (
-                        <span className="text-xs text-stone-500 font-semibold font-mono">
-                          ({liveInquiry.nameEn || liveInquiry.englishName})
-                        </span>
-                      )}
                       <span
                         className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                           livePilgrim.hajiType === 'hajj'

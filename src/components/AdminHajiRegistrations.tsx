@@ -1829,31 +1829,44 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                       key={haji.id}
                       className="hover:bg-emerald-50/25 transition-colors group"
                     >
-                      {/* 1. হাজী ও আইডি (Clickable name + User ID + Credentials) */}
+                      {/* 1. হাজী ও আইডি (Photo + Clickable name + User ID + Credentials) */}
                       <td className="py-2.5 px-2.5 align-top break-words">
                         <button
                           type="button"
                           onClick={() => setSelectedProfileHaji(haji)}
-                          className="text-left group/btn cursor-pointer focus:outline-none block w-full"
+                          className="text-left group/btn cursor-pointer focus:outline-none flex items-start gap-2.5 w-full"
                           title="সম্পূর্ণ প্রোফাইল দেখতে ক্লিক করুন"
                         >
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-[14px] leading-snug text-stone-900 group-hover/btn:text-emerald-700 underline-offset-2 group-hover/btn:underline transition-colors uppercase break-words">
-                              {haji.nameEn || haji.name || haji.nameBn}
-                            </span>
-                            {isMoallimInquiry(haji) && (
-                              <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-tight">
-                                মোয়াল্লিন
-                              </span>
-                            )}
-                            {haji.selectedGroup && (
-                              <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 leading-tight">
-                                {haji.selectedGroup}
-                              </span>
+                          <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                            {(haji.photoUrl || haji.pilgrimPhoto) ? (
+                              <img
+                                src={haji.photoUrl || haji.pilgrimPhoto}
+                                alt={haji.nameEn || haji.nameBn || haji.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <User className="w-5 h-5 text-stone-400" />
                             )}
                           </div>
-                          <div className="text-[12.5px] text-stone-600 font-medium mt-0.5 break-words">
-                            {haji.nameBn || haji.name}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-[14px] leading-snug text-stone-900 group-hover/btn:text-emerald-700 underline-offset-2 group-hover/btn:underline transition-colors uppercase break-words">
+                                {haji.nameEn || haji.name || haji.nameBn}
+                              </span>
+                              {isMoallimInquiry(haji) && (
+                                <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-tight">
+                                  মোয়াল্লিন
+                                </span>
+                              )}
+                              {haji.selectedGroup && (
+                                <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 leading-tight">
+                                  {haji.selectedGroup}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[12.5px] text-stone-600 font-medium mt-0.5 break-words">
+                              {haji.nameBn || haji.name}
+                            </div>
                           </div>
                         </button>
                         <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
@@ -2151,18 +2164,31 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   <button
                     type="button"
                     onClick={() => setSelectedProfileHaji(haji)}
-                    className="text-left w-full group/btn cursor-pointer mb-2"
+                    className="text-left w-full group/btn cursor-pointer mb-2 flex items-start gap-2.5"
                   >
-                    <div className="flex items-center gap-1.5 flex-wrap font-bold text-sm text-stone-900 group-hover/btn:text-emerald-700 uppercase">
-                      <span>{haji.nameEn || haji.name || haji.nameBn}</span>
-                      {isMoallimInquiry(haji) && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-tight normal-case">
-                          মোয়াল্লিন
-                        </span>
+                    <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                      {(haji.photoUrl || haji.pilgrimPhoto) ? (
+                        <img
+                          src={haji.photoUrl || haji.pilgrimPhoto}
+                          alt={haji.nameEn || haji.nameBn || haji.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-5 h-5 text-stone-400" />
                       )}
                     </div>
-                    <div className="text-xs text-stone-500 font-medium">
-                      {haji.nameBn || haji.name}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap font-bold text-sm text-stone-900 group-hover/btn:text-emerald-700 uppercase">
+                        <span>{haji.nameEn || haji.name || haji.nameBn}</span>
+                        {isMoallimInquiry(haji) && (
+                          <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-tight normal-case">
+                            মোয়াল্লিন
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-stone-500 font-medium">
+                        {haji.nameBn || haji.name}
+                      </div>
                     </div>
                   </button>
 
