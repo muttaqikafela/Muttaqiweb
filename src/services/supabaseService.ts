@@ -21,15 +21,15 @@ import {
 export const SUPABASE_SQL_SCHEMA = `-- ============================================================
 -- Muttaqi Hajj & Consultancy (মুত্তাকী হজ্ব ও কনসালটেন্সি)
 -- Complete Supabase PostgreSQL Schema & Storage Setup
--- Project ID: nxsvorwevdbpdqyobvua
--- Target URL: https://nxsvorwevdbpdqyobvua.supabase.co
+-- Project ID: zvxutpdlxykajdtfhhww
+-- Target URL: https://zvxutpdlxykajdtfhhww.supabase.co
 --
 -- HOW TO USE:
 -- 1. Open your Supabase Dashboard:
---    https://supabase.com/dashboard/project/nxsvorwevdbpdqyobvua/sql/new
+--    https://supabase.com/dashboard/project/zvxutpdlxykajdtfhhww/sql/new
 -- 2. Paste this entire script into the SQL Editor.
 -- 3. Click the green "RUN" button.
--- 4. All 18+ tables, 5 dynamic views, 3 storage buckets and full RLS policies will be created safely!
+-- 4. All 28 tables, 5 dynamic views, 3 storage buckets and full RLS policies will be created safely!
 -- ============================================================
 
 create extension if not exists pgcrypto;
@@ -153,7 +153,7 @@ create table if not exists public.haji_companions (
 create table if not exists public.sub_admins (
   id text primary key,
   name text,
-  english_name text not null,
+  english_name text default '',
   email text unique not null,
   username text,
   phone text,
@@ -461,11 +461,11 @@ create table if not exists public.app_storage (
 -- 14. ফটো, ভিডিও, অডিও ও ফাইল লাইব্রেরি (MEDIA STORAGE METADATA)
 create table if not exists public.media_library (
   id text primary key default gen_random_uuid()::text,
-  bucket_id text not null,
-  file_path text not null,
+  bucket_id text not null default 'media-assets',
+  file_path text not null default '',
   file_name text not null,
   file_url text not null,
-  media_type text not null,
+  media_type text not null default 'image',
   file_size bigint default 0,
   mime_type text,
   uploaded_by text default 'admin',
@@ -627,6 +627,7 @@ alter table public.prayer_schedule enable row level security;
 alter table public.stats_metrics enable row level security;
 alter table public.company_info enable row level security;
 alter table public.site_settings enable row level security;
+alter table public.notices enable row level security;
 alter table public.contact_messages enable row level security;
 alter table public.app_storage enable row level security;
 alter table public.media_library enable row level security;

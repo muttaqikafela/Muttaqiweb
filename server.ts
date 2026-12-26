@@ -319,9 +319,9 @@ function parseDataUrlPayload(fileDataUrl: string): { mimeType: string; base64Dat
 }
 
 const SERVER_SUPABASE_URL =
-  (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://nxsvorwevdbpdqyobvua.supabase.co').trim();
+  (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://zvxutpdlxykajdtfhhww.supabase.co').trim();
 const SERVER_SUPABASE_KEY =
-  (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_thSb5TCXSHldDKhKTOPFmQ_IMOJzbGF').trim();
+  (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_0b5ELgF-2Iqf2neQAbdfZQ_YjTCNjZY').trim();
 
 const serverSupabase =
   SERVER_SUPABASE_URL && SERVER_SUPABASE_KEY
