@@ -12,6 +12,7 @@ import { IslamicPillars } from '../components/IslamicPillars';
 import { PrayerTimes } from '../components/PrayerTimes';
 import { AdRenderer } from '../components/AdRenderer';
 import { VisaCheckPortal } from '../components/VisaCheckPortal';
+import { HajjFlightTicketsSection } from '../components/HajjFlightTicketsSection';
 import {
   ArrowRight,
   CheckCircle2,
@@ -217,12 +218,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 1. Hero Section */}
       <Hero setCurrentPage={setCurrentPage} onOpenInquiry={onOpenInquiry} />
 
-      {/* 2. Official Visa Check Slider (Saudi Arabia & All Countries) + Bangladesh e-Passport Apply */}
-      <div className="motion-reveal">
-        <VisaCheckPortal />
-      </div>
-
-      {/* 3. Dynamic Gallery Picture Slider */}
+      {/* 2. Dynamic Gallery Picture Slider */}
       <section className="motion-reveal py-12 sm:py-16 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div id="home-gallery" className="relative w-full">
@@ -231,7 +227,17 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 3. Notice Board & Photo Announcements, shown after the gallery */}
+      {/* 3. Official Visa Check Slider (Saudi Arabia & All Countries) + Bangladesh e-Passport Apply */}
+      <div className="motion-reveal">
+        <VisaCheckPortal />
+      </div>
+
+      {/* 4. Saudi Arabia Direct & Transit Hajj Flight Ticket Update Portal */}
+      <div className="motion-reveal">
+        <HajjFlightTicketsSection />
+      </div>
+
+      {/* 5. Notice Board & Photo Announcements */}
       <div className="motion-reveal">
         <NoticeBoard />
       </div>
