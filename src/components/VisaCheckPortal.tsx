@@ -751,27 +751,36 @@ export const VisaCheckPortal: React.FC = () => {
   return (
     <section
       id="visa-check-portal"
-      className="py-12 sm:py-16 bg-[#F8F9F7] border-b border-[#E3E7E2] scroll-mt-20"
+      className="scroll-mt-20 space-y-5"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Compact Header + Search Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0B3D2E] leading-tight">
-              ভিসা চেক ও <span className="text-[#8B6B23]">ই-পাসপোর্ট</span>
-            </h2>
+      {/* Main Framed Card: Visa Check Portal */}
+      <div className="bg-white rounded-2xl border border-[#E3E7E2] shadow-[0_2px_12px_rgba(9,42,32,0.05)] overflow-hidden">
+        {/* Emerald-Gold Coordinated Header */}
+        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0F4C3A] to-[#0B3D2E] text-white px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-[#C9A24B]/60">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
+              <Globe className="w-5 h-5 text-[#E5C97B]" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-[#E5C97B] tracking-wide">
+                অফিশিয়াল সরকারি পোর্টাল · ৪২+ দেশ
+              </p>
+              <h2 className="text-xl sm:text-2xl font-bold text-white leading-tight truncate">
+                ভিসা চেক ও ই-পাসপোর্ট
+              </h2>
+            </div>
           </div>
 
           {/* Live Country & Passport Search */}
-          <div className="relative w-full lg:w-88 shrink-0">
-            <Search className="w-4 h-4 text-[#4F5D57] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative w-full lg:w-96 shrink-0">
+            <Search className="w-4 h-4 text-[#0B3D2E]/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="দেশ খুঁজুন... (সৌদি, দুবাই, কাতার, মালয়েশিয়া, USA, পাসপোর্ট)"
+              placeholder="দেশ খুঁজুন... (সৌদি, দুবাই, কাতার, USA, পাসপোর্ট)"
               aria-label="ভিসা চেক বা পাসপোর্ট আবেদনের জন্য খুঁজুন"
-              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD3CE] bg-white text-[#1F2925] placeholder:text-[#6B7872] focus:outline-hidden focus:ring-2 focus:ring-[#0B3D2E]/25 focus:border-[#0B3D2E] shadow-xs transition-all"
+              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-white/20 bg-white text-[#1F2925] placeholder:text-[#6B7872] focus:outline-hidden focus:ring-2 focus:ring-[#C9A24B] shadow-xs transition-all"
             />
             {searchQuery && (
               <button
@@ -786,9 +795,9 @@ export const VisaCheckPortal: React.FC = () => {
           </div>
         </div>
 
-        {/* Region Filter Tabs + Slider Controls Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="visa-slider-track flex items-center gap-1.5 overflow-x-auto pb-1">
+        {/* Filter Tabs & Controls Toolbar */}
+        <div className="px-5 py-3 sm:px-6 bg-[#FAFBF9] border-b border-[#E3E7E2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="visa-slider-track flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {REGION_TABS.map((tab) => {
               const active = selectedRegion === tab.id;
               return (
@@ -796,10 +805,10 @@ export const VisaCheckPortal: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setSelectedRegion(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#06231a] text-[#DCB473] border-[#06231a] shadow-xs'
-                      : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100 hover:border-stone-300'
+                      ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-2xs'
+                      : 'bg-transparent text-[#3B4A44] hover:bg-[#ECEFE9]'
                   }`}
                 >
                   {tab.labelBn}
@@ -809,36 +818,36 @@ export const VisaCheckPortal: React.FC = () => {
           </div>
 
           {slides.length > 0 && (
-            <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-              <span className="text-[11px] font-mono font-bold text-stone-500 bg-white px-2.5 py-1 rounded-lg border border-stone-200">
+            <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+              <span className="text-xs font-semibold text-[#4F5D57] tabular-nums">
                 {activeSlideIndex + 1} / {slides.length}
               </span>
 
               <button
                 type="button"
                 onClick={() => setIsAutoPlay((prev) => !prev)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 text-[11px] font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#ECEFE9] text-[#1F2925] border border-[#D8DED7] text-xs font-semibold transition-colors cursor-pointer"
                 title={isAutoPlay ? 'অটো স্লাইড থামান' : 'অটো স্লাইড চালু করুন'}
               >
                 {isAutoPlay ? (
                   <>
-                    <Pause className="w-3 h-3 text-[#b88e44]" />
+                    <Pause className="w-3 h-3 text-[#8B6B23]" />
                     <span>বিরতি</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-3 h-3 text-emerald-700" />
+                    <Play className="w-3 h-3 text-[#0B3D2E]" />
                     <span>চালু</span>
                   </>
                 )}
               </button>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={handleSlidePrev}
                   aria-label="পূর্ববর্তী ভিসা স্লাইড"
-                  className="w-8 h-8 rounded-full bg-white hover:bg-[#06231a] text-[#06231a] hover:text-[#DCB473] border border-stone-300 hover:border-[#06231a] flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white hover:bg-[#0B3D2E] text-[#0B3D2E] hover:text-[#E5C97B] border border-[#D8DED7] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -846,7 +855,7 @@ export const VisaCheckPortal: React.FC = () => {
                   type="button"
                   onClick={handleSlideNext}
                   aria-label="পরবর্তী ভিসা স্লাইড"
-                  className="w-8 h-8 rounded-full bg-white hover:bg-[#06231a] text-[#06231a] hover:text-[#DCB473] border border-stone-300 hover:border-[#06231a] flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white hover:bg-[#0B3D2E] text-[#0B3D2E] hover:text-[#E5C97B] border border-[#D8DED7] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -856,278 +865,278 @@ export const VisaCheckPortal: React.FC = () => {
         </div>
 
         {/* HORIZONTAL SLIDER STAGE */}
-        {slides.length > 0 ? (
-          <div
-            className="relative group"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            onTouchStart={() => setIsHovered(true)}
-            onTouchEnd={() => setIsHovered(false)}
-          >
-            {/* Left Floating Arrow (Desktop) */}
-            {slides.length > 1 && (
-              <button
-                type="button"
-                onClick={handleSlidePrev}
-                aria-label="বামে স্লাইড করুন"
-                className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#06231a] hover:bg-[#0d3a2c] text-[#DCB473] border-2 border-[#DCB473]/70 shadow-lg items-center justify-center transition-all hover:scale-105 cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            )}
-
-            {/* Right Floating Arrow (Desktop) */}
-            {slides.length > 1 && (
-              <button
-                type="button"
-                onClick={handleSlideNext}
-                aria-label="ডানে স্লাইড করুন"
-                className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#06231a] hover:bg-[#0d3a2c] text-[#DCB473] border-2 border-[#DCB473]/70 shadow-lg items-center justify-center transition-all hover:scale-105 cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            )}
-
-            {/* Scroll-Snap Horizontal Slider Track */}
+        <div className="p-4 sm:p-5">
+          {slides.length > 0 ? (
             <div
-              ref={trackRef}
-              onScroll={handleTrackScroll}
-              className="visa-slider-track flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 px-0.5"
+              className="relative group"
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              onTouchStart={() => setIsHovered(true)}
+              onTouchEnd={() => setIsHovered(false)}
             >
-              {slides.map((item) => {
-                const isSaudi = Boolean(item.featuredSaudi);
-                const isPassport = Boolean(item.featuredPassport);
-                const isDarkFeatured = isSaudi || isPassport;
-                return (
-                  <a
-                    key={item.id}
-                    data-visa-slide="true"
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group/card snap-start shrink-0 w-[84%] sm:w-[46%] lg:w-[31.8%] xl:w-[24%] rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                      isPassport
-                        ? 'bg-gradient-to-br from-[#06281c] via-[#0c4430] to-[#06231a] text-white border-2 border-[#DCB473]/90 shadow-lg hover:shadow-xl'
-                        : isSaudi
-                          ? 'bg-gradient-to-br from-[#051c15] via-[#0a3023] to-[#06231a] text-white border-2 border-[#DCB473]/80 shadow-lg hover:shadow-xl'
-                          : 'bg-white text-stone-800 border border-stone-200 hover:border-[#DCB473] shadow-sm hover:shadow-lg'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2.5 mb-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            className={`w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 shadow-2xs border ${
-                              isDarkFeatured
-                                ? 'bg-emerald-900/80 border-[#DCB473]/50'
-                                : 'bg-[#faf8f5] border-stone-200'
-                            }`}
-                            aria-hidden="true"
-                          >
-                            {item.flag}
-                          </span>
-                          <div className="min-w-0">
-                            {isPassport && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#DCB473] uppercase tracking-wider mb-0.5">
-                                <BookOpenCheck className="w-3 h-3" />
-                                <span>সরকারি ই-পাসপোর্ট পোর্টাল</span>
-                              </span>
-                            )}
-                            {isSaudi && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#DCB473] uppercase tracking-wider mb-0.5">
-                                <ShieldCheck className="w-3 h-3" />
-                                <span>{item.badgeLabel || 'অফিশিয়াল সৌদি পোর্টাল'}</span>
-                              </span>
-                            )}
-                            <h3
-                              className={`text-sm sm:text-[15px] font-bold leading-snug truncate ${
-                                isDarkFeatured
-                                  ? 'text-white group-hover/card:text-[#f0d295]'
-                                  : 'text-[#06231a] group-hover/card:text-[#0d4633]'
-                              }`}
-                            >
-                              {item.countryBn}
-                            </h3>
-                            <p
-                              className={`text-[11px] truncate ${
-                                isDarkFeatured ? 'text-emerald-200/80' : 'text-stone-500'
-                              }`}
-                            >
-                              {item.countryEn}
-                            </p>
-                          </div>
-                        </div>
+              {/* Left Floating Arrow (Desktop) */}
+              {slides.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleSlidePrev}
+                  aria-label="বামে স্লাইড করুন"
+                  className="hidden md:flex absolute -left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] border border-[#C9A24B]/70 shadow-md items-center justify-center transition-all hover:scale-105 cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              )}
 
-                        <ExternalLink
-                          className={`w-4 h-4 shrink-0 mt-1 transition-transform group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 ${
-                            isDarkFeatured
-                              ? 'text-[#DCB473]'
-                              : 'text-stone-400 group-hover/card:text-[#b88e44]'
-                          }`}
-                        />
-                      </div>
+              {/* Right Floating Arrow (Desktop) */}
+              {slides.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleSlideNext}
+                  aria-label="ডানে স্লাইড করুন"
+                  className="hidden md:flex absolute -right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] border border-[#C9A24B]/70 shadow-md items-center justify-center transition-all hover:scale-105 cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
 
-                      <p
-                        className={`text-xs leading-relaxed line-clamp-2 min-h-[38px] ${
-                          isDarkFeatured ? 'text-emerald-100/85' : 'text-stone-600'
-                        }`}
-                      >
-                        {item.noteBn}
-                      </p>
-                    </div>
-
-                    <div
-                      className={`mt-4 pt-3 border-t flex items-center justify-between gap-2 ${
-                        isDarkFeatured ? 'border-white/15' : 'border-stone-100'
+              {/* Scroll-Snap Horizontal Slider Track */}
+              <div
+                ref={trackRef}
+                onScroll={handleTrackScroll}
+                className="visa-slider-track flex gap-3.5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-1 px-0.5"
+              >
+                {slides.map((item) => {
+                  const isSaudi = Boolean(item.featuredSaudi);
+                  const isPassport = Boolean(item.featuredPassport);
+                  const isDarkFeatured = isSaudi || isPassport;
+                  return (
+                    <a
+                      key={item.id}
+                      data-visa-slide="true"
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`group/card snap-start shrink-0 w-[85%] sm:w-[47%] lg:w-[32%] xl:w-[24.1%] rounded-xl p-4 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
+                        isPassport
+                          ? 'bg-gradient-to-br from-[#07291E] via-[#0C4131] to-[#07241A] text-white border border-[#C9A24B]/75 shadow-sm hover:shadow-md'
+                          : isSaudi
+                            ? 'bg-gradient-to-br from-[#062118] via-[#0B3629] to-[#07231A] text-white border border-[#C9A24B]/65 shadow-sm hover:shadow-md'
+                            : 'bg-[#FAFBF9] hover:bg-white text-[#1F2925] border border-[#E3E7E2] hover:border-[#C9A24B]/80 hover:shadow-sm'
                       }`}
                     >
-                      <span
-                        className={`text-[11px] font-mono truncate ${
-                          isDarkFeatured ? 'text-[#DCB473]/90' : 'text-stone-500'
-                        }`}
-                      >
-                        {item.domain}
-                      </span>
-                      <span
-                        className={`text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
-                          isDarkFeatured
-                            ? 'text-[#DCB473] group-hover/card:text-white'
-                            : 'text-[#06231a] group-hover/card:text-[#b88e44]'
-                        }`}
-                      >
-                        <span>{item.ctaLabel || 'চেক করুন'}</span>
-                        <span className="group-hover/card:translate-x-0.5 transition-transform">→</span>
-                      </span>
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
+                      <div>
+                        <div className="flex items-start justify-between gap-2 mb-2.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border ${
+                                isDarkFeatured
+                                  ? 'bg-[#0F4C3A]/80 border-[#C9A24B]/45'
+                                  : 'bg-white border-[#E3E7E2]'
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {item.flag}
+                            </span>
+                            <div className="min-w-0">
+                              {isPassport && (
+                                <p className="text-[10px] font-semibold text-[#E5C97B] truncate leading-tight mb-0.5">
+                                  সরকারি ই-পাসপোর্ট পোর্টাল
+                                </p>
+                              )}
+                              {isSaudi && (
+                                <p className="text-[10px] font-semibold text-[#E5C97B] truncate leading-tight mb-0.5">
+                                  {item.badgeLabel || 'অফিশিয়াল সৌদি পোর্টাল'}
+                                </p>
+                              )}
+                              <h3
+                                className={`text-sm font-bold leading-snug truncate ${
+                                  isDarkFeatured
+                                    ? 'text-white group-hover/card:text-[#E5C97B]'
+                                    : 'text-[#0B3D2E] group-hover/card:text-[#0F4C3A]'
+                                }`}
+                              >
+                                {item.countryBn}
+                              </h3>
+                              <p
+                                className={`text-[11px] truncate ${
+                                  isDarkFeatured ? 'text-emerald-100/75' : 'text-[#5A6A63]'
+                                }`}
+                              >
+                                {item.countryEn}
+                              </p>
+                            </div>
+                          </div>
 
-            {/* Bottom Progress Dots + Trust Footnote */}
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center justify-center sm:justify-start gap-1.5">
-                {Array.from({ length: totalDots }).map((_, dotIdx) => {
-                  const targetIndex =
-                    slides.length <= 7
-                      ? dotIdx
-                      : Math.round((dotIdx / Math.max(1, totalDots - 1)) * (slides.length - 1));
-                  return (
-                    <button
-                      key={dotIdx}
-                      type="button"
-                      onClick={() => scrollToSlide(targetIndex)}
-                      aria-label={`স্লাইড ${targetIndex + 1} দেখুন`}
-                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                        dotIdx === activeDot
-                          ? 'w-7 bg-[#06231a]'
-                          : 'w-2 bg-stone-300 hover:bg-[#DCB473]'
-                      }`}
-                    />
+                          <ExternalLink
+                            className={`w-3.5 h-3.5 shrink-0 mt-1 transition-transform group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 ${
+                              isDarkFeatured
+                                ? 'text-[#E5C97B]'
+                                : 'text-stone-400 group-hover/card:text-[#8B6B23]'
+                            }`}
+                          />
+                        </div>
+
+                        <p
+                          className={`text-xs leading-relaxed line-clamp-2 min-h-[38px] ${
+                            isDarkFeatured ? 'text-emerald-50/85' : 'text-[#4F5D57]'
+                          }`}
+                        >
+                          {item.noteBn}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`mt-3.5 pt-2.5 border-t flex items-center justify-between gap-2 ${
+                          isDarkFeatured ? 'border-white/15' : 'border-[#E6EAE4]'
+                        }`}
+                      >
+                        <span
+                          className={`text-[11px] font-mono truncate ${
+                            isDarkFeatured ? 'text-[#E5C97B]/90' : 'text-[#5A6A63]'
+                          }`}
+                        >
+                          {item.domain}
+                        </span>
+                        <span
+                          className={`text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
+                            isDarkFeatured
+                              ? 'text-[#E5C97B] group-hover/card:text-white'
+                              : 'text-[#0B3D2E] group-hover/card:text-[#8B6B23]'
+                          }`}
+                        >
+                          <span>{item.ctaLabel || 'চেক করুন'}</span>
+                          <span className="group-hover/card:translate-x-0.5 transition-transform">→</span>
+                        </span>
+                      </div>
+                    </a>
                   );
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1 text-[11px] text-stone-500">
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                  <span>সকল লিংক সরাসরি অফিশিয়াল সরকারি পোর্টালে ওপেন হবে</span>
-                </span>
+              {/* Bottom Progress Dots + Trust Footnote */}
+              <div className="mt-4 pt-3 border-t border-[#ECEFE9] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                  {Array.from({ length: totalDots }).map((_, dotIdx) => {
+                    const targetIndex =
+                      slides.length <= 7
+                        ? dotIdx
+                        : Math.round((dotIdx / Math.max(1, totalDots - 1)) * (slides.length - 1));
+                    return (
+                      <button
+                        key={dotIdx}
+                        type="button"
+                        onClick={() => scrollToSlide(targetIndex)}
+                        aria-label={`স্লাইড ${targetIndex + 1} দেখুন`}
+                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                          dotIdx === activeDot
+                            ? 'w-6 bg-[#0B3D2E]'
+                            : 'w-1.5 bg-[#CBD3CE] hover:bg-[#C9A24B]'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-3 gap-y-1 text-xs text-[#4F5D57]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#0B3D2E] shrink-0" />
+                    <span>সকল লিংক সরাসরি অফিশিয়াল সরকারি পোর্টালে ওপেন হবে</span>
+                  </span>
+                  <span aria-hidden="true" className="hidden sm:inline text-[#CBD3CE]">·</span>
+                  <a
+                    href="https://www.vfsglobal.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#0B3D2E] hover:text-[#8B6B23] inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>VFS Global (১৪০+ দেশ)</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Smart Worldwide Fallback if user searches a country outside the listed cards */
+            <div className="rounded-xl bg-[#FAFBF9] border border-[#E3E7E2] p-6 text-center space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-[#0B3D2E]/10 text-[#0B3D2E] flex items-center justify-center mx-auto">
+                <Compass className="w-5 h-5 text-[#8B6B23]" />
+              </div>
+              <div>
+                <h4 className="text-base font-bold text-[#0B3D2E]">
+                  &ldquo;{searchQuery}&rdquo; এর অফিশিয়াল ভিসা পোর্টাল খুঁজুন
+                </h4>
+                <p className="text-xs text-[#4F5D57] mt-1 max-w-lg mx-auto">
+                  নিচের লিংকগুলোর মাধ্যমে বিশ্বের যেকোনো দেশের সরকারি ভিসা চেক পোর্টাল বা VFS Global ট্র্যাকারে সরাসরি যেতে পারবেন।
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-3">
+                <a
+                  href={`https://www.google.com/search?q=${encodeURIComponent(
+                    `${searchQuery.trim()} official government visa status check online`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] text-xs font-bold shadow-xs transition-colors"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>&ldquo;{searchQuery}&rdquo; অফিশিয়াল ভিসা পোর্টাল খুঁজুন</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
                 <a
                   href="https://www.vfsglobal.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[#06231a] hover:text-[#b88e44] inline-flex items-center gap-1 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#ECEFE9] text-[#0B3D2E] border border-[#D8DED7] text-xs font-bold transition-colors"
                 >
+                  <Globe className="w-3.5 h-3.5 text-[#8B6B23]" />
                   <span>VFS Global (১৪০+ দেশ)</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
             </div>
-          </div>
-        ) : (
-          /* Smart Worldwide Fallback if user searches a country outside the 38 cards */
-          <div className="rounded-2xl bg-white border border-stone-200 p-6 text-center space-y-4 shadow-xs">
-            <div className="w-12 h-12 rounded-2xl bg-[#06231a]/10 text-[#06231a] flex items-center justify-center mx-auto">
-              <Compass className="w-6 h-6 text-[#b88e44]" />
-            </div>
-            <div>
-              <h4 className="text-base font-bold text-[#06231a]">
-                &ldquo;{searchQuery}&rdquo; এর অফিশিয়াল ভিসা পোর্টাল খুঁজুন
-              </h4>
-              <p className="text-xs text-stone-600 mt-1 max-w-lg mx-auto">
-                নিচের লিংকগুলোর মাধ্যমে বিশ্বের যেকোনো দেশের সরকারি ভিসা চেক পোর্টাল বা VFS Global ট্র্যাকারে সরাসরি যেতে পারবেন।
-              </p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href={`https://www.google.com/search?q=${encodeURIComponent(
-                  `${searchQuery.trim()} official government visa status check online`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#06231a] hover:bg-[#0b382a] text-[#DCB473] text-xs font-bold shadow-xs transition-colors"
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>&ldquo;{searchQuery}&rdquo; অফিশিয়াল ভিসা পোর্টাল খুঁজুন</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://www.vfsglobal.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#faf8f5] hover:bg-stone-100 text-[#06231a] border border-stone-300 text-xs font-bold transition-colors"
-              >
-                <Globe className="w-3.5 h-3.5 text-[#b88e44]" />
-                <span>VFS Global (১৪০+ দেশ)</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
+      </div>
 
-        {/* Direct Bangladesh e-Passport Online Application Bar (Cleanly below Visa Check Slider) */}
-        <div className="mt-6 rounded-2xl bg-gradient-to-r from-[#06231a] via-[#0b382a] to-[#06231a] border border-[#DCB473]/60 px-4 py-3.5 sm:px-6 sm:py-4 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <span className="w-11 h-11 rounded-xl bg-emerald-900/90 border border-[#DCB473]/50 flex items-center justify-center text-2xl shrink-0">
-              🇧🇩
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
-                  <BookOpenCheck className="w-4 h-4 text-[#DCB473] shrink-0" />
-                  <span>বাংলাদেশ ই-পাসপোর্ট অনলাইন আবেদন (e-Passport Apply)</span>
-                </h3>
-                <span className="text-[10px] font-mono text-[#DCB473] bg-white/10 px-2 py-0.5 rounded-md border border-[#DCB473]/30">
-                  epassport.gov.bd
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-emerald-100/85 mt-0.5">
-                নতুন পাসপোর্ট তৈরি বা রিনিউ করতে সরাসরি বাংলাদেশ সরকারের অফিশিয়াল ই-পাসপোর্ট পোর্টালে আবেদন করুন।
-              </p>
+      {/* Edge-to-Edge Aligned Bangladesh e-Passport Online Application Strip */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#07291E] via-[#0B3D2E] to-[#07291E] border border-[#C9A24B]/55 px-5 py-4 sm:px-6 sm:py-5 text-white shadow-[0_2px_12px_rgba(9,42,32,0.08)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
+            <BookOpenCheck className="w-5 h-5 text-[#E5C97B]" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+              <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
+                বাংলাদেশ ই-পাসপোর্ট অনলাইন আবেদন (e-Passport Apply)
+              </h3>
+              <span className="text-xs font-mono text-[#E5C97B]">
+                · epassport.gov.bd
+              </span>
             </div>
+            <p className="text-xs sm:text-sm text-emerald-100/85 mt-0.5">
+              নতুন পাসপোর্ট তৈরি বা রিনিউ করতে সরাসরি বাংলাদেশ সরকারের অফিশিয়াল ই-পাসপোর্ট পোর্টালে আবেদন করুন।
+            </p>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <a
-              href="https://www.epassport.gov.bd/onboarding"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#e5c165] via-[#DCB473] to-[#c79a52] hover:from-[#d3aa59] hover:to-[#b8893f] text-[#062018] text-xs font-extrabold shadow-sm transition-all hover:-translate-y-0.5"
-            >
-              <span>পাসপোর্ট আবেদন করুন</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="https://www.epassport.gov.bd/authorization/application-status"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-bold transition-colors"
-            >
-              <span>পাসপোর্ট স্ট্যাটাস চেক</span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#DCB473]" />
-            </a>
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href="https://www.epassport.gov.bd/onboarding"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C9A24B] hover:bg-[#D5B25F] text-[#072119] text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
+          >
+            <span>পাসপোর্ট আবেদন করুন</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href="https://www.epassport.gov.bd/authorization/application-status"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+          >
+            <span>পাসপোর্ট স্ট্যাটাস চেক</span>
+            <ExternalLink className="w-3.5 h-3.5 text-[#E5C97B]" />
+          </a>
         </div>
       </div>
     </section>

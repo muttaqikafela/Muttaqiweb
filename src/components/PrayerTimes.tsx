@@ -34,7 +34,7 @@ export const PrayerTimes: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-16 bg-gradient-to-br from-[#0c261f] via-[#0f2e26] to-[#0a1e18] text-white relative overflow-hidden">
+    <section className="py-16 bg-gradient-to-br from-[#0c261f] via-[#0f2e26] to-[#0a1e18] text-white relative overflow-hidden border-t border-[#C9A24B]/25">
       {/* Decorative background motifs */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-[#DCB473]/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />

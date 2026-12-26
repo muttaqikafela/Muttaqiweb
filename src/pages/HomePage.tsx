@@ -6,9 +6,7 @@ import { useSite } from '../context/SiteContext';
 import { DEFAULT_PACKAGE_FEATURES } from '../data/packageFeatures';
 import { Hero } from '../components/Hero';
 import { NoticeBoard } from '../components/NoticeBoard';
-import { HajiPrimaryRegistration } from '../components/HajiPrimaryRegistration';
 import { HomeImageSlider } from '../components/HomeImageSlider';
-import { IslamicPillars } from '../components/IslamicPillars';
 import { PrayerTimes } from '../components/PrayerTimes';
 import { AdRenderer } from '../components/AdRenderer';
 import { VisaCheckPortal } from '../components/VisaCheckPortal';
@@ -121,8 +119,7 @@ export const PLANE_PACKAGE_OPTIONS = [
 export const HomePage: React.FC<HomePageProps> = ({
   setCurrentPage,
   onSelectService,
-  onOpenInquiry,
-  onOpenLogin
+  onOpenInquiry
 }) => {
   const {
     companyInfo,
@@ -227,14 +224,16 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 3. Official Visa Check Slider (Saudi Arabia & All Countries) + Bangladesh e-Passport Apply */}
-      <div className="motion-reveal">
-        <VisaCheckPortal />
-      </div>
-
-      {/* 4. Saudi Arabia Direct & Transit Hajj Flight Ticket Update Portal */}
-      <div className="motion-reveal">
-        <HajjFlightTicketsSection />
+      {/* 3 & 4. Unified Visa Check, e-Passport & Saudi Hajj Flight Tickets Hub */}
+      <div className="bg-[#F8F9F7] border-b border-[#E3E7E2] py-8 sm:py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="motion-reveal">
+            <VisaCheckPortal />
+          </div>
+          <div className="motion-reveal">
+            <HajjFlightTicketsSection />
+          </div>
+        </div>
       </div>
 
       {/* 5. Notice Board & Photo Announcements */}
@@ -541,27 +540,12 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Haji/Umrah registration choices and form, placed below the homepage packages */}
-      <div id="haji-registration-section" className="motion-reveal scroll-mt-16">
-        <HajiPrimaryRegistration onOpenLogin={() => onOpenLogin && onOpenLogin()} />
-      </div>
-
       {/* Middle Sponsored Ad (if configured for middle or home) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <AdRenderer page="home" position="middle" />
       </div>
 
-      {/* 4. Islamic Pillars Section */}
-      <div className="motion-reveal">
-        <IslamicPillars />
-      </div>
-
-      {/* 6. Prayer Times Schedule */}
-      <div className="motion-reveal">
-        <PrayerTimes />
-      </div>
-
-      {/* 7. Approved Pilgrim Testimonials / Reviews Section */}
+      {/* 6. Approved Pilgrim Testimonials / Reviews Section */}
       <section className="motion-reveal py-16 sm:py-20 bg-[#F8F9F7] border-t border-[#E3E7E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
@@ -616,7 +600,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 8. Call to Action (CTA) Banner */}
+      {/* 7. Call to Action (CTA) Banner */}
       <section className="motion-reveal py-16 bg-[#0B3D2E] text-white border-t border-[#C9A24B]/20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <p className="text-xs sm:text-sm font-semibold text-[#E5C97B] tracking-wide">
@@ -642,6 +626,11 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 8. Prayer Times Schedule */}
+      <div className="motion-reveal">
+        <PrayerTimes />
+      </div>
 
       {/* Review Submission Modal */}
       {reviewModalOpen && (
