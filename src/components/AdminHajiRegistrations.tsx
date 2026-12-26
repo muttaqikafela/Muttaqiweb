@@ -1244,6 +1244,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   <tr>
                     <th className="px-4 py-3 font-bold whitespace-nowrap"># / রেফারেন্স</th>
                     <th className="px-4 py-3 font-bold whitespace-nowrap">হাজীর নাম</th>
+                    <th className="px-4 py-3 font-bold whitespace-nowrap">ধরণ</th>
                     <th className="px-4 py-3 font-bold whitespace-nowrap">মোবাইল নম্বর</th>
                     <th className="px-4 py-3 font-bold">ঠিকানা</th>
                     <th className="px-4 py-3 font-bold whitespace-nowrap">তারিখ</th>
@@ -1261,6 +1262,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                         : item.status === 'rejected'
                         ? { text: 'বাতিল', cls: 'bg-rose-50 text-rose-800 border-rose-200' }
                         : { text: 'পেন্ডিং', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+                    const isUmrah = /ওমরাহ|umrah/i.test(`${item.serviceName || ''} ${item.message || ''}`);
 
                     return (
                       <tr key={item.id} className="hover:bg-stone-50/80 transition-colors">
@@ -1274,6 +1276,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                           {item.nameBn || item.name}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
+                          <span className={`text-xs font-bold ${isUmrah ? 'text-emerald-700' : 'text-amber-800'}`}>
+                            {isUmrah ? 'পবিত্র ওমরাহ্' : 'পবিত্র হজ্ব ২০২৬'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
                           <a
                             href={`tel:${item.phone}`}
                             className="inline-flex items-center gap-1.5 font-mono font-semibold text-emerald-800 hover:underline tabular-nums"
@@ -1285,7 +1292,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                         <td className="px-4 py-3 text-stone-700 max-w-xs">
                           <span className="inline-flex items-start gap-1.5">
                             <MapPin className="w-3.5 h-3.5 text-[#C9A24B] shrink-0 mt-0.5" />
-                            <span>{item.presentAddress || item.message || '—'}</span>
+                            <span>{item.presentAddress || '—'}</span>
                           </span>
                         </td>
                         <td className="px-4 py-3 text-stone-500 whitespace-nowrap tabular-nums">
