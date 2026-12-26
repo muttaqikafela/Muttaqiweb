@@ -30,7 +30,9 @@ import {
   RecycleBinItem
 } from '../types';
 import {
-  DEFAULT_KAFELA_GROUPS
+  DEFAULT_KAFELA_GROUPS,
+  isMoallimInquiry,
+  isMoallimPackageName
 } from '../data/kafelaGroups';
 import {
   DEFAULT_NOTICES
@@ -1793,17 +1795,29 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   };
 
-  // Helper to test if an inquiry represents a registered Haji or Umrah pilgrim
+  // Helper to test if an inquiry represents a registered Haji or Umrah pilgrim (including Moallim guides)
   const isHajiOrUmrahInquiry = (inq: Partial<InquiryItem>): boolean => {
     return (
       inq.registrationType === 'haji' ||
       inq.registrationType === 'umrah' ||
       inq.serviceId === 'haji-full-registration' ||
       inq.serviceId === 'hajj-umrah' ||
+      isMoallimInquiry(inq) ||
       /ওমরা|উমরা|umrah|হজ/i.test(`${inq.serviceName || ''} ${inq.serviceId || ''}`) ||
       !!inq.hajiUserId ||
       (!!inq.registrationRef && (inq.registrationRef.startsWith('HAJI-') || inq.registrationRef.startsWith('UMD') || inq.registrationRef.startsWith('MUT-')))
     );
+  };
+
+  // Helper to test if a registered member belongs in the "হাজী আয়-ব্যয়" financial ledger (Moallims are strictly excluded)
+  const isHajiFinanceEligible = (inq: Partial<InquiryItem>): boolean => {
+    return isHajiOrUmrahInquiry(inq) && !isMoallimInquiry(inq);
+  };
+
+  // Helper to detect finance records belonging to a Moallim
+  const isMoallimFinanceRecord = (rec: HajiFinanceRecord, allInquiries: InquiryItem[]): boolean => {
+    if (isMoallimPackageName(rec.packageName)) return true;
+    return allInquiries.some((inq) => isMoallimInquiry(inq) && isMatchingFinanceRecord(rec, inq));
   };
 
   // Helper to safely match an inquiry to a finance record without collisions between family members or old/new registrations sharing the same phone
@@ -2207,6 +2221,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (deletedFinances.has(rec.id)) return false;
       if (rec.inquiryId && (deletedInquiries.has(rec.inquiryId) || deletedFinanceInquiries.has(rec.inquiryId))) return false;
       if (rec.registrationRef && deletedFinanceInquiries.has(rec.registrationRef)) return false;
+      if (isMoallimFinanceRecord(rec, inquiries)) return false;
       return true;
     });
 
@@ -2218,7 +2233,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (deletedFinanceInquiries.has(inq.id)) return false;
       if (inq.registrationRef && deletedFinanceInquiries.has(inq.registrationRef)) return false;
       if (deletedFinances.has(`fin-inq-${inq.id}`)) return false;
-      return isHajiOrUmrahInquiry(inq);
+      return isHajiFinanceEligible(inq);
     });
 
     const result: HajiFinanceRecord[] = [];
@@ -2315,7 +2330,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         !DUMMY_OBSOLETE_IDS.has(inq.id) &&
         !deletedInqs.has(inq.id) &&
         !pendingApprovalTargetIds.has(inq.id) &&
-        isHajiOrUmrahInquiry(inq)
+        isHajiFinanceEligible(inq)
     );
 
     // Clear stale finance tombstones for currently active registrations in "হাজী নিবন্ধন"
@@ -2364,10 +2379,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Auto-sync inquiries to finance records in background when inquiries change
   useEffect(() => {
     const hajiInquiries = inquiries.filter(
-      (inq) => isHajiOrUmrahInquiry(inq)
+      (inq) => isHajiFinanceEligible(inq)
     );
+    const hasMoallim = inquiries.some((inq) => isMoallimInquiry(inq));
 
-    if (hajiInquiries.length === 0) return;
+    if (hajiInquiries.length === 0 && !hasMoallim) return;
 
     setHajiFinanceRecords((prevRecords) => {
       const financeDeletedFor = getTombstones('finance_inquiries');
@@ -2376,7 +2392,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         (record) =>
           !deletedFinanceIdsSet.has(record.id) &&
           !(record.inquiryId && financeDeletedFor.has(record.inquiryId)) &&
-          !(record.registrationRef && financeDeletedFor.has(record.registrationRef))
+          !(record.registrationRef && financeDeletedFor.has(record.registrationRef)) &&
+          !isMoallimFinanceRecord(record, inquiries)
       );
       let changed = updatedList.length !== prevRecords.length;
 
@@ -2430,7 +2447,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setInquiries((prevInq) => {
       let changed = false;
       const nextInq = prevInq.map((inq) => {
-        if (!isHajiOrUmrahInquiry(inq)) return inq;
+        if (!isHajiFinanceEligible(inq)) return inq;
         const matched = effectiveHajiFinanceRecords.find((rec) => isMatchingFinanceRecord(rec, inq));
         if (!matched) return inq;
 
@@ -3269,7 +3286,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return next;
         });
         SupabaseService.saveInquiry(updatedInq);
-        if (isHajiOrUmrahInquiry(updatedInq)) {
+        if (isMoallimInquiry(updatedInq)) {
+          setHajiFinanceRecords((prev) => {
+            const removed = prev.filter((r) => isMatchingFinanceRecord(r, updatedInq));
+            if (removed.length === 0) return prev;
+            const next = prev.filter((r) => !isMatchingFinanceRecord(r, updatedInq));
+            safeSet('muttaqi_haji_finance_records', JSON.stringify(next));
+            removed.forEach((r) => SupabaseService.deleteHajiFinanceRecord(r.id));
+            return next;
+          });
+        } else if (isHajiFinanceEligible(updatedInq)) {
           clearFinanceTombstonesForInquiries([updatedInq]);
           setHajiFinanceRecords((prev) => {
             const idx = prev.findIndex((r) => isMatchingFinanceRecord(r, updatedInq));
@@ -4009,8 +4035,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return;
     }
     const isEmp = isEmployeeSession();
+    const isMoallimNew = isMoallimInquiry(inq);
+    const exactGroup = (inq.selectedGroup || '').trim() || undefined;
     const newInquiry: InquiryItem = {
       ...inq,
+      selectedGroup: exactGroup,
+      isMoallim: isMoallimNew ? true : false,
+      ...(isMoallimNew
+        ? {
+            packageBasePrice: 0,
+            roomPrice: 0,
+            airfarePrice: 0,
+            incidentalItems: [],
+            incidentalPrice: 0,
+            perPersonTotal: 0,
+            subtotalAmount: 0,
+            discountPercent: 0,
+            discountAmount: 0,
+            finalTotalAmount: 0,
+            paidAmount: 0,
+            dueAmount: 0
+          }
+        : {}),
       id: 'inq-' + Date.now(),
       date: new Date().toLocaleDateString('bn-BD'),
       status: isEmp ? 'pending' : inq.status || 'pending',
@@ -4019,10 +4065,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
     setInquiries((prev) => [newInquiry, ...prev]);
 
-    // Check if Haji/Umrah registration - automatically record in "হজ ও ওমরাহ্ আয় ও ব্যয়" ledger
-    const isHajiReg = isHajiOrUmrahInquiry(newInquiry);
+    // Check if Haji/Umrah registration (non-Moallim) - automatically record in "হজ ও ওমরাহ্ আয় ও ব্যয়" ledger
+    const isHajiFinanceReg = isHajiFinanceEligible(newInquiry);
 
-    if (isHajiReg) {
+    if (isHajiFinanceReg) {
       clearFinanceTombstonesForInquiries([newInquiry]);
       const financeRec = buildHajiFinanceRecordFromInquiry(newInquiry, undefined, { syncPaidFromInquiry: true });
       setHajiFinanceRecords((prev) => {
@@ -4038,7 +4084,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(
       isEmp
         ? 'তথ্যটি পেন্ডিং অবস্থায় জমা হয়েছে! অ্যাডমিন অনুমোদনের আগ পর্যন্ত আপনি এটি এডিট ও ডিলিট করতে পারবেন।'
-        : isHajiReg
+        : isMoallimNew
+        ? 'মোয়াল্লিন হিসাবে নিবন্ধন সফল হয়েছে! (হাজী আয়-ব্যয় লেজারে কোনো আর্থিক হিসাব যুক্ত হয়নি)'
+        : isHajiFinanceReg
         ? 'হাজী/ওমরাহ্ নিবন্ধন সফল হয়েছে এবং আর্থিক লেজার ও এডমিন প্যানেলে জমা হয়েছে!'
         : 'আপনার অনুসন্ধান অনুরোধ সফলভাবে পাঠানো হয়েছে!'
     );
@@ -4058,17 +4106,45 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return;
     }
     if (denyApprovedEmployeeMutation((existing?.status || inquiry.status) === 'approved')) return;
-    const normalizedFinal =
-      inquiry.finalTotalAmount !== undefined
+    const isMoallimNow = isMoallimInquiry(inquiry);
+    const exactGroup =
+      inquiry.selectedGroup !== undefined
+        ? inquiry.selectedGroup.trim() || undefined
+        : existing?.selectedGroup;
+    const normalizedFinal = isMoallimNow
+      ? 0
+      : inquiry.finalTotalAmount !== undefined
         ? Number(inquiry.finalTotalAmount)
         : Math.max(0, Number(inquiry.subtotalAmount || 0) - Number(inquiry.discountAmount || 0));
-    const normalizedPaid = Math.max(0, Number(inquiry.paidAmount ?? 0));
-    const normalizedDue = Math.max(0, normalizedFinal - normalizedPaid);
+    const normalizedPaid = isMoallimNow ? 0 : Math.max(0, Number(inquiry.paidAmount ?? 0));
+    const normalizedDue = isMoallimNow ? 0 : Math.max(0, normalizedFinal - normalizedPaid);
     const sanitizedInquiry: InquiryItem = {
       ...inquiry,
-      finalTotalAmount: normalizedFinal > 0 ? normalizedFinal : inquiry.finalTotalAmount,
-      paidAmount: normalizedPaid,
-      dueAmount: normalizedDue,
+      selectedGroup: exactGroup,
+      isMoallim: isMoallimNow ? true : false,
+      ...(isMoallimNow
+        ? {
+            packageBasePrice: 0,
+            roomPrice: 0,
+            airfarePrice: 0,
+            incidentalItems: [],
+            incidentalPrice: 0,
+            perPersonTotal: 0,
+            subtotalAmount: 0,
+            discountPercent: 0,
+            discountAmount: 0,
+            finalTotalAmount: 0,
+            paidAmount: 0,
+            dueAmount: 0
+          }
+        : {
+            finalTotalAmount:
+              normalizedFinal > 0 || Number(inquiry.discountAmount || 0) > 0
+                ? normalizedFinal
+                : inquiry.finalTotalAmount,
+            paidAmount: normalizedPaid,
+            dueAmount: normalizedDue
+          }),
       status: isEmployeeSession()
         ? (existing?.status === 'rejected' ? 'rejected' : 'pending')
         : inquiry.status
@@ -4094,11 +4170,35 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
     }
 
-    showToast('বুকিং ও হিসাব তথ্য আপডেট হয়েছে এবং লগ হিস্টোরিতে সংরক্ষিত হয়েছে!');
+    showToast(
+      isMoallimNow
+        ? 'মোয়াল্লিন হিসাবে তথ্য হালনাগাদ হয়েছে (হাজী আয়-ব্যয় লেজার মুক্ত)।'
+        : 'বুকিং ও হিসাব তথ্য আপডেট হয়েছে এবং লগ হিস্টোরিতে সংরক্ষিত হয়েছে!'
+    );
     SupabaseService.saveInquiry(sanitizedInquiry);
 
+    // If switched to Moallim, remove any linked finance record so it never shows in "হাজী আয়-ব্যয়"
+    if (isMoallimNow) {
+      const matchingFinanceIds: string[] = [`fin-inq-${sanitizedInquiry.id}`];
+      setHajiFinanceRecords((prev) => {
+        const toRemove = prev.filter((r) => isMatchingFinanceRecord(r, sanitizedInquiry));
+        if (toRemove.length === 0) return prev;
+        toRemove.forEach((r) => {
+          matchingFinanceIds.push(r.id);
+          SupabaseService.deleteHajiFinanceRecord(r.id);
+        });
+        const next = prev.filter((r) => !isMatchingFinanceRecord(r, sanitizedInquiry));
+        safeSet('muttaqi_haji_finance_records', JSON.stringify(next));
+        return next;
+      });
+      markDeleted('finances', matchingFinanceIds);
+      markDeleted('finance_inquiries', [sanitizedInquiry.id, sanitizedInquiry.registrationRef]);
+      setTombstoneVersion((v) => v + 1);
+      return;
+    }
+
     // Keep financial ledger strictly in sync for Haji & Umrah (both contract price and paid amount)
-    const isHajiReg = isHajiOrUmrahInquiry(sanitizedInquiry);
+    const isHajiReg = isHajiFinanceEligible(sanitizedInquiry);
 
     if (isHajiReg) {
       clearFinanceTombstonesForInquiries([sanitizedInquiry]);
@@ -4239,8 +4339,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     if (status === 'approved') {
       const targetInq = matchedInq || existingBefore;
-      if (targetInq && isHajiOrUmrahInquiry(targetInq)) {
+      if (targetInq && isHajiFinanceEligible(targetInq)) {
         clearFinanceTombstonesForInquiries([targetInq]);
+      }
+      if (targetInq && isMoallimInquiry(targetInq)) {
+        return;
       }
       setHajiFinanceRecords((prev) => {
         let changed = false;
@@ -4260,7 +4363,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           }
           return rec;
         });
-        if (!foundExisting && targetInq && isHajiOrUmrahInquiry(targetInq)) {
+        if (!foundExisting && targetInq && isHajiFinanceEligible(targetInq)) {
           const newRec = buildHajiFinanceRecordFromInquiry({ ...targetInq, status: 'approved' });
           SupabaseService.saveHajiFinanceRecord(newRec);
           const withNew = [newRec, ...next];
@@ -5946,7 +6049,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         });
         SupabaseService.saveInquiry(restoredInquiry).catch(() => {});
 
-        if (restoredFinance) {
+        if (restoredFinance && !isMoallimInquiry(restoredInquiry)) {
           const finIdsToClear = [restoredFinance.id, `fin-inq-${restoredInquiry.id}`];
           unmarkDeleted('finances', finIdsToClear);
           setDeletedFinanceIds((prev) => {
@@ -5961,7 +6064,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             return next;
           });
           SupabaseService.saveHajiFinanceRecord(restoredFinance).catch(() => {});
-        } else if (isHajiOrUmrahInquiry(restoredInquiry)) {
+        } else if (isHajiFinanceEligible(restoredInquiry)) {
           clearFinanceTombstonesForInquiries([restoredInquiry]);
         }
         break;

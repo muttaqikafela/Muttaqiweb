@@ -174,6 +174,7 @@ export interface InquiryItem {
 
   // Kafela Group Selection (সর্বোচ্চ ৫০ জন প্রতি গ্রুপে)
   selectedGroup?: string;
+  isMoallim?: boolean;
 
   // Linked Companions (সঙ্গী আইডি ও নাম)
   linkedCompanionIds?: string[];

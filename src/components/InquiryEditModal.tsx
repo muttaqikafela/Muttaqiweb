@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAdmin } from '../context/AdminContext';
 import { InquiryItem, PaymentMethod } from '../types';
-import { getAllGroupsOccupancy } from '../data/kafelaGroups';
+import {
+  getAllGroupsOccupancy,
+  MOALLIM_PACKAGE_VALUE,
+  MOALLIM_PACKAGE_LABEL,
+  isMoallimPackageName,
+  isMoallimInquiry
+} from '../data/kafelaGroups';
 import {
   X,
   Save,
@@ -74,10 +80,12 @@ export const InquiryEditModal: React.FC = () => {
   }, [editingInquiryModal]);
 
   const isCreateMode = editingInquiryModal === 'new-haji';
+  const initializedModalKeyRef = useRef<string | null>(null);
   const [form, setForm] = useState<InquiryItem | null>(null);
   const [modalCompanionSelect, setModalCompanionSelect] = useState<string>('');
   const [newCompanionDeposit, setNewCompanionDeposit] = useState<string>('');
   const [companionDepositInputs, setCompanionDepositInputs] = useState<Record<string, string>>({});
+  const [companionDiscountInputs, setCompanionDiscountInputs] = useState<Record<string, string>>({});
   const [selectedIncidentalIds, setSelectedIncidentalIds] = useState<string[]>([]);
   const [sameAsPresent, setSameAsPresent] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -289,8 +297,22 @@ export const InquiryEditModal: React.FC = () => {
     return match ? parseInt(match[0], 10) : 0;
   };
 
-  // Initialize or update form
+  // Initialize form once per opened modal session so background syncs never reset selectedGroup or typed edits
   useEffect(() => {
+    if (!editingInquiryModal) {
+      initializedModalKeyRef.current = null;
+      setCompanionDepositInputs({});
+      setCompanionDiscountInputs({});
+      return;
+    }
+    const modalKey = editingInquiryModal === 'new-haji' ? 'new-haji' : editingInquiryModal.id;
+    if (initializedModalKeyRef.current === modalKey) {
+      return;
+    }
+    initializedModalKeyRef.current = modalKey;
+    setCompanionDepositInputs({});
+    setCompanionDiscountInputs({});
+
     if (editingInquiryModal === 'new-haji') {
       const room = pricingConfig.rooms[0];
       const air = pricingConfig.airfares[0];
@@ -388,7 +410,7 @@ export const InquiryEditModal: React.FC = () => {
           return !nA || !nB || nA === nB || nA.includes(nB) || nB.includes(nA);
         });
 
-      const hydratedLatest: InquiryItem = linkedFinance
+      const hydratedLatest: InquiryItem = linkedFinance && !isMoallimInquiry(latest)
         ? (() => {
             const sub =
               Number(linkedFinance.packagePrice || 0) ||
@@ -465,6 +487,8 @@ export const InquiryEditModal: React.FC = () => {
     ? !isSubAdmin
     : canEditRecord(isHajiOrUmrahForm ? 'haji-registrations' : 'approvals', isExistingApproved);
 
+  const isMoallimForm = isMoallimPackageName(form.serviceName) || (Boolean(form.isMoallim) && !form.serviceName);
+
   // Selected package, room, airfare, incidentals
   const selectedPackage = form.serviceName
     ? pricingConfig.packages.find((p) => p.title === form.serviceName)
@@ -487,6 +511,32 @@ export const InquiryEditModal: React.FC = () => {
     customIncidentalIds?: string[]
   ) => {
     const current = { ...form, ...updatedFields };
+    const nextIsMoallim = isMoallimPackageName(current.serviceName);
+    if (nextIsMoallim) {
+      setSelectedIncidentalIds([]);
+      setForm({
+        ...current,
+        isMoallim: true,
+        packageBasePrice: 0,
+        roomPrice: 0,
+        airfarePrice: 0,
+        incidentalItems: [],
+        incidentalPrice: 0,
+        perPersonTotal: 0,
+        travelersCount: 1 + getPartnerCount(current.totalHajPartner),
+        travelers: current.totalHajPartner && !current.totalHajPartner.includes('০ জন')
+          ? `১+ (${current.totalHajPartner})`
+          : '১ জন (মোয়াল্লিন)',
+        subtotalAmount: 0,
+        discountPercent: 0,
+        discountAmount: 0,
+        finalTotalAmount: 0,
+        paidAmount: 0,
+        dueAmount: 0
+      });
+      return;
+    }
+
     const incIds = customIncidentalIds !== undefined ? customIncidentalIds : selectedIncidentalIds;
     const currentIncidentals = pricingConfig.incidentals.filter((inc) => incIds.includes(inc.id));
     const incTotal = currentIncidentals.reduce((sum, item) => sum + item.price, 0);
@@ -515,6 +565,7 @@ export const InquiryEditModal: React.FC = () => {
 
     setForm({
       ...current,
+      isMoallim: false,
       packageBasePrice: pkgPrice,
       roomPrice,
       airfarePrice: airPrice,
@@ -597,14 +648,89 @@ export const InquiryEditModal: React.FC = () => {
     );
   };
 
-  const getCompanionPaidTotal = (companionId: string): number => {
+  const getCompanionSummary = (companionId: string) => {
     const compInq = inquiries.find((i) => i.id === companionId);
-    if (!compInq) return 0;
-    const compFin = findFinanceRecordForHaji(compInq);
-    if (compFin) {
-      return Number(compFin.totalDeposited || 0);
+    if (!compInq) return { gross: 0, discount: 0, finalTotal: 0, paid: 0, due: 0, isMoallim: false };
+    if (isMoallimInquiry(compInq)) {
+      return { gross: 0, discount: 0, finalTotal: 0, paid: 0, due: 0, isMoallim: true };
     }
-    return Number(compInq.paidAmount || 0);
+    const compFin = findFinanceRecordForHaji(compInq);
+    const gross = compFin
+      ? Number(compFin.packagePrice || 0) ||
+        (Number(compFin.finalTotalAmount || 0) + Number(compFin.discountAmount || 0)) ||
+        Number(compInq.subtotalAmount || 0)
+      : Number(compInq.subtotalAmount || 0) ||
+        (Number(compInq.finalTotalAmount || 0) + Number(compInq.discountAmount || 0)) ||
+        Number(compInq.packageBasePrice || 0);
+    const discount = compFin
+      ? Math.max(0, Number(compFin.discountAmount || 0))
+      : Math.max(0, Number(compInq.discountAmount || 0));
+    const finalTotal = Math.max(
+      0,
+      compFin?.finalTotalAmount !== undefined
+        ? Number(compFin.finalTotalAmount)
+        : Math.max(0, gross - discount)
+    );
+    const paid = compFin
+      ? Math.max(0, Number(compFin.totalDeposited || 0))
+      : Math.max(0, Number(compInq.paidAmount || 0));
+    const due = Math.max(0, finalTotal - paid);
+    return { gross, discount, finalTotal, paid, due, isMoallim: false };
+  };
+
+  const getCompanionPaidTotal = (companionId: string): number => {
+    return getCompanionSummary(companionId).paid;
+  };
+
+  const applyDiscountToCompanionProfile = (target: InquiryItem, rawDiscount: number): { discAmt: number; finalTotal: number } | null => {
+    if (isMoallimInquiry(target)) return null;
+    const summary = getCompanionSummary(target.id);
+    const cleanInput = Math.max(0, Math.round(Number(rawDiscount) || 0));
+    const gross = summary.gross;
+    const discAmt = gross > 0 ? Math.min(gross, cleanInput) : cleanInput;
+    const finalTotal = Math.max(0, gross - discAmt);
+    const discPct = gross > 0 ? Number(((discAmt / gross) * 100).toFixed(2)) : 0;
+    const nextDue = Math.max(0, finalTotal - summary.paid);
+
+    updateInquiry({
+      ...target,
+      subtotalAmount: gross > 0 ? gross : target.subtotalAmount,
+      discountAmount: discAmt,
+      discountPercent: discPct,
+      finalTotalAmount: finalTotal,
+      paidAmount: summary.paid,
+      dueAmount: nextDue,
+      discountNote: discAmt > 0 ? (target.discountNote || 'সঙ্গী বিশেষ ছাড়') : '',
+      pricingUpdatedAt: new Date().toLocaleDateString('bn-BD')
+    });
+
+    return { discAmt, finalTotal };
+  };
+
+  const handleDiscountForCompanion = (companionId: string, rawVal: string, explicitLabel?: string) => {
+    if (rawVal.trim() === '' || Number.isNaN(Number(rawVal)) || Number(rawVal) < 0) {
+      showToast('অনুগ্রহ করে সঠিক বিশেষ ছাড়ের পরিমাণ লিখুন।');
+      return;
+    }
+    const compInq = inquiries.find((i) => i.id === companionId);
+    if (!compInq) {
+      showToast('সঙ্গী হাজীর প্রোফাইল খুঁজে পাওয়া যায়নি।');
+      return;
+    }
+    if (isMoallimInquiry(compInq)) {
+      showToast('মোয়াল্লিন নিবন্ধনের জন্য কোনো আর্থিক ছাড় প্রযোজ্য নয়।');
+      return;
+    }
+    const compName = explicitLabel || compInq.nameBn || compInq.name;
+    const result = applyDiscountToCompanionProfile(compInq, Number(rawVal));
+    if (!result) return;
+
+    setCompanionDiscountInputs((prev) => ({ ...prev, [companionId]: '' }));
+    showToast(
+      result.discAmt > 0
+        ? `${compName}-কে ৳${result.discAmt.toLocaleString('bn-BD')} বিশেষ ছাড় দেওয়া হয়েছে! মোট নির্ধারিত টাকা এখন ৳${result.finalTotal.toLocaleString('bn-BD')}।`
+        : `${compName}-এর বিশেষ ছাড় বাতিল করা হয়েছে! মোট নির্ধারিত টাকা এখন ৳${result.finalTotal.toLocaleString('bn-BD')}।`
+    );
   };
 
   const applyDepositToHajiProfile = (target: InquiryItem, amount: number, noteText: string) => {
@@ -718,20 +844,24 @@ export const InquiryEditModal: React.FC = () => {
     const finalName = form.nameBn?.trim() || form.name?.trim() || 'হাজী আবেদনকারী';
     const finalUserId = form.hajiUserId?.trim() || form.phone?.trim() || form.registrationRef;
 
-    const resolvedRegType: InquiryItem['registrationType'] = /ওমরা|উমরা|umra|omra/i.test(
-      form.serviceName || ''
-    )
-      ? 'umrah'
-      : 'haji';
+    const isMoallimNow = isMoallimPackageName(form.serviceName);
+    const exactSelectedGroup = (form.selectedGroup || '').trim() || undefined;
+    const resolvedRegType: InquiryItem['registrationType'] = isMoallimNow
+      ? (form.registrationType === 'umrah' ? 'umrah' : 'haji')
+      : /ওমরা|উমরা|umra|omra/i.test(form.serviceName || '')
+        ? 'umrah'
+        : 'haji';
 
-    // Process any un-submitted positive amounts typed inside companion deposit boxes on Save
-    const pendingEntries = Object.entries(companionDepositInputs)
-      .map(([cid, val]) => ({ cid, amount: Math.max(0, Math.round(Number(val) || 0)) }))
-      .filter((entry) => entry.amount > 0);
+    // Process any un-submitted positive amounts typed inside companion deposit boxes on Save (skip for Moallim)
+    const pendingEntries = isMoallimNow
+      ? []
+      : Object.entries(companionDepositInputs)
+          .map(([cid, val]) => ({ cid, amount: Math.max(0, Math.round(Number(val) || 0)) }))
+          .filter((entry) => entry.amount > 0);
     const pendingSumCheck = pendingEntries.reduce((sum, e) => sum + e.amount, 0);
-    const basePaid = Math.max(0, Number(form.paidAmount) || 0);
+    const basePaid = isMoallimNow ? 0 : Math.max(0, Number(form.paidAmount) || 0);
 
-    if (!isCreateMode && pendingSumCheck > basePaid) {
+    if (!isCreateMode && !isMoallimNow && pendingSumCheck > basePaid) {
       showToast(
         `সঙ্গীদের জন্য মোট বণ্টন (৳${pendingSumCheck.toLocaleString('bn-BD')}) বর্তমান হাজীর জমাকৃত টাকা (৳${basePaid.toLocaleString('bn-BD')})-এর চেয়ে বেশি হতে পারবে না!`
       );
@@ -739,7 +869,7 @@ export const InquiryEditModal: React.FC = () => {
     }
 
     let pendingCompTotal = 0;
-    if (!isCreateMode && pendingEntries.length > 0) {
+    if (!isCreateMode && !isMoallimNow && pendingEntries.length > 0) {
       pendingEntries.forEach(({ cid, amount }) => {
         const compInq = inquiries.find((i) => i.id === cid);
         if (compInq) {
@@ -754,15 +884,50 @@ export const InquiryEditModal: React.FC = () => {
       setCompanionDepositInputs({});
     }
 
+    // Apply any un-submitted companion special discount amounts typed before pressing Save
+    if (!isCreateMode) {
+      const pendingDiscounts = Object.entries(companionDiscountInputs)
+        .filter(([, val]) => val.trim() !== '' && !Number.isNaN(Number(val)) && Number(val) >= 0);
+      if (pendingDiscounts.length > 0) {
+        pendingDiscounts.forEach(([cid, val]) => {
+          const compInq = inquiries.find((i) => i.id === cid);
+          if (compInq && !isMoallimInquiry(compInq)) {
+            applyDiscountToCompanionProfile(compInq, Number(val));
+          }
+        });
+        setCompanionDiscountInputs({});
+      }
+    }
+
     // Deduct allocated companion amounts from the current Haji's total deposited balance
-    const mergedPaid = Math.max(0, basePaid - pendingCompTotal);
-    const finalFeeRef = Math.max(0, Number(form.finalTotalAmount ?? form.subtotalAmount) || 0);
-    const mergedDue = Math.max(0, finalFeeRef - mergedPaid);
+    const mergedPaid = isMoallimNow ? 0 : Math.max(0, basePaid - pendingCompTotal);
+    const finalFeeRef = isMoallimNow ? 0 : Math.max(0, Number(form.finalTotalAmount ?? form.subtotalAmount) || 0);
+    const mergedDue = isMoallimNow ? 0 : Math.max(0, finalFeeRef - mergedPaid);
+
+    const moallimZeroFields = isMoallimNow
+      ? {
+          isMoallim: true,
+          packageBasePrice: 0,
+          roomPrice: 0,
+          airfarePrice: 0,
+          incidentalItems: [] as { id: string; title: string; price: number }[],
+          incidentalPrice: 0,
+          perPersonTotal: 0,
+          subtotalAmount: 0,
+          discountPercent: 0,
+          discountAmount: 0,
+          finalTotalAmount: 0,
+          paidAmount: 0,
+          dueAmount: 0
+        }
+      : { isMoallim: false };
 
     if (isCreateMode) {
       const targetStatus = canApproveRecords ? (form.status || 'approved') : 'pending';
       addInquiry({
         ...form,
+        ...moallimZeroFields,
+        selectedGroup: exactSelectedGroup,
         name: finalName,
         nameBn: finalName,
         phone: form.phone.trim(),
@@ -777,7 +942,7 @@ export const InquiryEditModal: React.FC = () => {
       const updatedStatus = canApproveRecords
         ? form.status
         : (form.status === 'rejected' ? 'rejected' : 'pending');
-      if (pendingCompTotal > 0) {
+      if (!isMoallimNow && pendingCompTotal > 0) {
         const parentLive = inquiries.find((i) => i.id === form.id) || form;
         const parentFin = findFinanceRecordForHaji(parentLive);
         if (parentFin) {
@@ -791,6 +956,8 @@ export const InquiryEditModal: React.FC = () => {
       }
       updateInquiry({
         ...form,
+        ...moallimZeroFields,
+        selectedGroup: exactSelectedGroup,
         paidAmount: mergedPaid,
         dueAmount: mergedDue,
         name: finalName,
@@ -1225,6 +1392,10 @@ export const InquiryEditModal: React.FC = () => {
                   className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
                 >
                   <option value="">গ্রুপ নির্ধারণ করা নেই</option>
+                  {form.selectedGroup &&
+                    !groupsOccupancy.some((g) => g.group.name === form.selectedGroup) && (
+                      <option value={form.selectedGroup}>{form.selectedGroup}</option>
+                    )}
                   {groupsOccupancy.map((g) => (
                     <option key={g.group.id} value={g.group.name}>
                       {g.group.name} — {g.currentCount}/{g.maxCapacity} জন {g.isFull ? '(পূর্ণ)' : `(${g.seatsLeft}টি আসন খালি)`}
@@ -1295,70 +1466,132 @@ export const InquiryEditModal: React.FC = () => {
                 {form.linkedCompanions && form.linkedCompanions.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {form.linkedCompanions.map((comp) => {
-                      const compPaid = getCompanionPaidTotal(comp.id);
+                      const compSummary = getCompanionSummary(comp.id);
                       const draftVal = companionDepositInputs[comp.id] || '';
+                      const draftDiscountVal = companionDiscountInputs[comp.id] ?? '';
                       return (
                         <div
                           key={comp.id}
-                          className="p-2 bg-emerald-50/60 rounded-xl border border-emerald-200 flex items-center justify-between gap-2 text-xs"
+                          className="p-2.5 bg-emerald-50/60 rounded-xl border border-emerald-200 flex items-start justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="font-bold text-[#0f2922] truncate">{comp.name}</div>
-                            <div className="text-[10px] text-stone-600 font-mono truncate">
+                            <div className="text-[10.5px] text-stone-600 font-mono truncate">
                               আইডি: <strong>{comp.hajiUserId}</strong>
                             </div>
-                            <div className="text-[10px] font-mono font-bold text-emerald-800 mt-0.5">
-                              জমা: ৳{compPaid.toLocaleString('bn-BD')}
-                            </div>
+                            {compSummary.isMoallim ? (
+                              <div className="text-[10.5px] font-bold text-amber-800 mt-0.5">
+                                মোয়াল্লিন (লেজার মুক্ত)
+                              </div>
+                            ) : (
+                              <>
+                                <div className="text-[10.5px] font-mono font-bold text-[#0f2922] mt-0.5">
+                                  মোট: ৳{compSummary.finalTotal.toLocaleString('bn-BD')}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                  <span className="text-[10.5px] font-mono font-bold text-emerald-800">
+                                    জমা: ৳{compSummary.paid.toLocaleString('bn-BD')}
+                                  </span>
+                                  {compSummary.discount > 0 && (
+                                    <span className="text-[10px] font-mono font-bold text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded leading-none">
+                                      ছাড়: -৳{compSummary.discount.toLocaleString('bn-BD')}
+                                    </span>
+                                  )}
+                                </div>
+                              </>
+                            )}
                           </div>
 
-                          {/* Per-companion deposit input & save button */}
+                          {/* Per-companion deposit & special discount inputs */}
                           {!isSubAdmin && (
-                            <div className="flex items-center gap-1 shrink-0">
-                              <div className="relative">
-                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-800 pointer-events-none">
-                                  ৳
-                                </span>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  step="any"
-                                  placeholder="টাকা জমা"
-                                  value={draftVal}
-                                  onChange={(e) =>
-                                    setCompanionDepositInputs((prev) => ({
-                                      ...prev,
-                                      [comp.id]: e.target.value
-                                    }))
-                                  }
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && Number(draftVal) > 0) {
-                                      e.preventDefault();
-                                      handleDepositForCompanion(comp.id, draftVal, comp.name);
+                            <div className="flex flex-col items-end gap-1.5 shrink-0">
+                              <div className="flex items-center gap-1">
+                                <div className="relative">
+                                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-emerald-800 pointer-events-none">
+                                    ৳
+                                  </span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    placeholder="টাকা জমা"
+                                    value={draftVal}
+                                    onChange={(e) =>
+                                      setCompanionDepositInputs((prev) => ({
+                                        ...prev,
+                                        [comp.id]: e.target.value
+                                      }))
                                     }
-                                  }}
-                                  className="w-24 sm:w-28 pl-5 pr-1.5 py-1 text-[11px] font-mono font-bold rounded-lg border border-emerald-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
-                                />
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter' && Number(draftVal) > 0) {
+                                        e.preventDefault();
+                                        handleDepositForCompanion(comp.id, draftVal, comp.name);
+                                      }
+                                    }}
+                                    className="w-[92px] sm:w-[104px] pl-5 pr-1.5 py-[4px] text-[11px] font-mono font-bold rounded-lg border border-emerald-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  disabled={!draftVal || Number(draftVal) <= 0}
+                                  onClick={() =>
+                                    handleDepositForCompanion(comp.id, draftVal, comp.name)
+                                  }
+                                  className="px-[8px] py-[4px] text-[10.5px] font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white transition-colors cursor-pointer whitespace-nowrap"
+                                  title="বর্তমান হাজীর জমা থেকে বিয়োগ করে এই সঙ্গীর প্রোফাইলে যোগ করুন"
+                                >
+                                  জমা
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => unlinkHajiCompanion(form.id, comp.id)}
+                                  className="p-1 hover:bg-rose-100 text-rose-600 rounded transition-colors cursor-pointer"
+                                  title="সঙ্গী বাদ দিন"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
                               </div>
-                              <button
-                                type="button"
-                                disabled={!draftVal || Number(draftVal) <= 0}
-                                onClick={() =>
-                                  handleDepositForCompanion(comp.id, draftVal, comp.name)
-                                }
-                                className="px-2 py-1 text-[10px] font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white transition-colors cursor-pointer whitespace-nowrap"
-                                title="বর্তমান হাজীর জমা থেকে বিয়োগ করে এই সঙ্গীর প্রোফাইলে যোগ করুন"
-                              >
-                                জমা
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => unlinkHajiCompanion(form.id, comp.id)}
-                                className="p-1 hover:bg-rose-100 text-rose-600 rounded transition-colors cursor-pointer"
-                                title="সঙ্গী বাদ দিন"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
+
+                              {!compSummary.isMoallim && (
+                                <div className="flex items-center gap-1 pr-[26px]">
+                                  <div className="relative">
+                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-amber-800 pointer-events-none">
+                                      ৳
+                                    </span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      placeholder="বিশেষ ছাড়"
+                                      value={draftDiscountVal}
+                                      onChange={(e) =>
+                                        setCompanionDiscountInputs((prev) => ({
+                                          ...prev,
+                                          [comp.id]: e.target.value
+                                        }))
+                                      }
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && draftDiscountVal.trim() !== '') {
+                                          e.preventDefault();
+                                          handleDiscountForCompanion(comp.id, draftDiscountVal, comp.name);
+                                        }
+                                      }}
+                                      className="w-[92px] sm:w-[104px] pl-5 pr-1.5 py-[4px] text-[11px] font-mono font-bold rounded-lg border border-amber-300 bg-amber-50/70 text-stone-900 placeholder:text-amber-700/80 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                                    />
+                                  </div>
+                                  <button
+                                    type="button"
+                                    disabled={draftDiscountVal.trim() === '' || Number(draftDiscountVal) < 0}
+                                    onClick={() =>
+                                      handleDiscountForCompanion(comp.id, draftDiscountVal, comp.name)
+                                    }
+                                    className="px-[8px] py-[4px] text-[10.5px] font-bold rounded-lg bg-amber-600 hover:bg-amber-700 disabled:bg-stone-300 text-white transition-colors cursor-pointer whitespace-nowrap"
+                                    title="এই সঙ্গীর মোট ধার্যকৃত টাকা থেকে বিশেষ ছাড় বাদ দিন"
+                                  >
+                                    ছাড়
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -1460,6 +1693,11 @@ export const InquiryEditModal: React.FC = () => {
                       {pkg.title} (৳{pkg.price.toLocaleString('bn-BD')})
                     </option>
                   ))}
+                  {!pricingConfig.packages.some((pkg) => isMoallimPackageName(pkg.title)) && (
+                    <option value={MOALLIM_PACKAGE_VALUE}>
+                      {MOALLIM_PACKAGE_LABEL}
+                    </option>
+                  )}
                 </select>
               </div>
 
@@ -1498,6 +1736,18 @@ export const InquiryEditModal: React.FC = () => {
               </div>
             </div>
 
+            {isMoallimForm ? (
+              <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-xs flex items-start gap-2.5">
+                <Shield className="w-4 h-4 text-[#DCB473] shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block text-[#DCB473]">মোয়াল্লিন হিসাবে নিবন্ধন (আয়-ব্যয় লেজার মুক্ত)</strong>
+                  <span>
+                    এই নিবন্ধনটি নির্বাচিত কাফেলা গ্রুপে <b>মোয়াল্লিন</b> হিসাবে যুক্ত হবে। এর জন্য কোনো প্যাকেজ ফি বা আর্থিক হিসাব <b>"হাজী আয়-ব্যয়"</b> লেজারে যুক্ত হবে না।
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <>
             {/* Incidentals checklist */}
             <div>
               <span className="block text-[11px] font-bold text-stone-300 mb-1.5">
@@ -1637,11 +1887,14 @@ export const InquiryEditModal: React.FC = () => {
                 </div>
               </div>
             </div>
+              </>
+            )}
           </div>
 
           {/* ======================================================== */}
           {/* SECTION 5: টাকা জমা ও অবশিষ্ট বকেয়া লেজার                */}
           {/* ======================================================== */}
+          {!isMoallimForm && (
           <div className="p-4 bg-emerald-950 text-white rounded-2xl border border-emerald-500/40 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-emerald-800">
               <h4 className="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -1738,6 +1991,7 @@ export const InquiryEditModal: React.FC = () => {
               </div>
             </div>
           </div>
+          )}
 
           {/* ======================================================== */}
           {/* SECTION 6: ছবি ও ডকুমেন্টস সরাসরি ডিভাইস থেকে আপলোড      */}

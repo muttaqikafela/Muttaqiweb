@@ -2,6 +2,23 @@ import { KafelaGroup, InquiryItem } from '../types';
 
 export const MAX_PILGRIMS_PER_GROUP = 50;
 
+export const MOALLIM_PACKAGE_VALUE = 'মোয়াল্লিন';
+export const MOALLIM_PACKAGE_LABEL = 'মোয়াল্লিন / মোয়াল্লিম (হাজী গাইড — আয়-ব্যয় লেজার মুক্ত)';
+
+export const isMoallimPackageName = (value?: string): boolean => {
+  if (!value) return false;
+  return /মোয়াল্লি[মন]|মোয়াল্লি[মন]|moallim|moallin|muallim/i.test(value.trim());
+};
+
+export const isMoallimInquiry = (inq?: Partial<InquiryItem> | null): boolean => {
+  if (!inq) return false;
+  return (
+    Boolean(inq.isMoallim) ||
+    isMoallimPackageName(inq.serviceName) ||
+    isMoallimPackageName(inq.serviceId)
+  );
+};
+
 const normalizeGroupKey = (value?: string): string => (value || '').trim().toLocaleLowerCase();
 
 export const isInquiryAssignedToGroup = (inquiry: InquiryItem, group: KafelaGroup): boolean => {
@@ -111,7 +128,8 @@ export const getGroupOccupancy = (
         inq.registrationType === 'haji' ||
         inq.registrationType === 'umrah' ||
         inq.serviceId === 'haji-full-registration' ||
-        inq.serviceId === 'hajj-umrah';
+        inq.serviceId === 'hajj-umrah' ||
+        isMoallimInquiry(inq);
       if (!isHaji) return false;
       return isInquiryAssignedToGroup(inq, group);
     })

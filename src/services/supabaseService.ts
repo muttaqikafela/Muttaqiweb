@@ -805,7 +805,9 @@ const dbToInquiry = (row: any): InquiryItem => {
       paymentDate: row.payment_date || row.raw_data.paymentDate,
       paymentReceiptUrl: row.payment_receipt_url || row.raw_data.paymentReceiptUrl,
       paymentReceiptName: row.payment_receipt_name || row.raw_data.paymentReceiptName,
-      paymentMethod: row.payment_method || row.raw_data.paymentMethod
+      paymentMethod: row.payment_method || row.raw_data.paymentMethod,
+      selectedGroup: row.selected_group ?? row.raw_data.selectedGroup,
+      isMoallim: Boolean(row.raw_data.isMoallim)
     };
   }
 

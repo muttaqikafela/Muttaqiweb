@@ -3,7 +3,10 @@ import { useAdmin } from '../context/AdminContext';
 import {
   DEFAULT_KAFELA_GROUPS,
   getAllGroupsOccupancy,
-  MAX_PILGRIMS_PER_GROUP
+  MAX_PILGRIMS_PER_GROUP,
+  MOALLIM_PACKAGE_VALUE,
+  MOALLIM_PACKAGE_LABEL,
+  isMoallimPackageName
 } from '../data/kafelaGroups';
 import {
   Compass,
@@ -182,18 +185,19 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
     0
   );
 
+  const isMoallimSelected = isMoallimPackageName(formData.serviceName);
   const partnerCount = getPartnerCount(formData.totalHajPartner);
   const travelersCount = 1 + partnerCount;
-  const packagePrice = selectedPackage?.price || 0;
-  const roomPrice = selectedRoom?.price || 0;
-  const airfarePrice = selectedAirfare?.price || 0;
+  const packagePrice = isMoallimSelected ? 0 : selectedPackage?.price || 0;
+  const roomPrice = isMoallimSelected ? 0 : selectedRoom?.price || 0;
+  const airfarePrice = isMoallimSelected ? 0 : selectedAirfare?.price || 0;
 
-  const perPersonTotal = packagePrice + roomPrice + airfarePrice + incidentalsTotalPerPerson;
-  const calculatedSubtotal = perPersonTotal * travelersCount;
+  const perPersonTotal = isMoallimSelected ? 0 : packagePrice + roomPrice + airfarePrice + incidentalsTotalPerPerson;
+  const calculatedSubtotal = isMoallimSelected ? 0 : perPersonTotal * travelersCount;
 
   // Real-time Payment & Due Calculation (টাকা জমা ও অবশিষ্ট বকেয়া হিসাব)
-  const paidAmountNumber = Math.max(0, Number(formData.paidAmount) || 0);
-  const calculatedDue = Math.max(0, calculatedSubtotal - paidAmountNumber);
+  const paidAmountNumber = isMoallimSelected ? 0 : Math.max(0, Number(formData.paidAmount) || 0);
+  const calculatedDue = isMoallimSelected ? 0 : Math.max(0, calculatedSubtotal - paidAmountNumber);
 
   // Client-side image compression helper to keep storage lightweight across all browsers
   const compressImage = (file: File, maxWidth = 800, quality = 0.7): Promise<string> => {
@@ -435,10 +439,17 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
       return;
     }
 
+    if (!formData.selectedGroup.trim()) {
+      setFormError('অনুগ্রহ করে একটি কাফেলা গ্রুপ নির্বাচন করুন।');
+      return;
+    }
+
+    const exactSelectedGroup = formData.selectedGroup.trim();
+
     // Validate Kafela Group capacity (সর্বোচ্চ ৫০ জন প্রতি গ্রুপে)
-    const chosenGroupOccupancy = groupsOccupancy.find((g) => g.group.name === formData.selectedGroup);
+    const chosenGroupOccupancy = groupsOccupancy.find((g) => g.group.name === exactSelectedGroup);
     if (chosenGroupOccupancy && chosenGroupOccupancy.isFull) {
-      setFormError(`দুঃখিত! "${formData.selectedGroup}" গ্রুপটিতে ৫০ জন হাজী পূর্ণ হয়ে গেছে। অনুগ্রহ করে আসন খালি থাকা অন্য একটি গ্রুপ নির্বাচন করুন।`);
+      setFormError(`দুঃখিত! "${exactSelectedGroup}" গ্রুপটিতে ৫০ জন হাজী পূর্ণ হয়ে গেছে। অনুগ্রহ করে আসন খালি থাকা অন্য একটি গ্রুপ নির্বাচন করুন।`);
       return;
     }
 
@@ -457,12 +468,13 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         email: formData.email || undefined,
         serviceId: 'haji-full-registration',
         serviceName: formData.serviceName,
-        selectedGroup: formData.selectedGroup,
-        travelers: formData.totalHajPartner && !formData.totalHajPartner.includes('০ জন') ? `১+ (${formData.totalHajPartner})` : '১ জন (নিবন্ধনকৃত)',
+        selectedGroup: exactSelectedGroup,
+        isMoallim: isMoallimSelected,
+        travelers: formData.totalHajPartner && !formData.totalHajPartner.includes('০ জন') ? `১+ (${formData.totalHajPartner})` : (isMoallimSelected ? '১ জন (মোয়াল্লিন)' : '১ জন (নিবন্ধনকৃত)'),
         district: formData.presentAddress ? `${formData.presentAddress} (পোস্ট: ${formData.presentPostCode})` : undefined,
         passportOrNid: formData.passportNo || formData.nidNo || undefined,
         roomPreference: formData.roomPreference,
-        registrationType: /ওমরা|উমরা|umra|omra/i.test(formData.serviceName || '') ? 'umrah' : 'haji',
+        registrationType: !isMoallimSelected && /ওমরা|উমরা|umra|omra/i.test(formData.serviceName || '') ? 'umrah' : 'haji',
         registrationRef: ref,
         hajiUserId: finalUserId,
         hajiPassword: finalPassword,
@@ -472,8 +484,8 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         roomPrice: roomPrice,
         airfareOption: formData.airfareOption,
         airfarePrice: airfarePrice,
-        incidentalItems: selectedIncidentals.map((i) => ({ id: i.id, title: i.title, price: i.price })),
-        incidentalPrice: incidentalsTotalPerPerson,
+        incidentalItems: isMoallimSelected ? [] : selectedIncidentals.map((i) => ({ id: i.id, title: i.title, price: i.price })),
+        incidentalPrice: isMoallimSelected ? 0 : incidentalsTotalPerPerson,
         perPersonTotal: perPersonTotal,
         travelersCount: travelersCount,
         subtotalAmount: calculatedSubtotal,
@@ -482,12 +494,12 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         discountAmount: 0,
 
         // Payment & Deposit Details (টাকা জমা ও অবশিষ্ট বকেয়া হিসাব)
-        paymentDate: formData.paymentDate,
+        paymentDate: isMoallimSelected ? undefined : formData.paymentDate,
         paidAmount: paidAmountNumber,
         dueAmount: calculatedDue,
-        paymentReceiptUrl: formData.paymentReceiptUrl || undefined,
-        paymentReceiptName: formData.paymentReceiptName || undefined,
-        paymentMethod: formData.paymentMethod || undefined,
+        paymentReceiptUrl: isMoallimSelected ? undefined : formData.paymentReceiptUrl || undefined,
+        paymentReceiptName: isMoallimSelected ? undefined : formData.paymentReceiptName || undefined,
+        paymentMethod: isMoallimSelected ? undefined : formData.paymentMethod || undefined,
 
         // Detailed fields
         nameBn: formData.nameBn,
@@ -1274,12 +1286,21 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                     {pkg.title} — ৳ {pkg.price.toLocaleString('bn-BD')}
                   </option>
                 ))}
+                {!pricingConfig.packages.some((pkg) => isMoallimPackageName(pkg.title)) && (
+                  <option value={MOALLIM_PACKAGE_VALUE}>
+                    {MOALLIM_PACKAGE_LABEL}
+                  </option>
+                )}
               </select>
-              {selectedPackage?.description && (
+              {isMoallimSelected ? (
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5 font-semibold">
+                  মোয়াল্লিন নির্বাচিত — নির্বাচিত কাফেলা গ্রুপে মোয়াল্লিন হিসাবে যুক্ত হবে এবং হাজী আয়-ব্যয় লেজারে কোনো হিসাব যুক্ত হবে না।
+                </p>
+              ) : selectedPackage?.description ? (
                 <p className="text-[11px] text-stone-500 mt-1 line-clamp-1">
                   {selectedPackage.description}
                 </p>
-              )}
+              ) : null}
             </div>
 
             <div>
@@ -1320,10 +1341,12 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               </span>
             </label>
             <select
+              required
               value={formData.selectedGroup}
               onChange={(e) => setFormData({ ...formData, selectedGroup: e.target.value })}
               className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-semibold text-stone-900 shadow-2xs"
             >
+              <option value="">-- কাফেলা গ্রুপ নির্বাচন করুন --</option>
               {groupsOccupancy.map((g) => (
                 <option key={g.group.id} value={g.group.name}>
                   {g.group.name} — মোয়াল্লেম: {g.group.leader} ({g.currentCount}/{g.maxCapacity} জন) — {g.isFull ? 'আসন পূর্ণ' : `${g.seatsLeft}টি আসন খালি`}
@@ -1634,6 +1657,19 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         {/* ======================================================== */}
         {/* SECTION 5: PAYMENT, MONEY RECEIPT & DUE BALANCE SECTION  */}
         {/* ======================================================== */}
+        {isMoallimSelected ? (
+          <div className="bg-amber-50 p-4 sm:p-5 rounded-2xl border-2 border-amber-300 shadow-xs flex items-start gap-3">
+            <Shield className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <div className="text-xs sm:text-sm text-amber-950 space-y-1">
+              <h4 className="font-bold text-amber-900">
+                মোয়াল্লিন হিসাবে নিবন্ধন — কোনো আর্থিক হিসাব যুক্ত হবে না
+              </h4>
+              <p className="text-amber-800">
+                আপনি <b>"মোয়াল্লিন"</b> প্যাকেজ নির্বাচন করেছেন। আপনার এই আবেদনটি নির্বাচিত কাফেলা গ্রুপে <b>মোয়াল্লিন</b> হিসাবে যুক্ত হবে এবং <b>"হাজী আয়-ব্যয়"</b> লেজারে কোনো টাকা/বকেয়ার হিসাব যুক্ত হবে না।
+              </p>
+            </div>
+          </div>
+        ) : (
         <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-[#DCB473]/70 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-stone-200">
             <div className="flex items-center gap-2">
@@ -1881,6 +1917,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
             )}
           </div>
         </div>
+        )}
 
         {/* SECTION 6: DOCUMENT & PHOTO UPLOADS */}
         <div className="bg-stone-50/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-4">

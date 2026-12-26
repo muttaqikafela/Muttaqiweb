@@ -7,7 +7,8 @@ import { useLiquidIndicator } from '../utils/liquidMotion';
 import {
   getAllGroupsOccupancy,
   matchesKafelaGroupFilter,
-  MAX_PILGRIMS_PER_GROUP
+  MAX_PILGRIMS_PER_GROUP,
+  isMoallimInquiry
 } from '../data/kafelaGroups';
 import {
   HajiIdCard,
@@ -229,6 +230,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
         inq.registrationType === 'umrah' ||
         inq.serviceId === 'haji-full-registration' ||
         inq.serviceId === 'hajj-umrah' ||
+        isMoallimInquiry(inq) ||
         /ওমরা|উমরা|umrah|হজ/i.test(`${inq.serviceName || ''} ${inq.serviceId || ''}`) ||
         !!inq.hajiUserId ||
         (!!inq.registrationRef && (inq.registrationRef.startsWith('HAJI-') || inq.registrationRef.startsWith('UMD') || inq.registrationRef.startsWith('MUT-')))
@@ -295,6 +297,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
   };
 
   const getSyncedHajiAmounts = (haji: InquiryItem) => {
+    if (isMoallimInquiry(haji)) {
+      return { subtotal: 0, discountAmount: 0, discountPercent: 0, finalTotal: 0, paid: 0, due: 0, linkedFinance: undefined };
+    }
     const regType = getRegistrationType(haji);
     const defaultBase = regType === 'umrah' ? 165000 : 650000;
     const linkedFinance = findLinkedFinance(haji);
@@ -570,6 +575,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
     let totalDeposited = 0;
 
     pilgrims.forEach((haji) => {
+      if (isMoallimInquiry(haji)) return;
       const synced = getSyncedHajiAmounts(haji);
       totalContract += synced.finalTotal;
       totalDeposited += synced.paid;
@@ -1586,6 +1592,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                             <span className="font-bold text-[14px] leading-snug text-stone-900 group-hover/btn:text-emerald-700 underline-offset-2 group-hover/btn:underline transition-colors uppercase break-words">
                               {haji.nameEn || haji.name || haji.nameBn}
                             </span>
+                            {isMoallimInquiry(haji) && (
+                              <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-tight">
+                                মোয়াল্লিন
+                              </span>
+                            )}
                             {haji.selectedGroup && (
                               <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 leading-tight">
                                 {haji.selectedGroup}
@@ -1626,6 +1637,18 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
 
                       {/* 3. নির্ধারিত টাকা ও জমা */}
                       <td className="py-2.5 px-2 align-top break-words">
+                        {isMoallimInquiry(haji) ? (
+                          <div className="space-y-1">
+                            <span className="inline-flex items-center gap-1 font-bold text-[12.5px] text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-300">
+                              <Shield className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                              মোয়াল্লিন
+                            </span>
+                            <div className="text-[11px] font-semibold text-stone-500">
+                              আয়-ব্যয় লেজার মুক্ত
+                            </div>
+                          </div>
+                        ) : (
+                          <>
                         <div className="text-[14px] font-black text-[#0f2922] tabular-nums">
                           ৳ {determinedTotal.toLocaleString('bn-BD')}
                         </div>
@@ -1702,6 +1725,8 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                             );
                           })()}
                         </div>
+                          </>
+                        )}
                       </td>
 
                       {/* 4. যোগাযোগ ও স্ট্যাটাস */}
@@ -1879,8 +1904,13 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     onClick={() => setSelectedProfileHaji(haji)}
                     className="text-left w-full group/btn cursor-pointer mb-2"
                   >
-                    <div className="font-bold text-sm text-stone-900 group-hover/btn:text-emerald-700 uppercase">
-                      {haji.nameEn || haji.name || haji.nameBn}
+                    <div className="flex items-center gap-1.5 flex-wrap font-bold text-sm text-stone-900 group-hover/btn:text-emerald-700 uppercase">
+                      <span>{haji.nameEn || haji.name || haji.nameBn}</span>
+                      {isMoallimInquiry(haji) && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-tight normal-case">
+                          মোয়াল্লিন
+                        </span>
+                      )}
                     </div>
                     <div className="text-xs text-stone-500 font-medium">
                       {haji.nameBn || haji.name}
@@ -1900,6 +1930,17 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     </div>
                     <div>
                       <span className="text-stone-400 text-[11px] block">নির্ধারিত টাকার পরিমাণ:</span>
+                      {isMoallimInquiry(haji) ? (
+                        <div className="mt-0.5 space-y-0.5">
+                          <span className="inline-flex items-center gap-1 font-bold text-xs text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-300">
+                            মোয়াল্লিন
+                          </span>
+                          <span className="block text-[10.5px] text-stone-500 font-medium">
+                            আয়-ব্যয় লেজার মুক্ত
+                          </span>
+                        </div>
+                      ) : (
+                        <>
                       <span className="font-black text-[#0f2922] text-sm block">
                         ৳ {determinedTotal.toLocaleString('bn-BD')}
                       </span>
@@ -1916,6 +1957,8 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                             ডিউ: ৳ {dueAmt.toLocaleString('bn-BD')}
                           </span>
                         </div>
+                      )}
+                        </>
                       )}
                       {(() => {
                         const payList = getHajiPaymentHistory(haji);
