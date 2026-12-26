@@ -177,15 +177,9 @@ export const HajjFlightTicketsSection: React.FC = () => {
               <Plane className="w-5 h-5 text-[#E5C97B]" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-[#E5C97B] tracking-wide">
-                সৌদি আরব হজ ও ওমরাহ বিমান টিকিট পোর্টাল
-              </p>
               <h3 className="text-lg sm:text-2xl font-bold text-white leading-snug">
                 {flightConfig.sectionTitle || DEFAULT_HAJJ_FLIGHT_TICKETS_CONFIG.sectionTitle}
               </h3>
-              <p className="text-xs sm:text-sm text-emerald-100/85 mt-0.5 max-w-3xl">
-                {flightConfig.sectionSubtitle || DEFAULT_HAJJ_FLIGHT_TICKETS_CONFIG.sectionSubtitle}
-              </p>
             </div>
           </div>
 

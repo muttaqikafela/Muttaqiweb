@@ -126,6 +126,8 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
   const [drillType, setDrillType] = useState<'hajj' | 'umrah' | null>(null);
   const [drillYear, setDrillYear] = useState<string | null>(null);
   const [drillGroup, setDrillGroup] = useState<string | null>(null);
+  const [showPrimaryHajiView, setShowPrimaryHajiView] = useState(false);
+  const [primarySearchTerm, setPrimarySearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<'drill' | 'flat'>('drill');
 
   const [previewDoc, setPreviewDoc] = useState<{ url: string; title: string; hajiName: string } | null>(null);
@@ -222,18 +224,54 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
     return map;
   }, [groupsOccupancy]);
 
+  // Filter Primary Haji Registration leads (হোমপেজ "হাজী প্রাথমিক রেজিস্ট্রেশন" বাটন থেকে জমা তথ্য)
+  const isPrimaryHajiEntry = useCallback((inq: InquiryItem) => {
+    return (
+      inq.registrationType === 'primary_haji' ||
+      inq.serviceId === 'primary-haji-registration' ||
+      (!!inq.registrationRef && inq.registrationRef.startsWith('PRIM-'))
+    );
+  }, []);
+
+  const primaryHajiList = useMemo(() => {
+    const list = inquiries.filter(isPrimaryHajiEntry);
+    return [...list].sort((a, b) => {
+      if (a.status === 'pending' && b.status !== 'pending') return -1;
+      if (a.status !== 'pending' && b.status === 'pending') return 1;
+      return 0;
+    });
+  }, [inquiries, isPrimaryHajiEntry]);
+
+  const filteredPrimaryHajis = useMemo(() => {
+    const q = primarySearchTerm.trim().toLowerCase();
+    return primaryHajiList.filter((item) => {
+      if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        (item.name || '').toLowerCase().includes(q) ||
+        (item.nameBn || '').toLowerCase().includes(q) ||
+        (item.phone || '').toLowerCase().includes(q) ||
+        (item.presentAddress || '').toLowerCase().includes(q) ||
+        (item.registrationRef || '').toLowerCase().includes(q)
+      );
+    });
+  }, [primaryHajiList, primarySearchTerm, statusFilter]);
+
+  const primaryPendingCount = primaryHajiList.filter((h) => h.status === 'pending').length;
+
   // Filter only Haji & Umrah Registrations (নিশ্চিত করা যে কোনো হাজী আবেদন মিস হবে না)
   const hajiList = useMemo(() => {
     const list = inquiries.filter(
       (inq) =>
-        inq.registrationType === 'haji' ||
-        inq.registrationType === 'umrah' ||
-        inq.serviceId === 'haji-full-registration' ||
-        inq.serviceId === 'hajj-umrah' ||
-        isMoallimInquiry(inq) ||
-        /ওমরা|উমরা|umrah|হজ/i.test(`${inq.serviceName || ''} ${inq.serviceId || ''}`) ||
-        !!inq.hajiUserId ||
-        (!!inq.registrationRef && (inq.registrationRef.startsWith('HAJI-') || inq.registrationRef.startsWith('UMD') || inq.registrationRef.startsWith('MUT-')))
+        !isPrimaryHajiEntry(inq) &&
+        (inq.registrationType === 'haji' ||
+          inq.registrationType === 'umrah' ||
+          inq.serviceId === 'haji-full-registration' ||
+          inq.serviceId === 'hajj-umrah' ||
+          isMoallimInquiry(inq) ||
+          /ওমরা|উমরা|umrah|হজ/i.test(`${inq.serviceName || ''} ${inq.serviceId || ''}`) ||
+          !!inq.hajiUserId ||
+          (!!inq.registrationRef && (inq.registrationRef.startsWith('HAJI-') || inq.registrationRef.startsWith('UMD') || inq.registrationRef.startsWith('MUT-'))))
     );
     // পেন্ডিং আবেদনসমূহ সবার শীর্ষে দেখানো যাতে এডমিনের চোখে সহজে পড়ে
     return [...list].sort((a, b) => {
@@ -241,7 +279,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
       if (a.status !== 'pending' && b.status === 'pending') return 1;
       return 0;
     });
-  }, [inquiries]);
+  }, [inquiries, isPrimaryHajiEntry]);
 
   const findLinkedFinance = (haji: InquiryItem): HajiFinanceRecord | undefined => {
     const normalizePhone = (val?: string) => (val || '').replace(/\D+/g, '').trim();
@@ -836,10 +874,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                 setDrillType(null);
                 setDrillYear(null);
                 setDrillGroup(null);
+                setShowPrimaryHajiView(false);
                 setViewMode('drill');
               }}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-                drillType === null && viewMode === 'drill'
+                drillType === null && !showPrimaryHajiView && viewMode === 'drill'
                   ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
                   : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
               }`}
@@ -847,6 +886,16 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               <Compass className="w-3.5 h-3.5" />
               <span>১. হজের ধরন</span>
             </button>
+
+            {showPrimaryHajiView && viewMode === 'drill' && (
+              <>
+                <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
+                <span className="px-3 py-1.5 rounded-xl bg-[#0f2922] text-[#DCB473] font-extrabold shadow-xs flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Primary Haji Registration ({primaryHajiList.length} জন)</span>
+                </span>
+              </>
+            )}
 
             {/* Step 2 Crumb: Year */}
             {drillType && (
@@ -927,6 +976,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
             <button
               type="button"
               onClick={() => {
+                setShowPrimaryHajiView(false);
                 if (viewMode === 'drill') {
                   setViewMode('flat');
                 } else {
@@ -1032,8 +1082,8 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
       {/* 4-LEVEL HIERARCHY DRILL-DOWN CONSOLES                      */}
       {/* ======================================================== */}
 
-      {/* STEP 1: হজের ধরন নির্বাচন (১। মূল হজ vs ২। ওমরাহ্ হজ) */}
-      {viewMode === 'drill' && drillType === null && (
+      {/* STEP 1: হজের ধরন নির্বাচন (১। মূল হজ vs ২। ওমরাহ্ হজ vs ৩। Primary Haji Registration) */}
+      {viewMode === 'drill' && drillType === null && !showPrimaryHajiView && (
         <div className="motion-tab-enter bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6">
           <div className="text-center max-w-xl mx-auto">
             <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
@@ -1041,10 +1091,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
             {/* Card 1: মূল হজ */}
             <div
               onClick={() => {
+                setShowPrimaryHajiView(false);
                 setDrillType('hajj');
                 setDrillYear(null);
                 setDrillGroup(null);
@@ -1075,6 +1126,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
             {/* Card 2: ওমরাহ্ হজ */}
             <div
               onClick={() => {
+                setShowPrimaryHajiView(false);
                 setDrillType('umrah');
                 setDrillYear(null);
                 setDrillGroup(null);
@@ -1101,12 +1153,202 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                 <span className="text-base group-hover:translate-x-1 transition-transform">➔</span>
               </div>
             </div>
+
+            {/* Card 3: Primary Haji Registration */}
+            <div
+              onClick={() => {
+                setDrillType(null);
+                setDrillYear(null);
+                setDrillGroup(null);
+                setShowPrimaryHajiView(true);
+              }}
+              className="group bg-gradient-to-br from-teal-50/80 via-white to-stone-50 border-2 border-teal-300 hover:border-[#0f2922] hover:shadow-lg p-6 rounded-3xl transition-all cursor-pointer flex flex-col justify-between"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-12 h-12 rounded-2xl bg-teal-700 text-[#E5C97B] flex items-center justify-center font-black text-xl shadow-xs">
+                    ৩
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-extrabold">
+                    {primaryHajiList.length} জন{primaryPendingCount > 0 ? ` (${primaryPendingCount} নতুন)` : ''}
+                  </span>
+                </div>
+                <h4 className="text-xl font-black text-[#0f2922] group-hover:text-teal-700 transition-colors flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-teal-600 shrink-0" />
+                  <span>Primary Haji Registration</span>
+                </h4>
+                <p className="text-xs text-stone-600">
+                  হোমপেজ থেকে জমা দেওয়া নাম, মোবাইল ও ঠিকানা
+                </p>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-teal-200/60 flex items-center justify-between text-xs font-bold text-teal-900 group-hover:text-[#0f2922]">
+                <span>তালিকা দেখুন</span>
+                <span className="text-base group-hover:translate-x-1 transition-transform">➔</span>
+              </div>
+            </div>
           </div>
         </div>
       )}
 
+      {/* DEDICATED VIEW: Primary Haji Registration */}
+      {viewMode === 'drill' && showPrimaryHajiView && (
+        <div className="motion-tab-enter bg-white p-5 sm:p-6 rounded-3xl border border-stone-200 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
+            <div>
+              <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+                Primary Haji Registration
+              </h3>
+              <p className="text-xs text-stone-500 mt-0.5">
+                হাজী প্রাথমিক রেজিস্ট্রেশন ফরম থেকে প্রাপ্ত তথ্যসমূহ ({filteredPrimaryHajis.length} জন)
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPrimaryHajiView(false)}
+              className="px-4 py-2 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-stone-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>ফিরে যান</span>
+            </button>
+          </div>
+
+          <div className="relative max-w-md">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={primarySearchTerm}
+              onChange={(e) => setPrimarySearchTerm(e.target.value)}
+              placeholder="নাম, মোবাইল নম্বর, ঠিকানা বা রেফারেন্স খুঁজুন..."
+              className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-stone-50/50 focus:bg-white"
+            />
+            {primarySearchTerm && (
+              <button
+                type="button"
+                onClick={() => setPrimarySearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {filteredPrimaryHajis.length === 0 ? (
+            <div className="text-center py-12 bg-stone-50 rounded-2xl border border-dashed border-stone-300 text-stone-500 text-sm">
+              এখনও কোনো প্রাথমিক হাজী রেজিস্ট্রেশন জমা হয়নি।
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-stone-200">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead className="bg-[#0f2922] text-[#E5C97B]">
+                  <tr>
+                    <th className="px-4 py-3 font-bold whitespace-nowrap"># / রেফারেন্স</th>
+                    <th className="px-4 py-3 font-bold whitespace-nowrap">হাজীর নাম</th>
+                    <th className="px-4 py-3 font-bold whitespace-nowrap">মোবাইল নম্বর</th>
+                    <th className="px-4 py-3 font-bold">ঠিকানা</th>
+                    <th className="px-4 py-3 font-bold whitespace-nowrap">তারিখ</th>
+                    <th className="px-4 py-3 font-bold whitespace-nowrap">স্ট্যাটাস</th>
+                    <th className="px-4 py-3 font-bold text-right whitespace-nowrap">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 bg-white">
+                  {filteredPrimaryHajis.map((item, idx) => {
+                    const statusBadge =
+                      item.status === 'approved'
+                        ? { text: 'অনুমোদিত', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+                        : item.status === 'contacted'
+                        ? { text: 'যোগাযোগকৃত', cls: 'bg-blue-50 text-blue-800 border-blue-200' }
+                        : item.status === 'rejected'
+                        ? { text: 'বাতিল', cls: 'bg-rose-50 text-rose-800 border-rose-200' }
+                        : { text: 'পেন্ডিং', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+
+                    return (
+                      <tr key={item.id} className="hover:bg-stone-50/80 transition-colors">
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className="font-bold text-stone-500 mr-1.5">{idx + 1}.</span>
+                          <span className="font-mono text-xs font-semibold text-[#0f2922]">
+                            {item.registrationRef || item.id}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-bold text-stone-900 whitespace-nowrap">
+                          {item.nameBn || item.name}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <a
+                            href={`tel:${item.phone}`}
+                            className="inline-flex items-center gap-1.5 font-mono font-semibold text-emerald-800 hover:underline tabular-nums"
+                          >
+                            <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>{item.phone}</span>
+                          </a>
+                        </td>
+                        <td className="px-4 py-3 text-stone-700 max-w-xs">
+                          <span className="inline-flex items-start gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-[#C9A24B] shrink-0 mt-0.5" />
+                            <span>{item.presentAddress || item.message || '—'}</span>
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-stone-500 whitespace-nowrap tabular-nums">
+                          {item.date}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${statusBadge.cls}`}>
+                            {statusBadge.text}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {canSubAdminEdit('haji-registrations') && item.status !== 'contacted' && (
+                              <button
+                                type="button"
+                                onClick={() => updateInquiryStatus(item.id, 'contacted')}
+                                title="যোগাযোগকৃত চিহ্নিত করুন"
+                                className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold cursor-pointer"
+                              >
+                                কল হয়েছে
+                              </button>
+                            )}
+                            {canApproveRecords && item.status !== 'approved' && (
+                              <button
+                                type="button"
+                                onClick={() => updateInquiryStatus(item.id, 'approved')}
+                                title="অনুমোদন করুন"
+                                className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {canSubAdminDelete('haji-registrations') && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  requestConfirm({
+                                    title: 'প্রাথমিক রেজিস্ট্রেশন মুছে ফেলুন',
+                                    message: `আপনি কি নিশ্চিতভাবে "${item.name}"-এর প্রাথমিক রেজিস্ট্রেশন মুছে ফেলতে চান?`,
+                                    confirmText: 'হ্যাঁ, মুছুন',
+                                    onConfirm: () => deleteInquiry(item.id)
+                                  })
+                                }
+                                title="মুছে ফেলুন"
+                                className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* STEP 2: রেজিস্ট্রেশনের সাল নির্বাচন */}
-      {viewMode === 'drill' && drillType !== null && drillYear === null && (
+      {viewMode === 'drill' && !showPrimaryHajiView && drillType !== null && drillYear === null && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
             <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">

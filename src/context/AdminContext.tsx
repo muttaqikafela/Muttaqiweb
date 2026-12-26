@@ -1809,9 +1809,18 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
   };
 
-  // Helper to test if a registered member belongs in the "হাজী আয়-ব্যয়" financial ledger (Moallims are strictly excluded)
+  // Helper to test if an inquiry represents a primary pre-registration lead (name, phone, address only)
+  const isPrimaryHajiInquiry = (inq: Partial<InquiryItem>): boolean => {
+    return (
+      inq.registrationType === 'primary_haji' ||
+      inq.serviceId === 'primary-haji-registration' ||
+      (!!inq.registrationRef && inq.registrationRef.startsWith('PRIM-'))
+    );
+  };
+
+  // Helper to test if a registered member belongs in the "হাজী আয়-ব্যয়" financial ledger (Moallims & primary leads are strictly excluded)
   const isHajiFinanceEligible = (inq: Partial<InquiryItem>): boolean => {
-    return isHajiOrUmrahInquiry(inq) && !isMoallimInquiry(inq);
+    return isHajiOrUmrahInquiry(inq) && !isMoallimInquiry(inq) && !isPrimaryHajiInquiry(inq);
   };
 
   // Helper to detect finance records belonging to a Moallim
@@ -4112,6 +4121,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(
       isEmp
         ? 'তথ্যটি পেন্ডিং অবস্থায় জমা হয়েছে! অ্যাডমিন অনুমোদনের আগ পর্যন্ত আপনি এটি এডিট ও ডিলিট করতে পারবেন।'
+        : isPrimaryHajiInquiry(newInquiry)
+        ? 'আলহামদুলিল্লাহ! হাজী প্রাথমিক রেজিস্ট্রেশন সফলভাবে জমা হয়েছে।'
         : isMoallimNew
         ? 'মোয়াল্লিন হিসাবে নিবন্ধন সফল হয়েছে! (হাজী আয়-ব্যয় লেজারে কোনো আর্থিক হিসাব যুক্ত হয়নি)'
         : isHajiFinanceReg

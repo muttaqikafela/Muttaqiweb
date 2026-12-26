@@ -383,23 +383,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
   // Stats Form state
   const [statsForm, setStatsForm] = useState(stats);
 
+  const isPrimaryHajiItem = (i: Partial<InquiryItem>) =>
+    i.registrationType === 'primary_haji' ||
+    i.serviceId === 'primary-haji-registration' ||
+    (!!i.registrationRef && i.registrationRef.startsWith('PRIM-'));
+
   // Haji & Umrah registrations (সম্পূর্ণ যাচাইকৃত ফিল্টার)
   const isHajiOrUmrahItem = (i: Partial<InquiryItem>) =>
-    i.registrationType === 'haji' ||
-    i.registrationType === 'umrah' ||
-    i.serviceId === 'haji-full-registration' ||
-    i.serviceId === 'hajj-umrah' ||
-    /ওমরা|উমরা|umrah|হজ/i.test(`${i.serviceName || ''} ${i.serviceId || ''}`) ||
-    !!i.hajiUserId ||
-    (!!i.registrationRef && (i.registrationRef.startsWith('HAJI-') || i.registrationRef.startsWith('UMD') || i.registrationRef.startsWith('MUT-')));
+    !isPrimaryHajiItem(i) &&
+    (i.registrationType === 'haji' ||
+      i.registrationType === 'umrah' ||
+      i.serviceId === 'haji-full-registration' ||
+      i.serviceId === 'hajj-umrah' ||
+      /ওমরা|উমরা|umrah|হজ/i.test(`${i.serviceName || ''} ${i.serviceId || ''}`) ||
+      !!i.hajiUserId ||
+      (!!i.registrationRef && (i.registrationRef.startsWith('HAJI-') || i.registrationRef.startsWith('UMD') || i.registrationRef.startsWith('MUT-'))));
+
+  const primaryHajiRegistrations = inquiries.filter(isPrimaryHajiItem);
+  const pendingPrimaryHajiCount = primaryHajiRegistrations.filter((h) => h.status === 'pending').length;
 
   const hajiRegistrations = inquiries.filter(isHajiOrUmrahItem);
   const pendingHajis = hajiRegistrations.filter((h) => h.status === 'pending');
-  const pendingHajiCount = pendingHajis.length;
+  const pendingHajiCount = pendingHajis.length + pendingPrimaryHajiCount;
 
   // Non-Haji general booking inquiries
   const generalPendingInquiries = inquiries.filter(
-    (i) => i.status === 'pending' && !isHajiOrUmrahItem(i)
+    (i) => i.status === 'pending' && !isHajiOrUmrahItem(i) && !isPrimaryHajiItem(i)
   );
 
   // Pending Haji Portal Payments & Money Receipts (Requirement #4)

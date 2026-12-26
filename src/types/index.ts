@@ -106,7 +106,7 @@ export interface InquiryItem {
   approvedAt?: string;
   // Extended fields for Haji, Partner, and Sub-Admin registrations
   email?: string;
-  registrationType?: 'haji' | 'umrah' | 'partner' | 'sub_admin' | 'general';
+  registrationType?: 'haji' | 'umrah' | 'primary_haji' | 'partner' | 'sub_admin' | 'general';
   passportOrNid?: string;
   district?: string;
   roomPreference?: string;

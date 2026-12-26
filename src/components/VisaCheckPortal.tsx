@@ -1112,9 +1112,6 @@ export const VisaCheckPortal: React.FC = () => {
                 · epassport.gov.bd
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-emerald-100/85 mt-0.5">
-              নতুন পাসপোর্ট তৈরি বা রিনিউ করতে সরাসরি বাংলাদেশ সরকারের অফিশিয়াল ই-পাসপোর্ট পোর্টালে আবেদন করুন।
-            </p>
           </div>
         </div>
 
