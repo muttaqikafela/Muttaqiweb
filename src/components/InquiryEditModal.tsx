@@ -774,11 +774,9 @@ export const InquiryEditModal: React.FC = () => {
     }
     const compName = explicitLabel || compInq.nameBn || compInq.name;
     const parentName = form.nameBn || form.name || 'প্রধান হাজী';
-    const parentLive = inquiries.find((i) => i.id === form.id) || form;
-    const parentFin = findFinanceRecordForHaji(parentLive);
-    const currentParentPaid = parentFin
-      ? Math.max(0, Number(parentFin.totalDeposited) || 0)
-      : Math.max(0, Number(form.paidAmount) || 0);
+    // Always treat the open form's current paidAmount as the authoritative pool
+    // so deposits entered in "জমা টাকার পরিমাণ (৳)" before saving are deducted immediately.
+    const currentParentPaid = Math.max(0, Number(form.paidAmount) || 0);
 
     if (amount > currentParentPaid) {
       showToast(
@@ -788,6 +786,11 @@ export const InquiryEditModal: React.FC = () => {
     }
 
     const remainingParentPaid = Math.max(0, currentParentPaid - amount);
+    const parentFinalTotal = Math.max(
+      0,
+      Number(form.finalTotalAmount ?? form.subtotalAmount) || 0
+    );
+    const nextParentDue = Math.max(0, parentFinalTotal - remainingParentPaid);
 
     // 1. Add deposit to the linked companion's OWN Haji profile & finance ledger
     applyDepositToHajiProfile(
@@ -796,29 +799,14 @@ export const InquiryEditModal: React.FC = () => {
       `সঙ্গী হিসেবে জমা (${parentName}-এর জমা থেকে স্থানান্তর)`
     );
 
-    // 2. Deduct the exact same amount from the current parent Haji's total deposited balance
-    if (parentFin) {
-      const todayDate = form.paymentDate || new Date().toISOString().split('T')[0];
-      addPilgrimPayment(parentFin.id, {
-        amount: -amount,
-        date: todayDate,
-        method: resolvePaymentMethod(form.paymentMethod),
-        note: `সঙ্গী ${compName}-এর প্রোফাইলে স্থানান্তর`
-      });
-    } else {
-      const parentFinalTotal = Math.max(
-        0,
-        Number(form.finalTotalAmount ?? form.subtotalAmount) || 0
-      );
-      const nextParentDue = Math.max(0, parentFinalTotal - remainingParentPaid);
-      const updatedParent: InquiryItem = {
-        ...form,
-        paidAmount: remainingParentPaid,
-        dueAmount: nextParentDue
-      };
-      setForm(updatedParent);
-      updateInquiry(updatedParent);
-    }
+    // 2. Deduct the exact same amount from the parent Haji's form state AND persisted record/ledger
+    const updatedParent: InquiryItem = {
+      ...form,
+      paidAmount: remainingParentPaid,
+      dueAmount: nextParentDue
+    };
+    setForm(updatedParent);
+    updateInquiry(updatedParent);
 
     setCompanionDepositInputs((prev) => ({ ...prev, [companionId]: '' }));
     showToast(
@@ -942,18 +930,6 @@ export const InquiryEditModal: React.FC = () => {
       const updatedStatus = canApproveRecords
         ? form.status
         : (form.status === 'rejected' ? 'rejected' : 'pending');
-      if (!isMoallimNow && pendingCompTotal > 0) {
-        const parentLive = inquiries.find((i) => i.id === form.id) || form;
-        const parentFin = findFinanceRecordForHaji(parentLive);
-        if (parentFin) {
-          addPilgrimPayment(parentFin.id, {
-            amount: -pendingCompTotal,
-            date: form.paymentDate || new Date().toISOString().split('T')[0],
-            method: resolvePaymentMethod(form.paymentMethod),
-            note: `যুক্ত সঙ্গীদের প্রোফাইলে স্থানান্তর (${pendingEntries.length} জন)`
-          });
-        }
-      }
       updateInquiry({
         ...form,
         ...moallimZeroFields,
@@ -1894,7 +1870,16 @@ export const InquiryEditModal: React.FC = () => {
           {/* ======================================================== */}
           {/* SECTION 5: টাকা জমা ও অবশিষ্ট বকেয়া লেজার                */}
           {/* ======================================================== */}
-          {!isMoallimForm && (
+          {!isMoallimForm && (() => {
+            const netTotalVal = form.finalTotalAmount || form.subtotalAmount || 0;
+            const grossPaidVal = Math.max(0, Number(form.paidAmount) || 0);
+            const pendingCompanionSum = Object.values(companionDepositInputs).reduce(
+              (sum, val) => sum + Math.max(0, Math.round(Number(val) || 0)),
+              0
+            );
+            const displayPaidVal = Math.max(0, grossPaidVal - pendingCompanionSum);
+            const displayDueVal = Math.max(0, netTotalVal - displayPaidVal);
+            return (
           <div className="p-4 bg-emerald-950 text-white rounded-2xl border border-emerald-500/40 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-emerald-800">
               <h4 className="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -1902,7 +1887,7 @@ export const InquiryEditModal: React.FC = () => {
                 ৫. টাকা জমা ও অবশিষ্ট বকেয়া লেজার (Payment & Due Balance)
               </h4>
               <span className="text-[10px] font-mono font-bold">
-                {(form.paidAmount || 0) >= (form.finalTotalAmount || form.subtotalAmount || 0) && (form.finalTotalAmount || form.subtotalAmount || 0) > 0 ? (
+                {displayPaidVal >= netTotalVal && netTotalVal > 0 ? (
                   <span className="text-emerald-300 bg-emerald-900/80 px-2 py-0.5 rounded border border-emerald-500/50">
                     ✓ সম্পূর্ণ পরিশোধিত
                   </span>
@@ -1974,24 +1959,30 @@ export const InquiryEditModal: React.FC = () => {
               <div className="bg-white/5 p-2 rounded-lg">
                 <span className="text-[10px] text-stone-300 block">মোট খরচ (Net Total):</span>
                 <span className="font-mono font-bold text-white text-xs sm:text-sm">
-                  ৳ {(form.finalTotalAmount || form.subtotalAmount || 0).toLocaleString('bn-BD')}
+                  ৳ {netTotalVal.toLocaleString('bn-BD')}
                 </span>
               </div>
               <div className="bg-emerald-900/50 p-2 rounded-lg border border-emerald-500/30">
                 <span className="text-[10px] text-emerald-300 block">জমা করা টাকা:</span>
                 <span className="font-mono font-bold text-emerald-400 text-xs sm:text-sm">
-                  ৳ {(form.paidAmount ?? 0).toLocaleString('bn-BD')}
+                  ৳ {displayPaidVal.toLocaleString('bn-BD')}
                 </span>
+                {pendingCompanionSum > 0 && (
+                  <span className="text-[9.5px] font-mono text-amber-300 block leading-tight mt-0.5">
+                    ৳{grossPaidVal.toLocaleString('bn-BD')} − সঙ্গী ৳{pendingCompanionSum.toLocaleString('bn-BD')}
+                  </span>
+                )}
               </div>
               <div className="bg-amber-950/40 p-2 rounded-lg border border-amber-500/40">
                 <span className="text-[10px] text-amber-300 block">অবশিষ্ট বকেয়া (Due):</span>
                 <span className="font-mono font-bold text-[#DCB473] text-xs sm:text-sm">
-                  ৳ {Math.max(0, (form.finalTotalAmount || form.subtotalAmount || 0) - (form.paidAmount ?? 0)).toLocaleString('bn-BD')}
+                  ৳ {displayDueVal.toLocaleString('bn-BD')}
                 </span>
               </div>
             </div>
           </div>
-          )}
+            );
+          })()}
 
           {/* ======================================================== */}
           {/* SECTION 6: ছবি ও ডকুমেন্টস সরাসরি ডিভাইস থেকে আপলোড      */}
