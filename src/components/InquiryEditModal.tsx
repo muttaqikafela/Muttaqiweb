@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAdmin } from '../context/AdminContext';
-import { InquiryItem, PaymentMethod } from '../types';
+import { InquiryItem, PaymentMethod, GroupPaymentEntry } from '../types';
 import {
   getAllGroupsOccupancy,
   MOALLIM_PACKAGE_VALUE,
@@ -60,6 +60,7 @@ export const InquiryEditModal: React.FC = () => {
     pricingConfig,
     linkHajiCompanion,
     unlinkHajiCompanion,
+    syncGroupPayments,
     addPilgrimPayment,
     isSubAdmin,
     isEmployee,
@@ -83,7 +84,14 @@ export const InquiryEditModal: React.FC = () => {
   const initializedModalKeyRef = useRef<string | null>(null);
   const [form, setForm] = useState<InquiryItem | null>(null);
   const [modalCompanionSelect, setModalCompanionSelect] = useState<string>('');
-  const [newCompanionDeposit, setNewCompanionDeposit] = useState<string>('');
+  const [showNewGroupPaymentRow, setShowNewGroupPaymentRow] = useState<boolean>(false);
+  const [newGroupPaymentAmount, setNewGroupPaymentAmount] = useState<string>('');
+  const [newGroupPaymentDate, setNewGroupPaymentDate] = useState<string>(
+    new Date().toISOString().split('T')[0]
+  );
+  const [groupInitialDate, setGroupInitialDate] = useState<string>(
+    new Date().toISOString().split('T')[0]
+  );
   const [companionDepositInputs, setCompanionDepositInputs] = useState<Record<string, string>>({});
   const [companionDiscountInputs, setCompanionDiscountInputs] = useState<Record<string, string>>({});
   const [selectedIncidentalIds, setSelectedIncidentalIds] = useState<string[]>([]);
@@ -378,6 +386,10 @@ export const InquiryEditModal: React.FC = () => {
       setSelectedIncidentalIds([]);
       setSameAsPresent(false);
       setPassportOcrStatus(null);
+      setShowNewGroupPaymentRow(false);
+      setNewGroupPaymentAmount('');
+      setNewGroupPaymentDate(new Date().toISOString().split('T')[0]);
+      setGroupInitialDate(new Date().toISOString().split('T')[0]);
     } else if (editingInquiryModal) {
       const latest = inquiries.find((i) => i.id === editingInquiryModal.id) || editingInquiryModal;
       const normalizePhone = (val?: string) => (val || '').replace(/\D+/g, '').trim();
@@ -460,6 +472,10 @@ export const InquiryEditModal: React.FC = () => {
         )
       );
       setPassportOcrStatus(null);
+      setShowNewGroupPaymentRow(false);
+      setNewGroupPaymentAmount('');
+      setNewGroupPaymentDate(new Date().toISOString().split('T')[0]);
+      setGroupInitialDate(new Date().toISOString().split('T')[0]);
     }
   }, [editingInquiryModal, inquiries, hajiFinanceRecords, pricingConfig, kafelaGroups, isEmployee]);
 
@@ -945,6 +961,9 @@ export const InquiryEditModal: React.FC = () => {
             ? form.approvedAt || new Date().toLocaleDateString('bn-BD')
             : undefined
       });
+      if (form.groupPayments !== undefined) {
+        syncGroupPayments(form.id, form.groupPayments);
+      }
     }
     closeInquiryModal();
   };
@@ -1576,33 +1595,13 @@ export const InquiryEditModal: React.FC = () => {
                           </option>
                         ))}
                     </select>
-                    <div className="relative shrink-0">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-emerald-800 pointer-events-none">
-                        ৳
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        placeholder="জমা (ঐচ্ছিক)"
-                        value={newCompanionDeposit}
-                        onChange={(e) => setNewCompanionDeposit(e.target.value)}
-                        className="w-28 sm:w-32 pl-6 pr-2 py-1.5 text-xs font-mono font-bold rounded-xl border border-stone-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
-                      />
-                    </div>
                     <button
                       type="button"
                       disabled={!modalCompanionSelect}
                       onClick={() => {
                         if (modalCompanionSelect) {
-                          const targetId = modalCompanionSelect;
-                          const amtStr = newCompanionDeposit;
-                          linkHajiCompanion(form.id, targetId);
-                          if (Number(amtStr) > 0) {
-                            handleDepositForCompanion(targetId, amtStr);
-                          }
+                          linkHajiCompanion(form.id, modalCompanionSelect);
                           setModalCompanionSelect('');
-                          setNewCompanionDeposit('');
                         }
                       }}
                       className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white font-bold rounded-xl text-xs transition-colors shrink-0 cursor-pointer"
@@ -1613,6 +1612,347 @@ export const InquiryEditModal: React.FC = () => {
                 )}
               </div>
             )}
+
+            {/* 3-Box Group-Wise Summary (completely decoupled from Section 5 individual payment) */}
+            {!isMoallimForm && (() => {
+              const ownAssignedTotal = Math.max(
+                0,
+                Number(
+                  form.finalTotalAmount !== undefined
+                    ? form.finalTotalAmount
+                    : form.subtotalAmount || 0
+                )
+              );
+              const linkedList = form.linkedCompanions || [];
+              const linkedAssignedTotal = linkedList.reduce(
+                (acc, comp) => acc + getCompanionSummary(comp.id).finalTotal,
+                0
+              );
+              const combinedAssignedTotal = ownAssignedTotal + linkedAssignedTotal;
+
+              // Collect group-wise payment history across form & any linked companion records
+              const gpMap = new Map<string, GroupPaymentEntry>();
+              const sourceGroupPayments =
+                form.groupPayments !== undefined
+                  ? form.groupPayments
+                  : (inquiries.find((i) => i.id === form.id)?.groupPayments || []);
+              sourceGroupPayments.forEach((gp) => {
+                if (gp && gp.id && Number(gp.amount) > 0) gpMap.set(gp.id, gp);
+              });
+              if (form.groupPayments === undefined) {
+                linkedList.forEach((comp) => {
+                  const compInq = inquiries.find((i) => i.id === comp.id);
+                  (compInq?.groupPayments || []).forEach((gp) => {
+                    if (gp && gp.id && Number(gp.amount) > 0 && !gpMap.has(gp.id)) {
+                      gpMap.set(gp.id, gp);
+                    }
+                  });
+                });
+              }
+              const groupPaymentsList = Array.from(gpMap.values()).sort((a, b) =>
+                (a.date || '').localeCompare(b.date || '')
+              );
+              const groupPaidTotal = groupPaymentsList.reduce(
+                (acc, gp) => acc + Math.max(0, Number(gp.amount) || 0),
+                0
+              );
+              const groupDueTotal = Math.max(0, combinedAssignedTotal - groupPaidTotal);
+              const latestGroupEntry =
+                groupPaymentsList.length > 0
+                  ? groupPaymentsList[groupPaymentsList.length - 1]
+                  : undefined;
+
+              const formatBnDate = (isoDate?: string) => {
+                if (!isoDate) return '';
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+                return new Date(`${isoDate}T00:00:00`).toLocaleDateString('bn-BD', {
+                  day: '2-digit',
+                  month: 'long',
+                  year: 'numeric'
+                });
+              };
+
+              const activeSingleDate =
+                groupPaymentsList.length === 1
+                  ? groupPaymentsList[0].date || groupInitialDate
+                  : groupInitialDate;
+
+              const handleSingleGroupAmountChange = (raw: string) => {
+                const amt = Math.max(0, Math.round(Number(raw) || 0));
+                const nextEntries: GroupPaymentEntry[] =
+                  amt > 0
+                    ? [
+                        {
+                          id: groupPaymentsList[0]?.id || `gp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                          amount: amt,
+                          date: activeSingleDate || new Date().toISOString().split('T')[0],
+                          addedAt: groupPaymentsList[0]?.addedAt || new Date().toISOString()
+                        }
+                      ]
+                    : [];
+                setForm({ ...form, groupPayments: nextEntries });
+              };
+
+              const handleSingleGroupDateChange = (nextDate: string) => {
+                setGroupInitialDate(nextDate);
+                if (groupPaymentsList.length === 1) {
+                  const updated: GroupPaymentEntry[] = [
+                    { ...groupPaymentsList[0], date: nextDate }
+                  ];
+                  setForm({ ...form, groupPayments: updated });
+                }
+              };
+
+              const handleAddGroupInstallment = () => {
+                const amt = Math.max(0, Math.round(Number(newGroupPaymentAmount) || 0));
+                if (amt <= 0) {
+                  showToast('অনুগ্রহ করে সঠিক নতুন জমার পরিমাণ লিখুন।');
+                  return;
+                }
+                const entryDate = newGroupPaymentDate || new Date().toISOString().split('T')[0];
+                const newEntry: GroupPaymentEntry = {
+                  id: `gp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  amount: amt,
+                  date: entryDate,
+                  addedAt: new Date().toISOString()
+                };
+                const nextList = [...groupPaymentsList, newEntry].sort((a, b) =>
+                  (a.date || '').localeCompare(b.date || '')
+                );
+                setForm({ ...form, groupPayments: nextList });
+                if (!isCreateMode) {
+                  syncGroupPayments(form.id, nextList);
+                }
+                setNewGroupPaymentAmount('');
+                setNewGroupPaymentDate(new Date().toISOString().split('T')[0]);
+                setShowNewGroupPaymentRow(false);
+                showToast(
+                  `গ্রুপ জমার নতুন কিস্তি ৳${amt.toLocaleString('bn-BD')} সংরক্ষিত হয়েছে ও সকল লিংকড হাজীতে সিঙ্ক করা হয়েছে।`
+                );
+              };
+
+              const handleDeleteGroupInstallment = (entryId: string) => {
+                const nextList = groupPaymentsList.filter((gp) => gp.id !== entryId);
+                setForm({ ...form, groupPayments: nextList });
+                if (!isCreateMode) {
+                  syncGroupPayments(form.id, nextList);
+                }
+                showToast('গ্রুপ জমার কিস্তি মুছে ফেলা হয়েছে।');
+              };
+
+              return (
+                <div className="space-y-2.5 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {/* 1. Combined Assigned Total (Registered Haji + Linked Partners) */}
+                    <div className="p-3 bg-white rounded-xl border border-emerald-300 shadow-sm flex flex-col justify-between">
+                      <span className="text-[11px] font-bold text-[#0f2922] flex items-center gap-1.5 mb-1">
+                        <Receipt className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>মোট ধার্যকৃত টাকা {linkedList.length > 0 ? '(সঙ্গীসহ)' : ''}</span>
+                      </span>
+                      <div className="text-base font-mono font-black text-[#0f2922] leading-tight">
+                        ৳ {combinedAssignedTotal.toLocaleString('bn-BD')}
+                      </div>
+                      <span className="text-[10px] font-mono text-stone-600 mt-1 leading-tight">
+                        {linkedList.length > 0
+                          ? `নিজ: ৳${ownAssignedTotal.toLocaleString('bn-BD')} + ${linkedList.length} জন সঙ্গী: ৳${linkedAssignedTotal.toLocaleString('bn-BD')}`
+                          : 'একক হাজীর ধার্যকৃত মোট মূল্য'}
+                      </span>
+                    </div>
+
+                    {/* 2. Group Deposited Amount (decoupled from Section 5 individual deposit) */}
+                    <div className="p-3 bg-white rounded-xl border border-emerald-300 shadow-sm flex flex-col justify-between">
+                      <label className="text-[11px] font-bold text-[#0f2922] flex items-center justify-between gap-1 mb-1">
+                        <span className="flex items-center gap-1.5">
+                          <Wallet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <span>জমাকৃত টাকা (৳)</span>
+                        </span>
+                        {groupPaymentsList.length > 1 && (
+                          <span className="text-[9.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
+                            {groupPaymentsList.length} কিস্তি
+                          </span>
+                        )}
+                      </label>
+
+                      {groupPaymentsList.length <= 1 ? (
+                        <div className="relative">
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-800 pointer-events-none">
+                            ৳
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            disabled={isSubAdmin}
+                            value={groupPaymentsList[0]?.amount ?? ''}
+                            onChange={(e) => handleSingleGroupAmountChange(e.target.value)}
+                            placeholder="গ্রুপ জমার পরিমাণ লিখুন"
+                            className="w-full pl-6 pr-2.5 py-1.5 text-sm font-mono font-black rounded-lg border border-emerald-300 bg-emerald-50/50 text-emerald-900 disabled:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                          />
+                        </div>
+                      ) : (
+                        <div className="py-1 px-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 text-sm font-mono font-black text-emerald-900">
+                          ৳ {groupPaidTotal.toLocaleString('bn-BD')}
+                        </div>
+                      )}
+
+                      <span
+                        className={`text-[10.5px] font-mono font-bold mt-1 leading-tight ${
+                          groupDueTotal === 0 && combinedAssignedTotal > 0
+                            ? 'text-emerald-700'
+                            : 'text-rose-700'
+                        }`}
+                      >
+                        {groupDueTotal === 0 && combinedAssignedTotal > 0
+                          ? 'বাকি টাকা: ৳০ (পরিশোধিত)'
+                          : `বাকি টাকা: ৳${groupDueTotal.toLocaleString('bn-BD')}`}
+                      </span>
+                    </div>
+
+                    {/* 3. Group Deposit Date */}
+                    <div className="p-3 bg-white rounded-xl border border-emerald-300 shadow-sm flex flex-col justify-between">
+                      <label className="text-[11px] font-bold text-[#0f2922] flex items-center gap-1.5 mb-1">
+                        <Calendar className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>টাকা জমার তারিখ</span>
+                      </label>
+                      {groupPaymentsList.length <= 1 ? (
+                        <input
+                          type="date"
+                          disabled={isSubAdmin}
+                          value={activeSingleDate}
+                          onChange={(e) => handleSingleGroupDateChange(e.target.value)}
+                          className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/50 text-[#0f2922] disabled:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        />
+                      ) : (
+                        <div className="py-1.5 px-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 text-xs font-mono font-bold text-[#0f2922]">
+                          {latestGroupEntry?.date || '—'}
+                        </div>
+                      )}
+                      <span className="text-[10px] font-semibold text-emerald-800 mt-1 leading-tight truncate">
+                        {latestGroupEntry?.date
+                          ? `${groupPaymentsList.length > 1 ? 'সর্বশেষ জমা: ' : 'তারিখ: '}${formatBnDate(latestGroupEntry.date)}`
+                          : activeSingleDate
+                            ? `তারিখ: ${formatBnDate(activeSingleDate)}`
+                            : 'কোনো তারিখ নির্ধারিত নেই'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* '+' Icon Button right below Box 3 to add new deposit from remaining due */}
+                  {!isSubAdmin && (
+                    <div className="flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setShowNewGroupPaymentRow((prev) => !prev)}
+                        className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-colors cursor-pointer"
+                        title="বাকি টাকা থেকে নতুন জমা ও তারিখ যোগ করুন"
+                        aria-label="নতুন গ্রুপ জমা যোগ করুন"
+                      >
+                        <Plus
+                          className={`w-4 h-4 transition-transform ${showNewGroupPaymentRow ? 'rotate-45' : ''}`}
+                        />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Inline New Installment Form (opened by '+' icon) */}
+                  {showNewGroupPaymentRow && !isSubAdmin && (
+                    <div className="p-3 bg-white rounded-xl border-2 border-[#DCB473] shadow-sm space-y-2">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#0f2922]">
+                        <span>নতুন গ্রুপ জমা (বাকি টাকা থেকে)</span>
+                        <span className="font-mono text-rose-700">
+                          বাকি: ৳{groupDueTotal.toLocaleString('bn-BD')}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                        <div>
+                          <label className="block text-[10.5px] font-bold text-stone-700 mb-1">
+                            জমাকৃত টাকা (৳)
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-800 pointer-events-none">
+                              ৳
+                            </span>
+                            <input
+                              type="number"
+                              min="1"
+                              placeholder={groupDueTotal > 0 ? `বাকি ${groupDueTotal}` : 'পরিমাণ লিখুন'}
+                              value={newGroupPaymentAmount}
+                              onChange={(e) => setNewGroupPaymentAmount(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleAddGroupInstallment();
+                                }
+                              }}
+                              className="w-full pl-6 pr-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/40 text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[10.5px] font-bold text-stone-700 mb-1">
+                            টাকা জমার তারিখ
+                          </label>
+                          <input
+                            type="date"
+                            value={newGroupPaymentDate}
+                            onChange={(e) => setNewGroupPaymentDate(e.target.value)}
+                            className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/40 text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleAddGroupInstallment}
+                          className="w-full px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          ✓ জমা যোগ করুন
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Group Payment History (synced & visible on ALL linked hajis) */}
+                  {groupPaymentsList.length > 0 && (
+                    <div className="p-2.5 bg-white/90 rounded-xl border border-emerald-200 space-y-1.5">
+                      <div className="flex items-center justify-between text-[10.5px] font-bold text-[#0f2922] pb-1 border-b border-emerald-100">
+                        <span>গ্রুপ টাকা জমার ইতিহাস ({groupPaymentsList.length}টি)</span>
+                        <span className="text-emerald-700 font-medium">
+                          সকল লিংকড হাজীতে দৃশ্যমান
+                        </span>
+                      </div>
+                      <div className="space-y-1 max-h-36 overflow-y-auto pr-0.5">
+                        {groupPaymentsList.map((gp, idx) => (
+                          <div
+                            key={gp.id}
+                            className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100 text-[11px]"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="w-5 h-5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                                {idx + 1}
+                              </span>
+                              <span className="font-mono font-black text-emerald-900 shrink-0">
+                                ৳ {Math.round(Number(gp.amount) || 0).toLocaleString('bn-BD')}
+                              </span>
+                              <span className="text-stone-600 truncate">
+                                • {formatBnDate(gp.date)}
+                              </span>
+                            </div>
+                            {!isSubAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteGroupInstallment(gp.id)}
+                                className="p-1 text-rose-600 hover:bg-rose-100 rounded transition-colors cursor-pointer shrink-0"
+                                title="এই জমার কিস্তি মুছে ফেলুন"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           {/* ======================================================== */}

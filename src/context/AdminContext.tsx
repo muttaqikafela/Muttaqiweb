@@ -27,7 +27,8 @@ import {
   AuditEntityType,
   EditLogDiff,
   EditLogEntry,
-  RecycleBinItem
+  RecycleBinItem,
+  GroupPaymentEntry
 } from '../types';
 import {
   DEFAULT_KAFELA_GROUPS,
@@ -437,6 +438,7 @@ interface AdminContextType {
   assignHajiGroup: (hajiId: string, groupName: string) => void;
   linkHajiCompanion: (hajiId: string, companionHajiId: string) => void;
   unlinkHajiCompanion: (hajiId: string, companionHajiId: string) => void;
+  syncGroupPayments: (hajiId: string, payments: GroupPaymentEntry[]) => void;
 
   // Supabase Database Connection & Storage
   supabaseStatus: SupabaseSyncStatus;
@@ -4160,6 +4162,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const sanitizedInquiry: InquiryItem = {
       ...inquiry,
       selectedGroup: exactGroup,
+      groupPayments:
+        inquiry.groupPayments !== undefined ? inquiry.groupPayments : existing?.groupPayments,
       isMoallim: isMoallimNow ? true : false,
       ...(isMoallimNow
         ? {
@@ -5032,6 +5036,17 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       const clusterMembers = prev.filter((i) => clusterIds.has(i.id));
 
+      // Merge unique group payment history across all cluster members so every linked haji sees it
+      const paymentMap = new Map<string, GroupPaymentEntry>();
+      clusterMembers.forEach((m) => {
+        (m.groupPayments || []).forEach((gp) => {
+          if (gp && gp.id) paymentMap.set(gp.id, gp);
+        });
+      });
+      const mergedGroupPayments = Array.from(paymentMap.values()).sort((a, b) =>
+        (a.date || '').localeCompare(b.date || '')
+      );
+
       const updatedInquiries = prev.map((item) => {
         if (clusterIds.has(item.id)) {
           const otherMembers = clusterMembers.filter((m) => m.id !== item.id);
@@ -5047,7 +5062,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const updatedItem: InquiryItem = {
             ...item,
             linkedCompanionIds,
-            linkedCompanions
+            linkedCompanions,
+            groupPayments: mergedGroupPayments.length > 0 ? mergedGroupPayments : item.groupPayments
           };
           SupabaseService.saveInquiry(updatedItem);
           return updatedItem;
@@ -5086,6 +5102,53 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       showToast('সঙ্গী সফলভাবে অপসারণ করা হয়েছে।');
       return updatedInquiries;
+    });
+  };
+
+  // গ্রুপ ভিত্তিক টাকা জমার ইতিহাস সকল লিংকড হাজীর প্রোফাইলে সিঙ্ক করা (মূল হাজীর নিজস্ব পেমেন্ট থেকে সম্পূর্ণ আলাদা)
+  const syncGroupPayments = (hajiId: string, payments: GroupPaymentEntry[]) => {
+    if (denySubAdminMutation()) return;
+    const normalizedPayments = [...payments]
+      .filter((p) => p && Number(p.amount) > 0)
+      .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+    setInquiries((prev) => {
+      const target = prev.find((i) => i.id === hajiId);
+      if (!target) return prev;
+
+      // Expand full connected cluster (forward & reverse links)
+      const clusterIds = new Set<string>([hajiId]);
+      const queue = [hajiId];
+      while (queue.length > 0) {
+        const currId = queue.shift()!;
+        const curr = prev.find((i) => i.id === currId);
+        (curr?.linkedCompanionIds || []).forEach((cid) => {
+          if (!clusterIds.has(cid)) {
+            clusterIds.add(cid);
+            queue.push(cid);
+          }
+        });
+        prev.forEach((candidate) => {
+          if (
+            !clusterIds.has(candidate.id) &&
+            (candidate.linkedCompanionIds?.includes(currId) ||
+              candidate.linkedCompanions?.some((c) => c.id === currId))
+          ) {
+            clusterIds.add(candidate.id);
+            queue.push(candidate.id);
+          }
+        });
+      }
+
+      return prev.map((item) => {
+        if (!clusterIds.has(item.id)) return item;
+        const updatedItem: InquiryItem = {
+          ...item,
+          groupPayments: normalizedPayments
+        };
+        SupabaseService.saveInquiry(updatedItem);
+        return updatedItem;
+      });
     });
   };
 
@@ -6485,6 +6548,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         assignHajiGroup,
         linkHajiCompanion,
         unlinkHajiCompanion,
+        syncGroupPayments,
         supabaseStatus,
         syncAllWithSupabase,
         refreshFromSupabase,

@@ -92,6 +92,14 @@ export interface HajiIdCardData {
   updatedAt?: string;
 }
 
+export interface GroupPaymentEntry {
+  id: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  note?: string;
+  addedAt?: string;
+}
+
 export interface InquiryItem {
   id: string;
   name: string;
@@ -185,6 +193,9 @@ export interface InquiryItem {
     phone?: string;
     group?: string;
   }[];
+
+  // Group-wise Payment History (সম্পূর্ণ স্বাধীন গ্রুপ জমা ও ইতিহাস — মূল হাজীর নিজস্ব পেমেন্ট থেকে আলাদা)
+  groupPayments?: GroupPaymentEntry[];
 
   // Dual-Control / Sub-Admin Approval status for modifications on approved data
   pendingSubAdminApproval?: boolean;
