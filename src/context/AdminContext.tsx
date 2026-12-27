@@ -5275,7 +5275,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       denySubAdminMutation();
       return;
     }
-    const paymentId = `pay-${Date.now()}`;
+    const paymentId = `pay-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const isFromHaji = paymentData.submittedBy === 'haji';
     const isFromEmployee = !isFromHaji && isEmployeeSession();
     const status = isFromEmployee

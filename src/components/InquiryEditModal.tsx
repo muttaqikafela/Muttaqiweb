@@ -597,10 +597,6 @@ export const InquiryEditModal: React.FC = () => {
     recalculateAmounts({ airfareOption: airTitle });
   };
 
-  const handlePartnerChange = (partnerStr: string) => {
-    recalculateAmounts({ totalHajPartner: partnerStr });
-  };
-
   const toggleIncidental = (incId: string) => {
     const next = selectedIncidentalIds.includes(incId)
       ? selectedIncidentalIds.filter((id) => id !== incId)
@@ -636,11 +632,13 @@ export const InquiryEditModal: React.FC = () => {
       hajiFinanceRecords.find((rec) => rec.inquiryId && rec.inquiryId === target.id) ||
       hajiFinanceRecords.find(
         (rec) =>
-          (target.hajiUserId && rec.hajiUserId && rec.hajiUserId === target.hajiUserId) ||
-          (target.registrationRef && rec.registrationRef && rec.registrationRef === target.registrationRef)
+          (!rec.inquiryId || rec.inquiryId === target.id) &&
+          ((target.hajiUserId && rec.hajiUserId && rec.hajiUserId === target.hajiUserId) ||
+            (target.registrationRef && rec.registrationRef && rec.registrationRef === target.registrationRef))
       ) ||
       hajiFinanceRecords.find(
         (rec) =>
+          (!rec.inquiryId || rec.inquiryId === target.id) &&
           normPhone(target.phone) &&
           normPhone(rec.phone) === normPhone(target.phone) &&
           normName(target.nameBn || target.name) === normName(rec.hajiName)
@@ -1356,48 +1354,27 @@ export const InquiryEditModal: React.FC = () => {
               ৩. কাফেলা গ্রুপ ও সহযাত্রী তথ্য (Kafela & Companions)
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1 flex items-center justify-between">
-                  <span>কাফেলা গ্রুপ নির্বাচন *</span>
-                  <span className="text-[10px] text-emerald-800 font-semibold">(সর্বোচ্চ ৫০ জন প্রতি গ্রুপ)</span>
-                </label>
-                <select
-                  value={form.selectedGroup || ''}
-                  onChange={(e) => setForm({ ...form, selectedGroup: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
-                >
-                  <option value="">গ্রুপ নির্ধারণ করা নেই</option>
-                  {form.selectedGroup &&
-                    !groupsOccupancy.some((g) => g.group.name === form.selectedGroup) && (
-                      <option value={form.selectedGroup}>{form.selectedGroup}</option>
-                    )}
-                  {groupsOccupancy.map((g) => (
-                    <option key={g.group.id} value={g.group.name}>
-                      {g.group.name} — {g.currentCount}/{g.maxCapacity} জন {g.isFull ? '(পূর্ণ)' : `(${g.seatsLeft}টি আসন খালি)`}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">
-                  সহযাত্রী / পার্টনার সংখ্যা (Travelers Count)
-                </label>
-                <select
-                  value={form.totalHajPartner || '০ জন (একক হাজী)'}
-                  onChange={(e) => handlePartnerChange(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
-                >
-                  <option value="০ জন (একক হাজী)">০ জন (একক হাজী)</option>
-                  <option value="১ জন সহযাত্রী পার্টনার">১ জন সহযাত্রী পার্টনার (মোট ২ জন)</option>
-                  <option value="২ জন সহযাত্রী পার্টনার">২ জন সহযাত্রী পার্টনার (মোট ৩ জন)</option>
-                  <option value="৩ জন সহযাত্রী পার্টনার">৩ জন সহযাত্রী পার্টনার (মোট ৪ জন)</option>
-                  <option value="৪ জন সহযাত্রী পার্টনার">৪ জন সহযাত্রী পার্টনার (মোট ৫ জন)</option>
-                  <option value="৫ জন সহযাত্রী পার্টনার">৫ জন সহযাত্রী পার্টনার (মোট ৬ জন)</option>
-                  <option value="৬+ জন সহযাত্রী পার্টনার">৬+ জন সহযাত্রী পার্টনার (পরিবার/দল)</option>
-                </select>
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-stone-700 mb-1 flex items-center justify-between">
+                <span>কাফেলা গ্রুপ নির্বাচন *</span>
+                <span className="text-[10px] text-emerald-800 font-semibold">(সর্বোচ্চ ৫০ জন প্রতি গ্রুপ)</span>
+              </label>
+              <select
+                value={form.selectedGroup || ''}
+                onChange={(e) => setForm({ ...form, selectedGroup: e.target.value })}
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              >
+                <option value="">গ্রুপ নির্ধারণ করা নেই</option>
+                {form.selectedGroup &&
+                  !groupsOccupancy.some((g) => g.group.name === form.selectedGroup) && (
+                    <option value={form.selectedGroup}>{form.selectedGroup}</option>
+                  )}
+                {groupsOccupancy.map((g) => (
+                  <option key={g.group.id} value={g.group.name}>
+                    {g.group.name} — {g.currentCount}/{g.maxCapacity} জন {g.isFull ? '(পূর্ণ)' : `(${g.seatsLeft}টি আসন খালি)`}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
