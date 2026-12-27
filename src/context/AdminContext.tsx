@@ -5030,8 +5030,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const clusterIds = new Set<string>([
         hajiA.id,
         hajiB.id,
-        ...(hajiA.linkedCompanionIds || []),
-        ...(hajiB.linkedCompanionIds || [])
+        ...(Array.isArray(hajiA.linkedCompanionIds) ? hajiA.linkedCompanionIds : []),
+        ...(Array.isArray(hajiB.linkedCompanionIds) ? hajiB.linkedCompanionIds : [])
       ]);
 
       const clusterMembers = prev.filter((i) => clusterIds.has(i.id));
@@ -5039,7 +5039,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // Merge unique group payment history across all cluster members so every linked haji sees it
       const paymentMap = new Map<string, GroupPaymentEntry>();
       clusterMembers.forEach((m) => {
-        (m.groupPayments || []).forEach((gp) => {
+        const memberPayments = Array.isArray(m.groupPayments) ? m.groupPayments : [];
+        memberPayments.forEach((gp) => {
           if (gp && gp.id) paymentMap.set(gp.id, gp);
         });
       });
@@ -5108,7 +5109,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // গ্রুপ ভিত্তিক টাকা জমার ইতিহাস সকল লিংকড হাজীর প্রোফাইলে সিঙ্ক করা (মূল হাজীর নিজস্ব পেমেন্ট থেকে সম্পূর্ণ আলাদা)
   const syncGroupPayments = (hajiId: string, payments: GroupPaymentEntry[]) => {
     if (denySubAdminMutation()) return;
-    const normalizedPayments = [...payments]
+    const normalizedPayments = (Array.isArray(payments) ? [...payments] : [])
       .filter((p) => p && Number(p.amount) > 0)
       .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
@@ -5122,17 +5123,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       while (queue.length > 0) {
         const currId = queue.shift()!;
         const curr = prev.find((i) => i.id === currId);
-        (curr?.linkedCompanionIds || []).forEach((cid) => {
+        const currIds = Array.isArray(curr?.linkedCompanionIds) ? curr.linkedCompanionIds : [];
+        currIds.forEach((cid) => {
           if (!clusterIds.has(cid)) {
             clusterIds.add(cid);
             queue.push(cid);
           }
         });
         prev.forEach((candidate) => {
+          const candIds = Array.isArray(candidate.linkedCompanionIds) ? candidate.linkedCompanionIds : [];
+          const candComps = Array.isArray(candidate.linkedCompanions) ? candidate.linkedCompanions : [];
           if (
             !clusterIds.has(candidate.id) &&
-            (candidate.linkedCompanionIds?.includes(currId) ||
-              candidate.linkedCompanions?.some((c) => c.id === currId))
+            (candIds.includes(currId) || candComps.some((c) => c.id === currId))
           ) {
             clusterIds.add(candidate.id);
             queue.push(candidate.id);

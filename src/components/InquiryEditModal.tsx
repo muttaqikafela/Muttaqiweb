@@ -777,18 +777,25 @@ export const InquiryEditModal: React.FC = () => {
 
   const getMergedGroupPayments = (targetForm: InquiryItem): GroupPaymentEntry[] => {
     const gpMap = new Map<string, GroupPaymentEntry>();
-    const linkedList = targetForm.linkedCompanions || [];
-    const sourceGroupPayments =
-      targetForm.groupPayments !== undefined
-        ? targetForm.groupPayments
-        : (inquiries.find((i) => i.id === targetForm.id)?.groupPayments || []);
+    const linkedList = Array.isArray(targetForm.linkedCompanions)
+      ? targetForm.linkedCompanions
+      : [];
+    const inquiryRecord = inquiries.find((i) => i.id === targetForm.id);
+    const sourceGroupPayments = Array.isArray(targetForm.groupPayments)
+      ? targetForm.groupPayments
+      : targetForm.groupPayments === undefined && Array.isArray(inquiryRecord?.groupPayments)
+        ? inquiryRecord.groupPayments
+        : [];
     sourceGroupPayments.forEach((gp) => {
       if (gp && gp.id && Number(gp.amount) > 0) gpMap.set(gp.id, gp);
     });
     if (targetForm.groupPayments === undefined) {
       linkedList.forEach((comp) => {
         const compInq = inquiries.find((i) => i.id === comp.id);
-        (compInq?.groupPayments || []).forEach((gp) => {
+        const compGroupPayments = Array.isArray(compInq?.groupPayments)
+          ? compInq.groupPayments
+          : [];
+        compGroupPayments.forEach((gp) => {
           if (gp && gp.id && Number(gp.amount) > 0 && !gpMap.has(gp.id)) {
             gpMap.set(gp.id, gp);
           }
