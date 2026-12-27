@@ -2190,11 +2190,7 @@ export const InquiryEditModal: React.FC = () => {
           {!isMoallimForm && (() => {
             const netTotalVal = form.finalTotalAmount || form.subtotalAmount || 0;
             const grossPaidVal = Math.max(0, Number(form.paidAmount) || 0);
-            const pendingCompanionSum = Object.values(companionDepositInputs).reduce(
-              (sum, val) => sum + Math.max(0, Math.round(Number(val) || 0)),
-              0
-            );
-            const displayPaidVal = Math.max(0, grossPaidVal - pendingCompanionSum);
+            const displayPaidVal = grossPaidVal;
             const displayDueVal = Math.max(0, netTotalVal - displayPaidVal);
             return (
           <div className="p-4 bg-emerald-950 text-white rounded-2xl border border-emerald-500/40 space-y-3">
@@ -2284,11 +2280,6 @@ export const InquiryEditModal: React.FC = () => {
                 <span className="font-mono font-bold text-emerald-400 text-xs sm:text-sm">
                   ৳ {displayPaidVal.toLocaleString('bn-BD')}
                 </span>
-                {pendingCompanionSum > 0 && (
-                  <span className="text-[9.5px] font-mono text-amber-300 block leading-tight mt-0.5">
-                    ৳{grossPaidVal.toLocaleString('bn-BD')} − সঙ্গী ৳{pendingCompanionSum.toLocaleString('bn-BD')}
-                  </span>
-                )}
               </div>
               <div className="bg-amber-950/40 p-2 rounded-lg border border-amber-500/40">
                 <span className="text-[10px] text-amber-300 block">অবশিষ্ট বকেয়া (Due):</span>
