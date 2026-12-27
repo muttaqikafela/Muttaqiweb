@@ -775,6 +775,31 @@ export const InquiryEditModal: React.FC = () => {
     }
   };
 
+  const getMergedGroupPayments = (targetForm: InquiryItem): GroupPaymentEntry[] => {
+    const gpMap = new Map<string, GroupPaymentEntry>();
+    const linkedList = targetForm.linkedCompanions || [];
+    const sourceGroupPayments =
+      targetForm.groupPayments !== undefined
+        ? targetForm.groupPayments
+        : (inquiries.find((i) => i.id === targetForm.id)?.groupPayments || []);
+    sourceGroupPayments.forEach((gp) => {
+      if (gp && gp.id && Number(gp.amount) > 0) gpMap.set(gp.id, gp);
+    });
+    if (targetForm.groupPayments === undefined) {
+      linkedList.forEach((comp) => {
+        const compInq = inquiries.find((i) => i.id === comp.id);
+        (compInq?.groupPayments || []).forEach((gp) => {
+          if (gp && gp.id && Number(gp.amount) > 0 && !gpMap.has(gp.id)) {
+            gpMap.set(gp.id, gp);
+          }
+        });
+      });
+    }
+    return Array.from(gpMap.values()).sort((a, b) =>
+      (a.date || '').localeCompare(b.date || '')
+    );
+  };
+
   const handleDepositForCompanion = (companionId: string, rawVal: string, explicitLabel?: string) => {
     const amount = Math.max(0, Math.round(Number(rawVal) || 0));
     if (amount <= 0) {
@@ -788,43 +813,64 @@ export const InquiryEditModal: React.FC = () => {
     }
     const compName = explicitLabel || compInq.nameBn || compInq.name;
     const parentName = form.nameBn || form.name || 'প্রধান হাজী';
-    // Always treat the open form's current paidAmount as the authoritative pool
-    // so deposits entered in "জমা টাকার পরিমাণ (৳)" before saving are deducted immediately.
+
+    // Check Group Deposited Pool (Section 3) first, then Individual Paid Amount (Section 5)
+    const currentGroupPayments = getMergedGroupPayments(form);
+    const currentGroupPaid = currentGroupPayments.reduce(
+      (acc, gp) => acc + Math.max(0, Number(gp.amount) || 0),
+      0
+    );
     const currentParentPaid = Math.max(0, Number(form.paidAmount) || 0);
 
-    if (amount > currentParentPaid) {
+    if (currentGroupPaid >= amount) {
+      // 1. Add deposit to the linked companion's OWN Haji profile & finance ledger
+      // Group deposited total (Section 3 `জমাকৃত টাকা (৳)`) intentionally remains unchanged
+      applyDepositToHajiProfile(
+        compInq,
+        amount,
+        `সঙ্গী হিসেবে জমা (${parentName}-এর গ্রুপ জমা হতে)`
+      );
+
+      setCompanionDepositInputs((prev) => ({ ...prev, [companionId]: '' }));
       showToast(
-        `বর্তমান হাজীর মোট জমাকৃত টাকা (৳${currentParentPaid.toLocaleString('bn-BD')})-এর চেয়ে বেশি বণ্টন করা যাবে না!`
+        `${compName}-এর প্রোফাইলে ৳${amount.toLocaleString('bn-BD')} জমা হয়েছে (গ্রুপের মোট জমা অপরিবর্তিত: ৳${currentGroupPaid.toLocaleString('bn-BD')})!`
       );
       return;
     }
 
-    const remainingParentPaid = Math.max(0, currentParentPaid - amount);
-    const parentFinalTotal = Math.max(
-      0,
-      Number(form.finalTotalAmount ?? form.subtotalAmount) || 0
-    );
-    const nextParentDue = Math.max(0, parentFinalTotal - remainingParentPaid);
+    if (currentParentPaid >= amount) {
+      const remainingParentPaid = Math.max(0, currentParentPaid - amount);
+      const parentFinalTotal = Math.max(
+        0,
+        Number(form.finalTotalAmount ?? form.subtotalAmount) || 0
+      );
+      const nextParentDue = Math.max(0, parentFinalTotal - remainingParentPaid);
 
-    // 1. Add deposit to the linked companion's OWN Haji profile & finance ledger
-    applyDepositToHajiProfile(
-      compInq,
-      amount,
-      `সঙ্গী হিসেবে জমা (${parentName}-এর জমা থেকে স্থানান্তর)`
-    );
+      // 1. Add deposit to the linked companion's OWN Haji profile & finance ledger
+      applyDepositToHajiProfile(
+        compInq,
+        amount,
+        `সঙ্গী হিসেবে জমা (${parentName}-এর জমা থেকে স্থানান্তর)`
+      );
 
-    // 2. Deduct the exact same amount from the parent Haji's form state AND persisted record/ledger
-    const updatedParent: InquiryItem = {
-      ...form,
-      paidAmount: remainingParentPaid,
-      dueAmount: nextParentDue
-    };
-    setForm(updatedParent);
-    updateInquiry(updatedParent);
+      // 2. Deduct the exact same amount from the parent Haji's form state AND persisted record/ledger
+      const updatedParent: InquiryItem = {
+        ...form,
+        paidAmount: remainingParentPaid,
+        dueAmount: nextParentDue
+      };
+      setForm(updatedParent);
+      updateInquiry(updatedParent);
 
-    setCompanionDepositInputs((prev) => ({ ...prev, [companionId]: '' }));
+      setCompanionDepositInputs((prev) => ({ ...prev, [companionId]: '' }));
+      showToast(
+        `${compName}-এর প্রোফাইলে ৳${amount.toLocaleString('bn-BD')} যোগ হয়েছে (বর্তমান হাজীর অবশিষ্ট জমা: ৳${remainingParentPaid.toLocaleString('bn-BD')})!`
+      );
+      return;
+    }
+
     showToast(
-      `${compName}-এর প্রোফাইলে ৳${amount.toLocaleString('bn-BD')} যোগ হয়েছে (বর্তমান হাজীর অবশিষ্ট জমা: ৳${remainingParentPaid.toLocaleString('bn-BD')})!`
+      `পর্যাপ্ত জমা নেই! বর্তমান গ্রুপ জমা: ৳${currentGroupPaid.toLocaleString('bn-BD')} ও নিজস্ব জমা: ৳${currentParentPaid.toLocaleString('bn-BD')}।`
     );
   };
 
@@ -862,27 +908,50 @@ export const InquiryEditModal: React.FC = () => {
           .filter((entry) => entry.amount > 0);
     const pendingSumCheck = pendingEntries.reduce((sum, e) => sum + e.amount, 0);
     const basePaid = isMoallimNow ? 0 : Math.max(0, Number(form.paidAmount) || 0);
+    const currentGroupPaymentsForSave = isMoallimNow ? [] : getMergedGroupPayments(form);
+    const currentGroupPaidForSave = currentGroupPaymentsForSave.reduce(
+      (acc, gp) => acc + Math.max(0, Number(gp.amount) || 0),
+      0
+    );
 
-    if (!isCreateMode && !isMoallimNow && pendingSumCheck > basePaid) {
+    const allocateFromGroupOnSave =
+      !isCreateMode && !isMoallimNow && pendingSumCheck > 0 && currentGroupPaidForSave >= pendingSumCheck;
+
+    if (
+      !isCreateMode &&
+      !isMoallimNow &&
+      pendingSumCheck > 0 &&
+      !allocateFromGroupOnSave &&
+      pendingSumCheck > basePaid
+    ) {
       showToast(
-        `সঙ্গীদের জন্য মোট বণ্টন (৳${pendingSumCheck.toLocaleString('bn-BD')}) বর্তমান হাজীর জমাকৃত টাকা (৳${basePaid.toLocaleString('bn-BD')})-এর চেয়ে বেশি হতে পারবে না!`
+        `পর্যাপ্ত জমা নেই! সঙ্গীদের জন্য মোট বণ্টন (৳${pendingSumCheck.toLocaleString('bn-BD')}) — গ্রুপ জমা: ৳${currentGroupPaidForSave.toLocaleString('bn-BD')}, নিজস্ব জমা: ৳${basePaid.toLocaleString('bn-BD')}।`
       );
       return;
     }
 
     let pendingCompTotal = 0;
+    const nextGroupPaymentsAfterSave: GroupPaymentEntry[] | undefined = form.groupPayments;
     if (!isCreateMode && !isMoallimNow && pendingEntries.length > 0) {
+      let distributedTotal = 0;
       pendingEntries.forEach(({ cid, amount }) => {
         const compInq = inquiries.find((i) => i.id === cid);
         if (compInq) {
           applyDepositToHajiProfile(
             compInq,
             amount,
-            `সঙ্গী হিসেবে জমা (${finalName}-এর জমা থেকে স্থানান্তর)`
+            allocateFromGroupOnSave
+              ? `সঙ্গী হিসেবে জমা (${finalName}-এর গ্রুপ জমা হতে)`
+              : `সঙ্গী হিসেবে জমা (${finalName}-এর জমা থেকে স্থানান্তর)`
           );
-          pendingCompTotal += amount;
+          distributedTotal += amount;
         }
       });
+
+      // Group deposited total (Section 3 `জমাকৃত টাকা (৳)`) stays unchanged when allocating to companions
+      if (!allocateFromGroupOnSave) {
+        pendingCompTotal = distributedTotal;
+      }
       setCompanionDepositInputs({});
     }
 
@@ -948,6 +1017,7 @@ export const InquiryEditModal: React.FC = () => {
         ...form,
         ...moallimZeroFields,
         selectedGroup: exactSelectedGroup,
+        groupPayments: nextGroupPaymentsAfterSave,
         paidAmount: mergedPaid,
         dueAmount: mergedDue,
         name: finalName,
@@ -961,8 +1031,8 @@ export const InquiryEditModal: React.FC = () => {
             ? form.approvedAt || new Date().toLocaleDateString('bn-BD')
             : undefined
       });
-      if (form.groupPayments !== undefined) {
-        syncGroupPayments(form.id, form.groupPayments);
+      if (nextGroupPaymentsAfterSave !== undefined) {
+        syncGroupPayments(form.id, nextGroupPaymentsAfterSave);
       }
     }
     closeInquiryModal();
@@ -1631,27 +1701,7 @@ export const InquiryEditModal: React.FC = () => {
               const combinedAssignedTotal = ownAssignedTotal + linkedAssignedTotal;
 
               // Collect group-wise payment history across form & any linked companion records
-              const gpMap = new Map<string, GroupPaymentEntry>();
-              const sourceGroupPayments =
-                form.groupPayments !== undefined
-                  ? form.groupPayments
-                  : (inquiries.find((i) => i.id === form.id)?.groupPayments || []);
-              sourceGroupPayments.forEach((gp) => {
-                if (gp && gp.id && Number(gp.amount) > 0) gpMap.set(gp.id, gp);
-              });
-              if (form.groupPayments === undefined) {
-                linkedList.forEach((comp) => {
-                  const compInq = inquiries.find((i) => i.id === comp.id);
-                  (compInq?.groupPayments || []).forEach((gp) => {
-                    if (gp && gp.id && Number(gp.amount) > 0 && !gpMap.has(gp.id)) {
-                      gpMap.set(gp.id, gp);
-                    }
-                  });
-                });
-              }
-              const groupPaymentsList = Array.from(gpMap.values()).sort((a, b) =>
-                (a.date || '').localeCompare(b.date || '')
-              );
+              const groupPaymentsList = getMergedGroupPayments(form);
               const groupPaidTotal = groupPaymentsList.reduce(
                 (acc, gp) => acc + Math.max(0, Number(gp.amount) || 0),
                 0
