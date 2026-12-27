@@ -989,19 +989,6 @@ export const NoticeBoard: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2">
-                {canEditRecord('notices', readingNotice.isApproved !== false) && (
-                  <button
-                    onClick={() => {
-                      const toEdit = readingNotice;
-                      setReadingNotice(null);
-                      handleOpenEditModal(toEdit);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                    সম্পাদনা
-                  </button>
-                )}
                 <button
                   onClick={() => setReadingNotice(null)}
                   className="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0D3B2E] text-white hover:bg-[#144b3c] transition shadow-sm"
