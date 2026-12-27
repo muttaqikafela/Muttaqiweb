@@ -1,29 +1,122 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PageId } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { PrimaryHajiRegistrationModal } from './PrimaryHajiRegistrationModal';
-import { Moon, UserCheck } from 'lucide-react';
+import { FALLBACK_SLIDES } from './HomeImageSlider';
+import { Moon, UserCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface HeroProps {
   setCurrentPage: (page: PageId) => void;
   onOpenInquiry?: (serviceId?: string) => void;
 }
 
+const getImageIdentity = (image: string) => {
+  const source = image.trim();
+  try {
+    const url = new URL(source, 'https://muttaqi.com.bd');
+    ['w', 'width', 'h', 'height', 'q', 'quality', 'fit', 'auto', 'format', 'fm'].forEach((key) =>
+      url.searchParams.delete(key)
+    );
+    url.searchParams.sort();
+    return url.href;
+  } catch {
+    return source;
+  }
+};
+
 export const Hero: React.FC<HeroProps> = () => {
-  const { companyInfo } = useAdmin();
+  const { companyInfo, galleryItems } = useAdmin();
   const { siteSettings } = useSite();
   const [isPrimaryRegOpen, setIsPrimaryRegOpen] = useState(false);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const slides = useMemo(() => {
+    const seen = new Set<string>();
+    const uploaded = galleryItems.filter((item) => {
+      if (item.isApproved === false || !(item.image || '').trim()) return false;
+      const key = getImageIdentity(item.image);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return uploaded.length > 0 ? uploaded : FALLBACK_SLIDES;
+  }, [galleryItems]);
+
+  useEffect(() => {
+    setActiveSlideIndex((prev) => (slides.length > 0 ? prev % slides.length : 0));
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (isPaused || slides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveSlideIndex((prev) => (prev + 1) % slides.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [isPaused, slides.length]);
+
+  const handlePrev = () => {
+    if (slides.length <= 1) return;
+    setActiveSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
+  const handleNext = () => {
+    if (slides.length <= 1) return;
+    setActiveSlideIndex((prev) => (prev + 1) % slides.length);
+  };
 
   return (
-    <section className="relative overflow-hidden bg-[#0B3D2E] text-white py-16 sm:py-24 lg:py-28 border-b border-[#C9A24B]/25">
-      {/* Subtle geometric dot texture */}
-      <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none" />
+    <section
+      className="relative overflow-hidden bg-[#071f17] text-white py-20 sm:py-28 lg:py-32 border-b border-[#C9A24B]/30 group"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      {/* Full-bleed Single-Image Slideshow Background */}
+      <div className="absolute inset-0 pointer-events-none select-none">
+        {slides.map((slide, idx) => (
+          <img
+            key={slide.id || idx}
+            src={slide.image}
+            alt={slide.title || 'মুত্তাকী হজ্ব ও কনসালটেন্সি'}
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
+              idx === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+            }`}
+            style={{ transitionProperty: 'opacity, transform' }}
+          />
+        ))}
+        {/* Clean dark scrim so text & CTA remain crisp over any uploaded photo */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/65" />
+      </div>
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      {/* Subtle Prev / Next Slide Controls */}
+      {slides.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="পূর্ববর্তী ছবি"
+            className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 hover:bg-black/60 border border-white/25 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="পরবর্তী ছবি"
+            className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/35 hover:bg-black/60 border border-white/25 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </>
+      )}
+
+      {/* Centered Hero Content */}
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Arabic Dua Line */}
         {companyInfo.taglineAr && (
-          <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/8 border border-[#C9A24B]/35 text-[#E5C97B] mb-7">
+          <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-black/35 backdrop-blur-xs border border-[#C9A24B]/55 text-[#F1D88A] mb-6 shadow-sm">
             <Moon className="w-4 h-4 text-[#C9A24B] shrink-0" />
             <span className="font-arabic text-lg sm:text-xl tracking-wide font-normal">
               {companyInfo.taglineAr}
@@ -32,12 +125,12 @@ export const Hero: React.FC<HeroProps> = () => {
         )}
 
         {/* Main Headline */}
-        <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold tracking-tight text-white mb-5 max-w-4xl mx-auto leading-[1.12]">
+        <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] mb-5 max-w-4xl mx-auto leading-[1.12]">
           {siteSettings.body.heroTitle}
         </h1>
 
         {/* Subtitle */}
-        <p className="max-w-2xl mx-auto text-base sm:text-lg text-emerald-50/90 leading-relaxed mb-9 font-normal">
+        <p className="max-w-2xl mx-auto text-base sm:text-lg text-white/95 drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)] leading-relaxed mb-9 font-normal">
           {siteSettings.body.heroText}
         </p>
 
@@ -46,13 +139,32 @@ export const Hero: React.FC<HeroProps> = () => {
           <button
             type="button"
             onClick={() => setIsPrimaryRegOpen(true)}
-            className="px-7 py-3.5 bg-[#C9A24B] hover:bg-[#D5B25F] text-[#072119] font-bold text-sm sm:text-base rounded-xl shadow-md transition-colors flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
+            className="px-7 py-3.5 bg-[#C9A24B] hover:bg-[#D5B25F] text-[#072119] font-bold text-sm sm:text-base rounded-xl shadow-lg transition-colors flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
           >
             <UserCheck className="w-5 h-5 shrink-0" />
             <span>হাজী প্রাথমিক রেজিস্ট্রেশন</span>
           </button>
         </div>
       </div>
+
+      {/* Bottom Slide Indicator Dots */}
+      {slides.length > 1 && (
+        <div className="relative z-10 mt-10 flex items-center justify-center gap-1.5 px-4">
+          {slides.slice(0, 12).map((slide, idx) => (
+            <button
+              key={slide.id || idx}
+              type="button"
+              onClick={() => setActiveSlideIndex(idx)}
+              aria-label={`স্লাইড ${idx + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                idx === activeSlideIndex % Math.min(slides.length, 12)
+                  ? 'w-6 bg-[#E5C97B]'
+                  : 'w-1.5 bg-white/50 hover:bg-white/80'
+              }`}
+            />
+          ))}
+        </div>
+      )}
 
       <PrimaryHajiRegistrationModal
         isOpen={isPrimaryRegOpen}

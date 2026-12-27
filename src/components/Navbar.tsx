@@ -1,25 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { PageId } from '../types';
 import { useAdmin } from '../context/AdminContext';
-import { useSite } from '../context/SiteContext';
+import { useSite, DEFAULT_HAJJ_FLIGHT_TICKETS_CONFIG } from '../context/SiteContext';
 import { useLiquidIndicator } from '../utils/liquidMotion';
+import { ALL_VISA_PORTALS, PASSPORT_PORTALS } from './VisaCheckPortal';
 import {
   Phone,
-  Mail,
-  MapPin,
   Menu,
   X,
   Compass,
   Lock,
   UserCheck,
   LogOut,
-  Sparkles,
   ShieldCheck,
   Globe,
   User,
-  Users
+  Users,
+  ChevronDown,
+  ExternalLink,
+  Search,
+  Plane,
+  BookOpenCheck
 } from 'lucide-react';
-import { FacebookIcon, YoutubeIcon, WhatsAppIcon } from './BrandIcons';
+import { WhatsAppIcon } from './BrandIcons';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -40,6 +43,63 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { siteSettings, developerLogout } = useSite();
   const handleLogout = () => { developerLogout(); logout(); };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isPortalMenuOpen, setIsPortalMenuOpen] = useState(false);
+  const [isMobilePortalOpen, setIsMobilePortalOpen] = useState(false);
+  const [portalActiveTab, setPortalActiveTab] = useState<'visa' | 'passport' | 'flight'>('visa');
+  const [portalSearch, setPortalSearch] = useState('');
+  const portalDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const flightConfig = siteSettings.hajjFlightTickets || DEFAULT_HAJJ_FLIGHT_TICKETS_CONFIG;
+  const activeFlightLinks = useMemo(
+    () => (flightConfig.links || []).filter((link) => link.isActive !== false),
+    [flightConfig.links]
+  );
+
+  const filteredVisaPortals = useMemo(() => {
+    const q = portalSearch.trim().toLowerCase();
+    if (!q) return ALL_VISA_PORTALS;
+    return ALL_VISA_PORTALS.filter(
+      (item) =>
+        item.countryBn.toLowerCase().includes(q) ||
+        item.countryEn.toLowerCase().includes(q) ||
+        item.keywords.toLowerCase().includes(q) ||
+        item.domain.toLowerCase().includes(q)
+    );
+  }, [portalSearch]);
+
+  const filteredFlightLinks = useMemo(() => {
+    const q = portalSearch.trim().toLowerCase();
+    if (!q) return activeFlightLinks;
+    return activeFlightLinks.filter(
+      (link) =>
+        (link.airlineName || '').toLowerCase().includes(q) ||
+        (link.route || '').toLowerCase().includes(q) ||
+        (link.note || '').toLowerCase().includes(q)
+    );
+  }, [activeFlightLinks, portalSearch]);
+
+  useEffect(() => {
+    if (!isPortalMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        portalDropdownRef.current &&
+        !portalDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsPortalMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsPortalMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPortalMenuOpen]);
   const { containerRef: navPillContainerRef, pillRef: navPillRef } =
     useLiquidIndicator<HTMLDivElement>(
       ['home', 'services', 'gallery', 'about', 'contact'].includes(currentPage)
@@ -89,18 +149,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleJumpToVisaPortal = () => {
-    setMobileMenuOpen(false);
-    if (currentPage !== 'home') {
-      setCurrentPage('home');
-      setTimeout(() => {
-        const el = document.getElementById('visa-check-portal');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 150);
-    } else {
-      const el = document.getElementById('visa-check-portal');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleOpenPortalTab = (tab: 'visa' | 'passport' | 'flight') => {
+    setPortalActiveTab(tab);
+    setPortalSearch('');
+    setIsPortalMenuOpen(true);
   };
 
   const handleJumpToDirectors = () => {
@@ -175,15 +227,206 @@ export const Navbar: React.FC<NavbarProps> = ({
               })}
             </div>
 
-            {/* Direct Visa Check & Passport Link */}
-            <button
-              type="button"
-              onClick={handleJumpToVisaPortal}
-              className="px-2.5 xl:px-3.5 py-2 text-[0.86rem] xl:text-sm font-medium rounded-lg text-[#0B3D2E] bg-[#EEF4F0] hover:bg-[#E1ECE5] border border-[#CFE0D5] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Globe className="w-4 h-4 text-[#8B6B23] shrink-0" />
-              <span>ভিসা চেক</span>
-            </button>
+            {/* Header Dropdown: Visa Check, Passport Apply & Plane Schedule */}
+            <div ref={portalDropdownRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={isPortalMenuOpen}
+                onClick={() => setIsPortalMenuOpen((prev) => !prev)}
+                className={`px-2.5 xl:px-3.5 py-2 text-[0.86rem] xl:text-sm font-medium rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+                  isPortalMenuOpen
+                    ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                    : 'text-[#0B3D2E] bg-[#EEF4F0] hover:bg-[#E1ECE5] border-[#CFE0D5]'
+                }`}
+              >
+                <Globe className={`w-4 h-4 shrink-0 ${isPortalMenuOpen ? 'text-[#E5C97B]' : 'text-[#8B6B23]'}`} />
+                <span>ভিসা চেক</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                    isPortalMenuOpen ? 'rotate-180 text-[#E5C97B]' : 'text-[#4F5D57]'
+                  }`}
+                />
+              </button>
+
+              {isPortalMenuOpen && (
+                <div className="absolute right-0 mt-2 w-[380px] xl:w-[420px] rounded-2xl bg-white border border-[#CFE0D5] shadow-2xl overflow-hidden z-[60] animate-in fade-in slide-in-from-top-2 duration-150">
+                  {/* 3 Category Tabs */}
+                  <div className="grid grid-cols-3 gap-1 p-1.5 bg-[#F2F5F3] border-b border-[#E3E7E2]">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPortalTab('visa')}
+                      className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                        portalActiveTab === 'visa'
+                          ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-xs'
+                          : 'text-[#31403A] hover:bg-white'
+                      }`}
+                    >
+                      <Globe className="w-3.5 h-3.5 shrink-0" />
+                      <span>ভিসা চেক</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPortalTab('passport')}
+                      className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                        portalActiveTab === 'passport'
+                          ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-xs'
+                          : 'text-[#31403A] hover:bg-white'
+                      }`}
+                    >
+                      <BookOpenCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>পাসপোর্ট আবেদন</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPortalTab('flight')}
+                      className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                        portalActiveTab === 'flight'
+                          ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-xs'
+                          : 'text-[#31403A] hover:bg-white'
+                      }`}
+                    >
+                      <Plane className="w-3.5 h-3.5 shrink-0" />
+                      <span>ফ্লাইট শিডিউল</span>
+                    </button>
+                  </div>
+
+                  {/* Quick Search (Visa & Flight tabs) */}
+                  {portalActiveTab !== 'passport' && (
+                    <div className="p-2.5 border-b border-stone-100 bg-white">
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={portalSearch}
+                          onChange={(e) => setPortalSearch(e.target.value)}
+                          placeholder={
+                            portalActiveTab === 'visa'
+                              ? 'দেশ খুঁজুন... (সৌদি, দুবাই, USA)'
+                              : 'এয়ারলাইন্স বা রুট খুঁজুন...'
+                          }
+                          className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
+                        />
+                        {portalSearch && (
+                          <button
+                            type="button"
+                            onClick={() => setPortalSearch('')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                            aria-label="সার্চ মুছুন"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Dropdown Link List */}
+                  <div className="max-h-[340px] overflow-y-auto p-2 space-y-1 bg-white">
+                    {portalActiveTab === 'visa' &&
+                      (filteredVisaPortals.length === 0 ? (
+                        <p className="py-6 text-center text-xs text-stone-500">
+                          কোনো ভিসা পোর্টাল পাওয়া যায়নি।
+                        </p>
+                      ) : (
+                        filteredVisaPortals.map((item) => (
+                          <a
+                            key={item.id}
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setIsPortalMenuOpen(false)}
+                            className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border transition-colors ${
+                              item.hajjUmrah
+                                ? 'bg-[#EEF5F1] border-[#CFE0D5] hover:bg-[#E1ECE5]'
+                                : 'bg-white border-stone-100 hover:bg-stone-50 hover:border-stone-200'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="text-lg leading-none shrink-0">{item.flag}</span>
+                              <div className="min-w-0">
+                                <span className="block text-xs font-bold text-[#0B3D2E] truncate">
+                                  {item.countryBn}
+                                </span>
+                                <span className="block text-[10.5px] text-stone-500 truncate">
+                                  {item.domain}
+                                </span>
+                              </div>
+                            </div>
+                            <ExternalLink className="w-3.5 h-3.5 text-[#8B6B23] shrink-0" />
+                          </a>
+                        ))
+                      ))}
+
+                    {portalActiveTab === 'passport' &&
+                      PASSPORT_PORTALS.map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setIsPortalMenuOpen(false)}
+                          className="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-[#EEF5F1] hover:bg-[#E1ECE5] border border-[#CFE0D5] transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="text-lg leading-none shrink-0">{item.flag}</span>
+                            <div className="min-w-0">
+                              <span className="block text-xs font-bold text-[#0B3D2E]">
+                                {item.countryBn}
+                              </span>
+                              <span className="block text-[10.5px] text-stone-600 line-clamp-2 mt-0.5">
+                                {item.noteBn}
+                              </span>
+                            </div>
+                          </div>
+                          <ExternalLink className="w-3.5 h-3.5 text-[#8B6B23] shrink-0" />
+                        </a>
+                      ))}
+
+                    {portalActiveTab === 'flight' &&
+                      (filteredFlightLinks.length === 0 ? (
+                        <p className="py-6 text-center text-xs text-stone-500">
+                          কোনো ফ্লাইট শিডিউল লিংক পাওয়া যায়নি।
+                        </p>
+                      ) : (
+                        filteredFlightLinks.map((link) => (
+                          <a
+                            key={link.id}
+                            href={link.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setIsPortalMenuOpen(false)}
+                            className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-white hover:bg-[#F8F9F7] border border-stone-100 hover:border-[#CFE0D5] transition-colors"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-7 h-7 rounded-lg bg-[#0B3D2E] text-[#E5C97B] flex items-center justify-center shrink-0">
+                                <Plane className="w-3.5 h-3.5" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-bold text-[#0B3D2E] truncate">
+                                    {link.airlineName}
+                                  </span>
+                                  <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 shrink-0">
+                                    {link.flightType === 'direct'
+                                      ? 'ডাইরেক্ট'
+                                      : link.flightType === 'transit'
+                                        ? 'ট্রানজিট'
+                                        : 'ডাইরেক্ট/ট্রানজিট'}
+                                  </span>
+                                </div>
+                                <span className="block text-[10.5px] text-stone-500 truncate">
+                                  {link.route || link.websiteUrl}
+                                </span>
+                              </div>
+                            </div>
+                            <ExternalLink className="w-3.5 h-3.5 text-[#8B6B23] shrink-0" />
+                          </a>
+                        ))
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Admin page link if logged in (hidden inside admin panel header) */}
             {isAdminLoggedIn && currentPage !== 'admin' && (
@@ -349,14 +592,154 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>পরিচালনা পর্ষদ</span>
             </button>
 
-            <button
-              type="button"
-              onClick={handleJumpToVisaPortal}
-              className="w-full text-left px-4 py-3 rounded-lg text-base font-semibold bg-[#EEF4F0] text-[#0B3D2E] border border-[#C9D8CF] flex items-center gap-2 cursor-pointer"
-            >
-              <Globe className="w-5 h-5 text-[#8B6B23]" />
-              <span>ভিসা চেক ও পাসপোর্ট আবেদন</span>
-            </button>
+            {/* Mobile Expandable Dropdown: Visa Check, Passport Apply & Plane Schedule */}
+            <div className="rounded-xl border border-[#C9D8CF] bg-[#EEF4F0] overflow-hidden">
+              <button
+                type="button"
+                aria-expanded={isMobilePortalOpen}
+                onClick={() => setIsMobilePortalOpen((prev) => !prev)}
+                className="w-full text-left px-4 py-3 text-base font-semibold text-[#0B3D2E] flex items-center justify-between gap-2 cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <Globe className="w-5 h-5 text-[#8B6B23] shrink-0" />
+                  <span>ভিসা চেক, পাসপোর্ট ও ফ্লাইট</span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-[#0B3D2E] transition-transform duration-150 ${
+                    isMobilePortalOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {isMobilePortalOpen && (
+                <div className="bg-white border-t border-[#C9D8CF] p-2.5 space-y-2.5">
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#F2F5F3]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPortalActiveTab('visa');
+                        setPortalSearch('');
+                      }}
+                      className={`py-1.5 px-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                        portalActiveTab === 'visa'
+                          ? 'bg-[#0B3D2E] text-[#E5C97B]'
+                          : 'text-[#31403A]'
+                      }`}
+                    >
+                      ভিসা চেক
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPortalActiveTab('passport');
+                        setPortalSearch('');
+                      }}
+                      className={`py-1.5 px-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                        portalActiveTab === 'passport'
+                          ? 'bg-[#0B3D2E] text-[#E5C97B]'
+                          : 'text-[#31403A]'
+                      }`}
+                    >
+                      পাসপোর্ট
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPortalActiveTab('flight');
+                        setPortalSearch('');
+                      }}
+                      className={`py-1.5 px-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                        portalActiveTab === 'flight'
+                          ? 'bg-[#0B3D2E] text-[#E5C97B]'
+                          : 'text-[#31403A]'
+                      }`}
+                    >
+                      ফ্লাইট
+                    </button>
+                  </div>
+
+                  {portalActiveTab !== 'passport' && (
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={portalSearch}
+                        onChange={(e) => setPortalSearch(e.target.value)}
+                        placeholder={
+                          portalActiveTab === 'visa'
+                            ? 'দেশ খুঁজুন...'
+                            : 'এয়ারলাইন্স খুঁজুন...'
+                        }
+                        className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
+                      />
+                      {portalSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setPortalSearch('')}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="max-h-60 overflow-y-auto space-y-1">
+                    {portalActiveTab === 'visa' &&
+                      filteredVisaPortals.map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-stone-50 border border-stone-100 text-xs font-bold text-[#0B3D2E]"
+                        >
+                          <span className="truncate">
+                            {item.flag} {item.countryBn}
+                          </span>
+                          <ExternalLink className="w-3.5 h-3.5 text-[#8B6B23] shrink-0" />
+                        </a>
+                      ))}
+
+                    {portalActiveTab === 'passport' &&
+                      PASSPORT_PORTALS.map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#EEF5F1] border border-[#CFE0D5] text-xs font-bold text-[#0B3D2E]"
+                        >
+                          <span className="truncate">
+                            {item.flag} {item.countryBn}
+                          </span>
+                          <ExternalLink className="w-3.5 h-3.5 text-[#8B6B23] shrink-0" />
+                        </a>
+                      ))}
+
+                    {portalActiveTab === 'flight' &&
+                      filteredFlightLinks.map((link) => (
+                        <a
+                          key={link.id}
+                          href={link.websiteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-stone-50 border border-stone-100 text-xs font-bold text-[#0B3D2E]"
+                        >
+                          <span className="truncate flex items-center gap-1.5">
+                            <Plane className="w-3.5 h-3.5 text-[#8B6B23] shrink-0" />
+                            <span className="truncate">{link.airlineName}</span>
+                          </span>
+                          <ExternalLink className="w-3.5 h-3.5 text-[#8B6B23] shrink-0" />
+                        </a>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Mobile Admin Link */}
             {isAdminLoggedIn && currentPage !== 'admin' && (

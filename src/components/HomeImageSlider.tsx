@@ -14,7 +14,7 @@ interface HomeImageSliderProps {
   setCurrentPage?: (page: PageId) => void;
 }
 
-const FALLBACK_SLIDES: GalleryItem[] = [
+export const FALLBACK_SLIDES: GalleryItem[] = [
   {
     id: 'f1',
     title: 'পবিত্র কাবা শরীফ - তাওয়াফ ও রূহানিয়াত',

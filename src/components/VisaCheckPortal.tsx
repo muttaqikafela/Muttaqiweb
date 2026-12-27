@@ -15,7 +15,7 @@ import {
 
 type VisaRegion = 'all' | 'hajj_umrah' | 'passport' | 'middle_east' | 'asia' | 'europe' | 'americas_oceania' | 'global';
 
-interface VisaPortalItem {
+export interface VisaPortalItem {
   id: string;
   countryBn: string;
   countryEn: string;
@@ -33,7 +33,7 @@ interface VisaPortalItem {
   ctaLabel?: string;
 }
 
-const PASSPORT_PORTALS: VisaPortalItem[] = [
+export const PASSPORT_PORTALS: VisaPortalItem[] = [
   {
     id: 'bd-epassport-apply',
     countryBn: 'নতুন ই-পাসপোর্ট আবেদন (Apply)',
@@ -78,7 +78,7 @@ const PASSPORT_PORTALS: VisaPortalItem[] = [
   }
 ];
 
-const ALL_VISA_PORTALS: VisaPortalItem[] = [
+export const ALL_VISA_PORTALS: VisaPortalItem[] = [
   // Featured Hajj & Umrah Official Visa Check Portals (FIRST slides in default Visa Check slider!)
   {
     id: 'umrah-nusuk-masar',

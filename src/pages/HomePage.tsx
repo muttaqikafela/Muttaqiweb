@@ -9,8 +9,6 @@ import { NoticeBoard } from '../components/NoticeBoard';
 import { HomeImageSlider } from '../components/HomeImageSlider';
 import { PrayerTimes } from '../components/PrayerTimes';
 import { AdRenderer } from '../components/AdRenderer';
-import { VisaCheckPortal } from '../components/VisaCheckPortal';
-import { HajjFlightTicketsSection } from '../components/HajjFlightTicketsSection';
 import {
   ArrowRight,
   CheckCircle2,
@@ -215,33 +213,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 1. Hero Section */}
       <Hero setCurrentPage={setCurrentPage} onOpenInquiry={onOpenInquiry} />
 
-      {/* 2. Dynamic Gallery Picture Slider */}
-      <section className="motion-reveal py-12 sm:py-16 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div id="home-gallery" className="relative w-full">
-            <HomeImageSlider setCurrentPage={setCurrentPage} />
-          </div>
-        </div>
-      </section>
-
-      {/* 3 & 4. Unified Visa Check, e-Passport & Saudi Hajj Flight Tickets Hub */}
-      <div className="bg-[#F8F9F7] border-b border-[#E3E7E2] py-8 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-          <div className="motion-reveal">
-            <VisaCheckPortal />
-          </div>
-          <div className="motion-reveal">
-            <HajjFlightTicketsSection />
-          </div>
-        </div>
-      </div>
-
-      {/* 5. Notice Board & Photo Announcements */}
-      <div className="motion-reveal">
-        <NoticeBoard />
-      </div>
-
-      {/* 4. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) */}
+      {/* 2. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) — above Gallery */}
       <section className="motion-reveal py-16 sm:py-20 bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-10">
@@ -539,6 +511,22 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 3. Dynamic Gallery Picture Slider */}
+      <section className="motion-reveal py-12 sm:py-16 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div id="home-gallery" className="relative w-full">
+            <HomeImageSlider setCurrentPage={setCurrentPage} />
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Notice Board & Photo Announcements */}
+      <div className="motion-reveal">
+        <NoticeBoard />
+      </div>
+
+
 
       {/* Middle Sponsored Ad (if configured for middle or home) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
