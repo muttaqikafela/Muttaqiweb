@@ -1,23 +1,31 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useAdmin } from '../context/AdminContext';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 
 export const ConfirmDeleteModal: React.FC = () => {
   const { confirmDialog, closeConfirm } = useAdmin();
 
-  if (!confirmDialog || !confirmDialog.isOpen) return null;
+  if (!confirmDialog || !confirmDialog.isOpen || typeof document === 'undefined') return null;
 
   const handleConfirm = () => {
     confirmDialog.onConfirm();
     closeConfirm();
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-rose-300">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[10050] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+      onClick={closeConfirm}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-rose-300"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
+          type="button"
           onClick={closeConfirm}
-          className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
+          className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
@@ -55,6 +63,7 @@ export const ConfirmDeleteModal: React.FC = () => {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
