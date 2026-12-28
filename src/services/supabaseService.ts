@@ -726,7 +726,13 @@ export interface SupabaseSyncStatus {
 }
 
 // Convert InquiryItem camelCase to Supabase snake_case
-const inquiryToDb = (item: InquiryItem) => ({
+const inquiryToDb = (item: InquiryItem) => {
+  const resolvedPhotoUrl =
+    item.photoUrl?.trim() ||
+    item.pilgrimPhoto?.trim() ||
+    item.idCardData?.photoUrl?.trim() ||
+    null;
+  return {
   id: item.id,
   registration_ref: item.registrationRef || null,
   haji_user_id: item.hajiUserId || null,
@@ -763,7 +769,7 @@ const inquiryToDb = (item: InquiryItem) => ({
   payment_receipt_name: item.paymentReceiptName || null,
   payment_method: item.paymentMethod || null,
   registration_type: item.registrationType || 'general',
-  photo_url: item.photoUrl || null,
+  photo_url: resolvedPhotoUrl,
   signature_url: item.signatureUrl || null,
   nid_doc_url: item.nidDocUrl || null,
   passport_doc_url: item.passportDocUrl || null,
@@ -785,13 +791,23 @@ const inquiryToDb = (item: InquiryItem) => ({
   status: item.status || 'pending',
   approved_at: item.approvedAt || null,
   admin_notes: item.adminNotes || null,
-  raw_data: item,
+  raw_data: {
+    ...item,
+    ...(resolvedPhotoUrl ? { photoUrl: resolvedPhotoUrl, pilgrimPhoto: item.pilgrimPhoto?.trim() || resolvedPhotoUrl } : {})
+  },
   updated_at: new Date().toISOString()
-});
+  };
+};
 
 // Convert Supabase row to InquiryItem
 const dbToInquiry = (row: any): InquiryItem => {
   if (row.raw_data && typeof row.raw_data === 'object') {
+    const resolvedPhotoUrl =
+      (typeof row.raw_data.photoUrl === 'string' && row.raw_data.photoUrl.trim()) ||
+      (typeof row.photo_url === 'string' && row.photo_url.trim()) ||
+      (typeof row.raw_data.pilgrimPhoto === 'string' && row.raw_data.pilgrimPhoto.trim()) ||
+      (typeof row.raw_data.idCardData?.photoUrl === 'string' && row.raw_data.idCardData.photoUrl.trim()) ||
+      undefined;
     return {
       ...row.raw_data,
       id: row.id,
@@ -808,6 +824,13 @@ const dbToInquiry = (row: any): InquiryItem => {
       paymentReceiptName: row.payment_receipt_name || row.raw_data.paymentReceiptName,
       paymentMethod: row.payment_method || row.raw_data.paymentMethod,
       selectedGroup: row.selected_group ?? row.raw_data.selectedGroup,
+      photoUrl: resolvedPhotoUrl,
+      pilgrimPhoto:
+        (typeof row.raw_data.pilgrimPhoto === 'string' && row.raw_data.pilgrimPhoto.trim()) ||
+        resolvedPhotoUrl,
+      signatureUrl: row.raw_data.signatureUrl || row.signature_url || undefined,
+      nidDocUrl: row.raw_data.nidDocUrl || row.nid_doc_url || undefined,
+      passportDocUrl: row.raw_data.passportDocUrl || row.passport_doc_url || undefined,
       isMoallim: Boolean(row.raw_data.isMoallim)
     };
   }

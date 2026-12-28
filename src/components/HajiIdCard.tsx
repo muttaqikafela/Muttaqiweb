@@ -1072,14 +1072,46 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateField('photoUrl', reader.result);
-      }
+      if (typeof reader.result !== 'string') return;
+      const rawDataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 420;
+          let width = img.naturalWidth || img.width;
+          let height = img.naturalHeight || img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, width);
+          canvas.height = Math.max(1, height);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            updateField('photoUrl', rawDataUrl);
+            return;
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          updateField('photoUrl', canvas.toDataURL('image/jpeg', 0.78));
+        } catch {
+          updateField('photoUrl', rawDataUrl);
+        }
+      };
+      img.onerror = () => updateField('photoUrl', rawDataUrl);
+      img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
-    e.target.value = '';
   };
 
   const handleQrImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

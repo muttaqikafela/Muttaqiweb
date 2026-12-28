@@ -395,7 +395,7 @@ export const AdminFinanceManager: React.FC = () => {
 
   const getPilgrimPhotoForFinance = (rec: HajiFinanceRecord): string | undefined => {
     const linked = findLinkedInquiryForFinance(rec);
-    return linked?.photoUrl || linked?.pilgrimPhoto || undefined;
+    return linked?.photoUrl?.trim() || linked?.pilgrimPhoto?.trim() || linked?.idCardData?.photoUrl?.trim() || undefined;
   };
 
   const getPilgrimEnglishName = (rec: HajiFinanceRecord): string => {
@@ -1630,7 +1630,7 @@ export const AdminFinanceManager: React.FC = () => {
                   <div className="max-h-72 overflow-y-auto divide-y divide-stone-200/80 bg-white">
                     {financeSearchData.results.map((rec) => {
                       const linkedInq = findLinkedInquiry(rec);
-                      const photo = linkedInq?.photoUrl || linkedInq?.pilgrimPhoto;
+                      const photo = linkedInq?.photoUrl?.trim() || linkedInq?.pilgrimPhoto?.trim() || linkedInq?.idCardData?.photoUrl?.trim();
                       const displayName = rec.hajiNameBn || rec.hajiName;
                       const displayId = getUnifiedHajiId(rec);
                       return (
@@ -5378,7 +5378,7 @@ export const AdminFinanceManager: React.FC = () => {
           inquiries.find((i) => livePilgrim.registrationRef && i.registrationRef === livePilgrim.registrationRef) ||
           inquiries.find((i) => livePilgrim.hajiUserId && i.hajiUserId === livePilgrim.hajiUserId) ||
           inquiries.find((i) => !livePilgrim.inquiryId && i.phone === livePilgrim.phone);
-        const photoUrl = liveInquiry?.photoUrl || liveInquiry?.pilgrimPhoto || liveInquiry?.passportDocUrl;
+        const photoUrl = liveInquiry?.photoUrl?.trim() || liveInquiry?.pilgrimPhoto?.trim() || liveInquiry?.idCardData?.photoUrl?.trim() || liveInquiry?.passportDocUrl;
         const pendingCount = livePilgrim.payments.filter((p) => p.status === 'pending').length;
 
         return (

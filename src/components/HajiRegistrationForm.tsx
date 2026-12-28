@@ -287,7 +287,9 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
     e.target.value = '';
 
     try {
-      const result = await compressImage(file, 800, 0.72);
+      const result = type === 'photo'
+        ? await compressImage(file, 450, 0.78)
+        : await compressImage(file, 800, 0.72);
       if (type === 'photo') {
         setFormData((prev) => ({ ...prev, photoUrl: result, photoName: file.name }));
       } else if (type === 'signature') {

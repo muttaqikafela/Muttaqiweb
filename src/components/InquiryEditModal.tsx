@@ -83,6 +83,7 @@ export const InquiryEditModal: React.FC = () => {
 
   const isCreateMode = editingInquiryModal === 'new-haji';
   const initializedModalKeyRef = useRef<string | null>(null);
+  const photoRemovedByUserRef = useRef<boolean>(false);
   const [form, setForm] = useState<InquiryItem | null>(null);
   const [modalCompanionSelect, setModalCompanionSelect] = useState<string>('');
   const [showNewGroupPaymentRow, setShowNewGroupPaymentRow] = useState<boolean>(false);
@@ -192,9 +193,12 @@ export const InquiryEditModal: React.FC = () => {
     e.target.value = '';
 
     try {
-      const result = await compressImage(file, 800, 0.75);
+      const result = type === 'photo'
+        ? await compressImage(file, 450, 0.78)
+        : await compressImage(file, 800, 0.75);
       if (type === 'photo') {
-        setForm((prev) => prev ? { ...prev, photoUrl: result } : null);
+        photoRemovedByUserRef.current = false;
+        setForm((prev) => prev ? { ...prev, photoUrl: result, pilgrimPhoto: result } : null);
       } else if (type === 'signature') {
         setForm((prev) => prev ? { ...prev, signatureUrl: result } : null);
       } else if (type === 'passport') {
@@ -282,7 +286,8 @@ export const InquiryEditModal: React.FC = () => {
   const clearFile = (type: 'photo' | 'signature' | 'passport' | 'receipt') => {
     if (!form) return;
     if (type === 'photo') {
-      setForm((prev) => prev ? { ...prev, photoUrl: undefined } : null);
+      photoRemovedByUserRef.current = true;
+      setForm((prev) => prev ? { ...prev, photoUrl: undefined, pilgrimPhoto: undefined } : null);
     } else if (type === 'signature') {
       setForm((prev) => prev ? { ...prev, signatureUrl: undefined } : null);
     } else if (type === 'passport') {
@@ -310,6 +315,7 @@ export const InquiryEditModal: React.FC = () => {
   useEffect(() => {
     if (!editingInquiryModal) {
       initializedModalKeyRef.current = null;
+      photoRemovedByUserRef.current = false;
       setCompanionDepositInputs({});
       setCompanionDiscountInputs({});
       return;
@@ -319,6 +325,7 @@ export const InquiryEditModal: React.FC = () => {
       return;
     }
     initializedModalKeyRef.current = modalKey;
+    photoRemovedByUserRef.current = false;
     setCompanionDepositInputs({});
     setCompanionDiscountInputs({});
 
@@ -1061,8 +1068,18 @@ export const InquiryEditModal: React.FC = () => {
         liveRecordBeforeSave?.linkedCompanions !== undefined
           ? liveRecordBeforeSave.linkedCompanions
           : form.linkedCompanions;
+      const preservedPhotoUrl = photoRemovedByUserRef.current
+        ? undefined
+        : form.photoUrl?.trim() ||
+          form.pilgrimPhoto?.trim() ||
+          liveRecordBeforeSave?.photoUrl?.trim() ||
+          liveRecordBeforeSave?.pilgrimPhoto?.trim() ||
+          liveRecordBeforeSave?.idCardData?.photoUrl?.trim() ||
+          undefined;
       updateInquiry({
         ...form,
+        photoUrl: preservedPhotoUrl,
+        pilgrimPhoto: preservedPhotoUrl,
         ...moallimZeroFields,
         selectedGroup: exactSelectedGroup,
         linkedCompanionIds: preservedLinkedCompanionIds,

@@ -516,20 +516,32 @@ const safeGet = (key: string): string | null => {
   }
 };
 
-const stripLargeDataUrlsForCache = (value: unknown): unknown => {
+const PROFILE_PHOTO_KEYS = new Set(['photoUrl', 'pilgrimPhoto']);
+
+const stripLargeDataUrlsForCache = (
+  value: unknown,
+  preserveProfilePhotos = true,
+  key?: string
+): unknown => {
   if (typeof value === 'string') {
-    if (value.startsWith('data:') && value.length > 25000) {
-      return '';
+    if (value.startsWith('data:')) {
+      const isProfilePhoto = Boolean(key && PROFILE_PHOTO_KEYS.has(key));
+      // Keep profile photos up to ~120 KB in cache so avatars never vanish on refresh
+      const limit = preserveProfilePhotos && isProfilePhoto ? 120000 : 25000;
+      if (value.length > limit) {
+        return '';
+      }
     }
     return value;
   }
   if (Array.isArray(value)) {
-    return value.map(stripLargeDataUrlsForCache);
+    return value.map((item) => stripLargeDataUrlsForCache(item, preserveProfilePhotos));
   }
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      out[k] = stripLargeDataUrlsForCache(v);
+      const childPreserve = k === 'idCardData' ? preserveProfilePhotos : preserveProfilePhotos;
+      out[k] = stripLargeDataUrlsForCache(v, childPreserve, k);
     }
     return out;
   }
@@ -537,12 +549,12 @@ const stripLargeDataUrlsForCache = (value: unknown): unknown => {
 };
 
 const safeSet = (key: string, val: string): void => {
-  const tryWriteSlim = (): boolean => {
+  const tryWriteSlim = (preserveProfilePhotos: boolean): boolean => {
     try {
       const parsed = JSON.parse(val);
-      const slimmed = stripLargeDataUrlsForCache(parsed);
+      const slimmed = stripLargeDataUrlsForCache(parsed, preserveProfilePhotos);
       const slimStr = JSON.stringify(slimmed);
-      if (slimStr.length <= 1200000) {
+      if (slimStr.length <= 2800000) {
         window.localStorage.setItem(key, slimStr);
         return true;
       }
@@ -552,15 +564,19 @@ const safeSet = (key: string, val: string): void => {
     return false;
   };
 
-  // Proactively slim massive base64-heavy cache payloads (> 300 KB) so they never exhaust the browser's 5 MB quota
-  if (val.length > 300000 && val.includes('data:')) {
-    if (tryWriteSlim()) return;
+  // Tier 1: Only proactively slim very heavy base64-filled payloads (> 1.5 MB),
+  // stripping bulky document scans first while preserving Haji profile photos.
+  if (val.length > 1500000 && val.includes('data:')) {
+    if (tryWriteSlim(true)) return;
   }
 
   try {
     window.localStorage.setItem(key, val);
   } catch {
-    tryWriteSlim();
+    // Tier 1 fallback: strip large docs, keep profile photos
+    if (tryWriteSlim(true)) return;
+    // Tier 2 last resort: strip all large data URLs so app state stays persistable
+    tryWriteSlim(false);
   }
 };
 
@@ -4160,8 +4176,17 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         : Math.max(0, Number(inquiry.subtotalAmount || 0) - Number(inquiry.discountAmount || 0));
     const normalizedPaid = isMoallimNow ? 0 : Math.max(0, Number(inquiry.paidAmount ?? 0));
     const normalizedDue = isMoallimNow ? 0 : Math.max(0, normalizedFinal - normalizedPaid);
+    const resolvedPhoto =
+      inquiry.photoUrl !== undefined
+        ? inquiry.photoUrl?.trim() || undefined
+        : existing?.photoUrl?.trim() || existing?.pilgrimPhoto?.trim() || undefined;
     const sanitizedInquiry: InquiryItem = {
       ...inquiry,
+      photoUrl: resolvedPhoto,
+      pilgrimPhoto:
+        inquiry.photoUrl === undefined
+          ? (inquiry.pilgrimPhoto?.trim() || existing?.pilgrimPhoto?.trim() || resolvedPhoto)
+          : resolvedPhoto,
       selectedGroup: exactGroup,
       linkedCompanionIds:
         inquiry.linkedCompanionIds !== undefined
@@ -4284,13 +4309,20 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (denySubAdminMutation()) return;
     const existing = inquiries.find((i) => i.id === hajiId);
     if (!existing) return;
+    const resolvedCardPhoto =
+      idCardData.photoUrl?.trim() ||
+      existing.photoUrl?.trim() ||
+      existing.pilgrimPhoto?.trim() ||
+      undefined;
     const updated: InquiryItem = {
       ...existing,
       visaNo: idCardData.visaNo ?? existing.visaNo,
       passportNo: idCardData.passportNo?.trim() ? idCardData.passportNo.trim() : existing.passportNo,
-      photoUrl: idCardData.photoUrl || existing.photoUrl,
+      photoUrl: resolvedCardPhoto,
+      pilgrimPhoto: resolvedCardPhoto,
       idCardData: {
         ...idCardData,
+        photoUrl: resolvedCardPhoto || idCardData.photoUrl,
         updatedAt: new Date().toISOString()
       }
     };

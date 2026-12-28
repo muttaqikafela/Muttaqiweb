@@ -180,6 +180,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
     companyInfo.phone1 ||
     '০১৭৬৮-২৩২৫০১';
 
+  const getHajiProfilePhoto = (h?: InquiryItem | null): string | undefined =>
+    h?.photoUrl?.trim() || h?.pilgrimPhoto?.trim() || h?.idCardData?.photoUrl?.trim() || undefined;
+
   const activeProfileHaji = useMemo(() => {
     if (!selectedProfileHaji) return null;
     return inquiries.find((i) => i.id === selectedProfileHaji.id) || selectedProfileHaji;
@@ -862,7 +865,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     {hajiQuickSearch.results.map((haji) => {
                       const displayName = haji.nameBn || haji.name;
                       const displayId = haji.hajiUserId?.trim() || haji.registrationRef?.trim() || haji.id;
-                      const photo = haji.photoUrl || haji.pilgrimPhoto;
+                      const photo = getHajiProfilePhoto(haji);
                       const hType = extractItemType(haji);
                       return (
                         <div
@@ -1964,9 +1967,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                           title="সম্পূর্ণ প্রোফাইল দেখতে ক্লিক করুন"
                         >
                           <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
-                            {(haji.photoUrl || haji.pilgrimPhoto) ? (
+                            {getHajiProfilePhoto(haji) ? (
                               <img
-                                src={haji.photoUrl || haji.pilgrimPhoto}
+                                src={getHajiProfilePhoto(haji)}
                                 alt={haji.nameEn || haji.nameBn || haji.name}
                                 className="w-full h-full object-cover"
                               />
@@ -2295,9 +2298,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     className="text-left w-full group/btn cursor-pointer mb-2 flex items-start gap-2.5"
                   >
                     <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
-                      {(haji.photoUrl || haji.pilgrimPhoto) ? (
+                      {getHajiProfilePhoto(haji) ? (
                         <img
-                          src={haji.photoUrl || haji.pilgrimPhoto}
+                          src={getHajiProfilePhoto(haji)}
                           alt={haji.nameEn || haji.nameBn || haji.name}
                           className="w-full h-full object-cover"
                         />
@@ -2512,14 +2515,14 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
             <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0f2922] text-white flex items-start justify-between gap-4 shrink-0">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  {activeProfileHaji.pilgrimPhoto ? (
+                  {getHajiProfilePhoto(activeProfileHaji) ? (
                     <img
-                      src={activeProfileHaji.pilgrimPhoto}
+                      src={getHajiProfilePhoto(activeProfileHaji)}
                       alt={activeProfileHaji.nameBn || activeProfileHaji.name}
                       className="w-16 h-16 rounded-2xl object-cover border-2 border-[#DCB473] shadow-md cursor-pointer hover:opacity-90"
                       onClick={() =>
                         setPreviewDoc({
-                          url: activeProfileHaji.pilgrimPhoto!,
+                          url: getHajiProfilePhoto(activeProfileHaji)!,
                           title: 'হাজীর পাসপোর্ট সাইজ ছবি',
                           hajiName: activeProfileHaji.nameBn || activeProfileHaji.name
                         })
@@ -2530,12 +2533,12 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                       <User className="w-8 h-8" />
                     </div>
                   )}
-                  {activeProfileHaji.pilgrimPhoto && (
+                  {getHajiProfilePhoto(activeProfileHaji) && (
                     <button
                       type="button"
                       onClick={() =>
                         setPreviewDoc({
-                          url: activeProfileHaji.pilgrimPhoto!,
+                          url: getHajiProfilePhoto(activeProfileHaji)!,
                           title: 'হাজীর পাসপোর্ট সাইজ ছবি',
                           hajiName: activeProfileHaji.nameBn || activeProfileHaji.name
                         })
@@ -3076,15 +3079,15 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   {/* Photo */}
                   <div className="p-3 bg-white rounded-xl border border-stone-200 text-center space-y-2">
                     <span className="text-stone-500 font-semibold block text-xs">হাজীর পাসপোর্ট সাইজ ছবি</span>
-                    {activeProfileHaji.pilgrimPhoto ? (
+                    {getHajiProfilePhoto(activeProfileHaji) ? (
                       <div className="relative group">
                         <img
-                          src={activeProfileHaji.pilgrimPhoto}
+                          src={getHajiProfilePhoto(activeProfileHaji)}
                           alt="হাজীর ছবি"
                           className="w-24 aspect-[7/9] mx-auto object-contain bg-stone-50 rounded-xl border border-stone-200 cursor-pointer"
                           onClick={() =>
                             setPreviewDoc({
-                              url: activeProfileHaji.pilgrimPhoto!,
+                              url: getHajiProfilePhoto(activeProfileHaji)!,
                               title: 'হাজীর পাসপোর্ট সাইজ ছবি',
                               hajiName: activeProfileHaji.nameBn || activeProfileHaji.name
                             })
@@ -3094,7 +3097,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                           type="button"
                           onClick={() =>
                             setPreviewDoc({
-                              url: activeProfileHaji.pilgrimPhoto!,
+                              url: getHajiProfilePhoto(activeProfileHaji)!,
                               title: 'হাজীর পাসপোর্ট সাইজ ছবি',
                               hajiName: activeProfileHaji.nameBn || activeProfileHaji.name
                             })
@@ -3483,9 +3486,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     {/* Header: Top-Left Photo + Center Branding + Top-Right Copy Badge */}
                     <div className="pb-2 border-b-2 border-stone-800 flex items-center gap-2.5">
                       <div className="w-12 sm:w-14 print:w-[46px] shrink-0">
-                        {targetPrint.photoUrl ? (
+                        {getHajiProfilePhoto(targetPrint) ? (
                           <img
-                            src={targetPrint.photoUrl}
+                            src={getHajiProfilePhoto(targetPrint)}
                             alt={targetPrint.nameBn || targetPrint.name}
                             className="w-12 sm:w-14 print:w-[46px] aspect-[7/9] object-contain bg-stone-50 border border-stone-300 rounded"
                           />
@@ -3847,9 +3850,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                 {/* Print Header with Top-Left Pilgrim Photo & Live Website Info */}
                 <div className="pb-4 print:pb-3 border-b-2 border-stone-800 flex items-center gap-3 sm:gap-4">
                   <div className="w-20 sm:w-24 print:w-24 shrink-0">
-                    {printHaji.photoUrl ? (
+                    {getHajiProfilePhoto(printHaji) ? (
                       <img
-                        src={printHaji.photoUrl}
+                        src={getHajiProfilePhoto(printHaji)}
                         alt={printHaji.nameBn || printHaji.name}
                         className="w-20 sm:w-24 print:w-24 aspect-[7/9] object-contain bg-stone-50 border border-stone-300 rounded-lg"
                       />
