@@ -727,10 +727,14 @@ export interface SupabaseSyncStatus {
 
 // Convert InquiryItem camelCase to Supabase snake_case
 const inquiryToDb = (item: InquiryItem) => {
+  const idCardPhoto = item.idCardData?.photoUrl?.trim();
+  const isPermanentCardPhoto =
+    item.idCardData?.photoSource === 'id_card' && Boolean(idCardPhoto);
   const resolvedPhotoUrl =
+    (isPermanentCardPhoto ? idCardPhoto : undefined) ||
     item.photoUrl?.trim() ||
     item.pilgrimPhoto?.trim() ||
-    item.idCardData?.photoUrl?.trim() ||
+    idCardPhoto ||
     null;
   return {
   id: item.id,
@@ -802,11 +806,17 @@ const inquiryToDb = (item: InquiryItem) => {
 // Convert Supabase row to InquiryItem
 const dbToInquiry = (row: any): InquiryItem => {
   if (row.raw_data && typeof row.raw_data === 'object') {
+    const cardData = row.raw_data.idCardData && typeof row.raw_data.idCardData === 'object'
+      ? row.raw_data.idCardData
+      : undefined;
+    const cardPhoto = typeof cardData?.photoUrl === 'string' ? cardData.photoUrl.trim() : '';
+    const isPermanentCardPhoto = cardData?.photoSource === 'id_card' && Boolean(cardPhoto);
     const resolvedPhotoUrl =
+      (isPermanentCardPhoto ? cardPhoto : undefined) ||
       (typeof row.raw_data.photoUrl === 'string' && row.raw_data.photoUrl.trim()) ||
       (typeof row.photo_url === 'string' && row.photo_url.trim()) ||
       (typeof row.raw_data.pilgrimPhoto === 'string' && row.raw_data.pilgrimPhoto.trim()) ||
-      (typeof row.raw_data.idCardData?.photoUrl === 'string' && row.raw_data.idCardData.photoUrl.trim()) ||
+      cardPhoto ||
       undefined;
     return {
       ...row.raw_data,
@@ -1646,9 +1656,95 @@ export const SupabaseService = {
     let syncedFinanceRecords = 0;
     let syncedOfficeExpenses = 0;
 
-    // 1. Sync Inquiries
+    // 1. Sync Inquiries (never overwrite existing cloud photos/documents with empty local cache values)
+    let remoteMediaById = new Map<string, any>();
+    try {
+      const { data: existingRows } = await supabase
+        .from('inquiries')
+        .select('id,photo_url,signature_url,nid_doc_url,passport_doc_url,payment_receipt_url,payment_receipt_name,raw_data');
+      if (Array.isArray(existingRows)) {
+        for (const r of existingRows) {
+          if (r && r.id) remoteMediaById.set(r.id, r);
+        }
+      }
+    } catch {
+      // Ignore read errors and proceed with normal upsert
+    }
+
     for (const inq of data.inquiries) {
-      const ok = await this.saveInquiry(inq);
+      const remoteRow = remoteMediaById.get(inq.id);
+      const remoteRaw = remoteRow?.raw_data && typeof remoteRow.raw_data === 'object' ? remoteRow.raw_data : {};
+      const localCard = inq.idCardData;
+      const remoteCard = remoteRaw.idCardData && typeof remoteRaw.idCardData === 'object' ? remoteRaw.idCardData : undefined;
+      const mergedCardPhotoSource = localCard?.photoSource || remoteCard?.photoSource;
+      const localCardPhoto = localCard?.photoUrl?.trim() || '';
+      const remoteCardPhoto = typeof remoteCard?.photoUrl === 'string' ? remoteCard.photoUrl.trim() : '';
+      const isPermanentCardPhoto =
+        mergedCardPhotoSource === 'id_card' && Boolean(localCardPhoto || remoteCardPhoto);
+      const mergedPhoto =
+        (isPermanentCardPhoto ? localCardPhoto || remoteCardPhoto : undefined) ||
+        inq.photoUrl?.trim() ||
+        inq.pilgrimPhoto?.trim() ||
+        localCardPhoto ||
+        (typeof remoteRow?.photo_url === 'string' && remoteRow.photo_url.trim()) ||
+        (typeof remoteRaw.photoUrl === 'string' && remoteRaw.photoUrl.trim()) ||
+        (typeof remoteRaw.pilgrimPhoto === 'string' && remoteRaw.pilgrimPhoto.trim()) ||
+        remoteCardPhoto ||
+        undefined;
+      const mergedIdCardData =
+        localCard || remoteCard
+          ? {
+              ...(remoteCard || {}),
+              ...(localCard || {}),
+              photoUrl: localCardPhoto || remoteCardPhoto || mergedPhoto || '',
+              photoSource: mergedCardPhotoSource,
+              visaQrImageUrl:
+                localCard?.visaQrImageUrl?.trim() ||
+                (typeof remoteCard?.visaQrImageUrl === 'string' ? remoteCard.visaQrImageUrl.trim() : '') ||
+                '',
+              visaQrUrl:
+                localCard?.visaQrUrl?.trim() ||
+                (typeof remoteCard?.visaQrUrl === 'string' ? remoteCard.visaQrUrl.trim() : '') ||
+                ''
+            }
+          : undefined;
+      const safeInquiry: InquiryItem = remoteRow
+        ? {
+            ...inq,
+            photoUrl: mergedPhoto,
+            pilgrimPhoto: isPermanentCardPhoto
+              ? mergedPhoto
+              : inq.pilgrimPhoto?.trim() || remoteRaw.pilgrimPhoto?.trim() || mergedPhoto,
+            signatureUrl:
+              inq.signatureUrl?.trim() ||
+              (typeof remoteRow.signature_url === 'string' && remoteRow.signature_url.trim()) ||
+              (typeof remoteRaw.signatureUrl === 'string' && remoteRaw.signatureUrl.trim()) ||
+              undefined,
+            nidDocUrl:
+              inq.nidDocUrl?.trim() ||
+              (typeof remoteRow.nid_doc_url === 'string' && remoteRow.nid_doc_url.trim()) ||
+              (typeof remoteRaw.nidDocUrl === 'string' && remoteRaw.nidDocUrl.trim()) ||
+              undefined,
+            passportDocUrl:
+              inq.passportDocUrl?.trim() ||
+              (typeof remoteRow.passport_doc_url === 'string' && remoteRow.passport_doc_url.trim()) ||
+              (typeof remoteRaw.passportDocUrl === 'string' && remoteRaw.passportDocUrl.trim()) ||
+              undefined,
+            paymentReceiptUrl:
+              inq.paymentReceiptUrl?.trim() ||
+              (typeof remoteRow.payment_receipt_url === 'string' && remoteRow.payment_receipt_url.trim()) ||
+              (typeof remoteRaw.paymentReceiptUrl === 'string' && remoteRaw.paymentReceiptUrl.trim()) ||
+              undefined,
+            paymentReceiptName:
+              inq.paymentReceiptName ||
+              remoteRow.payment_receipt_name ||
+              remoteRaw.paymentReceiptName ||
+              undefined,
+            ...(mergedIdCardData ? { idCardData: mergedIdCardData } : {})
+          }
+        : inq;
+
+      const ok = await this.saveInquiry(safeInquiry);
       if (ok) syncedInquiries++;
     }
     if (syncedInquiries < data.inquiries.length) {

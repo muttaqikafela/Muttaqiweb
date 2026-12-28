@@ -524,6 +524,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         hajPartnerIdLink: formData.hajPartnerIdLink,
         partnerDetails: formData.partnerDetails,
         photoUrl: formData.photoUrl || undefined,
+        pilgrimPhoto: formData.photoUrl || undefined,
         signatureUrl: formData.signatureUrl || undefined,
         passportDocUrl: formData.passportDocUrl || undefined,
 

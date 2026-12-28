@@ -89,6 +89,7 @@ export interface HajiIdCardData {
   saudiContact?: string;
   bdContact?: string;
   photoUrl?: string;
+  photoSource?: 'passport' | 'id_card' | 'manual';
   photoZoom?: number;
   photoPositionY?: number;
   updatedAt?: string;

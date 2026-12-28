@@ -239,7 +239,10 @@ export const InquiryEditModal: React.FC = () => {
         if (!prev) return null;
         const nextPresent = extracted.presentAddress || prev.presentAddress;
         const nextPostCode = extracted.postCode || prev.presentPostCode;
-        return {
+          const hasPermanentIdCardPhoto =
+            prev.idCardData?.photoSource === 'id_card' && Boolean(prev.idCardData?.photoUrl?.trim());
+          const nextPassportPhoto = extracted.photoUrl?.trim();
+          return {
           ...prev,
           nameEn: extracted.nameEn || prev.nameEn,
           dateOfBirth: extracted.dateOfBirth || prev.dateOfBirth,
@@ -260,7 +263,12 @@ export const InquiryEditModal: React.FC = () => {
             sameAsPresent && extracted.postCode
               ? extracted.postCode
               : prev.permanentPostCode,
-          photoUrl: extracted.photoUrl || prev.photoUrl,
+          photoUrl: hasPermanentIdCardPhoto
+            ? prev.idCardData!.photoUrl!.trim()
+            : (nextPassportPhoto || prev.photoUrl),
+          pilgrimPhoto: hasPermanentIdCardPhoto
+            ? prev.idCardData!.photoUrl!.trim()
+            : (nextPassportPhoto || prev.pilgrimPhoto || prev.photoUrl),
           signatureUrl: extracted.signatureUrl || prev.signatureUrl
         };
       });
@@ -1068,16 +1076,22 @@ export const InquiryEditModal: React.FC = () => {
         liveRecordBeforeSave?.linkedCompanions !== undefined
           ? liveRecordBeforeSave.linkedCompanions
           : form.linkedCompanions;
-      const preservedPhotoUrl = photoRemovedByUserRef.current
-        ? undefined
-        : form.photoUrl?.trim() ||
-          form.pilgrimPhoto?.trim() ||
-          liveRecordBeforeSave?.photoUrl?.trim() ||
-          liveRecordBeforeSave?.pilgrimPhoto?.trim() ||
-          liveRecordBeforeSave?.idCardData?.photoUrl?.trim() ||
-          undefined;
+      const mergedCard = liveRecordBeforeSave?.idCardData || form.idCardData;
+      const hasPermanentIdCardPhoto =
+        mergedCard?.photoSource === 'id_card' && Boolean(mergedCard?.photoUrl?.trim());
+      const preservedPhotoUrl = hasPermanentIdCardPhoto
+        ? mergedCard!.photoUrl!.trim()
+        : photoRemovedByUserRef.current
+          ? undefined
+          : form.photoUrl?.trim() ||
+            form.pilgrimPhoto?.trim() ||
+            liveRecordBeforeSave?.photoUrl?.trim() ||
+            liveRecordBeforeSave?.pilgrimPhoto?.trim() ||
+            liveRecordBeforeSave?.idCardData?.photoUrl?.trim() ||
+            undefined;
       updateInquiry({
         ...form,
+        ...(mergedCard ? { idCardData: mergedCard } : {}),
         photoUrl: preservedPhotoUrl,
         pilgrimPhoto: preservedPhotoUrl,
         ...moallimZeroFields,

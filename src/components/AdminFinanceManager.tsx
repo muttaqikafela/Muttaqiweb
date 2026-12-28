@@ -4804,7 +4804,10 @@ export const AdminFinanceManager: React.FC = () => {
             hajiFinanceRecords.find((r) => r.id === printPilgrim.id) || printPilgrim;
           const liveInquiry = findLinkedInquiryForFinance(livePrintPilgrim);
           const hajiPhotoUrl =
-            liveInquiry?.photoUrl || liveInquiry?.pilgrimPhoto || liveInquiry?.passportDocUrl;
+            liveInquiry?.photoUrl?.trim() ||
+            liveInquiry?.pilgrimPhoto?.trim() ||
+            liveInquiry?.idCardData?.photoUrl?.trim() ||
+            liveInquiry?.passportDocUrl;
           const paymentsList = getDisplayPaymentsForRecord(livePrintPilgrim);
           const selectedPayment =
             (printPaymentId ? paymentsList.find((p) => p.id === printPaymentId) : undefined) ||

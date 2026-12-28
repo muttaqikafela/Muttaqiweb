@@ -88,6 +88,7 @@ interface EditableCardState {
   saudiContact: string;
   bdContact: string;
   photoUrl: string;
+  photoSource?: 'passport' | 'id_card' | 'manual';
   photoZoom: number;
   photoPositionY: number;
 }
@@ -130,7 +131,11 @@ function buildInitialCardState(
     guideName: saved.guideName || sharedDefaults.guideName,
     saudiContact: saved.saudiContact || sharedDefaults.saudiContact,
     bdContact: saved.bdContact || sharedDefaults.bdContact,
-    photoUrl: saved.photoUrl || haji.photoUrl || haji.pilgrimPhoto || '',
+    photoUrl:
+      saved.photoSource === 'id_card' && saved.photoUrl?.trim()
+        ? saved.photoUrl.trim()
+        : haji.photoUrl?.trim() || haji.pilgrimPhoto?.trim() || saved.photoUrl?.trim() || '',
+    photoSource: saved.photoSource,
     photoZoom: typeof saved.photoZoom === 'number' ? saved.photoZoom : 100,
     photoPositionY: typeof saved.photoPositionY === 'number' ? saved.photoPositionY : 20
   };
@@ -1069,6 +1074,40 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
+  const buildCardPayload = (state: EditableCardState): HajiIdCardData => ({
+    userId: state.userId,
+    pilgrimLabel: state.pilgrimLabel,
+    fullName: state.fullName,
+    nationality: state.nationality,
+    passportNo: state.passportNo,
+    visaNo: state.visaNo,
+    visaQrUrl: state.visaQrUrl.trim(),
+    visaQrImageUrl: state.visaQrImageUrl.trim(),
+    travelPurpose: state.travelPurpose,
+    visaBannerTitle: state.visaBannerTitle,
+    visaBannerSubtitle: state.visaBannerSubtitle,
+    guideTitle: state.guideTitle,
+    guideName: state.guideName,
+    saudiContact: state.saudiContact,
+    bdContact: state.bdContact,
+    photoUrl: state.photoUrl,
+    photoSource: state.photoSource,
+    photoZoom: state.photoZoom,
+    photoPositionY: state.photoPositionY
+  });
+
+  const formRef = useRef<EditableCardState>(form);
+  formRef.current = form;
+
+  // Immediately persist photo/QR changes so they survive closing the modal or refreshing
+  const persistCardPatch = (patch: Partial<EditableCardState>, notice: string) => {
+    const next = { ...formRef.current, ...patch };
+    formRef.current = next;
+    setForm(next);
+    onSave?.(haji.id, buildCardPayload(next));
+    flashNotice(notice);
+  };
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1077,6 +1116,12 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
     reader.onload = () => {
       if (typeof reader.result !== 'string') return;
       const rawDataUrl = reader.result;
+      const saveCardPhoto = (photoDataUrl: string) => {
+        persistCardPatch(
+          { photoUrl: photoDataUrl, photoSource: 'id_card' },
+          'নতুন ছবি প্রোফাইল ফটো হিসেবে স্থায়ীভাবে সংরক্ষিত হয়েছে'
+        );
+      };
       const img = new Image();
       img.onload = () => {
         try {
@@ -1097,18 +1142,18 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
           canvas.height = Math.max(1, height);
           const ctx = canvas.getContext('2d');
           if (!ctx) {
-            updateField('photoUrl', rawDataUrl);
+            saveCardPhoto(rawDataUrl);
             return;
           }
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          updateField('photoUrl', canvas.toDataURL('image/jpeg', 0.78));
+          saveCardPhoto(canvas.toDataURL('image/jpeg', 0.78));
         } catch {
-          updateField('photoUrl', rawDataUrl);
+          saveCardPhoto(rawDataUrl);
         }
       };
-      img.onerror = () => updateField('photoUrl', rawDataUrl);
+      img.onerror = () => saveCardPhoto(rawDataUrl);
       img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
@@ -1117,67 +1162,56 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
   const handleQrImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== 'string') return;
       const rawDataUrl = reader.result;
-      // Preserve SVGs and compact images directly so QR modules stay razor-sharp
-      if (file.type === 'image/svg+xml') {
-        updateField('visaQrImageUrl', rawDataUrl);
+      const saveQrPhoto = (qrDataUrl: string) => {
+        persistCardPatch(
+          { visaQrImageUrl: qrDataUrl },
+          'QR কোড ছবি স্থায়ীভাবে সংরক্ষিত হয়েছে'
+        );
+      };
+      // Preserve SVGs and already-compact images untouched so QR modules stay razor-sharp
+      if (file.type === 'image/svg+xml' || rawDataUrl.length <= 90000) {
+        saveQrPhoto(rawDataUrl);
         return;
       }
       const img = new Image();
       img.onload = () => {
-        const maxDim = 800;
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        if (w <= maxDim && h <= maxDim) {
-          updateField('visaQrImageUrl', rawDataUrl);
-          return;
+        try {
+          const maxDim = 480;
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          const scale = Math.min(1, maxDim / Math.max(w, h));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            saveQrPhoto(rawDataUrl);
+            return;
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const pngUrl = canvas.toDataURL('image/png');
+          // Keep whichever is smaller while staying crisp and scannable
+          saveQrPhoto(pngUrl.length <= 115000 ? pngUrl : canvas.toDataURL('image/jpeg', 0.9));
+        } catch {
+          saveQrPhoto(rawDataUrl);
         }
-        const scale = Math.min(maxDim / w, maxDim / h);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(w * scale);
-        canvas.height = Math.round(h * scale);
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          updateField('visaQrImageUrl', rawDataUrl);
-          return;
-        }
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        updateField('visaQrImageUrl', canvas.toDataURL('image/png'));
       };
-      img.onerror = () => updateField('visaQrImageUrl', rawDataUrl);
+      img.onerror = () => saveQrPhoto(rawDataUrl);
       img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
-    e.target.value = '';
   };
 
   const handleSaveCard = () => {
-    const payload: HajiIdCardData = {
-      userId: form.userId,
-      pilgrimLabel: form.pilgrimLabel,
-      fullName: form.fullName,
-      nationality: form.nationality,
-      passportNo: form.passportNo,
-      visaNo: form.visaNo,
-      visaQrUrl: form.visaQrUrl.trim(),
-      visaQrImageUrl: form.visaQrImageUrl.trim(),
-      travelPurpose: form.travelPurpose,
-      visaBannerTitle: form.visaBannerTitle,
-      visaBannerSubtitle: form.visaBannerSubtitle,
-      guideTitle: form.guideTitle,
-      guideName: form.guideName,
-      saudiContact: form.saudiContact,
-      bdContact: form.bdContact,
-      photoUrl: form.photoUrl,
-      photoZoom: form.photoZoom,
-      photoPositionY: form.photoPositionY
-    };
-    onSave?.(haji.id, payload);
+    onSave?.(haji.id, buildCardPayload(form));
     flashNotice('আইডি কার্ডের পরিবর্তন সংরক্ষিত হয়েছে');
   };
 
@@ -1785,7 +1819,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                               <span className="text-stone-300">·</span>
                               <button
                                 type="button"
-                                onClick={() => updateField('visaQrImageUrl', '')}
+                                onClick={() => persistCardPatch({ visaQrImageUrl: '' }, 'QR কোড ছবি সরানো হয়েছে')}
                                 className="text-[10px] font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
                               >
                                 ছবি মুছুন

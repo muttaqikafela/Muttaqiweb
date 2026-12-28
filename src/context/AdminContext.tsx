@@ -516,7 +516,7 @@ const safeGet = (key: string): string | null => {
   }
 };
 
-const PROFILE_PHOTO_KEYS = new Set(['photoUrl', 'pilgrimPhoto']);
+const PROFILE_PHOTO_KEYS = new Set(['photoUrl', 'pilgrimPhoto', 'visaQrImageUrl']);
 
 const stripLargeDataUrlsForCache = (
   value: unknown,
@@ -4176,17 +4176,47 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         : Math.max(0, Number(inquiry.subtotalAmount || 0) - Number(inquiry.discountAmount || 0));
     const normalizedPaid = isMoallimNow ? 0 : Math.max(0, Number(inquiry.paidAmount ?? 0));
     const normalizedDue = isMoallimNow ? 0 : Math.max(0, normalizedFinal - normalizedPaid);
-    const resolvedPhoto =
-      inquiry.photoUrl !== undefined
+    const existingCard = existing?.idCardData;
+    const incomingCard = inquiry.idCardData;
+    const mergedCardData: HajiIdCardData | undefined =
+      incomingCard || existingCard
+        ? {
+            ...(existingCard || {}),
+            ...(incomingCard || {}),
+            visaQrImageUrl:
+              incomingCard?.visaQrImageUrl !== undefined
+                ? incomingCard.visaQrImageUrl
+                : existingCard?.visaQrImageUrl,
+            visaQrUrl:
+              incomingCard?.visaQrUrl !== undefined
+                ? incomingCard.visaQrUrl
+                : existingCard?.visaQrUrl,
+            photoUrl:
+              incomingCard?.photoUrl !== undefined
+                ? incomingCard.photoUrl
+                : existingCard?.photoUrl,
+            photoSource:
+              incomingCard?.photoSource !== undefined
+                ? incomingCard.photoSource
+                : existingCard?.photoSource
+          }
+        : undefined;
+    const hasPermanentIdCardPhoto =
+      mergedCardData?.photoSource === 'id_card' && Boolean(mergedCardData?.photoUrl?.trim());
+    const resolvedPhoto = hasPermanentIdCardPhoto
+      ? mergedCardData!.photoUrl!.trim()
+      : inquiry.photoUrl !== undefined
         ? inquiry.photoUrl?.trim() || undefined
         : existing?.photoUrl?.trim() || existing?.pilgrimPhoto?.trim() || undefined;
     const sanitizedInquiry: InquiryItem = {
       ...inquiry,
       photoUrl: resolvedPhoto,
-      pilgrimPhoto:
-        inquiry.photoUrl === undefined
+      pilgrimPhoto: hasPermanentIdCardPhoto
+        ? resolvedPhoto
+        : inquiry.photoUrl === undefined
           ? (inquiry.pilgrimPhoto?.trim() || existing?.pilgrimPhoto?.trim() || resolvedPhoto)
           : resolvedPhoto,
+      ...(mergedCardData ? { idCardData: mergedCardData } : {}),
       selectedGroup: exactGroup,
       linkedCompanionIds:
         inquiry.linkedCompanionIds !== undefined
@@ -4309,11 +4339,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (denySubAdminMutation()) return;
     const existing = inquiries.find((i) => i.id === hajiId);
     if (!existing) return;
+    const existingCard = existing.idCardData;
+    const isNewCardPhoto =
+      idCardData.photoSource === 'id_card' ||
+      (Boolean(idCardData.photoUrl?.trim()) &&
+        idCardData.photoUrl!.trim() !== (existing.photoUrl || '').trim());
+    const resolvedPhotoSource: 'passport' | 'id_card' | 'manual' | undefined = isNewCardPhoto
+      ? 'id_card'
+      : idCardData.photoSource || existingCard?.photoSource;
     const resolvedCardPhoto =
       idCardData.photoUrl?.trim() ||
+      existingCard?.photoUrl?.trim() ||
       existing.photoUrl?.trim() ||
       existing.pilgrimPhoto?.trim() ||
       undefined;
+    const resolvedQrImage =
+      idCardData.visaQrImageUrl !== undefined
+        ? idCardData.visaQrImageUrl.trim()
+        : (existingCard?.visaQrImageUrl || '').trim();
+    const resolvedQrUrl =
+      idCardData.visaQrUrl !== undefined
+        ? idCardData.visaQrUrl.trim()
+        : (existingCard?.visaQrUrl || '').trim();
     const updated: InquiryItem = {
       ...existing,
       visaNo: idCardData.visaNo ?? existing.visaNo,
@@ -4321,8 +4368,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       photoUrl: resolvedCardPhoto,
       pilgrimPhoto: resolvedCardPhoto,
       idCardData: {
+        ...(existingCard || {}),
         ...idCardData,
-        photoUrl: resolvedCardPhoto || idCardData.photoUrl,
+        photoUrl: resolvedCardPhoto || '',
+        photoSource: resolvedPhotoSource,
+        visaQrImageUrl: resolvedQrImage,
+        visaQrUrl: resolvedQrUrl,
         updatedAt: new Date().toISOString()
       }
     };
