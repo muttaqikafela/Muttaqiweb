@@ -80,6 +80,7 @@ export interface HajiIdCardData {
   passportNo?: string;
   visaNo?: string;
   visaQrUrl?: string;
+  visaQrImageUrl?: string;
   travelPurpose?: string;
   visaBannerTitle?: string;
   visaBannerSubtitle?: string;

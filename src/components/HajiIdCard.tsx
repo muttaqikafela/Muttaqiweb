@@ -21,7 +21,6 @@ import QRCode from 'qrcode';
 import type { HajiIdCardData, InquiryItem } from '../types';
 
 const ID_CARD_DEFAULTS_STORAGE_KEY = 'muttaqi_haji_id_card_defaults_v2';
-const UNIVERSAL_VISA_QR_URL = '/assets/id-card/visa-inquiry-qr.png';
 const V2_HEADER_URL = '/assets/id-card/v2-header.png';
 const V2_WORDMARK_URL = '/assets/id-card/v2-wordmark.png';
 const V2_FOOTER_BASE_URL = '/assets/id-card/v2-footer-base.png';
@@ -80,6 +79,7 @@ interface EditableCardState {
   passportNo: string;
   visaNo: string;
   visaQrUrl: string;
+  visaQrImageUrl: string;
   travelPurpose: string;
   visaBannerTitle: string;
   visaBannerSubtitle: string;
@@ -122,6 +122,7 @@ function buildInitialCardState(
     passportNo: saved.passportNo ?? haji.passportNo ?? haji.passportOrNid ?? '',
     visaNo: saved.visaNo ?? haji.visaNo ?? '',
     visaQrUrl: (saved.visaQrUrl || '').trim(),
+    visaQrImageUrl: (saved.visaQrImageUrl || '').trim(),
     travelPurpose: saved.travelPurpose || (isUmrah ? 'UMRAH' : 'HAJJ'),
     visaBannerTitle: saved.visaBannerTitle || 'For VISA Inquiry',
     visaBannerSubtitle: saved.visaBannerSubtitle || 'Scan the QR Code',
@@ -336,9 +337,11 @@ async function renderIdCardToCanvas(
     }
   }
 
-  const dynamicQrDataUrl = form.visaQrUrl.trim()
+  const uploadedQrSrc = form.visaQrImageUrl.trim();
+  const dynamicQrDataUrl = !uploadedQrSrc && form.visaQrUrl.trim()
     ? await generateVisaQrDataUrl(form.visaQrUrl)
     : null;
+  const resolvedQrSrc = uploadedQrSrc || dynamicQrDataUrl || '';
 
   const [headerImg, watermarkImg, wordmarkImg, footerImg, qrImg, saudiImg, photoImg] =
     await Promise.all([
@@ -346,9 +349,7 @@ async function renderIdCardToCanvas(
       loadCanvasImage(V2_WATERMARK_URL, assetCache),
       loadCanvasImage(V2_WORDMARK_URL, assetCache),
       loadCanvasImage(V2_FOOTER_BASE_URL, assetCache),
-      dynamicQrDataUrl
-        ? loadCanvasImage(dynamicQrDataUrl)
-        : loadCanvasImage(UNIVERSAL_VISA_QR_URL, assetCache),
+      resolvedQrSrc ? loadCanvasImage(resolvedQrSrc) : Promise.resolve(null),
       loadCanvasImage(SAUDI_EMBLEM_URL, assetCache),
       form.photoUrl ? loadCanvasImage(form.photoUrl) : Promise.resolve(null)
     ]);
@@ -891,14 +892,16 @@ function CanonicalIdCardInner({
         <div className="truncate">{form.visaBannerSubtitle || 'Scan the QR Code'}</div>
       </div>
 
-      {/* 9. Center Visa Inquiry QR Code Box */}
+      {/* 9. Center Visa Inquiry QR Code Box (blank until link or image is provided) */}
       <div className="absolute left-[202px] top-[485px] w-[147px] h-[154px] rounded-[13px] bg-[#ffffff] border-[2.4px] border-[#C7A05B] p-[10px] flex items-center justify-center z-10">
-        <img
-          src={qrImageSrc || UNIVERSAL_VISA_QR_URL}
-          alt="Visa Inquiry QR Code"
-          crossOrigin="anonymous"
-          className="w-full h-full object-contain block"
-        />
+        {qrImageSrc ? (
+          <img
+            src={qrImageSrc}
+            alt="Visa Inquiry QR Code"
+            crossOrigin="anonymous"
+            className="w-full h-full object-contain block"
+          />
+        ) : null}
       </div>
 
       {/* 10. Right of QR: Travel Purpose + Green Pill */}
@@ -996,6 +999,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const qrImageInputRef = useRef<HTMLInputElement>(null);
   const headlessTriggeredRef = useRef<string | null>(null);
 
   const [form, setForm] = useState<EditableCardState>(() =>
@@ -1078,6 +1082,48 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
     e.target.value = '';
   };
 
+  const handleQrImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      const rawDataUrl = reader.result;
+      // Preserve SVGs and compact images directly so QR modules stay razor-sharp
+      if (file.type === 'image/svg+xml') {
+        updateField('visaQrImageUrl', rawDataUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 800;
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (w <= maxDim && h <= maxDim) {
+          updateField('visaQrImageUrl', rawDataUrl);
+          return;
+        }
+        const scale = Math.min(maxDim / w, maxDim / h);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          updateField('visaQrImageUrl', rawDataUrl);
+          return;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        updateField('visaQrImageUrl', canvas.toDataURL('image/png'));
+      };
+      img.onerror = () => updateField('visaQrImageUrl', rawDataUrl);
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   const handleSaveCard = () => {
     const payload: HajiIdCardData = {
       userId: form.userId,
@@ -1087,6 +1133,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
       passportNo: form.passportNo,
       visaNo: form.visaNo,
       visaQrUrl: form.visaQrUrl.trim(),
+      visaQrImageUrl: form.visaQrImageUrl.trim(),
       travelPurpose: form.travelPurpose,
       visaBannerTitle: form.visaBannerTitle,
       visaBannerSubtitle: form.visaBannerSubtitle,
@@ -1129,6 +1176,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
       passportNo: haji.passportNo || haji.passportOrNid || '',
       visaNo: haji.visaNo || '',
       visaQrUrl: '',
+      visaQrImageUrl: '',
       travelPurpose: isUmrah ? 'UMRAH' : 'HAJJ',
       visaBannerTitle: 'For VISA Inquiry',
       visaBannerSubtitle: 'Scan the QR Code',
@@ -1461,13 +1509,13 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
               >
                 <CanonicalIdCardInner
                   form={form}
-                  qrImageSrc={generatedQrUrl || UNIVERSAL_VISA_QR_URL}
+                  qrImageSrc={form.visaQrImageUrl.trim() || generatedQrUrl || ''}
                 />
               </div>
             </div>
 
             <p className="print:hidden text-[11px] text-stone-500 text-center max-w-md">
-              ডানপাশের ভিসা চেক QR লিংক ঘরে লিংক বসালেই সাথে সাথে QR কোড তৈরি হবে এবং স্ক্যান করলে ভিসার পূর্ণ তথ্য দেখা যাবে। লিংক ফাঁকা থাকলে ডিফল্ট QR কোড প্রদর্শিত হবে।
+              ডানপাশে ভিসা চেক QR লিংক অথবা QR কোডের ছবি আপলোড করলেই কার্ডে QR কোড দেখাবে। কোনো লিংক বা ছবি না দিলে QR কোডের জায়গা ফাঁকা থাকবে।
             </p>
           </div>
 
@@ -1673,9 +1721,62 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                         </button>
                       )}
                     </div>
-                    <p className="text-[10px] text-stone-500 mt-1">
-                      লিংক দিলেই কার্ডের QR কোড স্বয়ংক্রিয়ভাবে তৈরি হবে; স্ক্যান করলে ভিসার পূর্ণ তথ্য দেখা যাবে।
-                    </p>
+                    <div className="mt-2 space-y-2">
+                      <input
+                        ref={qrImageInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleQrImageUpload}
+                        className="hidden"
+                      />
+                      {form.visaQrImageUrl ? (
+                        <div className="flex items-center gap-2.5 p-2 bg-emerald-50/70 border border-emerald-200 rounded-lg">
+                          <div className="w-10 h-10 rounded-md bg-white border border-emerald-200 p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                            <img
+                              src={form.visaQrImageUrl}
+                              alt="Uploaded QR"
+                              className="w-full h-full object-contain block"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[11px] font-bold text-emerald-950 leading-tight">
+                              আপলোডকৃত QR ছবি যুক্ত আছে
+                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <button
+                                type="button"
+                                onClick={() => qrImageInputRef.current?.click()}
+                                className="text-[10px] font-bold text-[#1d6e65] hover:text-[#0f2922] cursor-pointer"
+                              >
+                                পরিবর্তন করুন
+                              </button>
+                              <span className="text-stone-300">·</span>
+                              <button
+                                type="button"
+                                onClick={() => updateField('visaQrImageUrl', '')}
+                                className="text-[10px] font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
+                              >
+                                ছবি মুছুন
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => qrImageInputRef.current?.click()}
+                          className="w-full px-3 py-2 bg-stone-50 hover:bg-stone-100 border border-dashed border-stone-300 rounded-lg text-[11px] font-bold text-[#0f2922] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Upload className="w-3.5 h-3.5 text-[#1d6e65]" />
+                          <span>অথবা QR কোড ছবি আপলোড করুন</span>
+                        </button>
+                      )}
+                      <p className="text-[10px] text-stone-500">
+                        {form.visaQrImageUrl
+                          ? 'কার্ডে আপলোডকৃত QR ছবি প্রদর্শিত হচ্ছে। ছবি মুছে দিলে লিংকের QR দেখাবে।'
+                          : 'লিংক অথবা QR ছবি না দেওয়া পর্যন্ত কার্ডে QR কোডের জায়গা ফাঁকা থাকবে।'}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1725,9 +1826,11 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                 <div className="flex items-center gap-2.5 p-2.5 bg-emerald-50/70 border border-emerald-200/80 rounded-lg text-[11px] text-emerald-950">
                   <QrCode className="w-4 h-4 text-[#1e7265] shrink-0" />
                   <span>
-                    {form.visaQrUrl.trim()
+                    {form.visaQrImageUrl.trim()
+                      ? 'আপলোডকৃত ভিসা QR ছবিটি এই হাজীর আইডি কার্ডে যুক্ত হয়েছে।'
+                      : form.visaQrUrl.trim()
                       ? 'প্রদত্ত ভিসা চেক লিংক থেকে এই হাজীর জন্য স্ক্যানযোগ্য QR কোড যুক্ত হয়েছে।'
-                      : 'উপরের “ভিসা চেক QR লিংক” ঘরে লিংক দিলে কাস্টম QR তৈরি হবে, নতুবা ডিফল্ট QR প্রদর্শিত হবে।'}
+                      : 'কোনো ভিসা চেক QR লিংক বা ছবি দেওয়া হয়নি — তাই কার্ডে QR কোডের জায়গাটি ফাঁকা থাকবে।'}
                   </span>
                 </div>
               </div>
@@ -1832,7 +1935,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
         >
           <CanonicalIdCardInner
             form={form}
-            qrImageSrc={generatedQrUrl || UNIVERSAL_VISA_QR_URL}
+            qrImageSrc={form.visaQrImageUrl.trim() || generatedQrUrl || ''}
           />
         </div>
       </div>,
