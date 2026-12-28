@@ -2185,6 +2185,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       id: existing?.id || (inq.id ? `fin-inq-${inq.id}` : `fin-haji-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
       inquiryId: inq.id || existing?.inquiryId,
       registrationRef: inq.registrationRef || inq.hajiUserId || existing?.registrationRef || `HAJI-${Date.now().toString().slice(-4)}`,
+      hajiUserId: inq.hajiUserId?.trim() || existing?.hajiUserId?.trim() || undefined,
       hajiType,
       yearSeason: seasonLabel,
       hajiName: inq.nameBn || inq.name || existing?.hajiName || 'হাজী আবেদনকারী',

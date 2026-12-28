@@ -861,7 +861,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   <div className="max-h-80 overflow-y-auto divide-y divide-stone-100">
                     {hajiQuickSearch.results.map((haji) => {
                       const displayName = haji.nameBn || haji.name;
-                      const displayId = haji.hajiUserId || haji.registrationRef || haji.passportNo || '—';
+                      const displayId = haji.hajiUserId?.trim() || haji.registrationRef?.trim() || haji.id;
                       const photo = haji.photoUrl || haji.pilgrimPhoto;
                       const hType = extractItemType(haji);
                       return (
@@ -1393,7 +1393,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className="font-bold text-stone-500 mr-1.5">{idx + 1}.</span>
                           <span className="font-mono text-xs font-semibold text-[#0f2922]">
-                            {item.registrationRef || item.id}
+                            {item.hajiUserId?.trim() || item.registrationRef?.trim() || item.id}
                           </span>
                         </td>
                         <td className="px-4 py-3 font-bold text-stone-900 whitespace-nowrap">
@@ -1940,7 +1940,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   const isPending = haji.status === 'pending';
                   const isRejected = haji.status === 'rejected';
                   const hasCredentials = !!haji.hajiPassword;
-                  const displayUserId = haji.hajiUserId || haji.registrationRef || haji.phone;
+                  const displayUserId = haji.hajiUserId?.trim() || haji.registrationRef?.trim() || haji.id;
                   const sharesCount =
                     resolveEffectiveLinkedCompanions(haji, inquiries).length +
                     (haji.travelersCount || 1);
@@ -2245,7 +2245,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               const isApproved = haji.status === 'approved';
               const isPending = haji.status === 'pending';
               const hasCredentials = !!haji.hajiPassword;
-              const displayUserId = haji.hajiUserId || haji.registrationRef || haji.phone;
+              const displayUserId = haji.hajiUserId?.trim() || haji.registrationRef?.trim() || haji.id;
               const sharesCount =
                 resolveEffectiveLinkedCompanions(haji, inquiries).length +
                 (haji.travelersCount || 1);
@@ -2551,7 +2551,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                 <div>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="font-mono text-xs font-bold bg-[#DCB473] text-[#0f2922] px-2.5 py-0.5 rounded-full">
-                      ID: {activeProfileHaji.hajiUserId || activeProfileHaji.registrationRef || activeProfileHaji.phone}
+                      ID: {activeProfileHaji.hajiUserId?.trim() || activeProfileHaji.registrationRef?.trim() || activeProfileHaji.id}
                     </span>
                     <span className="text-[11px] text-stone-300 font-mono">
                       Ref: {activeProfileHaji.registrationRef || activeProfileHaji.id}
@@ -3520,7 +3520,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
 
                     {/* Reference & Date Bar */}
                     <div className="grid grid-cols-2 bg-stone-100 px-2.5 py-1 text-[10.5px] print:text-[9.5px] font-bold border border-stone-300 rounded">
-                      <span>রেফারেন্স আইডি: {targetPrint.registrationRef || targetPrint.id}</span>
+                      <span>আইডি: {targetPrint.hajiUserId?.trim() || targetPrint.registrationRef?.trim() || targetPrint.id}</span>
                       <span className="text-right">আবেদনের তারিখ: {targetPrint.date}</span>
                     </div>
 
@@ -3881,7 +3881,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                 {/* Slip Details Table */}
                 <div className="border border-stone-300 rounded-2xl print:border-0 print:rounded-none overflow-hidden text-xs print:text-[13px]">
                   <div className="grid grid-cols-2 bg-stone-100 p-2.5 print:px-3 print:py-2 font-bold border-b border-stone-300">
-                    <span>রেফারেন্স আইডি: {printHaji.registrationRef || printHaji.id}</span>
+                    <span>আইডি: {printHaji.hajiUserId?.trim() || printHaji.registrationRef?.trim() || printHaji.id}</span>
                     <span className="text-right">আবেদনের তারিখ: {printHaji.date}</span>
                   </div>
                   <div className="p-3 print:px-2 print:py-2.5 space-y-2 print:space-y-1.5">
@@ -3898,7 +3898,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                     <div className="flex justify-between border-b pb-1">
                       <span className="text-stone-500">ইউজার আইডি (Login User ID):</span>
                       <span className="font-mono font-bold text-emerald-800">
-                        {printHaji.hajiUserId || printHaji.registrationRef || printHaji.phone}
+                        {printHaji.hajiUserId?.trim() || printHaji.registrationRef?.trim() || printHaji.id}
                       </span>
                     </div>
                     <div className="flex justify-between border-b pb-1">
@@ -4173,7 +4173,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                 {discountHaji.nameBn || discountHaji.name}
               </h3>
               <p className="text-xs text-stone-500">
-                রেফারেন্স: <span className="font-mono font-semibold">{discountHaji.registrationRef || discountHaji.id}</span> | প্যাকেজ: {discountHaji.serviceName}
+                আইডি: <span className="font-mono font-semibold">{discountHaji.hajiUserId?.trim() || discountHaji.registrationRef?.trim() || discountHaji.id}</span> | প্যাকেজ: {discountHaji.serviceName}
               </p>
             </div>
 

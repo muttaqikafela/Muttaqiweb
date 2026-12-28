@@ -409,6 +409,18 @@ export const AdminFinanceManager: React.FC = () => {
     );
   };
 
+  // Single unified Haji ID matching "হাজী নিবন্ধন": prioritizes profile User ID, then registrationRef, then record ID
+  const getUnifiedHajiId = (rec: HajiFinanceRecord): string => {
+    const linked = findLinkedInquiryForFinance(rec);
+    return (
+      linked?.hajiUserId?.trim() ||
+      rec.hajiUserId?.trim() ||
+      linked?.registrationRef?.trim() ||
+      rec.registrationRef?.trim() ||
+      rec.id
+    );
+  };
+
   const getEffectivePaymentReceipt = (
     pmt: PaymentRecord,
     idx: number,
@@ -806,10 +818,10 @@ export const AdminFinanceManager: React.FC = () => {
     filteredPilgrimExpenseRecords.forEach((record) => {
       const expenses = Array.isArray(record.expenses) ? record.expenses : [];
       if (expenses.length === 0) {
-        rows.push(['হাজী বাবদ খরচ', getPilgrimEnglishName(record), record.registrationRef || record.id, record.yearSeason, 'বিস্তারিত নেই', 'সংরক্ষিত মোট খরচ', '', '', '', '', String(getPilgrimExpenseAmount(record))]);
+        rows.push(['হাজী বাবদ খরচ', getPilgrimEnglishName(record), getUnifiedHajiId(record), record.yearSeason, 'বিস্তারিত নেই', 'সংরক্ষিত মোট খরচ', '', '', '', '', String(getPilgrimExpenseAmount(record))]);
       } else {
         expenses.forEach((item) => rows.push([
-          'হাজী বাবদ খরচ', getPilgrimEnglishName(record), record.registrationRef || record.id,
+          'হাজী বাবদ খরচ', getPilgrimEnglishName(record), getUnifiedHajiId(record),
           record.yearSeason, getPilgrimExpenseCategoryLabel(item),
           item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title,
           item.note || '', item.voucherNo || '', item.receiptFileName || '', item.date || '', String(Number(item.amount) || 0)
@@ -855,7 +867,7 @@ export const AdminFinanceManager: React.FC = () => {
       const detailRows = expenses.length
         ? expenses.map((item) => `<tr><td>${escapeHtml(getPilgrimExpenseCategoryLabel(item))}</td><td>${escapeHtml(item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title)}${item.note ? `<small>${escapeHtml(item.note)}</small>` : ''}</td><td>${escapeHtml(item.voucherNo || '')}</td><td>${escapeHtml(item.receiptFileName || (item.receiptDataUrl ? 'আপলোড হয়েছে' : ''))}</td><td>${escapeHtml(item.date || '')}</td><td class="amount">${money(Number(item.amount) || 0)}</td></tr>`).join('')
         : `<tr><td colspan="5">বিস্তারিত খাত নেই</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr>`;
-      return `<section class="pilgrim"><h2>${escapeHtml(getPilgrimEnglishName(record))}</h2><p>রেজিস্ট্রেশন: ${escapeHtml(record.registrationRef || record.id)} · ${escapeHtml(record.yearSeason)}</p><table><thead><tr><th>ক্যাটাগরি</th><th>খরচের বিবরণ</th><th>ভাউচার নং</th><th>মানি রিসিট</th><th>তারিখ</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${detailRows}<tr class="total"><td colspan="5">হাজী বাবদ মোট</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr></tbody></table></section>`;
+      return `<section class="pilgrim"><h2>${escapeHtml(getPilgrimEnglishName(record))}</h2><p>আইডি: ${escapeHtml(getUnifiedHajiId(record))} · ${escapeHtml(record.yearSeason)}</p><table><thead><tr><th>ক্যাটাগরি</th><th>খরচের বিবরণ</th><th>ভাউচার নং</th><th>মানি রিসিট</th><th>তারিখ</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${detailRows}<tr class="total"><td colspan="5">হাজী বাবদ মোট</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr></tbody></table></section>`;
     }).join('');
     const overheadRows = filteredPilgrimOfficeOverheads.map((expense) => `<tr><td>${escapeHtml(expense.date)}</td><td>${escapeHtml(expense.title)}</td><td>${escapeHtml(expense.voucherNo || '')}</td><td class="amount">${money(Number(expense.amount) || 0)}</td></tr>`).join('');
     const htmlContent = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(typeLabel)}</title><style>body{font-family:Arial,sans-serif;color:#171717;margin:24px;font-size:12px}h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:0 0 4px}.meta{color:#555;margin:0 0 18px}.summary{padding:12px;background:#f8f1e6;border:1px solid #dcb473;margin:14px 0;font-weight:bold}table{width:100%;border-collapse:collapse;margin:8px 0 18px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#f5f5f5}.amount{text-align:right;white-space:nowrap}.total{font-weight:bold;background:#fafafa}small{display:block;color:#666}.pilgrim{break-inside:avoid;margin-bottom:18px}@media print{body{margin:12mm}.pilgrim{break-inside:avoid}button{display:none}}</style></head><body><h1>হজ ও ওমরাহ্ হাজী বাবদ খরচ</h1><p class="meta">${escapeHtml(typeLabel)} · সেশন: ${escapeHtml(yearFilter === 'all' ? 'সকল সেশন' : yearFilter)} · তৈরি: ${new Date().toLocaleDateString('bn-BD')}</p><div class="summary">হাজীর ব্যক্তিগত খরচ — ${money(pilgrimExpenseTotal)} (${filteredPilgrimExpenseRecords.length} জন)</div>${pilgrimRows || '<p>এই ফিল্টারে কোনো হাজীর খরচ পাওয়া যায়নি।</p>'}<h2>অফিস ওভারহেড (আলাদা হিসাব)</h2><table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ভাউচার</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${overheadRows || '<tr><td colspan="4">কোনো ওভারহেড এন্ট্রি নেই</td></tr>'}<tr class="total"><td colspan="3">অফিস ওভারহেড মোট</td><td class="amount">${money(pilgrimOfficeOverheadTotal)}</td></tr></tbody></table></body></html>`;
@@ -1337,6 +1349,7 @@ export const AdminFinanceManager: React.FC = () => {
       });
     }
 
+    const generatedRef = `MUT-${newPilgrimType.toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
     addHajiFinanceRecord({
       hajiType: newPilgrimType,
       hajiName: newPilgrimName,
@@ -1350,7 +1363,8 @@ export const AdminFinanceManager: React.FC = () => {
       packagePrice: newPilgrimPrice,
       discountAmount: newPilgrimDiscount,
       paymentStatus: 'due',
-      registrationRef: `MUT-${newPilgrimType.toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`,
+      registrationRef: generatedRef,
+      hajiUserId: generatedRef,
       payments: initialPayments
     });
 
@@ -1618,7 +1632,7 @@ export const AdminFinanceManager: React.FC = () => {
                       const linkedInq = findLinkedInquiry(rec);
                       const photo = linkedInq?.photoUrl || linkedInq?.pilgrimPhoto;
                       const displayName = rec.hajiNameBn || rec.hajiName;
-                      const displayId = rec.hajiUserId || rec.registrationRef || rec.passportNo || '—';
+                      const displayId = getUnifiedHajiId(rec);
                       return (
                         <div
                           key={rec.id}
@@ -1819,7 +1833,7 @@ export const AdminFinanceManager: React.FC = () => {
                             {record.hajiType === 'umrah' ? 'ওমরাহ্ হজ' : 'মূল হজ'}
                           </span>
                           <span className="text-[11px] font-mono font-bold bg-stone-100 text-stone-700 px-2 py-0.5 rounded border border-stone-200">
-                            {record.registrationRef || record.hajiUserId || record.phone}
+                            {getUnifiedHajiId(record)}
                           </span>
                           {payment.submittedBy === 'haji' && (
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
@@ -2093,7 +2107,7 @@ export const AdminFinanceManager: React.FC = () => {
                               )}
                             </div>
                               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
-                                <span>রেজি: {record.registrationRef || record.id}</span>
+                                <span>আইডি: {getUnifiedHajiId(record)}</span>
                                 {record.phone && <span>মোবাইল: {record.phone}</span>}
                                 <span>{record.yearSeason}</span>
                               </div>
@@ -2928,7 +2942,7 @@ export const AdminFinanceManager: React.FC = () => {
                                     {record.hajiType === 'hajj' ? 'হজ' : 'ওমরাহ'}
                                   </span>
                             <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 border border-stone-200">
-                              {record.registrationRef || record.id}
+                              {getUnifiedHajiId(record)}
                             </span>
                             <span
                               className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -3735,7 +3749,7 @@ export const AdminFinanceManager: React.FC = () => {
                   <div>
                     <h4 className="font-extrabold text-stone-900 text-sm">হাজীর টাকার হিসাব সম্পাদনা</h4>
                     <p className="text-[11px] text-stone-500">
-                      {editFinanceHaji.hajiName} • {editFinanceHaji.registrationRef || editFinanceHaji.phone}
+                      {editFinanceHaji.hajiName} • {getUnifiedHajiId(editFinanceHaji)}
                     </p>
                   </div>
                 </div>
@@ -4211,7 +4225,7 @@ export const AdminFinanceManager: React.FC = () => {
                 <select id="manual-expense-pilgrim" required value={manualExpenseRecordId} onChange={(e) => setManualExpenseRecordId(e.target.value)} className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50">
                   <option value="">হাজীর নাম / রেজিস্ট্রেশন নম্বর নির্বাচন করুন</option>
                   {manualExpenseCandidates.map((record) => (
-                    <option key={record.id} value={record.id}>{record.hajiNameBn || record.hajiName} · {record.registrationRef || record.id} · {record.yearSeason}</option>
+                    <option key={record.id} value={record.id}>{record.hajiNameBn || record.hajiName} · {getUnifiedHajiId(record)} · {record.yearSeason}</option>
                   ))}
                 </select>
                 <p className="mt-1 text-[11px] text-stone-500">বর্তমান রিপোর্টের সেশন অনুযায়ী হাজীর তালিকা দেখানো হচ্ছে।</p>
@@ -4862,7 +4876,7 @@ export const AdminFinanceManager: React.FC = () => {
               {/* Reference & Print Date Bar */}
               <div className="grid grid-cols-2 bg-stone-100 px-2.5 py-1 text-[10px] print:text-[9px] font-bold border border-stone-300 rounded">
                 <span>
-                  রেফারেন্স আইডি: {livePrintPilgrim.registrationRef || livePrintPilgrim.id}
+                  আইডি: {getUnifiedHajiId(livePrintPilgrim)}
                 </span>
                 <span className="text-right">
                   {selectedPayment
@@ -5144,9 +5158,9 @@ export const AdminFinanceManager: React.FC = () => {
 
                     <div className="grid grid-cols-2 gap-4 text-xs">
                       <div>
-                        <span className="text-stone-400 block">রেজিস্ট্রেশন নং:</span>
+                        <span className="text-stone-400 block">হাজী আইডি:</span>
                         <span className="font-mono font-bold text-sm text-stone-900">
-                          {livePrintPilgrim.registrationRef || livePrintPilgrim.id}
+                          {getUnifiedHajiId(livePrintPilgrim)}
                         </span>
                       </div>
                       <div className="text-right">
@@ -5397,10 +5411,10 @@ export const AdminFinanceManager: React.FC = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-stone-500">
                       <span className="font-mono bg-stone-100 px-2 py-0.5 rounded font-bold text-stone-700 border border-stone-200">
-                        আইডি: {liveInquiry?.hajiUserId || livePilgrim.hajiUserId || livePilgrim.registrationRef || livePilgrim.id}
+                        আইডি: {getUnifiedHajiId(livePilgrim)}
                       </span>
                       <span>•</span>
-                      <span>রেজিঃ {livePilgrim.registrationRef || 'প্রক্রিয়াধীন'}</span>
+                      <span>রেজিঃ {liveInquiry?.registrationRef || livePilgrim.registrationRef || 'প্রক্রিয়াধীন'}</span>
                       {liveInquiry?.selectedGroup && (
                         <>
                           <span>•</span>
@@ -5636,7 +5650,7 @@ export const AdminFinanceManager: React.FC = () => {
                       <div className="col-span-2">
                         <span className="text-stone-400 block text-[11px]">ইউজার পোর্টাল লগইন:</span>
                         <span className="font-mono text-[11px] bg-white px-2 py-1 rounded border border-stone-200 block mt-0.5 text-stone-700">
-                          ইউজার আইডি: <b>{liveInquiry?.hajiUserId || livePilgrim.hajiUserId || livePilgrim.registrationRef || 'নির্ধারিত'}</b> | পাসওয়ার্ড: <b>{liveInquiry?.hajiPassword || 'নির্ধারিত'}</b>
+                          ইউজার আইডি: <b>{getUnifiedHajiId(livePilgrim)}</b> | পাসওয়ার্ড: <b>{liveInquiry?.hajiPassword || 'নির্ধারিত'}</b>
                         </span>
                       </div>
                     </div>
