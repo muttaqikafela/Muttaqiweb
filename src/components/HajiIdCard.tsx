@@ -13,9 +13,11 @@ import {
   User,
   QrCode,
   Sparkles,
-  Loader2
+  Loader2,
+  ExternalLink
 } from 'lucide-react';
 import jsPDF from 'jspdf';
+import QRCode from 'qrcode';
 import type { HajiIdCardData, InquiryItem } from '../types';
 
 const ID_CARD_DEFAULTS_STORAGE_KEY = 'muttaqi_haji_id_card_defaults_v2';
@@ -77,6 +79,7 @@ interface EditableCardState {
   nationality: string;
   passportNo: string;
   visaNo: string;
+  visaQrUrl: string;
   travelPurpose: string;
   visaBannerTitle: string;
   visaBannerSubtitle: string;
@@ -104,10 +107,11 @@ function buildInitialCardState(
     haji.nameBn ||
     '';
 
+  const profileUserId = (haji.hajiUserId || '').trim();
   const rawUserId =
-    saved.userId ??
-    haji.hajiUserId ??
-    haji.registrationRef ??
+    profileUserId ||
+    (saved.userId || '').trim() ||
+    (haji.registrationRef || '').trim() ||
     '';
 
   return {
@@ -117,6 +121,7 @@ function buildInitialCardState(
     nationality: saved.nationality || sharedDefaults.nationality,
     passportNo: saved.passportNo ?? haji.passportNo ?? haji.passportOrNid ?? '',
     visaNo: saved.visaNo ?? haji.visaNo ?? '',
+    visaQrUrl: (saved.visaQrUrl || '').trim(),
     travelPurpose: saved.travelPurpose || (isUmrah ? 'UMRAH' : 'HAJJ'),
     visaBannerTitle: saved.visaBannerTitle || 'For VISA Inquiry',
     visaBannerSubtitle: saved.visaBannerSubtitle || 'Scan the QR Code',
@@ -128,6 +133,29 @@ function buildInitialCardState(
     photoZoom: typeof saved.photoZoom === 'number' ? saved.photoZoom : 100,
     photoPositionY: typeof saved.photoPositionY === 'number' ? saved.photoPositionY : 20
   };
+}
+
+async function generateVisaQrDataUrl(rawUrl: string): Promise<string | null> {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return null;
+  try {
+    return await QRCode.toDataURL(trimmed, {
+      width: 420,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#000000',
+        light: '#ffffff'
+      }
+    });
+  } catch (err) {
+    console.error('VISA QR generation failed:', err);
+    return null;
+  }
+}
+
+function isValidHttpUrl(rawUrl: string): boolean {
+  return /^https?:\/\//i.test((rawUrl || '').trim());
 }
 
 function getNameFontSize(name: string): number {
@@ -308,13 +336,19 @@ async function renderIdCardToCanvas(
     }
   }
 
+  const dynamicQrDataUrl = form.visaQrUrl.trim()
+    ? await generateVisaQrDataUrl(form.visaQrUrl)
+    : null;
+
   const [headerImg, watermarkImg, wordmarkImg, footerImg, qrImg, saudiImg, photoImg] =
     await Promise.all([
       loadCanvasImage(V2_HEADER_URL, assetCache),
       loadCanvasImage(V2_WATERMARK_URL, assetCache),
       loadCanvasImage(V2_WORDMARK_URL, assetCache),
       loadCanvasImage(V2_FOOTER_BASE_URL, assetCache),
-      loadCanvasImage(UNIVERSAL_VISA_QR_URL, assetCache),
+      dynamicQrDataUrl
+        ? loadCanvasImage(dynamicQrDataUrl)
+        : loadCanvasImage(UNIVERSAL_VISA_QR_URL, assetCache),
       loadCanvasImage(SAUDI_EMBLEM_URL, assetCache),
       form.photoUrl ? loadCanvasImage(form.photoUrl) : Promise.resolve(null)
     ]);
@@ -723,7 +757,13 @@ async function renderIdCardToCanvas(
   return canvas;
 }
 
-function CanonicalIdCardInner({ form }: { form: EditableCardState }) {
+function CanonicalIdCardInner({
+  form,
+  qrImageSrc
+}: {
+  form: EditableCardState;
+  qrImageSrc?: string;
+}) {
   const displayFullName = (form.fullName.trim() || 'PILGRIM FULL NAME').toUpperCase();
   const nameFontSize = getNameFontSize(displayFullName);
   const displayUserId = form.userId.trim().toUpperCase();
@@ -851,10 +891,10 @@ function CanonicalIdCardInner({ form }: { form: EditableCardState }) {
         <div className="truncate">{form.visaBannerSubtitle || 'Scan the QR Code'}</div>
       </div>
 
-      {/* 9. Center Universal Visa Inquiry QR Code Box */}
+      {/* 9. Center Visa Inquiry QR Code Box */}
       <div className="absolute left-[202px] top-[485px] w-[147px] h-[154px] rounded-[13px] bg-[#ffffff] border-[2.4px] border-[#C7A05B] p-[10px] flex items-center justify-center z-10">
         <img
-          src={UNIVERSAL_VISA_QR_URL}
+          src={qrImageSrc || UNIVERSAL_VISA_QR_URL}
           alt="Visa Inquiry QR Code"
           crossOrigin="anonymous"
           className="w-full h-full object-contain block"
@@ -966,11 +1006,30 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
   const [previewScale, setPreviewScale] = useState<number>(0.76);
   const [isExporting, setIsExporting] = useState<'jpg' | 'png' | 'pdf' | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [generatedQrUrl, setGeneratedQrUrl] = useState<string>('');
 
-  // Sync state if user opens another pilgrim while modal is mounted
+  // Sync state if user opens another pilgrim or profile User ID changes while modal is mounted
   useEffect(() => {
     setForm(buildInitialCardState(haji, hajiType, readSharedDefaults()));
-  }, [haji.id, hajiType]);
+  }, [haji.id, hajiType, haji.hajiUserId]);
+
+  // Dynamically generate scannable VISA check QR code whenever the URL changes
+  useEffect(() => {
+    let cancelled = false;
+    const raw = form.visaQrUrl.trim();
+    if (!raw) {
+      setGeneratedQrUrl('');
+      return;
+    }
+    void generateVisaQrDataUrl(raw).then((dataUrl) => {
+      if (!cancelled) {
+        setGeneratedQrUrl(dataUrl || '');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [form.visaQrUrl]);
 
   // Toggle isolated print class on document.body (only for visible modal, not headless export)
   useEffect(() => {
@@ -1027,6 +1086,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
       nationality: form.nationality,
       passportNo: form.passportNo,
       visaNo: form.visaNo,
+      visaQrUrl: form.visaQrUrl.trim(),
       travelPurpose: form.travelPurpose,
       visaBannerTitle: form.visaBannerTitle,
       visaBannerSubtitle: form.visaBannerSubtitle,
@@ -1068,6 +1128,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
       nationality: BASE_SHARED_DEFAULTS.nationality,
       passportNo: haji.passportNo || haji.passportOrNid || '',
       visaNo: haji.visaNo || '',
+      visaQrUrl: '',
       travelPurpose: isUmrah ? 'UMRAH' : 'HAJJ',
       visaBannerTitle: 'For VISA Inquiry',
       visaBannerSubtitle: 'Scan the QR Code',
@@ -1398,12 +1459,15 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                   transformOrigin: 'top left'
                 }}
               >
-                <CanonicalIdCardInner form={form} />
+                <CanonicalIdCardInner
+                  form={form}
+                  qrImageSrc={generatedQrUrl || UNIVERSAL_VISA_QR_URL}
+                />
               </div>
             </div>
 
             <p className="print:hidden text-[11px] text-stone-500 text-center max-w-md">
-              সকল আইডি কার্ডে নির্ধারিত ভিসা ইনকোয়ারি QR কোডটি স্থায়ীভাবে যুক্ত রয়েছে। ডানপাশের এডিট প্যানেলে যেকোনো তথ্য পরিবর্তন করলেই সাথে সাথে প্রিভিউ আপডেট হবে।
+              ডানপাশের ভিসা চেক QR লিংক ঘরে লিংক বসালেই সাথে সাথে QR কোড তৈরি হবে এবং স্ক্যান করলে ভিসার পূর্ণ তথ্য দেখা যাবে। লিংক ফাঁকা থাকলে ডিফল্ট QR কোড প্রদর্শিত হবে।
             </p>
           </div>
 
@@ -1569,6 +1633,50 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                       />
                     </div>
                   </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-[11px] font-bold text-stone-600">
+                        ভিসা চেক QR লিংক (VISA Check URL)
+                      </label>
+                      {isValidHttpUrl(form.visaQrUrl) && (
+                        <a
+                          href={form.visaQrUrl.trim()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] font-bold text-[#1d6e65] hover:text-[#0f2922] inline-flex items-center gap-1"
+                        >
+                          <span>লিংক দেখুন</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                    <div className="relative flex items-center">
+                      <QrCode className="w-3.5 h-3.5 text-[#1d6e65] absolute left-2.5 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={form.visaQrUrl}
+                        onChange={(e) => updateField('visaQrUrl', e.target.value)}
+                        placeholder="https://visa.mofa.gov.sa/..."
+                        className={`w-full pl-8 py-2 text-xs font-medium rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#1d6e65] ${
+                          form.visaQrUrl ? 'pr-8' : 'pr-3'
+                        }`}
+                      />
+                      {form.visaQrUrl && (
+                        <button
+                          type="button"
+                          onClick={() => updateField('visaQrUrl', '')}
+                          className="p-1 text-stone-400 hover:text-stone-700 absolute right-1.5 cursor-pointer"
+                          aria-label="QR লিংক মুছুন"
+                          title="QR লিংক মুছুন"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-stone-500 mt-1">
+                      লিংক দিলেই কার্ডের QR কোড স্বয়ংক্রিয়ভাবে তৈরি হবে; স্ক্যান করলে ভিসার পূর্ণ তথ্য দেখা যাবে।
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -1617,7 +1725,9 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                 <div className="flex items-center gap-2.5 p-2.5 bg-emerald-50/70 border border-emerald-200/80 rounded-lg text-[11px] text-emerald-950">
                   <QrCode className="w-4 h-4 text-[#1e7265] shrink-0" />
                   <span>
-                    ভিসা ইনকোয়ারির নির্ধারিত QR কোডটি স্বয়ংক্রিয়ভাবে সকল হাজীর আইডি কার্ডে সংযুক্ত থাকবে।
+                    {form.visaQrUrl.trim()
+                      ? 'প্রদত্ত ভিসা চেক লিংক থেকে এই হাজীর জন্য স্ক্যানযোগ্য QR কোড যুক্ত হয়েছে।'
+                      : 'উপরের “ভিসা চেক QR লিংক” ঘরে লিংক দিলে কাস্টম QR তৈরি হবে, নতুবা ডিফল্ট QR প্রদর্শিত হবে।'}
                   </span>
                 </div>
               </div>
@@ -1720,7 +1830,10 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
           className="haji-id-card-canvas font-id-card relative bg-[#ffffff] overflow-hidden select-none"
           style={{ width: '550px', height: '800px' }}
         >
-          <CanonicalIdCardInner form={form} />
+          <CanonicalIdCardInner
+            form={form}
+            qrImageSrc={generatedQrUrl || UNIVERSAL_VISA_QR_URL}
+          />
         </div>
       </div>,
       document.body
