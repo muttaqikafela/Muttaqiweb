@@ -79,7 +79,22 @@ export const PASSPORT_PORTALS: VisaPortalItem[] = [
 ];
 
 export const ALL_VISA_PORTALS: VisaPortalItem[] = [
-  // Featured Hajj & Umrah Official Visa Check Portals (FIRST slides in default Visa Check slider!)
+  // Featured Hajj & Umrah Official Visa Check Portals (FIRST slides in default Visa Check slider & top of dropdown!)
+  {
+    id: 'saudi-mofa',
+    countryBn: 'সৌদি আরব (MOFA ভিসা চেক)',
+    countryEn: 'Saudi Arabia — MOFA (Hajj / Umrah)',
+    flag: '🇸🇦',
+    region: 'middle_east',
+    portalName: 'Ministry of Foreign Affairs (MOFA)',
+    domain: 'visa.mofa.gov.sa/visaservices/searchvisa',
+    url: 'https://visa.mofa.gov.sa/visaservices/searchvisa',
+    noteBn: 'মেইন হজ্ব, ওমরাহ, ওয়ার্ক, ফ্যামিলি ও ভিজিট ভিসা পাসপোর্ট বা ভিসা নম্বর দিয়ে যাচাই করুন',
+    keywords: 'saudi arabia ksa mofa enjaz hajj umrah work visit searchvisa সৌদি আরব হজ মেইন হজ ওমরাহ ওমরাহ্ ভিসা',
+    featuredSaudi: true,
+    hajjUmrah: true,
+    badgeLabel: 'হজ ও ওমরাহ (MOFA)'
+  },
   {
     id: 'umrah-nusuk-masar',
     countryBn: 'ওমরাহ্ ভিসা চেক (Nusuk Masar)',
@@ -127,21 +142,6 @@ export const ALL_VISA_PORTALS: VisaPortalItem[] = [
     hajjUmrah: true,
     badgeLabel: 'সরকারি হজ পোর্টাল',
     ctaLabel: 'ই-হজ চেক করুন'
-  },
-  {
-    id: 'saudi-mofa',
-    countryBn: 'সৌদি আরব (MOFA ভিসা চেক)',
-    countryEn: 'Saudi Arabia — MOFA (Hajj / Umrah)',
-    flag: '🇸🇦',
-    region: 'middle_east',
-    portalName: 'Ministry of Foreign Affairs (MOFA)',
-    domain: 'visa.mofa.gov.sa',
-    url: 'https://visa.mofa.gov.sa',
-    noteBn: 'মেইন হজ্ব, ওমরাহ, ওয়ার্ক, ফ্যামিলি ও ভিজিট ভিসা পাসপোর্ট বা ভিসা নম্বর দিয়ে যাচাই করুন',
-    keywords: 'saudi arabia ksa mofa enjaz hajj umrah work visit সৌদি আরব হজ মেইন হজ ওমরাহ ওমরাহ্ ভিসা',
-    featuredSaudi: true,
-    hajjUmrah: true,
-    badgeLabel: 'হজ ও ওমরাহ (MOFA)'
   },
   {
     id: 'saudi-ksavisa',
