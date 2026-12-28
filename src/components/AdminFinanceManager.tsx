@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
+import { smartFilterHajis } from '../utils/hajiSearch';
 import {
   HajiFinanceRecord,
   InquiryItem,
@@ -190,7 +191,8 @@ export const AdminFinanceManager: React.FC = () => {
     approveOfficeExpense,
     getSubAdminModuleRole,
     silentRefreshFromSupabase,
-    companyInfo
+    companyInfo,
+    openInquiryModal
   } = useAdmin();
   const { siteSettings } = useSite();
 
@@ -462,44 +464,82 @@ export const AdminFinanceManager: React.FC = () => {
     return getFinanceSummary(yearFilter);
   }, [getFinanceSummary, yearFilter, hajiFinanceRecords, officeExpenses]);
 
+  const findLinkedInquiry = (rec: HajiFinanceRecord): InquiryItem | undefined => {
+    return inquiries.find(
+      (inq) =>
+        (rec.inquiryId && inq.id === rec.inquiryId) ||
+        (rec.hajiUserId && inq.hajiUserId && inq.hajiUserId.trim().toLowerCase() === rec.hajiUserId.trim().toLowerCase()) ||
+        (rec.registrationRef && inq.registrationRef && inq.registrationRef.trim().toLowerCase() === rec.registrationRef.trim().toLowerCase())
+    );
+  };
+
+  // Smart global search (exact ID -> only that Haji; Name -> all matching Hajis)
+  const financeSearchData = useMemo(() => {
+    const basePool =
+      activeTab === 'hajj'
+        ? hajiFinanceRecords.filter((r) => r.hajiType === 'hajj')
+        : activeTab === 'umrah'
+        ? hajiFinanceRecords.filter((r) => r.hajiType === 'umrah')
+        : hajiFinanceRecords;
+    return smartFilterHajis(basePool, searchTerm, (rec) => {
+      const linked = findLinkedInquiry(rec);
+      return {
+        nameBn: rec.hajiNameBn || linked?.nameBn,
+        nameEn: linked?.nameEn,
+        name: rec.hajiName,
+        hajiUserId: rec.hajiUserId,
+        registrationRef: rec.registrationRef,
+        passportNo: rec.passportNo,
+        nidNo: rec.nidNo,
+        phone: rec.phone
+      };
+    });
+  }, [hajiFinanceRecords, inquiries, activeTab, searchTerm]);
+
   // Filtered lists
   const filteredHajjRecords = useMemo(() => {
-    return hajiFinanceRecords.filter((rec) => {
+    const byTypeAndYear = hajiFinanceRecords.filter((rec) => {
       if (rec.hajiType !== 'hajj') return false;
       if (yearFilter !== 'all' && !rec.yearSeason.includes(yearFilter) && !(yearFilter === '২০২৬' && /2026|২০২৬/i.test(rec.yearSeason))) return false;
-      if (paymentStatusFilter !== 'all' && rec.paymentStatus !== paymentStatusFilter) return false;
-      if (searchTerm.trim()) {
-        const q = searchTerm.toLowerCase();
-        return (
-          rec.hajiName.toLowerCase().includes(q) ||
-          (rec.phone || '').includes(q) ||
-          (rec.registrationRef || '').toLowerCase().includes(q) ||
-          (rec.passportNo || '').toLowerCase().includes(q) ||
-          (rec.nidNo || '').includes(q)
-        );
-      }
       return true;
     });
-  }, [hajiFinanceRecords, yearFilter, paymentStatusFilter, searchTerm]);
+    if (!searchTerm.trim()) return byTypeAndYear;
+    return smartFilterHajis(byTypeAndYear, searchTerm, (rec) => {
+      const linked = findLinkedInquiry(rec);
+      return {
+        nameBn: rec.hajiNameBn || linked?.nameBn,
+        nameEn: linked?.nameEn,
+        name: rec.hajiName,
+        hajiUserId: rec.hajiUserId,
+        registrationRef: rec.registrationRef,
+        passportNo: rec.passportNo,
+        nidNo: rec.nidNo,
+        phone: rec.phone
+      };
+    }).results;
+  }, [hajiFinanceRecords, inquiries, yearFilter, searchTerm]);
 
   const filteredUmrahRecords = useMemo(() => {
-    return hajiFinanceRecords.filter((rec) => {
+    const byTypeAndYear = hajiFinanceRecords.filter((rec) => {
       if (rec.hajiType !== 'umrah') return false;
       if (yearFilter !== 'all' && !rec.yearSeason.includes(yearFilter) && !(yearFilter === '২০২৬' && /2026|২০২৬/i.test(rec.yearSeason))) return false;
-      if (paymentStatusFilter !== 'all' && rec.paymentStatus !== paymentStatusFilter) return false;
-      if (searchTerm.trim()) {
-        const q = searchTerm.toLowerCase();
-        return (
-          rec.hajiName.toLowerCase().includes(q) ||
-          (rec.phone || '').includes(q) ||
-          (rec.registrationRef || '').toLowerCase().includes(q) ||
-          (rec.passportNo || '').toLowerCase().includes(q) ||
-          (rec.nidNo || '').includes(q)
-        );
-      }
       return true;
     });
-  }, [hajiFinanceRecords, yearFilter, paymentStatusFilter, searchTerm]);
+    if (!searchTerm.trim()) return byTypeAndYear;
+    return smartFilterHajis(byTypeAndYear, searchTerm, (rec) => {
+      const linked = findLinkedInquiry(rec);
+      return {
+        nameBn: rec.hajiNameBn || linked?.nameBn,
+        nameEn: linked?.nameEn,
+        name: rec.hajiName,
+        hajiUserId: rec.hajiUserId,
+        registrationRef: rec.registrationRef,
+        passportNo: rec.passportNo,
+        nidNo: rec.nidNo,
+        phone: rec.phone
+      };
+    }).results;
+  }, [hajiFinanceRecords, inquiries, yearFilter, searchTerm]);
 
   // Active type for current ledger tab
   const currentLedgerType: 'hajj' | 'umrah' = activeTab === 'hajj' ? 'hajj' : 'umrah';
@@ -1515,33 +1555,162 @@ export const AdminFinanceManager: React.FC = () => {
           </div>
         </div>
 
-        {/* Search & Status Bar for Table Views */}
+        {/* Search Bar for Table Views (Name -> all matching; Exact ID -> exact Haji) */}
         {(activeTab === 'hajj' || activeTab === 'umrah' || activeTab === 'office' || (activeTab === 'pilgrim-expenses' && pilgrimExpenseType !== null)) && (
-          <div className="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+          <div className="pt-2 border-t border-stone-100 space-y-2.5">
+            <div className="relative w-full">
+              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-2.5 pointer-events-none" />
               <input
                 type="text"
-                placeholder={activeTab === 'pilgrim-expenses' ? 'নির্দিষ্ট হাজীর নাম বা রেজিস্ট্রেশন নম্বর দিয়ে খুঁজুন...' : 'হাজীর নাম, মোবাইল, পাসপোর্ট নং বা ভাউচার দিয়ে খুঁজুন...'}
+                placeholder={
+                  activeTab === 'office'
+                    ? 'অন্যান্য আয় বা খরচের বিবরণ, খাত বা ভাউচার দিয়ে খুঁজুন...'
+                    : 'হাজীর নাম বা আইডি (User ID / রেফারেন্স / পাসপোর্ট / মোবাইল) দিয়ে খুঁজুন...'
+                }
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 focus:outline-none focus:ring-1 focus:ring-[#0f2922] bg-stone-50"
+                className="w-full pl-10 pr-9 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-stone-50 focus:bg-white"
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  aria-label="সার্চ মুছুন"
+                  className="absolute right-2.5 top-2 p-0.5 text-stone-400 hover:text-stone-700 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
-            {(activeTab === 'hajj' || activeTab === 'umrah') && (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-stone-500 font-medium">পেমেন্ট স্ট্যাটাস:</span>
-                <select
-                  value={paymentStatusFilter}
-                  onChange={(e) => setPaymentStatusFilter(e.target.value as any)}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-stone-700"
-                >
-                  <option value="all">সকল স্ট্যাটাস</option>
-                  <option value="paid">সম্পূর্ণ পরিশোধিত (Paid)</option>
-                  <option value="partial">আংশিক জমা (Partial)</option>
-                  <option value="due">বকেয়া (Due)</option>
-                </select>
+            {activeTab !== 'office' && searchTerm.trim() && (
+              <div className="rounded-2xl border border-[#DCB473]/60 bg-[#FAF8F4] overflow-hidden shadow-xs">
+                <div className="px-3.5 py-2 bg-[#0f2922] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-[#DCB473]">
+                    {financeSearchData.results.length === 0
+                      ? 'কোনো হাজী পাওয়া যায়নি'
+                      : financeSearchData.isExactIdMatch
+                      ? 'আইডি অনুযায়ী সঠিক হাজী পাওয়া গেছে'
+                      : `মোট ${financeSearchData.results.length} জন হাজী পাওয়া গেছে`}
+                  </span>
+                  {canSubAdminAdd('finance') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewPilgrimType(activeTab === 'umrah' ? 'umrah' : 'hajj');
+                        setIsAddPilgrimModalOpen(true);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#DCB473] hover:bg-[#e5c284] text-[#0f2922] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>নতুন হাজী যোগ</span>
+                    </button>
+                  )}
+                </div>
+
+                {financeSearchData.results.length === 0 ? (
+                  <p className="p-4 text-center text-xs text-stone-500">
+                    “{searchTerm}” নামে বা আইডিতে কোনো হাজী খুঁজে পাওয়া যায়নি।
+                  </p>
+                ) : (
+                  <div className="max-h-72 overflow-y-auto divide-y divide-stone-200/80 bg-white">
+                    {financeSearchData.results.map((rec) => {
+                      const linkedInq = findLinkedInquiry(rec);
+                      const photo = linkedInq?.photoUrl || linkedInq?.pilgrimPhoto;
+                      const displayName = rec.hajiNameBn || rec.hajiName;
+                      const displayId = rec.hajiUserId || rec.registrationRef || rec.passportNo || '—';
+                      return (
+                        <div
+                          key={rec.id}
+                          onClick={() => setProfilePilgrim(rec)}
+                          className="p-3 hover:bg-emerald-50/60 transition-colors cursor-pointer flex flex-wrap items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className="w-10 h-10 rounded-full bg-[#0f2922]/10 text-[#0f2922] border border-[#DCB473]/40 overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs">
+                              {photo ? (
+                                <img src={photo} alt={displayName} className="w-full h-full object-cover" />
+                              ) : (
+                                <User className="w-4 h-4 text-[#0f2922]/70" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs sm:text-sm font-extrabold text-[#0f2922] truncate">
+                                  {displayName}
+                                </span>
+                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
+                                  {displayId}
+                                </span>
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-700">
+                                  {rec.hajiType === 'umrah' ? 'ওমরাহ্' : 'মূল হজ'}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-stone-500 truncate mt-0.5">
+                                {rec.phone || 'ফোন নেই'}
+                                {linkedInq?.selectedGroup ? ` · ${linkedInq.selectedGroup}` : ''}
+                                {` · জমা: ${formatBDT(rec.totalDeposited)} · বকেয়া: ${formatBDT(rec.dueAmount)}`}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div
+                            className="flex items-center gap-1.5 shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setProfilePilgrim(rec)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0f2922] hover:bg-[#184035] text-[#DCB473] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" />
+                              <span>প্রোফাইল</span>
+                            </button>
+                            {canEditRecord('finance', Boolean(rec.isApproved)) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (linkedInq) openInquiryModal(linkedInq);
+                                  else handleOpenFinanceEditModal(rec);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Edit2 className="w-3 h-3" />
+                                <span>এডিট</span>
+                              </button>
+                            )}
+                            {canSubAdminAdd('finance') && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenPaymentModal(rec)}
+                                className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Plus className="w-3 h-3" />
+                                <span>জমা</span>
+                              </button>
+                            )}
+                            {canDeleteRecord('finance', Boolean(rec.isApproved)) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  requestConfirm({
+                                    title: 'হাজীর হিসাব মুছুন',
+                                    message: `আপনি কি নিশ্চিতভাবে "${displayName}" এর লেজার রেকর্ডটি মুছে ফেলতে চান?`,
+                                    confirmText: 'হ্যাঁ, মুছে ফেলুন',
+                                    onConfirm: () => deleteHajiFinanceRecord(rec.id)
+                                  });
+                                }}
+                                className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+                                title="মুছে ফেলুন"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -2275,40 +2444,6 @@ export const AdminFinanceManager: React.FC = () => {
       {/* ======================================================== */}
       {(activeTab === 'hajj' || activeTab === 'umrah') && (
         <div className="space-y-4">
-          {/* Header Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-stone-200">
-            <div>
-              <h3 className="font-bold text-stone-900 text-base sm:text-lg flex items-center gap-2">
-                {activeTab === 'hajj' ? (
-                  <>
-                    <Compass className="w-5 h-5 text-amber-600" />
-                    <span>মূল হজ যাত্রী লেজার তালিকা (Main Hajj Pilgrims Ledger)</span>
-                  </>
-                ) : (
-                  <>
-                    <Users className="w-5 h-5 text-emerald-600" />
-                    <span>পবিত্র ওমরাহ্ যাত্রী লেজার তালিকা (Umrah Pilgrims Ledger)</span>
-                  </>
-                )}
-              </h3>
-              <p className="text-xs text-stone-500">
-                প্রতিজন যাত্রীর নির্ধারিত মূল্য, জমা টাকা, ব্যয়ের বিস্তারিত খাত এবং মাথাপিছু লাভ-ক্ষতি
-              </p>
-            </div>
-
-            {canSubAdminAdd('finance') && (
-              <button
-                onClick={() => {
-                  setNewPilgrimType(activeTab);
-                  setIsAddPilgrimModalOpen(true);
-                }}
-                className="px-3.5 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>{activeTab === 'hajj' ? 'নতুন হজ যাত্রী যোগ করুন' : 'নতুন ওমরাহ্ যাত্রী যোগ করুন'}</span>
-              </button>
-            )}
-          </div>
 
           {/* Unsynced Active Pilgrims Banner */}
           {unimportedForActiveLedger.length > 0 && !isSubAdmin && !isEmployee && (
@@ -2335,121 +2470,6 @@ export const AdminFinanceManager: React.FC = () => {
               </button>
             </div>
           )}
-
-          {/* ======================================================== */}
-          {/* HIERARCHICAL DRILL-DOWN BREADCRUMBS & NAVIGATION TOOLBAR */}
-          {/* ১. হজের ধরন > ২. সাল > ৩. গ্রুপ > ৪. হাজীদের লেজার হিসাব   */}
-          {/* ======================================================== */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200/90 shadow-xs space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* Breadcrumb Path */}
-              <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-stone-600">
-                <span className="text-stone-400 font-semibold mr-1">নেভিগেশন:</span>
-
-                {/* Level 1: Hajj Type */}
-                <div className="inline-flex rounded-xl bg-stone-100 p-0.5 border border-stone-200">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('hajj');
-                      setFinDrillYear(null);
-                      setFinDrillGroup(null);
-                      setFinViewMode('drill');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                      activeTab === 'hajj'
-                        ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
-                        : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
-                    }`}
-                  >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>১। মূল হজ ({filteredHajjRecords.length})</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('umrah');
-                      setFinDrillYear(null);
-                      setFinDrillGroup(null);
-                      setFinViewMode('drill');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                      activeTab === 'umrah'
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
-                    }`}
-                  >
-                    <Users className="w-3.5 h-3.5" />
-                    <span>২। ওমরাহ্ হজ ({filteredUmrahRecords.length})</span>
-                  </button>
-                </div>
-
-                {/* Level 2: Year */}
-                {finDrillYear && (
-                  <>
-                    <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFinDrillGroup(null);
-                        setFinViewMode('drill');
-                      }}
-                      className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-                        finDrillGroup === null
-                          ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
-                          : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
-                      }`}
-                    >
-                      <Calendar className="w-3.5 h-3.5 text-[#DCB473]" />
-                      <span>২. সাল: {finDrillYear}</span>
-                    </button>
-                  </>
-                )}
-
-                {/* Level 3: Group */}
-                {finDrillYear && finDrillGroup && (
-                  <>
-                    <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFinViewMode('drill');
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-900 border border-purple-200 shadow-xs flex items-center gap-1.5 font-bold cursor-pointer hover:bg-purple-200"
-                    >
-                      <Users className="w-3.5 h-3.5 text-purple-700" />
-                      <span>৩. গ্রুপ: {finDrillGroup}</span>
-                    </button>
-                  </>
-                )}
-
-                {/* Level 4: Ledger Pilgrims */}
-                {finDrillYear && finDrillGroup && (
-                  <>
-                    <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-                    <span className="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold shadow-xs flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-200" />
-                      <span>৪. হাজীদের লেজার হিসাব ({displayedLedgerRecords.length} জন)</span>
-                    </span>
-                  </>
-                )}
-              </div>
-
-              {/* View mode toggle */}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFinViewMode(finViewMode === 'drill' ? 'flat' : 'drill');
-                  }}
-                  className="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
-                >
-                  <Layers className="w-3.5 h-3.5 text-[#0f2922]" />
-                  <span>{finViewMode === 'drill' ? 'একত্রে সকল রেকর্ড দেখুন (ফ্ল্যাট তালিকা)' : 'ধাপে ধাপে ড্রিল-ডাউন নেভিগেশন'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
 
           {/* STEP 2: রেজিস্ট্রেশনের সাল নির্বাচন */}
           {finViewMode === 'drill' && finDrillYear === null && (
@@ -5856,11 +5876,55 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
               </div>
 
-              {/* Footer */}
-              <div className="pt-4 border-t border-stone-100 flex justify-between items-center shrink-0">
-                <span className="text-xs text-stone-400">
-                  মুত্তাকী কাফেলা ক্লাউড ডাটাবেজ • সার্বক্ষণিক সিঙ্ক
-                </span>
+              {/* Footer with quick Edit / Add / Delete actions */}
+              <div className="pt-4 border-t border-stone-100 flex flex-wrap justify-between items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  {canEditRecord('finance', Boolean(livePilgrim.isApproved)) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const linkedInq = findLinkedInquiry(livePilgrim);
+                        setProfilePilgrim(null);
+                        if (linkedInq) openInquiryModal(linkedInq);
+                        else handleOpenFinanceEditModal(livePilgrim);
+                      }}
+                      className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span>সম্পূর্ণ তথ্য এডিট</span>
+                    </button>
+                  )}
+                  {canSubAdminAdd('finance') && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPaymentModal(livePilgrim)}
+                      className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>নতুন জমা যোগ</span>
+                    </button>
+                  )}
+                  {canDeleteRecord('finance', Boolean(livePilgrim.isApproved)) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        requestConfirm({
+                          title: 'হাজীর হিসাব মুছুন',
+                          message: `আপনি কি নিশ্চিতভাবে "${livePilgrim.hajiNameBn || livePilgrim.hajiName}" এর লেজার রেকর্ডটি মুছে ফেলতে চান?`,
+                          confirmText: 'হ্যাঁ, মুছে ফেলুন',
+                          onConfirm: () => {
+                            setProfilePilgrim(null);
+                            deleteHajiFinanceRecord(livePilgrim.id);
+                          }
+                        });
+                      }}
+                      className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>মুছে ফেলুন</span>
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setProfilePilgrim(null)}

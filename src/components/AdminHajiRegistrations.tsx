@@ -5,6 +5,7 @@ import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { useLiquidIndicator } from '../utils/liquidMotion';
 import { resolveEffectiveLinkedCompanions } from '../utils/companionHelpers';
+import { smartFilterHajis } from '../utils/hajiSearch';
 import {
   getAllGroupsOccupancy,
   matchesKafelaGroupFilter,
@@ -499,8 +500,25 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
     }).sort((a, b) => b.count - a.count);
   }, [hajiList, drillType, drillYear, inquiries, kafelaGroups]);
 
+  // Smart global search across ALL Hajis (exact ID -> ONLY that Haji; Name -> ALL same-name Hajis)
+  const hajiQuickSearch = useMemo(() => {
+    return smartFilterHajis(hajiList, searchTerm, (haji) => ({
+      nameBn: haji.nameBn,
+      nameEn: haji.nameEn,
+      name: haji.name,
+      hajiUserId: haji.hajiUserId,
+      registrationRef: haji.registrationRef,
+      passportNo: haji.passportNo || haji.passportOrNid,
+      nidNo: haji.nidNo,
+      phone: haji.phone
+    }));
+  }, [hajiList, searchTerm]);
+
   // Filtered List based on search, drill-down and filters
   const filteredHajis = useMemo(() => {
+    if (searchTerm.trim()) {
+      return hajiQuickSearch.results;
+    }
     return hajiList.filter((haji) => {
       // Drill-down hierarchical enforcement
       if (viewMode === 'drill') {
@@ -528,33 +546,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
       if (packageFilter !== 'all' && haji.serviceName !== packageFilter) {
         return false;
       }
-      // Search term
-      if (searchTerm.trim()) {
-        const query = searchTerm.toLowerCase().trim();
-        const matchesName = (haji.nameBn || haji.name || '').toLowerCase().includes(query);
-        const matchesNameEn = (haji.nameEn || '').toLowerCase().includes(query);
-        const matchesPhone = (haji.phone || '').toLowerCase().includes(query);
-        const matchesRef = (haji.registrationRef || '').toLowerCase().includes(query);
-        const matchesUserId = (haji.hajiUserId || '').toLowerCase().includes(query);
-        const matchesNid = (haji.nidNo || '').toLowerCase().includes(query);
-        const matchesPassport = (haji.passportNo || '').toLowerCase().includes(query);
-        const matchesAddress = (haji.presentAddress || '').toLowerCase().includes(query);
-
-        return (
-          matchesName ||
-          matchesNameEn ||
-          matchesPhone ||
-          matchesRef ||
-          matchesUserId ||
-          matchesNid ||
-          matchesPassport ||
-          matchesAddress
-        );
-      }
       return true;
     });
   }, [
     hajiList,
+    hajiQuickSearch,
     viewMode,
     drillType,
     drillYear,
@@ -814,23 +810,140 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               <span>নতুন হাজী যোগ করুন</span>
             </button>
           )}
-          {/* Search Field */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-3" />
+          {/* Search Field with instant Name/ID smart lookup */}
+          <div className="relative flex-1 min-w-[240px]">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-3 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="হাজীর নাম, ইউজার আইডি, মোবাইল নম্বর, রেফারেন্স, NID বা পাসপোর্ট দিয়ে খুঁজুন..."
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-stone-50/50 focus:bg-white"
+              placeholder="হাজীর নাম বা আইডি (User ID / রেফারেন্স / পাসপোর্ট / NID / মোবাইল) দিয়ে খুঁজুন..."
+              className="w-full pl-10 pr-9 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-stone-50/50 focus:bg-white"
             />
             {searchTerm && (
               <button
+                type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 text-xs"
+                aria-label="সার্চ মুছুন"
+                className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
+            )}
+
+            {searchTerm.trim() && (
+              <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl border border-[#DCB473]/70 bg-white shadow-2xl overflow-hidden">
+                <div className="px-3.5 py-2 bg-[#0f2922] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-[#DCB473]">
+                    {hajiQuickSearch.results.length === 0
+                      ? 'কোনো হাজী পাওয়া যায়নি'
+                      : hajiQuickSearch.isExactIdMatch
+                      ? 'আইডি অনুযায়ী সঠিক হাজী পাওয়া গেছে'
+                      : `মোট ${hajiQuickSearch.results.length} জন হাজী পাওয়া গেছে`}
+                  </span>
+                  {canSubAdminAdd('haji-registrations') && (
+                    <button
+                      type="button"
+                      onClick={() => openInquiryModal('new-haji')}
+                      className="px-2.5 py-1 rounded-lg bg-[#DCB473] hover:bg-[#e5c284] text-[#0f2922] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>নতুন হাজী যোগ</span>
+                    </button>
+                  )}
+                </div>
+
+                {hajiQuickSearch.results.length === 0 ? (
+                  <p className="p-4 text-center text-xs text-stone-500">
+                    “{searchTerm}” নামে বা আইডিতে কোনো হাজী পাওয়া যায়নি।
+                  </p>
+                ) : (
+                  <div className="max-h-80 overflow-y-auto divide-y divide-stone-100">
+                    {hajiQuickSearch.results.map((haji) => {
+                      const displayName = haji.nameBn || haji.name;
+                      const displayId = haji.hajiUserId || haji.registrationRef || haji.passportNo || '—';
+                      const photo = haji.photoUrl || haji.pilgrimPhoto;
+                      const hType = extractItemType(haji);
+                      return (
+                        <div
+                          key={haji.id}
+                          onClick={() => setSelectedProfileHaji(haji)}
+                          className="p-3 hover:bg-emerald-50/60 transition-colors cursor-pointer flex flex-wrap items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className="w-10 h-10 rounded-full bg-[#0f2922]/10 border border-[#DCB473]/40 overflow-hidden shrink-0 flex items-center justify-center">
+                              {photo ? (
+                                <img src={photo} alt={displayName} className="w-full h-full object-cover" />
+                              ) : (
+                                <User className="w-4 h-4 text-[#0f2922]/70" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs sm:text-sm font-extrabold text-[#0f2922] truncate">
+                                  {displayName}
+                                </span>
+                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
+                                  {displayId}
+                                </span>
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-700">
+                                  {hType === 'umrah' ? 'ওমরাহ্' : 'মূল হজ'}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-stone-500 truncate mt-0.5">
+                                {haji.phone || 'ফোন নেই'}
+                                {haji.selectedGroup ? ` · ${haji.selectedGroup}` : ''}
+                                {haji.passportNo ? ` · পাসপোর্ট: ${haji.passportNo}` : ''}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div
+                            className="flex items-center gap-1.5 shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setSelectedProfileHaji(haji)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0f2922] hover:bg-[#184035] text-[#DCB473] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" />
+                              <span>প্রোফাইল</span>
+                            </button>
+                            {canEditRecord('haji-registrations', haji.status === 'approved') && (
+                              <button
+                                type="button"
+                                onClick={() => openInquiryModal(haji)}
+                                className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Edit className="w-3 h-3" />
+                                <span>এডিট</span>
+                              </button>
+                            )}
+                            {canDeleteRecord('haji-registrations', haji.status === 'approved') && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  requestConfirm({
+                                    title: 'হাজী প্রোফাইল মুছুন',
+                                    message: `আপনি কি নিশ্চিতভাবে "${displayName}" এর তথ্য মুছে ফেলতে চান?`,
+                                    confirmText: 'হ্যাঁ, মুছে ফেলুন',
+                                    onConfirm: () => deleteInquiry(haji.id)
+                                  });
+                                }}
+                                className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+                                title="মুছে ফেলুন"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
