@@ -22,7 +22,7 @@ import { ReviewEditModal } from './components/ReviewEditModal';
 import { InquiryEditModal } from './components/InquiryEditModal';
 import { HajiPortalModal } from './components/HajiPortalModal';
 import { ScrollNavigationButtons } from './components/ScrollNavigationButtons';
-import { CheckCircle, AlertTriangle, RotateCcw, Home, User, Receipt } from 'lucide-react';
+import { CheckCircle, AlertTriangle, RotateCcw, Home, User, Receipt, ArrowLeft } from 'lucide-react';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -112,6 +112,7 @@ function AppContent() {
   const { isAdminLoggedIn, toastMessage, activeHajiSession, hajiLogout, hajiFinanceRecords } = useAdmin();
   const { siteSettings } = useSite();
   const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [pageHistory, setPageHistory] = useState<PageId[]>([]);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
   const [inquiryModalOpen, setInquiryModalOpen] = useState<boolean>(false);
   const [inquiryServiceId, setInquiryServiceId] = useState<string | undefined>(undefined);
@@ -135,9 +136,28 @@ function AppContent() {
   }, []);
 
   const handlePageChange = (page: PageId) => {
+    if (page !== currentPage) {
+      setPageHistory((prev) => [...prev.slice(-19), currentPage]);
+    }
     setCurrentPage(page);
     window.location.hash = page;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoBack = () => {
+    if (pageHistory.length > 0) {
+      const prevPage = pageHistory[pageHistory.length - 1];
+      setPageHistory((prev) => prev.slice(0, -1));
+      setCurrentPage(prevPage);
+      window.location.hash = prevPage;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (currentPage !== 'home') {
+      setCurrentPage('home');
+      window.location.hash = 'home';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (window.history.length > 1) {
+      window.history.back();
+    }
   };
 
   const handleOpenInquiry = (serviceId?: string) => {
@@ -234,6 +254,21 @@ function AppContent() {
         </div>
       )}
 
+      {/* Global Back Arrow Bar on Sub-Pages (and Home when navigated from another page) */}
+      {currentPage !== 'admin' && (currentPage !== 'home' || pageHistory.length > 0) && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 w-full">
+          <button
+            type="button"
+            onClick={handleGoBack}
+            aria-label="পিছনে যান"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#EEF4F0] text-[#0B3D2E] border border-[#CFE0D5] text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-[#8B6B23]" />
+            <span>পিছনে যান</span>
+          </button>
+        </div>
+      )}
+
       {/* Main Page View */}
       <main className="flex-1" style={{ fontFamily: 'var(--font-body)' }}>
         <div key={currentPage} className="motion-page-enter">
@@ -271,6 +306,7 @@ function AppContent() {
           {currentPage === 'admin' && (
             <AdminDashboard
               setCurrentPage={handlePageChange}
+              onGoBack={handleGoBack}
             />
           )}
         </div>

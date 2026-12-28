@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { useAdmin } from '../context/AdminContext';
@@ -62,6 +62,7 @@ import {
   AlertTriangle,
   AlertCircle,
   History,
+  ArrowLeft,
   ArrowRight,
   Download,
   Lock,
@@ -85,6 +86,7 @@ import { useSite, DEFAULT_SITE_SETTINGS } from '../context/SiteContext';
 
 interface AdminDashboardProps {
   setCurrentPage: (page: PageId) => void;
+  onGoBack?: () => void;
 }
 
 type TabType =
@@ -104,7 +106,7 @@ type TabType =
   | 'inquiries'
   | 'reviews';
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, onGoBack }) => {
   const {
     isAdminLoggedIn,
     logout,
@@ -234,7 +236,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
   };
 
   const [activeTab, setActiveTab] = useState<TabType>('approvals');
+  const [tabHistory, setTabHistory] = useState<TabType[]>([]);
+  const isGoingBackRef = useRef(false);
+  const prevTabRef = useRef<TabType>('approvals');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    const prev = prevTabRef.current;
+    if (prev !== activeTab) {
+      if (!isGoingBackRef.current) {
+        setTabHistory((h) => [...h.slice(-19), prev]);
+      } else {
+        isGoingBackRef.current = false;
+      }
+      prevTabRef.current = activeTab;
+    }
+  }, [activeTab]);
+
+  const handleAdminBack = () => {
+    if (tabHistory.length > 0) {
+      const prevTab = tabHistory[tabHistory.length - 1];
+      setTabHistory((h) => h.slice(0, -1));
+      isGoingBackRef.current = true;
+      setActiveTab(prevTab);
+    } else if (onGoBack) {
+      onGoBack();
+    } else {
+      setCurrentPage('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
   const { containerRef: adminTabsContainerRef, pillRef: adminTabsPillRef } =
     useLiquidIndicator<HTMLDivElement>(activeTab, { radius: 12 });
   const { containerRef: adminSidebarContainerRef, pillRef: adminSidebarPillRef } =
@@ -556,6 +587,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage }
       <div className="bg-[#0b1f1a] text-white border-b border-[#DCB473]/30 sticky top-10 z-30">
         <div className="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 py-4 flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleAdminBack}
+              title={tabHistory.length > 0 ? 'আগের ট্যাবে ফিরে যান' : 'পিছনের পেইজে ফিরে যান'}
+              aria-label="পিছনে যান"
+              className="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#DCB473] text-[#DCB473] hover:text-[#0f2922] border border-[#DCB473]/35 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={openProfileModal}

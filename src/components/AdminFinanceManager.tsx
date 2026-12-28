@@ -1433,8 +1433,34 @@ export const AdminFinanceManager: React.FC = () => {
       {/* Navigation Sub-Tabs & Filtering Toolbar */}
       <div className="bg-white p-3 rounded-2xl shadow-xs border border-stone-200 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Sub-Tabs */}
-          <div className="flex flex-wrap gap-1.5">
+          {/* Sub-Tabs (+ Back arrow when inside sub-tab or drilled down) */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {activeTab !== 'overview' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeTab === 'hajj' || activeTab === 'umrah') {
+                    if (finDrillGroup !== null) {
+                      setFinDrillGroup(null);
+                    } else if (finDrillYear !== null) {
+                      setFinDrillYear(null);
+                    } else {
+                      setActiveTab('overview');
+                    }
+                  } else if (activeTab === 'pilgrim-expenses' && pilgrimExpenseType !== null) {
+                    setPilgrimExpenseType(null);
+                  } else {
+                    setActiveTab('overview');
+                  }
+                }}
+                title="পিছনে যান"
+                aria-label="পিছনে যান"
+                className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold text-[#0f2922] bg-stone-100 hover:bg-[#DCB473]/25 border border-stone-200 transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">পিছনে</span>
+              </button>
+            )}
             {[
               { id: 'overview', label: 'সার্বিক ব্যালেন্স শিট', icon: Calculator, pendingCount: allPendingPilgrimPayments.length },
               { id: 'hajj', label: `মূল হজ লেজার (${filteredHajjRecords.length})`, icon: Compass, pendingCount: hajjPendingPaymentsCount },
@@ -2044,259 +2070,205 @@ export const AdminFinanceManager: React.FC = () => {
       )}
 
       {/* ======================================================== */}
-      {/* SUB-TAB 1: সার্বিক ব্যালেন্স শিট (Grand Balance Sheet)    */}
+      {/* SUB-TAB 1: সার্বিক ব্যালেন্স শিট (Clean & Simple Overview) */}
       {/* ======================================================== */}
-      {activeTab === 'overview' && (
-        <div className="space-y-6">
-          {/* ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ, ২. পরিশোধিত ও ডিউ টাকার সার্বিক হিসাব সমীকরণ */}
-          {/* সূত্র: রেজিস্ট্রেশনকৃত টাকার পরিমাণ - পরিশোধিত টাকার পরিমাণ = ডিউ টাকার পরিমাণ */}
-          <div className="bg-gradient-to-br from-white via-[#FAF8F5] to-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-[#DCB473]/60 relative overflow-hidden space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
-              <h3 className="text-lg sm:text-xl font-black text-[#0f2922]">
-                নিবন্ধন ও বকেয়া হিসাব
+      {activeTab === 'overview' && (() => {
+        const collectionPct =
+          summary.grandTotalContract > 0
+            ? Math.min(100, Math.round((summary.grandTotalDeposited / summary.grandTotalContract) * 100))
+            : 0;
+        const isProfit = summary.grandNetProfit >= 0;
+
+        return (
+          <div className="space-y-6">
+            {/* ১. নিবন্ধন ও বকেয়া হিসাব — পরিষ্কার ও সহজ সারসংক্ষেপ */}
+            <section className="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
+              <div className="px-5 sm:px-7 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-base sm:text-lg font-black text-[#0f2922]">
+                  নিবন্ধন ও বকেয়া হিসাব
+                </h3>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="inline-flex items-center gap-2 bg-[#0f2922]/5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#0f2922]">
+                    <Users className="w-3.5 h-3.5 text-[#b58d3d]" />
+                    <span>মোট হজযাত্রী:</span>
+                    <span className="font-mono font-extrabold text-[#0f2922]">
+                      {summary.totalPilgrims} জন
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="px-3 py-1.5 bg-stone-50 hover:bg-stone-100 text-stone-700 rounded-xl text-xs font-bold border border-stone-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+                    title="হিসাব প্রিন্ট করুন"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">প্রিন্ট</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-stone-100">
+                {/* রেজিস্ট্রেশনকৃত টাকা */}
+                <div className="p-5 sm:p-6 border-t-4 border-t-[#0f2922] flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold text-stone-500">রেজিস্ট্রেশনকৃত টাকা</p>
+                    <p className="text-2xl sm:text-3xl font-black text-[#0f2922] tracking-tight tabular-nums">
+                      {formatBDT(summary.grandTotalContract)}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
+                    <span>মূল হজ: <b className="text-stone-800 tabular-nums">{formatBDT(summary.hajjTotalContract)}</b></span>
+                    <span>ওমরাহ্: <b className="text-stone-800 tabular-nums">{formatBDT(summary.umrahTotalContract)}</b></span>
+                  </div>
+                </div>
+
+                {/* পরিশোধিত টাকা */}
+                <div className="p-5 sm:p-6 border-t-4 border-t-emerald-600 flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold text-emerald-800">পরিশোধিত টাকা</p>
+                    <p className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight tabular-nums">
+                      {formatBDT(summary.grandTotalDeposited)}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
+                    <span>মূল হজ: <b className="text-emerald-800 tabular-nums">{formatBDT(summary.hajjTotalDeposited)}</b></span>
+                    <span>ওমরাহ্: <b className="text-emerald-800 tabular-nums">{formatBDT(summary.umrahTotalDeposited)}</b></span>
+                  </div>
+                </div>
+
+                {/* বকেয়া (ডিউ) টাকা */}
+                <div className="p-5 sm:p-6 border-t-4 border-t-rose-500 flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold text-rose-700">বকেয়া (ডিউ) টাকা</p>
+                    <p className="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight tabular-nums">
+                      {formatBDT(summary.grandTotalDue)}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
+                    <span>মূল হজ: <b className="text-rose-700 tabular-nums">{formatBDT(summary.hajjTotalDue)}</b></span>
+                    <span>ওমরাহ্: <b className="text-rose-700 tabular-nums">{formatBDT(summary.umrahTotalDue)}</b></span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Clean Collection Progress Bar */}
+              <div className="px-5 sm:px-7 py-3.5 bg-stone-50/80 border-t border-stone-100 flex items-center gap-3">
+                <span className="text-xs font-semibold text-stone-600 shrink-0">
+                  আদায়ের হার
+                </span>
+                <div className="flex-1 h-2 bg-stone-200/80 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#0f2922] to-emerald-600 rounded-full transition-all duration-300"
+                    style={{ width: `${collectionPct}%` }}
+                  />
+                </div>
+                <span className="text-xs font-extrabold text-[#0f2922] tabular-nums shrink-0">
+                  {collectionPct}%
+                </span>
+              </div>
+            </section>
+
+            {/* ২. সার্বিক আয়-ব্যয় ও লাভ/লস — এক নজরে */}
+            <section className="space-y-3" aria-labelledby="overall-finance-dashboard-heading">
+              <h3
+                id="overall-finance-dashboard-heading"
+                className="text-base sm:text-lg font-black text-[#0f2922] px-1"
+              >
+                সার্বিক আয়-ব্যয়
               </h3>
 
-              <div className="inline-flex items-center gap-2 bg-[#0f2922]/5 px-3.5 py-2 rounded-2xl border border-[#0f2922]/10 text-xs font-bold text-[#0f2922] self-start sm:self-auto">
-                <span>মোট হজযাত্রী:</span>
-                <span className="bg-[#0f2922] text-[#DCB473] px-2.5 py-0.5 rounded-lg font-mono">
-                  {summary.totalPilgrims} জন
-                </span>
-              </div>
-            </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                {/* মোট আয় */}
+                <article className="bg-white rounded-3xl border border-stone-200/90 border-t-4 border-t-emerald-600 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-emerald-800">মোট আয়</p>
+                      <ArrowDownRight className="w-4 h-4 text-emerald-600 shrink-0" />
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-black tracking-tight text-emerald-700 tabular-nums">
+                      {formatBDT(summary.grandTotalIncome)}
+                    </p>
+                  </div>
+                  <div className="space-y-2 border-t border-stone-100 pt-3.5 text-xs text-stone-600">
+                    <p className="flex justify-between gap-2">
+                      <span>মূল হজ লেজার</span>
+                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.hajjTotalDeposited)}</b>
+                    </p>
+                    <p className="flex justify-between gap-2">
+                      <span>ওমরাহ্ লেজার</span>
+                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.umrahTotalDeposited)}</b>
+                    </p>
+                    <p className="flex justify-between gap-2">
+                      <span>অন্যান্য আয়</span>
+                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.totalOtherIncome)}</b>
+                    </p>
+                  </div>
+                </article>
 
-            {/* 3 Prominent Calculation Cards with Exact Requested Names */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-              {/* ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ */}
-              <div className="bg-white p-5 rounded-2xl border-2 border-[#0f2922]/20 shadow-xs relative flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0f2922] uppercase tracking-wide">
-                      <span className="w-5 h-5 rounded-full bg-[#0f2922] text-[#DCB473] text-[11px] flex items-center justify-center font-bold">১</span>
-                      <span>রেজিস্ট্রেশনকৃত টাকার পরিমাণ</span>
-                    </span>
-                    <span className="text-[10px] bg-stone-100 text-stone-600 font-semibold px-2 py-0.5 rounded-full">
-                      ধার্যকৃত মোট টাকা
-                    </span>
+                {/* মোট ব্যয় */}
+                <article className="bg-white rounded-3xl border border-stone-200/90 border-t-4 border-t-rose-500 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-rose-700">মোট ব্যয়</p>
+                      <ArrowUpRight className="w-4 h-4 text-rose-600 shrink-0" />
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-black tracking-tight text-rose-600 tabular-nums">
+                      {formatBDT(summary.grandTotalExpenses)}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-stone-500 mb-2">
-                    সকল হাজী রেজিস্ট্রেশনের সময় যে ধার্যকৃত টাকার পরিমাণ
-                  </p>
-                  <div className="text-2xl sm:text-3xl font-black text-[#0f2922] tracking-tight">
-                    {formatBDT(summary.grandTotalContract)}
+                  <div className="space-y-2 border-t border-stone-100 pt-3.5 text-xs text-stone-600">
+                    <p className="flex justify-between gap-2">
+                      <span>মূল হজ বাবদ খরচ</span>
+                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.hajjPilgrimsExpense)}</b>
+                    </p>
+                    <p className="flex justify-between gap-2">
+                      <span>ওমরাহ্ বাবদ খরচ</span>
+                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.umrahPilgrimsExpense)}</b>
+                    </p>
+                    <p className="flex justify-between gap-2">
+                      <span>অফিস ও অন্যান্য ব্যয়</span>
+                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.totalOfficeExpense)}</b>
+                    </p>
                   </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-                  <span>মূল হজ: <b className="text-stone-800">{formatBDT(summary.hajjTotalContract)}</b></span>
-                  <span>ওমরাহ্: <b className="text-stone-800">{formatBDT(summary.umrahTotalContract)}</b></span>
-                </div>
-              </div>
+                </article>
 
-              {/* ২. পরিশোধিত টাকার পরিমাণ */}
-              <div className="bg-emerald-50/50 p-5 rounded-2xl border-2 border-emerald-300 shadow-xs relative flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-900 uppercase tracking-wide">
-                      <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-[11px] flex items-center justify-center font-bold">২</span>
-                      <span>পরিশোধিত টাকার পরিমাণ</span>
-                    </span>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                      মোট আদায়কৃত
-                    </span>
+                {/* নিট লাভ / লস */}
+                <article
+                  className={`rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4 border ${
+                    isProfit
+                      ? 'bg-gradient-to-br from-[#0f2922] to-[#174236] border-[#DCB473]/50 text-white'
+                      : 'bg-rose-50 border-rose-300 text-rose-950'
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className={`text-xs font-bold ${isProfit ? 'text-[#DCB473]' : 'text-rose-800'}`}>
+                        নিট লাভ / লস
+                      </p>
+                      <TrendingUp className={`w-4 h-4 shrink-0 ${isProfit ? 'text-[#DCB473]' : 'text-rose-600'}`} />
+                    </div>
+                    <p className={`text-2xl sm:text-3xl font-black tracking-tight tabular-nums ${isProfit ? 'text-white' : 'text-rose-700'}`}>
+                      {formatBDT(summary.grandNetProfit)}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-stone-500 mb-2">
-                    যাত্রীদের থেকে এ পর্যন্ত ক্যাশ/ব্যাংকে জমাকৃত টাকা
-                  </p>
-                  <div className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight">
-                    {formatBDT(summary.grandTotalDeposited)}
+                  <div className={`space-y-2 border-t pt-3.5 text-xs ${isProfit ? 'border-white/15 text-stone-200' : 'border-rose-200 text-rose-900'}`}>
+                    <p className="flex justify-between gap-2 items-center">
+                      <span>প্রফিট মার্জিন</span>
+                      <b className={`text-sm font-black tabular-nums ${isProfit ? 'text-[#DCB473]' : 'text-rose-700'}`}>
+                        {summary.overallProfitMargin}%
+                      </b>
+                    </p>
+                    <p className={`text-[11px] tabular-nums ${isProfit ? 'text-stone-300/90' : 'text-rose-800/80'}`}>
+                      আয় {formatBDT(summary.grandTotalIncome)} − ব্যয় {formatBDT(summary.grandTotalExpenses)}
+                    </p>
                   </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-emerald-200/60 flex items-center justify-between text-[11px] text-stone-600">
-                  <span>হজ জমা: <b className="text-emerald-800">{formatBDT(summary.hajjTotalDeposited)}</b></span>
-                  <span>ওমরাহ্ জমা: <b className="text-emerald-800">{formatBDT(summary.umrahTotalDeposited)}</b></span>
-                </div>
+                </article>
               </div>
-
-              {/* ৩. ডিউ টাকার পরিমাণ */}
-              <div className="bg-rose-50/60 p-5 rounded-2xl border-2 border-rose-300 shadow-xs relative flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-900 uppercase tracking-wide">
-                      <span className="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] flex items-center justify-center font-bold">৩</span>
-                      <span>ডিউ টাকার পরিমাণ</span>
-                    </span>
-                    <span className="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">
-                      মোট বকেয়া
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mb-2">
-                    রেজিস্ট্রেশনকৃত টাকা − পরিশোধিত টাকা = মোট ডিউ
-                  </p>
-                  <div className="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight">
-                    {formatBDT(summary.grandTotalDue)}
-                  </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-rose-200/60 flex items-center justify-between text-[11px] text-stone-600">
-                  <span>হজ ডিউ: <b className="text-rose-700">{formatBDT(summary.hajjTotalDue)}</b></span>
-                  <span>ওমরাহ্ ডিউ: <b className="text-rose-700">{formatBDT(summary.umrahTotalDue)}</b></span>
-                </div>
-              </div>
-            </div>
-
-            {/* Formula Badge Footer */}
-            <div className="p-3 bg-stone-100/90 rounded-2xl border border-stone-200/90 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-2 text-stone-700 font-semibold">
-                <span className="font-bold text-[#0f2922]">হিসাব সূত্র:</span>
-                <span className="bg-white px-2.5 py-1 rounded-lg border border-stone-200 font-bold text-[#0f2922]">
-                  রেজিস্ট্রেশনকৃত টাকার পরিমাণ ({formatBDT(summary.grandTotalContract)})
-                </span>
-                <span className="text-stone-500 font-black">−</span>
-                <span className="bg-white px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-700 font-bold">
-                  পরিশোধিত টাকার পরিমাণ ({formatBDT(summary.grandTotalDeposited)})
-                </span>
-                <span className="text-stone-500 font-black">=</span>
-                <span className="bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 font-black">
-                  ডিউ টাকার পরিমাণ ({formatBDT(summary.grandTotalDue)})
-                </span>
-              </div>
-              <span className="text-[11px] text-stone-500 italic">
-                সেশন ফিল্টার অনুযায়ী স্বয়ংক্রিয় সমন্বিত
-              </span>
-            </div>
+            </section>
           </div>
-          {/* সার্বিক আয়-ব্যয় ও লাভ/লসের পৃথক ড্যাশবোর্ড */}
-          <section className="space-y-3" aria-labelledby="overall-finance-dashboard-heading">
-            <div>
-              <h3 id="overall-finance-dashboard-heading" className="text-lg sm:text-xl font-black text-[#0f2922]">সার্বিক আয়-ব্যয়</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <article className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-5 shadow-xs">
-                <p className="text-sm font-extrabold text-emerald-900">মোট আয়</p>
-                <p className="mt-2 text-3xl font-black tracking-tight text-emerald-700">{formatBDT(summary.grandTotalIncome)}</p>
-                <div className="mt-4 space-y-1 border-t border-emerald-200 pt-3 text-xs text-stone-700">
-                  <p className="flex justify-between gap-2"><span>মূল হজ লেজার</span><b>{formatBDT(summary.hajjTotalDeposited)}</b></p>
-                  <p className="flex justify-between gap-2"><span>ওমরাহ্ লেজার</span><b>{formatBDT(summary.umrahTotalDeposited)}</b></p>
-                  <p className="flex justify-between gap-2"><span>অন্যান্য আয় এন্ট্রি</span><b>{formatBDT(summary.totalOtherIncome)}</b></p>
-                </div>
-              </article>
-
-              <article className="rounded-2xl border-2 border-rose-200 bg-rose-50/70 p-5 shadow-xs">
-                <p className="text-sm font-extrabold text-rose-900">মোট ব্যয়</p>
-                <p className="mt-2 text-3xl font-black tracking-tight text-rose-700">{formatBDT(summary.grandTotalExpenses)}</p>
-                <div className="mt-4 space-y-1 border-t border-rose-200 pt-3 text-xs text-stone-700">
-                  <p className="flex justify-between gap-2"><span>হাজী বাবদ খরচ (হজ + ওমরাহ্)</span><b>{formatBDT(summary.hajjPilgrimsExpense + summary.umrahPilgrimsExpense)}</b></p>
-                  <p className="flex justify-between gap-2"><span>অন্যান্য ব্যয় এন্ট্রি</span><b>{formatBDT(summary.totalOtherExpense)}</b></p>
-                </div>
-              </article>
-
-              <article className={`rounded-2xl border-2 p-5 shadow-xs ${summary.grandNetProfit >= 0 ? 'border-[#DCB473] bg-[#0f2922] text-white' : 'border-rose-300 bg-rose-50'}`}>
-                <p className={`text-sm font-extrabold ${summary.grandNetProfit >= 0 ? 'text-[#DCB473]' : 'text-rose-900'}`}>লাভ / লস</p>
-                <p className={`mt-2 text-3xl font-black tracking-tight ${summary.grandNetProfit >= 0 ? 'text-white' : 'text-rose-700'}`}>{formatBDT(summary.grandNetProfit)}</p>
-                <p className={`mt-4 border-t pt-3 text-xs ${summary.grandNetProfit >= 0 ? 'border-white/20 text-stone-200' : 'border-rose-200 text-stone-700'}`}>
-                  মোট আয় {formatBDT(summary.grandTotalIncome)} − মোট ব্যয় {formatBDT(summary.grandTotalExpenses)}
-                </p>
-              </article>
-            </div>
-          </section>
-
-          {/* Complete Financial Overview Statement */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-stone-200">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Left Column: সর্বমোট অর্জিত আয় (Gross Total Income) */}
-              <div className="bg-stone-50/80 p-5 rounded-2xl border border-stone-200 flex flex-col justify-between">
-                <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-                  <span className="font-bold text-emerald-800 flex items-center gap-1.5 text-sm">
-                    <ArrowDownRight className="w-4 h-4 text-emerald-600" />
-                    <span>সর্বমোট অর্জিত আয় (Gross Total Income)</span>
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                      {summary.totalPilgrims} জন যাত্রী + অন্যান্য
-                    </span>
-                    <button
-                      onClick={() => window.print()}
-                      className="px-2.5 py-1 bg-white hover:bg-stone-100 text-stone-700 rounded-lg text-xs font-semibold border border-stone-200 flex items-center gap-1 transition-colors cursor-pointer"
-                      title="স্টেটমেন্ট প্রিন্ট করুন"
-                    >
-                      <Printer className="w-3 h-3" />
-                      <span>প্রিন্ট</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="py-6 space-y-2">
-                  <span className="text-xs text-stone-500 block">হাজীদের পরিশোধিত টাকা ও অন্যান্য সকল খাতের সম্মিলিত আয়</span>
-                  <div className="text-3xl sm:text-4xl font-black text-emerald-700 tracking-tight">
-                    {formatBDT(summary.grandTotalIncome)}
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-stone-200 text-xs text-stone-500 flex justify-between">
-                  <span>হাজীদের মোট পরিশোধিত: <b className="text-emerald-800">{formatBDT(summary.grandTotalDeposited)}</b></span>
-                  <span>অন্যান্য আয়: <b className="text-emerald-800">{formatBDT(summary.totalOtherIncome)}</b></span>
-                </div>
-              </div>
-
-              {/* Right Column: মোট ব্যয় ও খরচ (Outflow / Expenses) */}
-              <div className="bg-stone-50/80 p-5 rounded-2xl border border-stone-200 space-y-4">
-                <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-                  <span className="font-bold text-rose-800 flex items-center gap-1.5 text-sm">
-                    <ArrowUpRight className="w-4 h-4 text-rose-600" />
-                    <span>মোট ব্যয় ও পরিচালন খরচ (Total Expenses)</span>
-                  </span>
-                  <span className="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">
-                    হাজী বাবদ ও অন্যান্য সকল খাত
-                  </span>
-                </div>
-
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between items-center py-1">
-                    <span className="text-stone-600">মূল হজ বাবদ প্রত্যক্ষ ব্যয় (টিকেট, হোটেল, ভিসা ইত্যাদি):</span>
-                    <span className="font-bold text-stone-900">{formatBDT(summary.hajjPilgrimsExpense)}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1">
-                    <span className="text-stone-600">ওমরাহ্ হজ বাবদ প্রত্যক্ষ ব্যয়:</span>
-                    <span className="font-bold text-stone-900">{formatBDT(summary.umrahPilgrimsExpense)}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 bg-rose-50/60 p-2 rounded-lg border border-rose-100">
-                    <span className="text-rose-900 font-medium">অফিস ভাড়া, বেতন, ইউটিলিটি ও অন্যান্য ব্যয়:</span>
-                    <span className="font-bold text-rose-600">{formatBDT(summary.totalOfficeExpense)}</span>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-stone-300 flex justify-between items-center font-bold text-stone-900 text-base">
-                  <span>সর্বমোট ব্যয় (Gross Outflow):</span>
-                  <span className="text-rose-600 font-extrabold text-lg">{formatBDT(summary.grandTotalExpenses)}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Net Margin Summary Card */}
-            <div className="mt-8 p-6 rounded-2xl bg-gradient-to-r from-[#0b1f1a] to-[#164438] text-white flex flex-col md:flex-row items-center justify-between gap-6 border border-[#DCB473]/40">
-              <div className="space-y-1 text-center md:text-left">
-                <span className="text-xs uppercase tracking-wider text-[#DCB473] font-bold">
-                  চূড়ান্ত ব্যালেন্স ও নিট মুনাফা
-                </span>
-                <h4 className="text-xl sm:text-2xl font-black">
-                  মোট নিট লাভ / উদ্বৃত্ত: {formatBDT(summary.grandNetProfit)}
-                </h4>
-                <p className="text-xs text-stone-300">
-                  সর্বমোট আয় {formatBDT(summary.grandTotalIncome)} - সর্বমোট ব্যয় {formatBDT(summary.grandTotalExpenses)}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-4 bg-white/10 px-5 py-3 rounded-2xl border border-white/20 shrink-0">
-                <div className="text-right">
-                  <span className="text-[11px] text-stone-300 block">প্রফিট মার্জিন</span>
-                  <span className="text-2xl font-black text-[#DCB473]">{summary.overallProfitMargin}%</span>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-[#DCB473] text-[#0f2922] flex items-center justify-center font-bold">
-                  <TrendingUp className="w-5 h-5" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ======================================================== */}
       {/* SUB-TAB 2: মূল হজ লেজার (Main Hajj) & SUB-TAB 3: ওমরাহ্  */}
