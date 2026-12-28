@@ -4,6 +4,7 @@ import { HajiFinanceRecord, InquiryItem, KafelaGroup, PaymentMethod, PaymentReco
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { useLiquidIndicator } from '../utils/liquidMotion';
+import { resolveEffectiveLinkedCompanions } from '../utils/companionHelpers';
 import {
   getAllGroupsOccupancy,
   matchesKafelaGroupFilter,
@@ -182,6 +183,16 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
     if (!selectedProfileHaji) return null;
     return inquiries.find((i) => i.id === selectedProfileHaji.id) || selectedProfileHaji;
   }, [selectedProfileHaji, inquiries]);
+
+  const activeProfileCompanions = useMemo(() => {
+    if (!activeProfileHaji) return [];
+    return resolveEffectiveLinkedCompanions(activeProfileHaji, inquiries);
+  }, [activeProfileHaji, inquiries]);
+
+  const activeProfileCompanionIds = useMemo(
+    () => new Set(activeProfileCompanions.map((c) => c.id)),
+    [activeProfileCompanions]
+  );
 
   const activeIdCardHaji = useMemo(() => {
     if (!idCardHaji) return null;
@@ -1817,7 +1828,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                   const isRejected = haji.status === 'rejected';
                   const hasCredentials = !!haji.hajiPassword;
                   const displayUserId = haji.hajiUserId || haji.registrationRef || haji.phone;
-                  const sharesCount = (haji.linkedCompanions?.length || 0) + (haji.travelersCount || 1);
+                  const sharesCount =
+                    resolveEffectiveLinkedCompanions(haji, inquiries).length +
+                    (haji.travelersCount || 1);
                   const regType = getRegistrationType(haji);
                   const synced = getSyncedHajiAmounts(haji);
                   const determinedTotal = synced.finalTotal;
@@ -2120,7 +2133,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               const isPending = haji.status === 'pending';
               const hasCredentials = !!haji.hajiPassword;
               const displayUserId = haji.hajiUserId || haji.registrationRef || haji.phone;
-              const sharesCount = (haji.linkedCompanions?.length || 0) + (haji.travelersCount || 1);
+              const sharesCount =
+                resolveEffectiveLinkedCompanions(haji, inquiries).length +
+                (haji.travelersCount || 1);
               const regType = getRegistrationType(haji);
               const synced = getSyncedHajiAmounts(haji);
               const determinedTotal = synced.finalTotal;
@@ -2664,12 +2679,12 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                 <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
                   <h4 className="font-bold text-emerald-950 text-sm flex items-center gap-2 border-b border-emerald-200 pb-2">
                     <Users className="w-4 h-4 text-emerald-700" />
-                    যুক্তকৃত কাফেলা সঙ্গী ও মাহরাম ({activeProfileHaji.linkedCompanions?.length || 0} জন)
+                    যুক্তকৃত কাফেলা সঙ্গী ও মাহরাম ({activeProfileCompanions.length} জন)
                   </h4>
 
-                  {activeProfileHaji.linkedCompanions && activeProfileHaji.linkedCompanions.length > 0 ? (
+                  {activeProfileCompanions.length > 0 ? (
                     <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                      {activeProfileHaji.linkedCompanions.map((comp) => (
+                      {activeProfileCompanions.map((comp) => (
                         <div
                           key={comp.id}
                           className="flex items-center justify-between p-2 rounded-xl bg-white border border-emerald-200 text-xs"
@@ -2723,7 +2738,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                           .filter(
                             (other) =>
                               other.id !== activeProfileHaji.id &&
-                              !activeProfileHaji.linkedCompanionIds?.includes(other.id)
+                              !activeProfileCompanionIds.has(other.id)
                           )
                           .map((other) => (
                             <option key={other.id} value={other.id}>
@@ -3345,7 +3360,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
               (() => {
                 const targetPrint = activePrintHaji || printHaji;
                 const synced = getSyncedHajiAmounts(targetPrint);
-                const companions = targetPrint.linkedCompanions || [];
+                const companions = resolveEffectiveLinkedCompanions(targetPrint, inquiries);
 
                 const renderPaymentReceiptHalf = (copyBadge: string, copyKey: string) => (
                   <div
@@ -3803,19 +3818,26 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = () 
                         </span>
                       </div>
                     )}
-                    {printHaji.linkedCompanions && printHaji.linkedCompanions.length > 0 && (
-                      <div className="border-b pb-1.5 space-y-1">
-                        <span className="text-stone-500 block">যুক্তকৃত কাফেলা সঙ্গী/সহযাত্রীগণ:</span>
-                        <div className="space-y-1">
-                          {printHaji.linkedCompanions.map((comp) => (
-                            <div key={comp.id} className="text-xs bg-emerald-50 text-emerald-950 px-2 py-1 rounded border border-emerald-200 flex justify-between">
-                              <span className="font-bold">{comp.name}</span>
-                              <span className="font-mono">আইডি: {comp.hajiUserId} {comp.group ? `(${comp.group})` : ''}</span>
-                            </div>
-                          ))}
+                    {(() => {
+                      const printCompanions = resolveEffectiveLinkedCompanions(
+                        activePrintHaji || printHaji,
+                        inquiries
+                      );
+                      if (printCompanions.length === 0) return null;
+                      return (
+                        <div className="border-b pb-1.5 space-y-1">
+                          <span className="text-stone-500 block">যুক্তকৃত কাফেলা সঙ্গী/সহযাত্রীগণ:</span>
+                          <div className="space-y-1">
+                            {printCompanions.map((comp) => (
+                              <div key={comp.id} className="text-xs bg-emerald-50 text-emerald-950 px-2 py-1 rounded border border-emerald-200 flex justify-between">
+                                <span className="font-bold">{comp.name}</span>
+                                <span className="font-mono">আইডি: {comp.hajiUserId} {comp.group ? `(${comp.group})` : ''}</span>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
                     <div className="flex justify-between border-b pb-1">
                       <span className="text-stone-500">মোট পার্টনার / যাত্রী:</span>
                       <span className="font-semibold text-stone-800">

@@ -4,6 +4,7 @@ import { jsPDF } from 'jspdf';
 import { InquiryItem, PaymentRecord, PaymentMethod } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { prepareReceiptFile } from '../utils/receiptHelpers';
+import { resolveEffectiveLinkedCompanions } from '../utils/companionHelpers';
 import {
   X,
   Compass,
@@ -70,6 +71,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
     (haji.registrationRef ? inquiries.find((i) => i.registrationRef === haji.registrationRef) : undefined) ||
     (haji.hajiUserId ? inquiries.find((i) => i.hajiUserId === haji.hajiUserId) : undefined) ||
     haji;
+  const effectiveLinkedCompanions = resolveEffectiveLinkedCompanions(liveHaji, inquiries);
 
   // Safe priority lookup for linked finance record (prevents cross-matching family members by phone alone)
   const financeRecord =
@@ -664,7 +666,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
           </div>
 
           {/* Admin-Linked Companions */}
-          {liveHaji.linkedCompanions && liveHaji.linkedCompanions.length > 0 && (
+          {effectiveLinkedCompanions.length > 0 && (
             <div className="p-4 bg-emerald-50/90 rounded-2xl border-2 border-emerald-300 space-y-2.5 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-emerald-200">
                 <h4 className="font-bold text-emerald-950 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
@@ -672,12 +674,12 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                   কাফেলা নিবন্ধিত যুক্ত সঙ্গী ও সহযাত্রীগণ (Linked Companions)
                 </h4>
                 <span className="text-[10px] font-bold text-emerald-800 bg-white px-2.5 py-0.5 rounded-full border border-emerald-300">
-                  মোট {liveHaji.linkedCompanions.length} জন সঙ্গী
+                  মোট {effectiveLinkedCompanions.length} জন সঙ্গী
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                {liveHaji.linkedCompanions.map((comp) => (
+                {effectiveLinkedCompanions.map((comp) => (
                   <div
                     key={comp.id}
                     className="p-3 bg-white rounded-xl border border-emerald-200 shadow-2xs space-y-1"

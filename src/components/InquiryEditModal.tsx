@@ -8,6 +8,7 @@ import {
   isMoallimPackageName,
   isMoallimInquiry
 } from '../data/kafelaGroups';
+import { resolveEffectiveLinkedCompanions } from '../utils/companionHelpers';
 import {
   X,
   Save,
@@ -479,7 +480,40 @@ export const InquiryEditModal: React.FC = () => {
     }
   }, [editingInquiryModal, inquiries, hajiFinanceRecords, pricingConfig, kafelaGroups, isEmployee]);
 
+  // Keep linked companions & group payments live-synced while modal stays open (without resetting typed edits)
+  useEffect(() => {
+    if (!editingInquiryModal || editingInquiryModal === 'new-haji') return;
+    const live = inquiries.find((i) => i.id === editingInquiryModal.id);
+    if (!live) return;
+
+    setForm((prev) => {
+      if (!prev || prev.id !== live.id) return prev;
+      const liveIds = Array.isArray(live.linkedCompanionIds) ? live.linkedCompanionIds : undefined;
+      const liveComps = Array.isArray(live.linkedCompanions) ? live.linkedCompanions : undefined;
+      const liveGroupPayments = Array.isArray(live.groupPayments) ? live.groupPayments : undefined;
+
+      const sameIds = JSON.stringify(prev.linkedCompanionIds ?? null) === JSON.stringify(liveIds ?? null);
+      const sameComps = JSON.stringify(prev.linkedCompanions ?? null) === JSON.stringify(liveComps ?? null);
+      const sameGp =
+        prev.groupPayments !== undefined
+          ? true
+          : JSON.stringify(prev.groupPayments ?? null) === JSON.stringify(liveGroupPayments ?? null);
+
+      if (sameIds && sameComps && sameGp) return prev;
+
+      return {
+        ...prev,
+        ...(sameIds ? {} : { linkedCompanionIds: liveIds }),
+        ...(sameComps ? {} : { linkedCompanions: liveComps }),
+        ...(sameGp ? {} : { groupPayments: liveGroupPayments })
+      };
+    });
+  }, [editingInquiryModal, inquiries]);
+
   if (!editingInquiryModal || !form) return null;
+
+  const effectiveLinkedCompanions = resolveEffectiveLinkedCompanions(form, inquiries);
+  const effectiveLinkedCompanionIds = new Set(effectiveLinkedCompanions.map((c) => c.id));
 
   const isHajiOrUmrahForm =
     isCreateMode ||
@@ -777,9 +811,7 @@ export const InquiryEditModal: React.FC = () => {
 
   const getMergedGroupPayments = (targetForm: InquiryItem): GroupPaymentEntry[] => {
     const gpMap = new Map<string, GroupPaymentEntry>();
-    const linkedList = Array.isArray(targetForm.linkedCompanions)
-      ? targetForm.linkedCompanions
-      : [];
+    const linkedList = resolveEffectiveLinkedCompanions(targetForm, inquiries);
     const inquiryRecord = inquiries.find((i) => i.id === targetForm.id);
     const sourceGroupPayments = Array.isArray(targetForm.groupPayments)
       ? targetForm.groupPayments
@@ -1020,10 +1052,21 @@ export const InquiryEditModal: React.FC = () => {
       const updatedStatus = canApproveRecords
         ? form.status
         : (form.status === 'rejected' ? 'rejected' : 'pending');
+      const liveRecordBeforeSave = inquiries.find((i) => i.id === form.id);
+      const preservedLinkedCompanionIds =
+        liveRecordBeforeSave?.linkedCompanionIds !== undefined
+          ? liveRecordBeforeSave.linkedCompanionIds
+          : form.linkedCompanionIds;
+      const preservedLinkedCompanions =
+        liveRecordBeforeSave?.linkedCompanions !== undefined
+          ? liveRecordBeforeSave.linkedCompanions
+          : form.linkedCompanions;
       updateInquiry({
         ...form,
         ...moallimZeroFields,
         selectedGroup: exactSelectedGroup,
+        linkedCompanionIds: preservedLinkedCompanionIds,
+        linkedCompanions: preservedLinkedCompanions,
         groupPayments: nextGroupPaymentsAfterSave,
         paidAmount: mergedPaid,
         dueAmount: mergedDue,
@@ -1496,7 +1539,7 @@ export const InquiryEditModal: React.FC = () => {
                   </span>
                   <div className="flex items-center gap-1.5">
                     {(() => {
-                      const compSum = (form.linkedCompanions || []).reduce(
+                      const compSum = effectiveLinkedCompanions.reduce(
                         (acc, c) => acc + getCompanionPaidTotal(c.id),
                         0
                       );
@@ -1507,14 +1550,14 @@ export const InquiryEditModal: React.FC = () => {
                       ) : null;
                     })()}
                     <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300">
-                      {form.linkedCompanions?.length || 0} জন সঙ্গী যুক্ত
+                      {effectiveLinkedCompanions.length} জন সঙ্গী যুক্ত
                     </span>
                   </div>
                 </div>
 
-                {form.linkedCompanions && form.linkedCompanions.length > 0 ? (
+                {effectiveLinkedCompanions.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {form.linkedCompanions.map((comp) => {
+                    {effectiveLinkedCompanions.map((comp) => {
                       const compSummary = getCompanionSummary(comp.id);
                       const draftVal = companionDepositInputs[comp.id] || '';
                       const draftDiscountVal = companionDiscountInputs[comp.id] ?? '';
@@ -1664,7 +1707,7 @@ export const InquiryEditModal: React.FC = () => {
                           (other) =>
                             (other.registrationType === 'haji' || other.registrationType === 'umrah' || other.serviceId === 'haji-full-registration') &&
                             other.id !== form.id &&
-                            !form.linkedCompanionIds?.includes(other.id)
+                            !effectiveLinkedCompanionIds.has(other.id)
                         )
                         .map((other) => (
                           <option key={other.id} value={other.id}>
@@ -1700,7 +1743,7 @@ export const InquiryEditModal: React.FC = () => {
                     : form.subtotalAmount || 0
                 )
               );
-              const linkedList = form.linkedCompanions || [];
+              const linkedList = effectiveLinkedCompanions;
               const linkedAssignedTotal = linkedList.reduce(
                 (acc, comp) => acc + getCompanionSummary(comp.id).finalTotal,
                 0

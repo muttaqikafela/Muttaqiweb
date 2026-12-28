@@ -4162,6 +4162,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const sanitizedInquiry: InquiryItem = {
       ...inquiry,
       selectedGroup: exactGroup,
+      linkedCompanionIds:
+        inquiry.linkedCompanionIds !== undefined
+          ? inquiry.linkedCompanionIds
+          : existing?.linkedCompanionIds,
+      linkedCompanions:
+        inquiry.linkedCompanions !== undefined
+          ? inquiry.linkedCompanions
+          : existing?.linkedCompanions,
       groupPayments:
         inquiry.groupPayments !== undefined ? inquiry.groupPayments : existing?.groupPayments,
       isMoallim: isMoallimNow ? true : false,
@@ -5026,13 +5034,40 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const hajiB = prev.find((i) => i.id === companionHajiId);
       if (!hajiA || !hajiB) return prev;
 
-      // Group cluster of all linked IDs
-      const clusterIds = new Set<string>([
-        hajiA.id,
-        hajiB.id,
-        ...(Array.isArray(hajiA.linkedCompanionIds) ? hajiA.linkedCompanionIds : []),
-        ...(Array.isArray(hajiB.linkedCompanionIds) ? hajiB.linkedCompanionIds : [])
-      ]);
+      // Expand full connected cluster (forward & reverse links via BFS)
+      const clusterIds = new Set<string>([hajiA.id, hajiB.id]);
+      const queue = [hajiA.id, hajiB.id];
+      while (queue.length > 0) {
+        const currId = queue.shift()!;
+        const curr = prev.find((i) => i.id === currId);
+        const currIds = Array.isArray(curr?.linkedCompanionIds) ? curr.linkedCompanionIds : [];
+        const currComps = Array.isArray(curr?.linkedCompanions) ? curr.linkedCompanions : [];
+        currIds.forEach((cid) => {
+          if (cid && !clusterIds.has(cid)) {
+            clusterIds.add(cid);
+            queue.push(cid);
+          }
+        });
+        currComps.forEach((c) => {
+          if (c?.id && !clusterIds.has(c.id)) {
+            clusterIds.add(c.id);
+            queue.push(c.id);
+          }
+        });
+        prev.forEach((candidate) => {
+          if (!candidate || clusterIds.has(candidate.id)) return;
+          const candIds = Array.isArray(candidate.linkedCompanionIds)
+            ? candidate.linkedCompanionIds
+            : [];
+          const candComps = Array.isArray(candidate.linkedCompanions)
+            ? candidate.linkedCompanions
+            : [];
+          if (candIds.includes(currId) || candComps.some((c) => c?.id === currId)) {
+            clusterIds.add(candidate.id);
+            queue.push(candidate.id);
+          }
+        });
+      }
 
       const clusterMembers = prev.filter((i) => clusterIds.has(i.id));
 
@@ -5072,6 +5107,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return item;
       });
 
+      safeSet('muttaqi_inquiries', JSON.stringify(updatedInquiries));
       showToast(
         `সঙ্গী (${hajiB.nameBn || hajiB.name}) সফলভাবে যুক্ত করা হয়েছে! সকল সঙ্গীর প্রোফাইলে আইডি ও নাম সিঙ্ক হয়েছে।`
       );
@@ -5088,8 +5124,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const updatedInquiries = prev.map((item) => {
         if (item.id === hajiId || item.id === companionHajiId) {
           const idToRemove = item.id === hajiId ? companionHajiId : hajiId;
-          const newIds = (item.linkedCompanionIds || []).filter((id) => id !== idToRemove);
-          const newCompanions = (item.linkedCompanions || []).filter((c) => c.id !== idToRemove);
+          const prevIds = Array.isArray(item.linkedCompanionIds) ? item.linkedCompanionIds : [];
+          const prevComps = Array.isArray(item.linkedCompanions) ? item.linkedCompanions : [];
+          const newIds = prevIds.filter((id) => id !== idToRemove);
+          const newCompanions = prevComps.filter((c) => c?.id !== idToRemove);
           const updatedItem: InquiryItem = {
             ...item,
             linkedCompanionIds: newIds,
@@ -5101,6 +5139,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return item;
       });
 
+      safeSet('muttaqi_inquiries', JSON.stringify(updatedInquiries));
       showToast('সঙ্গী সফলভাবে অপসারণ করা হয়েছে।');
       return updatedInquiries;
     });
