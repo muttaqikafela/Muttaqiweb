@@ -218,76 +218,88 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
           </div>
         </div>
 
-        {/* Right-aligned Visitor Monitor placed above Developer Credit Card */}
-        <div className="mt-6 flex justify-end">
-          <VisitorTrafficMonitor />
-        </div>
+        {/* Compact side-by-side row: Developer Credit (left) & Visitor Monitor (right) */}
+        <div className="mt-6 grid grid-cols-1 min-[340px]:grid-cols-[minmax(0,1fr)_auto] gap-2.5 sm:gap-4 items-stretch">
+          {(developerCredit.name || developerCredit.email || developerCredit.phone) && (
+            <div className="p-2.5 sm:p-3.5 bg-white/5 border border-white/10 rounded-xl flex flex-col justify-between gap-2 text-[10px] sm:text-xs min-w-0">
+              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                {developerCredit.photoUrl ? (
+                  <img
+                    src={developerCredit.photoUrl}
+                    alt={developerCredit.name || 'Developer'}
+                    className="w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-full border border-[#DCB473]/50 shadow-xs shrink-0"
+                  />
+                ) : (
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#DCB473]/20 text-[#DCB473] flex items-center justify-center font-bold text-xs shrink-0">
+                    {(developerCredit.name || 'D').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#DCB473] font-bold leading-tight">
+                    ওয়েবসাইট ডেভেলপার
+                  </p>
+                  <p className="text-white font-bold text-[11px] sm:text-sm truncate leading-snug">
+                    {developerCredit.name || 'ওয়েবসাইট ডেভেলপার'}
+                  </p>
+                  <div className="text-stone-400 text-[9.5px] sm:text-[11px] leading-tight flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    {developerCredit.phone && <span className="whitespace-nowrap">{developerCredit.phone}</span>}
+                    {developerCredit.phone && developerCredit.email && <span className="hidden sm:inline">•</span>}
+                    {developerCredit.email && (
+                      <a href={`mailto:${developerCredit.email}`} className="hover:text-[#DCB473] truncate max-w-full">
+                        {developerCredit.email}
+                      </a>
+                    )}
+                  </div>
+                  {developerCredit.address && (
+                    <p className="text-stone-400 text-[9px] sm:text-[10.5px] leading-tight truncate mt-0.5">
+                      {developerCredit.address}
+                    </p>
+                  )}
+                </div>
+              </div>
 
-        {(developerCredit.name || developerCredit.email || developerCredit.phone) && (
-          <div className="py-5 px-5 bg-white/5 border border-white/10 rounded-2xl mt-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-3">
-              {developerCredit.photoUrl ? (
-                <img
-                  src={developerCredit.photoUrl}
-                  alt={developerCredit.name || 'Developer'}
-                  className="w-11 h-11 object-cover rounded-full border border-[#DCB473]/50 shadow-xs"
-                />
-              ) : (
-                <div className="w-11 h-11 rounded-full bg-[#DCB473]/20 text-[#DCB473] flex items-center justify-center font-bold text-sm">
-                  {(developerCredit.name || 'D').charAt(0).toUpperCase()}
+              {(developerCredit.whatsapp || developerCredit.facebook || developerCredit.youtube) && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
+                  {developerCredit.whatsapp && (
+                    <a
+                      href={developerCredit.whatsapp.startsWith('http') ? developerCredit.whatsapp : `https://wa.me/${developerCredit.whatsapp.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-2 py-0.5 bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/30 text-emerald-300 rounded-md text-[9.5px] sm:text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    >
+                      হোয়াটসঅ্যাপ
+                    </a>
+                  )}
+                  {developerCredit.facebook && (
+                    <a
+                      href={developerCredit.facebook}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-2 py-0.5 bg-blue-950/60 hover:bg-blue-900 border border-blue-500/30 text-blue-300 rounded-md text-[9.5px] sm:text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    >
+                      ফেসবুক
+                    </a>
+                  )}
+                  {developerCredit.youtube && (
+                    <a
+                      href={developerCredit.youtube}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-2 py-0.5 bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-300 rounded-md text-[9.5px] sm:text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    >
+                      ইউটিউব
+                    </a>
+                  )}
                 </div>
               )}
-              <div>
-                <p className="text-[10px] uppercase tracking-wider text-[#DCB473] font-bold">ওয়েবসাইট ডেভেলপার</p>
-                <p className="text-white font-bold text-sm">{developerCredit.name || 'ওয়েবসাইট ডেভেলপার'}</p>
-                <p className="text-stone-400 text-xs">
-                  {developerCredit.phone && <span>{developerCredit.phone}</span>}
-                  {developerCredit.phone && developerCredit.email && <span> • </span>}
-                  {developerCredit.email && <a href={`mailto:${developerCredit.email}`} className="hover:text-[#DCB473]">{developerCredit.email}</a>}
-                </p>
-                {developerCredit.address && (
-                  <p className="text-stone-400 text-[11px] mt-0.5">
-                    ঠিকানা: <span className="text-stone-300">{developerCredit.address}</span>
-                  </p>
-                )}
-              </div>
             </div>
+          )}
 
-            <div className="flex items-center gap-3">
-              {developerCredit.whatsapp && (
-                <a
-                  href={developerCredit.whatsapp.startsWith('http') ? developerCredit.whatsapp : `https://wa.me/${developerCredit.whatsapp.replace(/[^0-9]/g, '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3 py-1 bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/30 text-emerald-300 rounded-lg font-semibold transition-colors"
-                >
-                  হোয়াটসঅ্যাপ
-                </a>
-              )}
-              {developerCredit.facebook && (
-                <a
-                  href={developerCredit.facebook}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3 py-1 bg-blue-950/60 hover:bg-blue-900 border border-blue-500/30 text-blue-300 rounded-lg font-semibold transition-colors"
-                >
-                  ফেসবুক
-                </a>
-              )}
-              {developerCredit.youtube && (
-                <a
-                  href={developerCredit.youtube}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3 py-1 bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-300 rounded-lg font-semibold transition-colors"
-                >
-                  ইউটিউব
-                </a>
-              )}
-            </div>
+          <div className="flex justify-end items-stretch min-w-0">
+            <VisitorTrafficMonitor />
           </div>
-        )}
-        <p className="text-xs text-stone-500 mt-2">{siteSettings.domain}</p>
+        </div>
+        <p className="text-[11px] text-stone-500 mt-2">{siteSettings.domain}</p>
 
         {/* Bottom copyright info */}
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 text-xs text-stone-400">
