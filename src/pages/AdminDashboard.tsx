@@ -69,9 +69,11 @@ import {
   Camera,
   User,
   Upload,
-  Copy
+  Copy,
+  LayoutDashboard
 } from 'lucide-react';
 import { compressProfilePhoto } from '../utils/profileImage';
+import { AdminOverviewDashboard } from '../components/AdminOverviewDashboard';
 import { AdminHajiRegistrations } from '../components/AdminHajiRegistrations';
 import { AdminPricingManager } from '../components/AdminPricingManager';
 import { AdminFinanceManager } from '../components/AdminFinanceManager';
@@ -90,6 +92,7 @@ interface AdminDashboardProps {
 }
 
 type TabType =
+  | 'dashboard'
   | 'approvals'
   | 'finance'
   | 'haji-registrations'
@@ -236,6 +239,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
   };
 
   const [activeTab, setActiveTab] = useState<TabType>('approvals');
+  const [initialHajiRegView, setInitialHajiRegView] = useState<'hajj' | 'umrah' | 'primary' | null>(null);
   const [tabHistory, setTabHistory] = useState<TabType[]>([]);
   const isGoingBackRef = useRef(false);
   const prevTabRef = useRef<TabType>('approvals');
@@ -588,6 +592,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {(() => {
           const adminTabsList = [
             {
+              id: 'dashboard' as TabType,
+              label: 'ড্যাশবোর্ড',
+              count: null,
+              badgeText: null,
+              icon: LayoutDashboard,
+              highlight: true,
+              desc: ''
+            },
+            {
               id: 'approvals' as TabType,
               label: 'অনুমোদন কেন্দ্র',
               count: totalPendingCount,
@@ -724,6 +737,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             }
             if (isEmployee) {
               const perms = activeSubAdmin?.permissions || [];
+              if (tab.id === 'dashboard') {
+                return (
+                  perms.includes('all') ||
+                  perms.includes('dashboard') ||
+                  perms.includes('finance') ||
+                  perms.includes('haji-registrations')
+                );
+              }
               return perms.includes('all') || perms.includes(tab.id);
             }
             return true;
@@ -1045,6 +1066,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {/* ======================================================== */}
         {/* TAB 0: APPROVAL CENTER (অনুমোদন কেন্দ্র)                 */}
         {/* ======================================================== */}
+        {/* ======================================================== */}
+        {/* TAB: DASHBOARD OVERVIEW (INCOME-EXPENSE + REGISTRATIONS) */}
+        {/* ======================================================== */}
+        {activeTab === 'dashboard' && (() => {
+          const perms = activeSubAdmin?.permissions || [];
+          const hasAllAccess = isDeveloper || !isEmployee || perms.includes('all');
+          return (
+            <AdminOverviewDashboard
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              onOpenRegistrationView={(view) => {
+                setInitialHajiRegView(view);
+                setActiveTab('haji-registrations');
+              }}
+              canViewFinance={hasAllAccess || perms.includes('finance') || perms.includes('dashboard')}
+              canViewRegistrations={
+                hasAllAccess || perms.includes('haji-registrations') || perms.includes('dashboard')
+              }
+            />
+          );
+        })()}
+
         {activeTab === 'approvals' && (
           <div className="space-y-8 motion-stagger">
             {/* Summary Banner */}
@@ -2298,7 +2340,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {/* TAB: HAJI REGISTRATIONS MANAGEMENT                     */}
         {/* ======================================================== */}
         {activeTab === 'haji-registrations' && (
-          <AdminHajiRegistrations />
+          <AdminHajiRegistrations
+            initialView={initialHajiRegView}
+            onInitialViewConsumed={() => setInitialHajiRegView(null)}
+          />
         )}
 
         {/* ======================================================== */}

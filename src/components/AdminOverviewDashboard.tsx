@@ -1,0 +1,844 @@
+import React, { useMemo, useState } from 'react';
+import {
+  LayoutDashboard,
+  Compass,
+  Users,
+  FileText,
+  Calculator,
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  AlertCircle,
+  Search,
+  RefreshCw,
+  ArrowUpRight,
+  Building2,
+  Eye
+} from 'lucide-react';
+import { useAdmin } from '../context/AdminContext';
+import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
+import {
+  extractItemType,
+  extractItemYear,
+  extractItemGroup,
+  normalizeBengaliYear
+} from '../utils/drillDownHelpers';
+import type {
+  HajiFinanceRecord,
+  InquiryItem,
+  OfficeExpense,
+  OfficeExpenseCategory,
+  PaymentMethod
+} from '../types';
+
+interface AdminOverviewDashboardProps {
+  onNavigateTab: (tab: 'finance' | 'haji-registrations') => void;
+  onOpenRegistrationView?: (view: 'hajj' | 'umrah' | 'primary') => void;
+  canViewFinance?: boolean;
+  canViewRegistrations?: boolean;
+}
+
+const formatBDT = (amount: number): string =>
+  `৳ ${Math.round(amount || 0).toLocaleString('en-IN')}`;
+
+const OFFICE_CATEGORY_LABELS: Record<OfficeExpenseCategory, string> = {
+  rent: 'অফিস ভাড়া',
+  salary: 'বেতন ও কমিশন',
+  utility: 'ইউটিলিটি বিল',
+  marketing: 'প্রচারণা',
+  stationery: 'স্টেশনারি',
+  legal_license: 'লাইসেন্স ও ফি',
+  consultancy_fee: 'কনসালটেন্সি ফি',
+  service_charge: 'সার্ভিস চার্জ',
+  commission: 'কমিশন',
+  donation_sponsor: 'অনুদান',
+  other: 'বিবিধ'
+};
+
+const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  cash: 'নগদ',
+  bank: 'ব্যাংক',
+  bkash: 'বিকাশ',
+  nagad: 'নগদ (মোবাইল)',
+  check: 'চেক',
+  other: 'অন্যান্য'
+};
+
+const isPrimaryHajiItem = (i: Partial<InquiryItem>) =>
+  i.registrationType === 'primary_haji' ||
+  i.serviceId === 'primary-haji-registration' ||
+  (!!i.registrationRef && i.registrationRef.startsWith('PRIM-'));
+
+const isHajiOrUmrahItem = (i: Partial<InquiryItem>) =>
+  !isPrimaryHajiItem(i) &&
+  (i.registrationType === 'haji' ||
+    i.registrationType === 'umrah' ||
+    i.serviceId === 'haji-full-registration' ||
+    i.serviceId === 'hajj-umrah' ||
+    /ওমরা|উমরা|umrah|হজ/i.test(`${i.serviceName || ''} ${i.serviceId || ''}`) ||
+    !!i.hajiUserId ||
+    (!!i.registrationRef &&
+      (i.registrationRef.startsWith('HAJI-') ||
+        i.registrationRef.startsWith('UMD') ||
+        i.registrationRef.startsWith('MUT-'))));
+
+const matchesYear = (raw: string | undefined, selectedYear: string): boolean => {
+  if (!selectedYear || selectedYear === 'all') return true;
+  if (!raw) return false;
+  const normalizedTarget = normalizeBengaliYear(selectedYear);
+  const normalizedRaw = normalizeBengaliYear(raw);
+  if (normalizedRaw.includes(normalizedTarget)) return true;
+  if (normalizedTarget === '2026' && /2026|২০২৬/i.test(raw)) return true;
+  return false;
+};
+
+export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
+  onNavigateTab,
+  onOpenRegistrationView,
+  canViewFinance = true,
+  canViewRegistrations = true
+}) => {
+  const {
+    inquiries,
+    hajiFinanceRecords,
+    officeExpenses,
+    getFinanceSummary,
+    silentRefreshFromSupabase,
+    openInquiryModal,
+    showToast
+  } = useAdmin();
+
+  const [selectedYear, setSelectedYear] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [activeListTab, setActiveListTab] = useState<
+    'registrations' | 'finance' | 'office' | 'pending'
+  >(canViewRegistrations ? 'registrations' : 'finance');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const allHajiRegistrations = useMemo(
+    () => inquiries.filter(isHajiOrUmrahItem),
+    [inquiries]
+  );
+  const allPrimaryRegistrations = useMemo(
+    () => inquiries.filter(isPrimaryHajiItem),
+    [inquiries]
+  );
+
+  const availableYears = useMemo(() => {
+    const years = new Set<string>();
+    const pushYearFromText = (raw?: string) => {
+      if (!raw) return;
+      const m = raw.match(/(20\d{2}|২০\d{2})/);
+      if (m) years.add(normalizeBengaliYear(m[1]));
+    };
+    if (canViewRegistrations) {
+      allHajiRegistrations.forEach((h) => {
+        const y = extractItemYear(h);
+        if (y) years.add(normalizeBengaliYear(y));
+        pushYearFromText(`${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''}`);
+      });
+    }
+    if (canViewFinance) {
+      hajiFinanceRecords.forEach((r) => {
+        const y = extractItemYear(r);
+        if (y) years.add(normalizeBengaliYear(y));
+        pushYearFromText(r.yearSeason);
+      });
+      officeExpenses.forEach((e) => pushYearFromText(`${e.yearSeason || ''} ${e.date || ''}`));
+    }
+    return Array.from(years)
+      .filter((y) => /^\d{4}$/.test(y))
+      .sort((a, b) => Number(b) - Number(a));
+  }, [allHajiRegistrations, hajiFinanceRecords, officeExpenses, canViewFinance, canViewRegistrations]);
+
+  const financeByKey = useMemo(() => {
+    const map = new Map<string, HajiFinanceRecord>();
+    hajiFinanceRecords.forEach((rec) => {
+      if (rec.inquiryId) map.set(`id:${rec.inquiryId}`, rec);
+      if (rec.hajiUserId) map.set(`uid:${rec.hajiUserId.trim().toLowerCase()}`, rec);
+      if (rec.registrationRef) map.set(`ref:${rec.registrationRef.trim().toLowerCase()}`, rec);
+    });
+    return map;
+  }, [hajiFinanceRecords]);
+
+  const findFinanceForHaji = (h: InquiryItem): HajiFinanceRecord | undefined =>
+    financeByKey.get(`id:${h.id}`) ||
+    (h.hajiUserId ? financeByKey.get(`uid:${h.hajiUserId.trim().toLowerCase()}`) : undefined) ||
+    (h.registrationRef
+      ? financeByKey.get(`ref:${h.registrationRef.trim().toLowerCase()}`)
+      : undefined);
+
+  const query = searchTerm.trim().toLowerCase();
+
+  const totalHajjCount = useMemo(
+    () => allHajiRegistrations.filter((h) => extractItemType(h) === 'hajj').length,
+    [allHajiRegistrations]
+  );
+  const totalUmrahCount = useMemo(
+    () => allHajiRegistrations.filter((h) => extractItemType(h) === 'umrah').length,
+    [allHajiRegistrations]
+  );
+  const primaryPendingCount = useMemo(
+    () => allPrimaryRegistrations.filter((p) => p.status === 'pending').length,
+    [allPrimaryRegistrations]
+  );
+
+  const yearHajjCount = useMemo(
+    () =>
+      allHajiRegistrations.filter(
+        (h) =>
+          matchesYear(
+            `${extractItemYear(h)} ${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''} ${h.approvedAt || ''}`,
+            selectedYear
+          ) && extractItemType(h) === 'hajj'
+      ).length,
+    [allHajiRegistrations, selectedYear]
+  );
+  const yearUmrahCount = useMemo(
+    () =>
+      allHajiRegistrations.filter(
+        (h) =>
+          matchesYear(
+            `${extractItemYear(h)} ${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''} ${h.approvedAt || ''}`,
+            selectedYear
+          ) && extractItemType(h) === 'umrah'
+      ).length,
+    [allHajiRegistrations, selectedYear]
+  );
+
+  const filteredRegistrations = useMemo(() => {
+    return allHajiRegistrations.filter((h) => {
+      const yearSource = `${extractItemYear(h)} ${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''} ${h.approvedAt || ''}`;
+      if (!matchesYear(yearSource, selectedYear)) return false;
+      if (!query) return true;
+      return [
+        h.hajiUserId,
+        h.registrationRef,
+        h.name,
+        h.nameBn,
+        h.nameEn,
+        h.englishName,
+        h.phone,
+        h.passportNo,
+        h.passportOrNid,
+        h.visaNo,
+        h.selectedGroup
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query);
+    });
+  }, [allHajiRegistrations, selectedYear, query]);
+
+  const filteredFinanceRecords = useMemo(() => {
+    return hajiFinanceRecords.filter((r) => {
+      if (!matchesYear(r.yearSeason, selectedYear)) return false;
+      if (!query) return true;
+      return [
+        r.hajiUserId,
+        r.registrationRef,
+        r.hajiName,
+        r.hajiNameBn,
+        r.phone,
+        r.passportNo,
+        r.yearSeason
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query);
+    });
+  }, [hajiFinanceRecords, selectedYear, query]);
+
+  const filteredOfficeEntries = useMemo(() => {
+    return officeExpenses
+      .filter((e) => {
+        if (!matchesYear(`${e.yearSeason || ''} ${e.date || ''}`, selectedYear)) return false;
+        if (!query) return true;
+        return [e.title, e.voucherNo, e.customCategoryName, OFFICE_CATEGORY_LABELS[e.category]]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(query);
+      })
+      .sort((a, b) => (b.date || b.createdAt || '').localeCompare(a.date || a.createdAt || ''));
+  }, [officeExpenses, selectedYear, query]);
+
+  const pendingPayments = useMemo(() => {
+    return hajiFinanceRecords.flatMap((rec) => {
+      if (!matchesYear(rec.yearSeason, selectedYear)) return [];
+      return (rec.payments || [])
+        .filter((p) => p.status === 'pending')
+        .map((payment) => ({ record: rec, payment }));
+    });
+  }, [hajiFinanceRecords, selectedYear]);
+
+  const summary = useMemo(
+    () => getFinanceSummary(selectedYear === 'all' ? 'all' : selectedYear),
+    [getFinanceSummary, selectedYear, hajiFinanceRecords, officeExpenses]
+  );
+
+  const collectionRate =
+    summary.grandTotalContract > 0
+      ? Math.min(100, (summary.grandTotalDeposited / summary.grandTotalContract) * 100)
+      : 0;
+
+  const getRealExpenseTotal = (rec: HajiFinanceRecord): number =>
+    stripUntouchedDefaultExpenses(rec.expenses).reduce(
+      (sum, item) => sum + (Number(item.amount) || 0),
+      0
+    );
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await silentRefreshFromSupabase();
+      showToast('আপডেট হয়েছে');
+    } catch {
+      showToast('আপডেট করা যায়নি');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5 motion-tab-enter">
+      {/* 1. Minimal Header Bar */}
+      <div className="bg-[#0d221c] text-white rounded-2xl px-5 py-4 border border-[#DCB473]/30 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#DCB473] text-[#0d221c] flex items-center justify-center shrink-0">
+            <LayoutDashboard className="w-5 h-5" />
+          </div>
+          <h2 className="text-lg sm:text-xl font-black tracking-tight text-white">
+            ড্যাশবোর্ড
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+            className="bg-white/10 hover:bg-white/15 text-white border border-[#DCB473]/40 rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
+            aria-label="সেশন"
+          >
+            <option value="all" className="text-stone-900">সকল সেশন</option>
+            {availableYears.map((yr) => (
+              <option key={yr} value={yr} className="text-stone-900">
+                {yr}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            title="রিফ্রেশ"
+            aria-label="রিফ্রেশ"
+            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer disabled:opacity-60 transition-colors"
+          >
+            <RefreshCw className={`w-4 h-4 text-[#DCB473] ${isRefreshing ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Quick 3-Card Selector (মূল হজ / ওমরাহ্ হজ / Primary Haji) */}
+      {canViewRegistrations && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <button
+            type="button"
+            onClick={() =>
+              onOpenRegistrationView
+                ? onOpenRegistrationView('hajj')
+                : onNavigateTab('haji-registrations')
+            }
+            className="group text-left bg-gradient-to-br from-amber-50 via-white to-amber-50/40 border-2 border-amber-300/90 hover:border-[#0d221c] hover:shadow-md rounded-2xl p-5 transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#0d221c] text-[#DCB473] flex items-center justify-center font-black text-xl shrink-0">
+                ১
+              </div>
+              <div className="min-w-0">
+                <p className="text-base font-black text-[#0d221c] truncate">মূল হজ</p>
+                <p className="text-xs font-bold text-amber-800 mt-0.5">{totalHajjCount} জন</p>
+              </div>
+            </div>
+            <ArrowUpRight className="w-5 h-5 text-amber-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onOpenRegistrationView
+                ? onOpenRegistrationView('umrah')
+                : onNavigateTab('haji-registrations')
+            }
+            className="group text-left bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 border-2 border-emerald-300/90 hover:border-emerald-700 hover:shadow-md rounded-2xl p-5 transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-black text-xl shrink-0">
+                ২
+              </div>
+              <div className="min-w-0">
+                <p className="text-base font-black text-emerald-950 truncate">ওমরাহ্ হজ</p>
+                <p className="text-xs font-bold text-emerald-700 mt-0.5">{totalUmrahCount} জন</p>
+              </div>
+            </div>
+            <ArrowUpRight className="w-5 h-5 text-emerald-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onOpenRegistrationView
+                ? onOpenRegistrationView('primary')
+                : onNavigateTab('haji-registrations')
+            }
+            className="group text-left bg-gradient-to-br from-teal-50 via-white to-stone-50 border-2 border-teal-300/90 hover:border-[#0d221c] hover:shadow-md rounded-2xl p-5 transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-teal-700 text-[#E5C97B] flex items-center justify-center font-black text-xl shrink-0">
+                ৩
+              </div>
+              <div className="min-w-0">
+                <p className="text-base font-black text-[#0d221c] truncate">Primary Haji</p>
+                <p className="text-xs font-bold text-teal-800 mt-0.5">
+                  {allPrimaryRegistrations.length} জন
+                  {primaryPendingCount > 0 ? ` · ${primaryPendingCount} নতুন` : ''}
+                </p>
+              </div>
+            </div>
+            <ArrowUpRight className="w-5 h-5 text-teal-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+          </button>
+        </div>
+      )}
+
+      {/* 3. Hero KPI Cards (4 big clean numbers) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {canViewRegistrations && (
+          <div className="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-stone-500">মোট হাজী</span>
+              <Users className="w-4 h-4 text-emerald-700" />
+            </div>
+            <p className="text-3xl font-black text-[#0d221c] mt-2 tabular-nums">
+              {yearHajjCount + yearUmrahCount}
+            </p>
+            <p className="text-xs font-semibold text-stone-500 mt-1">
+              হজ {yearHajjCount} · ওমরাহ্ {yearUmrahCount}
+            </p>
+          </div>
+        )}
+
+        {canViewFinance && (
+          <>
+            <div className="bg-white rounded-2xl p-5 border border-emerald-200 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-emerald-700">মোট জমা</span>
+                <Wallet className="w-4 h-4 text-emerald-600" />
+              </div>
+              <p className="text-2xl font-black text-emerald-700 mt-2 tabular-nums truncate">
+                {formatBDT(summary.grandTotalDeposited)}
+              </p>
+              <div className="mt-2 h-1.5 w-full bg-emerald-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 rounded-full transition-all"
+                  style={{ width: `${collectionRate}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-5 border border-rose-200 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-rose-700">মোট বকেয়া</span>
+                <AlertCircle className="w-4 h-4 text-rose-600" />
+              </div>
+              <p className="text-2xl font-black text-rose-700 mt-2 tabular-nums truncate">
+                {formatBDT(summary.grandTotalDue)}
+              </p>
+              <p className="text-xs font-semibold text-stone-500 mt-1 tabular-nums">
+                ধার্য {formatBDT(summary.grandTotalContract)}
+              </p>
+            </div>
+
+            <div
+              className={`rounded-2xl p-5 border shadow-sm flex flex-col justify-between ${
+                summary.grandNetProfit >= 0
+                  ? 'bg-[#0d221c] border-[#DCB473]/50 text-white'
+                  : 'bg-rose-900 border-rose-500/50 text-white'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#DCB473]">নিট লাভ</span>
+                {summary.grandNetProfit >= 0 ? (
+                  <TrendingUp className="w-4 h-4 text-[#DCB473]" />
+                ) : (
+                  <TrendingDown className="w-4 h-4 text-rose-300" />
+                )}
+              </div>
+              <p className="text-2xl font-black mt-2 tabular-nums truncate">
+                {formatBDT(summary.grandNetProfit)}
+              </p>
+              <p className="text-xs font-semibold text-stone-300 mt-1 tabular-nums">
+                খরচ {formatBDT(summary.grandTotalExpenses)}
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* 4. Compact 3-Column Financial Snapshot */}
+      {canViewFinance && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-xs space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-stone-100">
+              <span className="text-xs font-black text-[#0d221c] flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-amber-600" />
+                মূল হজ
+              </span>
+              <span className="text-[11px] font-bold text-stone-500">{summary.totalHajjPilgrims} জন</span>
+            </div>
+            <div className="grid grid-cols-2 gap-y-1 text-xs tabular-nums">
+              <span className="text-stone-500">জমা</span>
+              <span className="text-right font-bold text-emerald-700">{formatBDT(summary.hajjTotalDeposited)}</span>
+              <span className="text-stone-500">বকেয়া</span>
+              <span className="text-right font-bold text-rose-700">{formatBDT(summary.hajjTotalDue)}</span>
+              <span className="text-stone-500">ব্যয়</span>
+              <span className="text-right font-bold text-amber-800">{formatBDT(summary.hajjTotalExpense)}</span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-xs space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-stone-100">
+              <span className="text-xs font-black text-[#0d221c] flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-emerald-700" />
+                ওমরাহ্ হজ
+              </span>
+              <span className="text-[11px] font-bold text-stone-500">{summary.totalUmrahPilgrims} জন</span>
+            </div>
+            <div className="grid grid-cols-2 gap-y-1 text-xs tabular-nums">
+              <span className="text-stone-500">জমা</span>
+              <span className="text-right font-bold text-emerald-700">{formatBDT(summary.umrahTotalDeposited)}</span>
+              <span className="text-stone-500">বকেয়া</span>
+              <span className="text-right font-bold text-rose-700">{formatBDT(summary.umrahTotalDue)}</span>
+              <span className="text-stone-500">ব্যয়</span>
+              <span className="text-right font-bold text-amber-800">{formatBDT(summary.umrahTotalExpense)}</span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-xs space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-stone-100">
+              <span className="text-xs font-black text-[#0d221c] flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-[#b3873a]" />
+                অন্যান্য
+              </span>
+              <span className="text-[11px] font-bold text-stone-500">{filteredOfficeEntries.length} এন্ট্রি</span>
+            </div>
+            <div className="grid grid-cols-2 gap-y-1 text-xs tabular-nums">
+              <span className="text-stone-500">আয়</span>
+              <span className="text-right font-bold text-emerald-700">{formatBDT(summary.totalOtherIncome)}</span>
+              <span className="text-stone-500">ব্যয়</span>
+              <span className="text-right font-bold text-rose-700">{formatBDT(summary.totalOtherExpense)}</span>
+              <span className="text-stone-500">স্থিতি</span>
+              <span className={`text-right font-bold ${summary.netOtherBalance >= 0 ? 'text-[#0d221c]' : 'text-rose-700'}`}>
+                {formatBDT(summary.netOtherBalance)}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. Single Clean Tabbed Data Card */}
+      <div className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+        <div className="px-4 py-3 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-50/70">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {canViewRegistrations && (
+              <button
+                type="button"
+                onClick={() => setActiveListTab('registrations')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  activeListTab === 'registrations'
+                    ? 'bg-[#0d221c] text-[#DCB473]'
+                    : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>হাজী ({filteredRegistrations.length})</span>
+              </button>
+            )}
+            {canViewFinance && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveListTab('finance')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                    activeListTab === 'finance'
+                      ? 'bg-[#0d221c] text-[#DCB473]'
+                      : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
+                  }`}
+                >
+                  <Calculator className="w-3.5 h-3.5" />
+                  <span>আয়-ব্যয় ({filteredFinanceRecords.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveListTab('office')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                    activeListTab === 'office'
+                      ? 'bg-[#0d221c] text-[#DCB473]'
+                      : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
+                  }`}
+                >
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>অন্যান্য ({filteredOfficeEntries.length})</span>
+                </button>
+                {pendingPayments.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveListTab('pending')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      activeListTab === 'pending'
+                        ? 'bg-rose-600 text-white'
+                        : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                    }`}
+                  >
+                    অপেক্ষমাণ ({pendingPayments.length})
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="relative w-full sm:w-56">
+              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="সার্চ..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs outline-none focus:border-[#0d221c]"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                onNavigateTab(activeListTab === 'registrations' ? 'haji-registrations' : 'finance')
+              }
+              className="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-[#0d221c] text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <span>সব</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Tab: Registrations */}
+        {activeListTab === 'registrations' && canViewRegistrations && (
+          filteredRegistrations.length === 0 ? (
+            <p className="p-8 text-center text-xs font-bold text-stone-400">কোনো তথ্য নেই</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-stone-50 text-stone-500 border-b border-stone-100">
+                  <tr>
+                    <th className="py-2.5 px-4 font-bold">নাম ও আইডি</th>
+                    <th className="py-2.5 px-3 font-bold">ধরন</th>
+                    <th className="py-2.5 px-3 font-bold">মোবাইল</th>
+                    <th className="py-2.5 px-3 font-bold text-right">জমা</th>
+                    <th className="py-2.5 px-3 font-bold text-right">বকেয়া</th>
+                    <th className="py-2.5 px-4 font-bold text-center">দেখুন</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {filteredRegistrations.map((h) => {
+                    const type = extractItemType(h);
+                    const group = extractItemGroup(h);
+                    const fin = findFinanceForHaji(h);
+                    return (
+                      <tr key={h.id} className="hover:bg-stone-50/80">
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-stone-900">
+                            {h.nameBn || h.name || h.nameEn || h.englishName || '—'}
+                          </div>
+                          <div className="text-[11px] font-mono text-emerald-700">
+                            {h.hajiUserId || h.registrationRef || '—'}
+                            {group ? ` · ${group}` : ''}
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                              type === 'hajj'
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {type === 'hajj' ? 'হজ' : 'ওমরাহ্'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 font-mono text-stone-700 whitespace-nowrap">
+                          {h.phone || '—'}
+                        </td>
+                        <td className="py-3 px-3 text-right font-bold text-emerald-700 tabular-nums whitespace-nowrap">
+                          {fin ? formatBDT(fin.totalDeposited) : '—'}
+                        </td>
+                        <td className="py-3 px-3 text-right font-bold text-rose-700 tabular-nums whitespace-nowrap">
+                          {fin ? formatBDT(fin.dueAmount) : '—'}
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal(h)}
+                            className="p-1.5 rounded-lg bg-stone-100 hover:bg-[#0d221c] hover:text-[#DCB473] text-stone-700 transition-colors cursor-pointer"
+                            aria-label="বিস্তারিত"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
+
+        {/* Tab: Finance Ledger */}
+        {activeListTab === 'finance' && canViewFinance && (
+          filteredFinanceRecords.length === 0 ? (
+            <p className="p-8 text-center text-xs font-bold text-stone-400">কোনো তথ্য নেই</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-stone-50 text-stone-500 border-b border-stone-100">
+                  <tr>
+                    <th className="py-2.5 px-4 font-bold">নাম ও আইডি</th>
+                    <th className="py-2.5 px-3 font-bold">ধরন</th>
+                    <th className="py-2.5 px-3 font-bold text-right">ধার্য</th>
+                    <th className="py-2.5 px-3 font-bold text-right">জমা</th>
+                    <th className="py-2.5 px-3 font-bold text-right">বকেয়া</th>
+                    <th className="py-2.5 px-4 font-bold text-right">ব্যয়</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {filteredFinanceRecords.map((r) => (
+                    <tr key={r.id} className="hover:bg-stone-50/80">
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-stone-900">
+                          {r.hajiNameBn || r.hajiName}
+                        </div>
+                        <div className="text-[11px] font-mono text-stone-500">
+                          {r.hajiUserId || r.registrationRef || '—'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                            r.hajiType === 'hajj'
+                              ? 'bg-amber-100 text-amber-900'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {r.hajiType === 'hajj' ? 'হজ' : 'ওমরাহ্'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-right font-bold text-stone-800 tabular-nums whitespace-nowrap">
+                        {formatBDT(r.finalTotalAmount)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-bold text-emerald-700 tabular-nums whitespace-nowrap">
+                        {formatBDT(r.totalDeposited)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-bold text-rose-700 tabular-nums whitespace-nowrap">
+                        {formatBDT(r.dueAmount)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-bold text-amber-800 tabular-nums whitespace-nowrap">
+                        {formatBDT(getRealExpenseTotal(r))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
+
+        {/* Tab: Office Income/Expense */}
+        {activeListTab === 'office' && canViewFinance && (
+          filteredOfficeEntries.length === 0 ? (
+            <p className="p-8 text-center text-xs font-bold text-stone-400">কোনো তথ্য নেই</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-stone-50 text-stone-500 border-b border-stone-100">
+                  <tr>
+                    <th className="py-2.5 px-4 font-bold">তারিখ</th>
+                    <th className="py-2.5 px-3 font-bold">বিবরণ</th>
+                    <th className="py-2.5 px-3 font-bold">খাত</th>
+                    <th className="py-2.5 px-4 font-bold text-right">পরিমাণ</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {filteredOfficeEntries.map((e: OfficeExpense) => {
+                    const isIncome = e.entryType === 'income';
+                    return (
+                      <tr key={e.id} className="hover:bg-stone-50/80">
+                        <td className="py-3 px-4 text-stone-600 whitespace-nowrap">{e.date || '—'}</td>
+                        <td className="py-3 px-3 font-bold text-stone-900">{e.title}</td>
+                        <td className="py-3 px-3 text-stone-600 whitespace-nowrap">
+                          {e.customCategoryName?.trim() || OFFICE_CATEGORY_LABELS[e.category] || e.category}
+                        </td>
+                        <td
+                          className={`py-3 px-4 text-right font-extrabold tabular-nums whitespace-nowrap ${
+                            isIncome ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                        >
+                          {isIncome ? '+' : '-'}{formatBDT(e.amount)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
+
+        {/* Tab: Pending Payments */}
+        {activeListTab === 'pending' && canViewFinance && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-rose-50/70 text-rose-800 border-b border-rose-100">
+                <tr>
+                  <th className="py-2.5 px-4 font-bold">হাজী</th>
+                  <th className="py-2.5 px-3 font-bold">তারিখ</th>
+                  <th className="py-2.5 px-3 font-bold">মাধ্যম</th>
+                  <th className="py-2.5 px-4 font-bold text-right">পরিমাণ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {pendingPayments.map(({ record, payment }) => (
+                  <tr key={`${record.id}-${payment.id}`} className="hover:bg-rose-50/30">
+                    <td className="py-3 px-4 font-bold text-stone-900">
+                      {record.hajiNameBn || record.hajiName}
+                    </td>
+                    <td className="py-3 px-3 text-stone-600 whitespace-nowrap">{payment.date}</td>
+                    <td className="py-3 px-3 text-stone-600 whitespace-nowrap">
+                      {PAYMENT_METHOD_LABELS[payment.method] || payment.method}
+                    </td>
+                    <td className="py-3 px-4 text-right font-extrabold text-rose-700 tabular-nums whitespace-nowrap">
+                      {formatBDT(payment.amount)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
