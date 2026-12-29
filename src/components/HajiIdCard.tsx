@@ -137,7 +137,7 @@ function buildInitialCardState(
         : haji.photoUrl?.trim() || haji.pilgrimPhoto?.trim() || saved.photoUrl?.trim() || '',
     photoSource: saved.photoSource,
     photoZoom: typeof saved.photoZoom === 'number' ? saved.photoZoom : 100,
-    photoPositionY: typeof saved.photoPositionY === 'number' ? saved.photoPositionY : 20
+    photoPositionY: typeof saved.photoPositionY === 'number' ? saved.photoPositionY : 50
   };
 }
 
@@ -162,6 +162,20 @@ async function generateVisaQrDataUrl(rawUrl: string): Promise<string | null> {
 
 function isValidHttpUrl(rawUrl: string): boolean {
   return /^https?:\/\//i.test((rawUrl || '').trim());
+}
+
+/**
+ * Computes upright vertical translation (in unscaled card pixels) for the pilgrim portrait
+ * inside the 45° diamond frame so "উপর-নিচ" ALWAYS moves the photo smoothly for square,
+ * landscape, and portrait photos alike (matching DOM preview and Canvas export identically).
+ */
+function getPhotoOffsetY(photoPositionY?: number): number {
+  const clamped = Math.max(
+    0,
+    Math.min(100, typeof photoPositionY === 'number' && Number.isFinite(photoPositionY) ? photoPositionY : 50)
+  );
+  // 0% => +65px (moves image down to show top/head), 50% => 0px (centered), 100% => -65px (moves image up)
+  return ((50 - clamped) / 50) * 65;
 }
 
 function getNameFontSize(name: string): number {
@@ -445,13 +459,12 @@ async function renderIdCardToCanvas(
     const baseScale = Math.max(boxSize / iw, boxSize / ih);
     const dw = iw * baseScale;
     const dh = ih * baseScale;
-    const posY = Math.max(0, Math.min(100, form.photoPositionY ?? 20)) / 100;
-    const dx = -dw / 2;
-    const dy = -boxSize / 2 + (boxSize - dh) * posY;
+    const offsetY = getPhotoOffsetY(form.photoPositionY);
     const zoom = Math.max(0.3, (form.photoZoom ?? 100) / 100);
     ctx.save();
+    ctx.translate(0, offsetY);
     ctx.scale(zoom, zoom);
-    ctx.drawImage(photoImg, dx, dy, dw, dh);
+    ctx.drawImage(photoImg, -dw / 2, -dh / 2, dw, dh);
     ctx.restore();
   } else {
     ctx.strokeStyle = 'rgba(130, 140, 138, 0.55)';
@@ -836,8 +849,8 @@ function CanonicalIdCardInner({
               style={{
                 width: '212px',
                 height: '212px',
-                objectPosition: `50% ${form.photoPositionY}%`,
-                transform: `rotate(-45deg) scale(${form.photoZoom / 100})`,
+                objectPosition: '50% 50%',
+                transform: `rotate(-45deg) translateY(${getPhotoOffsetY(form.photoPositionY)}px) scale(${Math.max(0.3, (form.photoZoom ?? 100) / 100)})`,
                 transformOrigin: 'center center'
               }}
             />
@@ -1252,7 +1265,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
       bdContact: BASE_SHARED_DEFAULTS.bdContact,
       photoUrl: haji.photoUrl || haji.pilgrimPhoto || '',
       photoZoom: 100,
-      photoPositionY: 20
+      photoPositionY: 50
     });
     flashNotice('মূল হাজীর তথ্য ও ডিফল্ট ফরম্যাটে রিসেট হয়েছে');
   };
@@ -1632,11 +1645,29 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                       <span>{form.photoUrl ? 'ছবি পরিবর্তন করুন' : 'হাজীর ছবি আপলোড করুন'}</span>
                     </button>
                     {form.photoUrl && (
-                      <div className="grid grid-cols-2 gap-2 pt-0.5">
-                        <label className="block">
-                          <span className="text-[10px] text-stone-500 font-medium block">
-                            জুম ({form.photoZoom}%)
-                          </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <div className="block">
+                          <div className="flex items-center justify-between text-[10px] text-stone-600 font-semibold mb-1">
+                            <span>জুম ({form.photoZoom}%)</span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => updateField('photoZoom', Math.max(40, form.photoZoom - 5))}
+                                className="w-5 h-5 rounded bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 font-bold leading-none flex items-center justify-center cursor-pointer"
+                                aria-label="জুম কমান"
+                              >
+                                −
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => updateField('photoZoom', Math.min(180, form.photoZoom + 5))}
+                                className="w-5 h-5 rounded bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 font-bold leading-none flex items-center justify-center cursor-pointer"
+                                aria-label="জুম বাড়ান"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
                           <input
                             type="range"
                             min={40}
@@ -1644,22 +1675,41 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
                             step={1}
                             value={form.photoZoom}
                             onChange={(e) => updateField('photoZoom', Number(e.target.value))}
-                            className="w-full accent-[#0f2922] h-1.5"
+                            className="w-full accent-[#0f2922] h-6 cursor-pointer touch-none"
                           />
-                        </label>
-                        <label className="block">
-                          <span className="text-[10px] text-stone-500 font-medium block">
-                            উপর-নিচ ({form.photoPositionY}%)
-                          </span>
+                        </div>
+                        <div className="block">
+                          <div className="flex items-center justify-between text-[10px] text-stone-600 font-semibold mb-1">
+                            <span>উপর-নিচ ({form.photoPositionY}%)</span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => updateField('photoPositionY', Math.max(0, form.photoPositionY - 5))}
+                                className="w-5 h-5 rounded bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 font-bold leading-none flex items-center justify-center cursor-pointer"
+                                aria-label="ছবি নিচে নামান"
+                              >
+                                ↓
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => updateField('photoPositionY', Math.min(100, form.photoPositionY + 5))}
+                                className="w-5 h-5 rounded bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 font-bold leading-none flex items-center justify-center cursor-pointer"
+                                aria-label="ছবি উপরে তুলুন"
+                              >
+                                ↑
+                              </button>
+                            </div>
+                          </div>
                           <input
                             type="range"
                             min={0}
                             max={100}
+                            step={1}
                             value={form.photoPositionY}
                             onChange={(e) => updateField('photoPositionY', Number(e.target.value))}
-                            className="w-full accent-[#0f2922] h-1.5"
+                            className="w-full accent-[#0f2922] h-6 cursor-pointer touch-none"
                           />
-                        </label>
+                        </div>
                       </div>
                     )}
                   </div>

@@ -3,6 +3,7 @@ import { PageId } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, MessageCircle } from 'lucide-react';
+import { toTelHref } from '../utils/phone';
 
 interface ContactPageProps {
   setCurrentPage: (page: PageId) => void;
@@ -115,12 +116,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ setCurrentPage }) => {
               </h3>
               <div className="space-y-1 text-sm font-semibold text-stone-800">
                 <p>
-                  <a href={`tel:${companyInfo.phone1}`} className="hover:text-[#b88e44] transition-colors">
+                  <a href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)} className="hover:text-[#b88e44] transition-colors">
                     {companyInfo.phone1Display}
                   </a>
                 </p>
                 <p>
-                  <a href={`tel:${companyInfo.phone2}`} className="hover:text-[#b88e44] transition-colors">
+                  <a href={toTelHref(companyInfo.phone2, companyInfo.phone2Display)} className="hover:text-[#b88e44] transition-colors">
                     {companyInfo.phone2Display}
                   </a>
                 </p>

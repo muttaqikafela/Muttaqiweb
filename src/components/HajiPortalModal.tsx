@@ -5,6 +5,7 @@ import { InquiryItem, PaymentRecord, PaymentMethod } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { prepareReceiptFile } from '../utils/receiptHelpers';
 import { resolveEffectiveLinkedCompanions } from '../utils/companionHelpers';
+import { toTelHref } from '../utils/phone';
 import {
   X,
   Compass,
@@ -752,7 +753,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
           <span className="text-stone-500 font-medium">
             জরুরি সহায়তা ও হেল্পলাইন:{' '}
             <a
-              href={`tel:${(companyInfo.phone1 || '01724976776').replace(/[^0-9+]/g, '')}`}
+              href={toTelHref(companyInfo.phone1, '01724976776')}
               className="font-bold text-[#0f2922] hover:underline"
             >
               {companyInfo.phone1Display || companyInfo.phone1 || '০১৭২৪-৯৭৬৭৭৬'}

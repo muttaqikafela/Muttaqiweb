@@ -9,6 +9,7 @@ import {
   X
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
+import { toTelHref } from '../utils/phone';
 import {
   useSite,
   DEFAULT_GOVT_HAJJ_NOTICE_CONFIG,
@@ -429,7 +430,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
             </p>
             {(companyInfo?.phone1 || siteSettings.footer.phone) && (
               <a
-                href={`tel:${(companyInfo?.phone1 || siteSettings.footer.phone || '').replace(/\s+/g, '')}`}
+                href={toTelHref(companyInfo?.phone1, siteSettings.footer.phone)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] font-bold shrink-0 transition shadow-2xs whitespace-nowrap tabular-nums"
               >
                 <PhoneCall className="w-3.5 h-3.5" />

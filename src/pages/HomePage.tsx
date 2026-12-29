@@ -10,6 +10,7 @@ import { HomeImageSlider } from '../components/HomeImageSlider';
 import { PrayerTimes } from '../components/PrayerTimes';
 import { AdRenderer } from '../components/AdRenderer';
 import { PrimaryHajiRegistrationModal } from '../components/PrimaryHajiRegistrationModal';
+import { toTelHref, toWhatsAppDigits } from '../utils/phone';
 import {
   ArrowRight,
   CheckCircle2,
@@ -601,18 +602,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           </p>
 
           {(() => {
-            const toTelHref = (raw?: string) => {
-              const bn = '০১২৩৪৫৬৭৮৯';
-              const normalized = String(raw || '').replace(/[০-৯]/g, (d) => String(bn.indexOf(d)));
-              return `tel:${normalized.replace(/[^0-9+]/g, '')}`;
-            };
             const firstPhone = (companyInfo.phone1Display || companyInfo.phone1 || '').trim();
             const secondPhone = (companyInfo.phone2Display || companyInfo.phone2 || '').trim();
             return (
               <div className="flex flex-wrap justify-center items-center gap-3 pt-3">
                 {firstPhone && (
                   <a
-                    href={toTelHref(companyInfo.phone1 || firstPhone)}
+                    href={toTelHref(companyInfo.phone1, firstPhone)}
                     className="px-5 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums whitespace-nowrap"
                   >
                     <Phone className="w-4 h-4 shrink-0" />
@@ -621,7 +617,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 )}
                 {secondPhone && (
                   <a
-                    href={toTelHref(companyInfo.phone2 || secondPhone)}
+                    href={toTelHref(companyInfo.phone2, secondPhone)}
                     className="px-5 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums whitespace-nowrap"
                   >
                     <Phone className="w-4 h-4 shrink-0" />
@@ -972,7 +968,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <a
                     href={
                       companyInfo.whatsapp ||
-                      `https://wa.me/${(companyInfo.phone1 || '01768232501').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                      `https://wa.me/${toWhatsAppDigits(companyInfo.phone1)}?text=${encodeURIComponent(
                         `আসসালামু আলাইকুম, আমি মুত্তাকী কাফেলার "${activePkg.title}" এর জন্য [হোটেল: ${hotel.name}], [বিমান: ${plane.name}], [যাত্রী: ${travelers} জন] পছন্দ করেছি। আনুমানিক মোট খরচ ৳${totalPrice.toLocaleString('bn-BD')}। আমি এই প্যাকেজে বিস্তারিত ও বুকিং করতে আগ্রহী।`
                       )}`
                     }
@@ -985,7 +981,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </a>
 
                   <a
-                    href={`tel:${(companyInfo.phone1 || '01768232501').replace(/[^0-9+]/g, '')}`}
+                    href={toTelHref(companyInfo.phone1, '01768232501')}
                     className="py-3 px-4 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Phone className="w-4 h-4 text-emerald-700" />

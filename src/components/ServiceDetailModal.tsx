@@ -2,6 +2,7 @@ import React from 'react';
 import { ServiceItem } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { X, CheckCircle2, Phone, ArrowRight } from 'lucide-react';
+import { toTelHref } from '../utils/phone';
 
 interface ServiceDetailModalProps {
   service: ServiceItem | null;
@@ -69,7 +70,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
           </button>
 
           <a
-            href={`tel:${companyInfo.phone1}`}
+            href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
             className="w-full sm:w-auto py-2.5 px-4 bg-[#0f2922] hover:bg-[#1a4237] text-white font-medium rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
           >
             <Phone className="w-4 h-4 text-[#DCB473]" />

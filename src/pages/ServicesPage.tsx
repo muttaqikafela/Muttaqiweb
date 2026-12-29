@@ -5,6 +5,7 @@ import { ServicesGrid } from '../components/ServicesGrid';
 import { PackageCalculator } from '../components/PackageCalculator';
 import { AdRenderer } from '../components/AdRenderer';
 import { CheckCircle2, Phone, ShieldCheck, HeartHandshake } from 'lucide-react';
+import { toTelHref } from '../utils/phone';
 
 interface ServicesPageProps {
   setCurrentPage: (page: PageId) => void;
@@ -178,7 +179,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
               অনুসন্ধান ফরম পূরণ করুন
             </button>
             <a
-              href={`tel:${companyInfo.phone1}`}
+              href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
               className="px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-medium rounded-lg text-sm border border-white/25 transition-colors flex items-center gap-2 tabular-nums"
             >
               <Phone className="w-4 h-4 text-[#C9A24B]" />

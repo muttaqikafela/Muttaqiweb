@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { normalizePhoneForDial } from '../utils/phone';
 import { useSite, DEFAULT_SITE_SETTINGS, DEFAULT_TYPOGRAPHY, type SiteSettings } from '../context/SiteContext';
 import { useAdmin } from '../context/AdminContext';
 import {
@@ -26,10 +27,17 @@ export const AdminSettings: React.FC = () => {
   const canEditSuperAdminCreds = !isSubAdmin && !isEmployee;
   const [form, setForm] = useState<SiteSettings>(siteSettings);
   const [companyForm, setCompanyForm] = useState(companyInfo);
+  const companyDirtyRef = useRef(false);
 
   useEffect(() => {
     setForm(siteSettings);
   }, [siteSettings]);
+
+  useEffect(() => {
+    if (!companyDirtyRef.current) {
+      setCompanyForm(companyInfo);
+    }
+  }, [companyInfo]);
 
   // Admin login credentials state
   const [adminEmailInput, setAdminEmailInput] = useState(adminCredentials?.email || '');
@@ -59,7 +67,14 @@ export const AdminSettings: React.FC = () => {
       return;
     }
     await saveSiteSettings(form);
-    updateCompanyInfo(companyForm);
+    const normalizedCompanyForm = {
+      ...companyForm,
+      phone1: normalizePhoneForDial(companyForm.phone1 || companyForm.phone1Display) || companyForm.phone1,
+      phone2: normalizePhoneForDial(companyForm.phone2 || companyForm.phone2Display) || companyForm.phone2
+    };
+    companyDirtyRef.current = false;
+    setCompanyForm(normalizedCompanyForm);
+    updateCompanyInfo(normalizedCompanyForm);
     showToast('সাধারণ সেটিংস সফলভাবে সংরক্ষিত হয়েছে');
   };
 
@@ -353,7 +368,14 @@ export const AdminSettings: React.FC = () => {
             <label className={labelCls}>মোবাইল নম্বর ১ (হোমপেজ ও যোগাযোগ)</label>
             <input
               value={companyForm.phone1Display}
-              onChange={(e) => setCompanyForm({ ...companyForm, phone1Display: e.target.value, phone1: e.target.value })}
+              onChange={(e) => {
+                companyDirtyRef.current = true;
+                setCompanyForm({
+                  ...companyForm,
+                  phone1Display: e.target.value,
+                  phone1: normalizePhoneForDial(e.target.value) || e.target.value
+                });
+              }}
               placeholder="যেমন: ০১৭৬৮-২৩২৫০১"
               className={inputCls}
             />
@@ -362,14 +384,28 @@ export const AdminSettings: React.FC = () => {
             <label className={labelCls}>মোবাইল নম্বর ২ (হোমপেজ ও যোগাযোগ)</label>
             <input
               value={companyForm.phone2Display || ''}
-              onChange={(e) => setCompanyForm({ ...companyForm, phone2Display: e.target.value, phone2: e.target.value })}
+              onChange={(e) => {
+                companyDirtyRef.current = true;
+                setCompanyForm({
+                  ...companyForm,
+                  phone2Display: e.target.value,
+                  phone2: normalizePhoneForDial(e.target.value) || e.target.value
+                });
+              }}
               placeholder="যেমন: ০১৭৪৬-৯০০৫১৩"
               className={inputCls}
             />
           </div>
           <div>
             <label className={labelCls}>যোগাযোগ ইমেইল (কোম্পানি তথ্য)</label>
-            <input value={companyForm.email} onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })} className={inputCls} />
+            <input
+              value={companyForm.email}
+              onChange={(e) => {
+                companyDirtyRef.current = true;
+                setCompanyForm({ ...companyForm, email: e.target.value });
+              }}
+              className={inputCls}
+            />
           </div>
         </div>
       </section>

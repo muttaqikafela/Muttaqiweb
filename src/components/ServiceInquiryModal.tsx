@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useAdmin } from '../context/AdminContext';
 import { getAllGroupsOccupancy, MAX_PILGRIMS_PER_GROUP } from '../data/kafelaGroups';
 import { X, CheckCircle, Phone, MessageCircle, Send, Users } from 'lucide-react';
+import { toTelHref } from '../utils/phone';
 
 interface ServiceInquiryModalProps {
   isOpen: boolean;
@@ -256,7 +257,7 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
               <span>তাৎক্ষণিক কথা বলতে চান?</span>
               <div className="flex gap-2">
                 <a
-                  href={`tel:${companyInfo.phone1}`}
+                  href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
                   className="text-[#0f2922] font-bold hover:underline flex items-center gap-1"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#DCB473]" />

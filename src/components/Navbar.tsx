@@ -4,6 +4,7 @@ import { useAdmin } from '../context/AdminContext';
 import { useSite, DEFAULT_HAJJ_FLIGHT_TICKETS_CONFIG } from '../context/SiteContext';
 import { useLiquidIndicator } from '../utils/liquidMotion';
 import { ALL_VISA_PORTALS, PASSPORT_PORTALS } from './VisaCheckPortal';
+import { toTelHref, toWhatsAppDigits } from '../utils/phone';
 import {
   Phone,
   Menu,
@@ -446,7 +447,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               href={
                 companyInfo.whatsapp ||
-                `https://wa.me/${(companyInfo.phone1 || '01768232501').replace(/[^0-9]/g, '')}`
+                `https://wa.me/${toWhatsAppDigits(companyInfo.phone1)}`
               }
               target="_blank"
               rel="noopener noreferrer"
@@ -459,7 +460,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* 2. Call Button (কল করুন) */}
             <a
-              href={`tel:${companyInfo.phone1}`}
+              href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
               className="hidden md:inline-flex h-[32px] items-center gap-[5px] px-[10px] text-[13px] font-medium text-white bg-[#0B3D2E] hover:bg-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap shrink-0 leading-none"
               title="সরাসরি কল করুন"
             >
@@ -822,7 +823,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               href={
                 companyInfo.whatsapp ||
-                `https://wa.me/${(companyInfo.phone1 || '01768232501').replace(/[^0-9]/g, '')}`
+                `https://wa.me/${toWhatsAppDigits(companyInfo.phone1)}`
               }
               target="_blank"
               rel="noopener noreferrer"
@@ -833,7 +834,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
 
             <a
-              href={`tel:${companyInfo.phone1}`}
+              href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
               className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-medium rounded-lg text-center flex items-center justify-center gap-2 text-sm"
             >
               <Phone className="w-4 h-4 text-[#C9A24B]" />

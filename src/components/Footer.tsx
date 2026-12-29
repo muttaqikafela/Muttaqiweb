@@ -5,6 +5,7 @@ import { useSite } from '../context/SiteContext';
 import { Phone, Mail, MapPin, Compass, Heart, ArrowUp, Lock, ShieldCheck } from 'lucide-react';
 import { FacebookIcon, YoutubeIcon } from './BrandIcons';
 import { VisitorTrafficMonitor } from './VisitorTrafficMonitor';
+import { toTelHref } from '../utils/phone';
 
 interface FooterProps {
   setCurrentPage: (page: PageId) => void;
@@ -49,11 +50,11 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
               <ul className="space-y-2.5 text-sm">
                 <li>
                   <a
-                    href={`tel:${companyInfo.phone1}`}
+                    href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
                     className="flex items-start gap-2.5 hover:text-[#DCB473] transition-colors"
                   >
                     <Phone className="w-4 h-4 text-[#DCB473] mt-0.5 shrink-0" />
-                    <span>{f.phone || `${companyInfo.phone1Display} / ${companyInfo.phone2Display}`}</span>
+                    <span>{f.phone || [companyInfo.phone1Display, companyInfo.phone2Display].filter(Boolean).join(' / ')}</span>
                   </a>
                 </li>
                 <li>

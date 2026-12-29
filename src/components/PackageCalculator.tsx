@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useAdmin } from '../context/AdminContext';
+import { toTelHref, toWhatsAppDigits } from '../utils/phone';
 import {
   Calculator,
   Building2,
@@ -648,7 +649,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                   <a
                     href={
                       companyInfo.whatsapp ||
-                      `https://wa.me/${(companyInfo.phone1 || '01768232501').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                      `https://wa.me/${toWhatsAppDigits(companyInfo.phone1)}?text=${encodeURIComponent(
                         whatsappText
                       )}`
                     }
@@ -662,7 +663,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
 
                   {/* Direct Phone Call */}
                   <a
-                    href={`tel:${(companyInfo.phone1 || '01768232501').replace(/[^0-9+]/g, '')}`}
+                    href={toTelHref(companyInfo.phone1, '01768232501')}
                     className="w-full py-2.5 px-4 bg-white/10 hover:bg-white/15 text-stone-200 hover:text-white font-semibold rounded-2xl text-xs flex items-center justify-center gap-2 transition-colors border border-white/15"
                   >
                     <Phone className="w-3.5 h-3.5 text-[#DCB473]" />
