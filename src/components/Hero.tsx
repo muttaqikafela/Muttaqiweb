@@ -68,7 +68,7 @@ export const Hero: React.FC<HeroProps> = () => {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#071f17] text-white py-20 sm:py-28 lg:py-32 border-b border-[#C9A24B]/30 group"
+      className="relative overflow-hidden bg-[#071f17] text-white pt-16 sm:pt-24 lg:pt-28 pb-28 sm:pb-36 lg:pb-40 border-b border-[#C9A24B]/30 group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

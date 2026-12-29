@@ -213,62 +213,56 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 1. Hero Section */}
       <Hero setCurrentPage={setCurrentPage} onOpenInquiry={onOpenInquiry} />
 
-      {/* 2. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) — above Gallery */}
-      <section className="motion-reveal py-16 sm:py-20 bg-white border-b border-stone-200">
+      {/* 2. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) — overlapping Hero slideshow bottom edge */}
+      <section className="motion-reveal relative z-20 -mt-20 sm:-mt-28 lg:-mt-32 pb-16 sm:pb-20 border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
-              {siteSettings.body.packagesTitle}
-            </h2>
-
-            {/* Category Filter Tabs */}
-            <div className="flex justify-center mt-6">
-              <div
-                ref={pkgTabContainerRef}
-                className="relative inline-flex items-center justify-center gap-1 flex-wrap p-1 rounded-xl bg-[#F2F4F0] border border-[#E3E7E2]"
+          {/* Compact Category Filter Tabs floating subtly above the 3 overlapping cards */}
+          <div className="flex justify-center mb-4 sm:mb-5">
+            <div
+              ref={pkgTabContainerRef}
+              className="relative inline-flex items-center justify-center gap-1 flex-wrap p-1 rounded-xl bg-[#071f17]/80 backdrop-blur-sm border border-[#C9A24B]/45 shadow-md"
+            >
+              <span
+                ref={pkgTabPillRef}
+                aria-hidden="true"
+                className="liquid-pill-bg bg-[#C9A24B]"
+              />
+              <button
+                type="button"
+                data-liquid-active={packageCategoryTab === 'all' ? 'true' : undefined}
+                onClick={() => setPackageCategoryTab('all')}
+                className={`relative z-10 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer ${
+                  packageCategoryTab === 'all'
+                    ? 'text-[#072119]'
+                    : 'text-white/90 hover:text-[#F1D88A]'
+                }`}
               >
-                <span
-                  ref={pkgTabPillRef}
-                  aria-hidden="true"
-                  className="liquid-pill-bg bg-[#0B3D2E]"
-                />
-                <button
-                  type="button"
-                  data-liquid-active={packageCategoryTab === 'all' ? 'true' : undefined}
-                  onClick={() => setPackageCategoryTab('all')}
-                  className={`relative z-10 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer ${
-                    packageCategoryTab === 'all'
-                      ? 'text-[#DCB473]'
-                      : 'text-stone-700 hover:text-[#06231a]'
-                  }`}
-                >
-                  সকল প্যাকেজ
-                </button>
-                <button
-                  type="button"
-                  data-liquid-active={packageCategoryTab === 'hajj' ? 'true' : undefined}
-                  onClick={() => setPackageCategoryTab('hajj')}
-                  className={`relative z-10 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
-                    packageCategoryTab === 'hajj'
-                      ? 'text-[#DCB473]'
-                      : 'text-stone-700 hover:text-[#06231a]'
-                  }`}
-                >
-                  <span>হজ্ব প্যাকেজ</span>
-                </button>
-                <button
-                  type="button"
-                  data-liquid-active={packageCategoryTab === 'umrah' ? 'true' : undefined}
-                  onClick={() => setPackageCategoryTab('umrah')}
-                  className={`relative z-10 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
-                    packageCategoryTab === 'umrah'
-                      ? 'text-[#DCB473]'
-                      : 'text-stone-700 hover:text-[#06231a]'
-                  }`}
-                >
-                  <span>ওমরাহ প্যাকেজ</span>
-                </button>
-              </div>
+                সকল প্যাকেজ
+              </button>
+              <button
+                type="button"
+                data-liquid-active={packageCategoryTab === 'hajj' ? 'true' : undefined}
+                onClick={() => setPackageCategoryTab('hajj')}
+                className={`relative z-10 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
+                  packageCategoryTab === 'hajj'
+                    ? 'text-[#072119]'
+                    : 'text-white/90 hover:text-[#F1D88A]'
+                }`}
+              >
+                <span>হজ্ব প্যাকেজ</span>
+              </button>
+              <button
+                type="button"
+                data-liquid-active={packageCategoryTab === 'umrah' ? 'true' : undefined}
+                onClick={() => setPackageCategoryTab('umrah')}
+                className={`relative z-10 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
+                  packageCategoryTab === 'umrah'
+                    ? 'text-[#072119]'
+                    : 'text-white/90 hover:text-[#F1D88A]'
+                }`}
+              >
+                <span>ওমরাহ প্যাকেজ</span>
+              </button>
             </div>
           </div>
 
@@ -301,7 +295,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 return (
                   <div
                     key={pkg.id}
-                    className="group relative bg-white rounded-2xl p-6 sm:p-7 border border-[#E3E7E2] shadow-[0_1px_2px_rgba(9,42,32,0.04)] hover:border-[#C9A24B]/70 hover:shadow-[0_12px_30px_rgba(9,42,32,0.08)] transition-all duration-200 flex flex-col justify-between"
+                    className="group relative bg-white rounded-2xl p-6 sm:p-7 border border-[#E3E7E2] border-t-2 border-t-[#C9A24B] shadow-[0_14px_38px_rgba(7,31,23,0.14)] hover:border-[#C9A24B]/80 hover:shadow-[0_18px_42px_rgba(7,31,23,0.18)] transition-all duration-200 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex justify-between items-center mb-3 gap-2 text-xs">
