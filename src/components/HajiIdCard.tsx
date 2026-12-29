@@ -21,11 +21,40 @@ import QRCode from 'qrcode';
 import type { HajiIdCardData, InquiryItem } from '../types';
 
 const ID_CARD_DEFAULTS_STORAGE_KEY = 'muttaqi_haji_id_card_defaults_v2';
-const V2_HEADER_URL = '/assets/id-card/v2-header.png';
-const V2_WORDMARK_URL = '/assets/id-card/v2-wordmark.png';
-const V2_FOOTER_BASE_URL = '/assets/id-card/v2-footer-base.png';
+const V3_HEADER_URL = '/assets/id-card/v3-header-base.png';
+const V3_FOOTER_BASE_URL = '/assets/id-card/v3-footer-base.png';
 const V2_WATERMARK_URL = '/assets/id-card/v2-watermark-emblem.png';
 const SAUDI_EMBLEM_URL = '/assets/id-card/saudi-emblem.png';
+
+// Shared upright portrait frame geometry (195x196) with signature rounded bottom-right notch
+const PORTRAIT_X = 142;
+const PORTRAIT_Y = 122;
+const PORTRAIT_W = 195;
+const PORTRAIT_H = 196;
+const NOTCHED_PORTRAIT_SVG_PATH =
+  'M 12 1.5 L 183 1.5 A 10.5 10.5 0 0 1 193.5 12 L 193.5 142 A 12 12 0 0 1 181.5 154 L 168 154 A 14 14 0 0 0 154 168 L 154 182.5 A 12 12 0 0 1 142 194.5 L 12 194.5 A 10.5 10.5 0 0 1 1.5 184 L 1.5 12 A 10.5 10.5 0 0 1 12 1.5 Z';
+
+function drawNotchedPortraitPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + 12, y + 1.5);
+  ctx.lineTo(x + 183, y + 1.5);
+  ctx.arcTo(x + 193.5, y + 1.5, x + 193.5, y + 12, 10.5);
+  ctx.lineTo(x + 193.5, y + 142);
+  ctx.arcTo(x + 193.5, y + 154, x + 181.5, y + 154, 12);
+  ctx.lineTo(x + 168, y + 154);
+  ctx.arcTo(x + 154, y + 154, x + 154, y + 168, 14);
+  ctx.lineTo(x + 154, y + 182.5);
+  ctx.arcTo(x + 154, y + 194.5, x + 142, y + 194.5, 12);
+  ctx.lineTo(x + 12, y + 194.5);
+  ctx.arcTo(x + 1.5, y + 194.5, x + 1.5, y + 184, 10.5);
+  ctx.lineTo(x + 1.5, y + 12);
+  ctx.arcTo(x + 1.5, y + 1.5, x + 12, y + 1.5, 10.5);
+  ctx.closePath();
+}
 
 interface SharedGuideDefaults {
   guideName: string;
@@ -166,7 +195,7 @@ function isValidHttpUrl(rawUrl: string): boolean {
 
 /**
  * Computes upright vertical translation (in unscaled card pixels) for the pilgrim portrait
- * inside the 45° diamond frame so "উপর-নিচ" ALWAYS moves the photo smoothly for square,
+ * inside the notched portrait frame so "উপর-নিচ" ALWAYS moves the photo smoothly for square,
  * landscape, and portrait photos alike (matching DOM preview and Canvas export identically).
  */
 function getPhotoOffsetY(photoPositionY?: number): number {
@@ -362,12 +391,11 @@ async function renderIdCardToCanvas(
     : null;
   const resolvedQrSrc = uploadedQrSrc || dynamicQrDataUrl || '';
 
-  const [headerImg, watermarkImg, wordmarkImg, footerImg, qrImg, saudiImg, photoImg] =
+  const [headerImg, watermarkImg, footerImg, qrImg, saudiImg, photoImg] =
     await Promise.all([
-      loadCanvasImage(V2_HEADER_URL, assetCache),
+      loadCanvasImage(V3_HEADER_URL, assetCache),
       loadCanvasImage(V2_WATERMARK_URL, assetCache),
-      loadCanvasImage(V2_WORDMARK_URL, assetCache),
-      loadCanvasImage(V2_FOOTER_BASE_URL, assetCache),
+      loadCanvasImage(V3_FOOTER_BASE_URL, assetCache),
       resolvedQrSrc ? loadCanvasImage(resolvedQrSrc) : Promise.resolve(null),
       loadCanvasImage(SAUDI_EMBLEM_URL, assetCache),
       form.photoUrl ? loadCanvasImage(form.photoUrl) : Promise.resolve(null)
@@ -391,82 +419,76 @@ async function renderIdCardToCanvas(
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Top diagonal charcoal + brushed gold header with exact brand emblems
+  // 2. Top gold swept banner + charcoal top-right wedge + MUTTAQI wordmark
   if (headerImg) {
-    ctx.drawImage(headerImg, 0, 0, W, 225.6);
+    ctx.drawImage(headerImg, 0, 0, W, 108);
   }
 
-  // 3. Subtle translucent center Kaaba + plane watermark behind name & details
+  // 3. Top-right PILGRIM OF BANGLADESH label + rounded Bangladesh flag
+  const flagX = 454;
+  const flagY = 49;
+  const flagW = 64;
+  const flagH = 39;
+  ctx.save();
+  drawRoundedRectPath(ctx, flagX, flagY, flagW, flagH, 6);
+  ctx.fillStyle = '#086C4D';
+  ctx.fill();
+  ctx.clip();
+  ctx.fillStyle = '#E72948';
+  ctx.beginPath();
+  ctx.arc(flagX + flagW * 0.445, flagY + flagH / 2, 12.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#2E2E2E';
+  ctx.font = `700 13.8px ${ID_CARD_FONT}`;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const pLines = (form.pilgrimLabel || 'PILGRIM OF\nBANGLADESH')
+    .toUpperCase()
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const pLineH = 16.5;
+  const pStartY = flagY + flagH / 2 - ((pLines.length - 1) * pLineH) / 2;
+  pLines.forEach((line, idx) => {
+    ctx.fillText(line, flagX - 10, pStartY + idx * pLineH);
+  });
+
+  // 4. Subtle translucent center Kaaba + plane watermark behind name & details
   if (watermarkImg) {
     ctx.save();
-    ctx.globalAlpha = 0.2;
-    drawImageContain(ctx, watermarkImg, 108, 255, 334, 295);
+    ctx.globalAlpha = 0.24;
+    drawImageContain(ctx, watermarkImg, 118, 270, 314, 260);
     ctx.restore();
   }
 
-  // 4. Pilgrim User ID pill extending right from bottom of diamond (e.g. MUP261201)
-  const displayUserId = form.userId.trim().toUpperCase();
-  if (displayUserId) {
-    const px = 186;
-    const py = 225.5;
-    const pw = 194;
-    const ph = 45;
-    ctx.save();
-    drawRoundedRectPath(ctx, px, py, pw, ph, ph / 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    const pillGrad = ctx.createLinearGradient(px, py, px + pw, py);
-    pillGrad.addColorStop(0, '#E1BA6D');
-    pillGrad.addColorStop(1, '#B88E4A');
-    ctx.strokeStyle = pillGrad;
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
+  // 5. Upright notched green-bordered pilgrim portrait frame
+  const pCx = PORTRAIT_X + PORTRAIT_W / 2;
+  const pCy = PORTRAIT_Y + PORTRAIT_H / 2;
 
-    ctx.fillStyle = '#3A8B4C';
-    let idFont = 22;
-    ctx.font = `700 ${idFont}px ${ID_CARD_FONT}`;
-    while (ctx.measureText(displayUserId).width > 142 && idFont > 12) {
-      idFont -= 1;
-      ctx.font = `700 ${idFont}px ${ID_CARD_FONT}`;
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(displayUserId, px + 111, py + ph / 2 + 0.5);
-    ctx.restore();
-  }
-
-  // 5. Rotated 45° diamond portrait photo frame with warm gold gradient border
-  const dCx = 189.5;
-  const dCy = 158;
-  const dSide = 148;
-  const dRadius = 11;
-
-  // Inner clipped diamond fill + upright portrait photo
   ctx.save();
-  ctx.translate(dCx, dCy);
-  ctx.rotate(Math.PI / 4);
-  drawRoundedRectPath(ctx, -dSide / 2, -dSide / 2, dSide, dSide, dRadius);
+  drawNotchedPortraitPath(ctx, PORTRAIT_X, PORTRAIT_Y);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.clip();
 
-  // Counter-rotate so photo draws upright inside the diamond
-  ctx.rotate(-Math.PI / 4);
-  const boxSize = dSide * Math.SQRT2; // ~209px bounding square of diamond
   if (photoImg) {
     const iw = photoImg.naturalWidth || photoImg.width;
     const ih = photoImg.naturalHeight || photoImg.height;
-    const baseScale = Math.max(boxSize / iw, boxSize / ih);
+    const baseScale = Math.max(PORTRAIT_W / iw, PORTRAIT_H / ih);
     const dw = iw * baseScale;
     const dh = ih * baseScale;
     const offsetY = getPhotoOffsetY(form.photoPositionY);
     const zoom = Math.max(0.3, (form.photoZoom ?? 100) / 100);
     ctx.save();
-    ctx.translate(0, offsetY);
+    ctx.translate(pCx, pCy + offsetY);
     ctx.scale(zoom, zoom);
     ctx.drawImage(photoImg, -dw / 2, -dh / 2, dw, dh);
     ctx.restore();
   } else {
+    ctx.save();
+    ctx.translate(pCx, pCy);
     ctx.strokeStyle = 'rgba(130, 140, 138, 0.55)';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -480,61 +502,45 @@ async function renderIdCardToCanvas(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText('Pilgrim Photo', 0, 28);
+    ctx.restore();
   }
   ctx.restore();
 
-  // Crisp gold gradient diamond border
+  // Crisp emerald green notched border on top of clipped portrait
   ctx.save();
-  ctx.translate(dCx, dCy);
-  ctx.rotate(Math.PI / 4);
-  drawRoundedRectPath(ctx, -dSide / 2, -dSide / 2, dSide, dSide, dRadius);
-  const borderGrad = ctx.createLinearGradient(-dSide / 2, -dSide / 2, dSide / 2, dSide / 2);
-  borderGrad.addColorStop(0, '#E4BE6F');
-  borderGrad.addColorStop(0.5, '#CFA45A');
-  borderGrad.addColorStop(1, '#B48B4A');
-  ctx.strokeStyle = borderGrad;
-  ctx.lineWidth = 6.2;
+  drawNotchedPortraitPath(ctx, PORTRAIT_X, PORTRAIT_Y);
+  ctx.strokeStyle = '#2F7D4E';
+  ctx.lineWidth = 3;
   ctx.stroke();
   ctx.restore();
 
-  // 6. Top-right PILGRIM OF BANGLADESH label + rounded Bangladesh flag
-  const flagX = 431.5;
-  const flagY = 158;
-  const flagW = 71.5;
-  const flagH = 41;
-  ctx.save();
-  drawRoundedRectPath(ctx, flagX, flagY, flagW, flagH, 6);
-  ctx.fillStyle = '#086C4D';
-  ctx.fill();
-  ctx.clip();
-  ctx.fillStyle = '#E72948';
-  ctx.beginPath();
-  ctx.arc(flagX + flagW * 0.445, flagY + flagH / 2, 13, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle = '#383938';
-  ctx.font = `700 14px ${ID_CARD_FONT}`;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  const pLines = (form.pilgrimLabel || 'PILGRIM OF\nBANGLADESH')
-    .toUpperCase()
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  const pLineH = 17.5;
-  const pStartY = flagY + flagH / 2 - ((pLines.length - 1) * pLineH) / 2;
-  pLines.forEach((line, idx) => {
-    ctx.fillText(line, flagX - 11, pStartY + idx * pLineH);
-  });
+  // 6. Pilgrim User ID tucked neatly beside the bottom-right cutout notch
+  const displayUserId = form.userId.trim().toUpperCase();
+  if (displayUserId) {
+    const idX = 307;
+    const idY = 298;
+    const idMaxW = 220;
+    let idFont = 22;
+    ctx.save();
+    ctx.fillStyle = '#2F7D4E';
+    ctx.font = `700 ${idFont}px ${ID_CARD_FONT}`;
+    while (ctx.measureText(displayUserId).width > idMaxW && idFont > 12) {
+      idFont -= 1;
+      ctx.font = `700 ${idFont}px ${ID_CARD_FONT}`;
+    }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    drawTruncatedText(ctx, displayUserId, idX, idY, idMaxW);
+    ctx.restore();
+  }
 
   // 7. Pilgrim Full Name (centered bold dark charcoal uppercase)
   const displayFullName = (form.fullName.trim() || 'PILGRIM FULL NAME').toUpperCase();
-  let nameFontSize = getNameFontSize(displayFullName);
-  const nameMaxW = 486;
+  let nameFontSize = Math.min(28, getNameFontSize(displayFullName) + 2);
+  const nameMaxW = 502;
   ctx.font = `700 ${nameFontSize}px ${ID_CARD_FONT}`;
   let nameLines = wrapCardLines(ctx, displayFullName, nameMaxW);
-  while (nameLines.length > 2 && nameFontSize > 13) {
+  while (nameLines.length > 2 && nameFontSize > 14) {
     nameFontSize -= 1;
     ctx.font = `700 ${nameFontSize}px ${ID_CARD_FONT}`;
     nameLines = wrapCardLines(ctx, displayFullName, nameMaxW);
@@ -542,11 +548,11 @@ async function renderIdCardToCanvas(
   if (nameLines.length > 2) {
     nameLines = [nameLines[0], nameLines.slice(1).join(' ')];
   }
-  ctx.fillStyle = '#383938';
+  ctx.fillStyle = '#2F2E2E';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const nameLineH = nameFontSize * 1.18;
-  const nameCenterY = 319;
+  const nameLineH = nameFontSize * 1.15;
+  const nameCenterY = 358;
   const nameStartY = nameCenterY - ((nameLines.length - 1) * nameLineH) / 2;
   nameLines.forEach((line, idx) => {
     drawTruncatedText(ctx, line, W / 2, nameStartY + idx * nameLineH, nameMaxW);
@@ -558,57 +564,57 @@ async function renderIdCardToCanvas(
     ['Visa No.:', form.visaNo || '—'],
     ['Nationality:', form.nationality || 'Bangladeshi']
   ];
-  ctx.fillStyle = '#383938';
-  ctx.font = `400 20px ${ID_CARD_FONT}`;
+  ctx.fillStyle = '#333333';
+  ctx.font = `400 20.5px ${ID_CARD_FONT}`;
   ctx.textBaseline = 'middle';
   detailRows.forEach(([label, value], idx) => {
-    const ry = 368 + idx * 39;
+    const ry = 406 + idx * 36.5;
     ctx.textAlign = 'right';
-    ctx.fillText(label, 256, ry);
+    ctx.fillText(label, 260, ry);
     ctx.textAlign = 'left';
-    drawTruncatedText(ctx, value, 282, ry, 238);
+    drawTruncatedText(ctx, value, 286, ry, 236);
   });
 
-  // 9. Center Visa Inquiry QR Code box (rounded white box with warm gold border)
-  const qx = 202;
-  const qy = 485;
-  const qw = 147;
-  const qh = 154;
+  // 9. Center Visa Inquiry QR Code box (rounded tall white box with warm gold border)
+  const qx = 200;
+  const qy = 492;
+  const qw = 152;
+  const qh = 162;
   ctx.save();
-  drawRoundedRectPath(ctx, qx, qy, qw, qh, 13);
+  drawRoundedRectPath(ctx, qx, qy, qw, qh, 14);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   const qrBorderGrad = ctx.createLinearGradient(qx, qy, qx, qy + qh);
-  qrBorderGrad.addColorStop(0, '#E2BC6B');
-  qrBorderGrad.addColorStop(1, '#B88E4A');
+  qrBorderGrad.addColorStop(0, '#DFB968');
+  qrBorderGrad.addColorStop(1, '#BC924C');
   ctx.strokeStyle = qrBorderGrad;
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 2.6;
   ctx.stroke();
   ctx.restore();
   if (qrImg) {
-    drawImageContain(ctx, qrImg, qx + 11, qy + 11, qw - 22, qh - 22);
+    drawImageContain(ctx, qrImg, qx + 10, qy + 10, qw - 20, qh - 20);
   }
 
   // Left of QR: For VISA Inquiry / Scan the QR Code
-  ctx.fillStyle = '#383938';
-  ctx.font = `400 13.8px ${ID_CARD_FONT}`;
+  ctx.fillStyle = '#333333';
+  ctx.font = `400 14px ${ID_CARD_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  drawTruncatedText(ctx, form.visaBannerTitle || 'For VISA Inquiry', 117, 554, 152);
-  drawTruncatedText(ctx, form.visaBannerSubtitle || 'Scan the QR Code', 117, 575, 152);
+  drawTruncatedText(ctx, form.visaBannerTitle || 'For VISA Inquiry', 110, 566, 158);
+  drawTruncatedText(ctx, form.visaBannerSubtitle || 'Scan the QR Code', 110, 588, 158);
 
   // Right of QR: Travel Purpose + green rounded pill (UMRAH / HAJJ)
-  ctx.fillStyle = '#383938';
+  ctx.fillStyle = '#333333';
   ctx.font = `400 14.5px ${ID_CARD_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Travel Purpose', 435, 549);
+  ctx.fillText('Travel Purpose', 443, 558);
 
   const purposeText = getTravelPurposeBadge(form.travelPurpose);
-  const bW = Math.max(78, Math.min(126, ctx.measureText(purposeText).width + 32));
-  const bH = 21.5;
-  const bX = 435 - bW / 2;
-  const bY = 564;
+  const bW = Math.max(84, Math.min(130, ctx.measureText(purposeText).width + 36));
+  const bH = 22.5;
+  const bX = 443 - bW / 2;
+  const bY = 574;
   ctx.save();
   drawRoundedRectPath(ctx, bX, bY, bW, bH, bH / 2);
   const badgeGrad = ctx.createLinearGradient(bX, bY, bX + bW, bY);
@@ -620,20 +626,15 @@ async function renderIdCardToCanvas(
   ctx.font = `500 11.5px ${ID_CARD_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  drawTruncatedText(ctx, purposeText, 435, bY + bH / 2 + 0.5, bW - 14);
+  drawTruncatedText(ctx, purposeText, 443, bY + bH / 2 + 0.5, bW - 14);
   ctx.restore();
 
-  // 10. Horizontal MUTTAQI HAJJ & CONSULTANCY wordmark bar
-  if (wordmarkImg) {
-    ctx.drawImage(wordmarkImg, 0, 650, W, 38.4);
-  }
-
-  // 11. Bottom footer base (left agency logo + socials + gold bar + right charcoal + muttaqi.com.bd QR)
+  // 10. Bottom footer base (left agency logo + socials + green notice + gold bar + right charcoal + website QR)
   if (footerImg) {
     ctx.drawImage(footerImg, 0, 701.5, W, 98.5);
   }
 
-  // 12. Editable Guide Block inside dark charcoal footer
+  // 11. Editable Guide Block inside dark charcoal footer
   const guideBadgeText = formatGuideTitle(form.guideTitle);
   ctx.font = `700 8px ${ID_CARD_FONT}`;
   const gPadX = 11;
@@ -701,8 +702,45 @@ async function renderIdCardToCanvas(
     drawTruncatedText(ctx, guideMain, guideAreaLeft, guideNameY, guideAreaMaxW);
   }
 
-  // Contact Row 1: Contact: +966 56 521 3812 [green Saudi icon]
-  const c1Y = 758;
+  // Contact rows (support both Saudi & BD numbers; if only BD exists, show it on row 1 cleanly)
+  const saudiText = (form.saudiContact || '').trim();
+  const bdText = (form.bdContact || '').trim();
+  const drawWaIcon = (x: number, cy: number) => {
+    ctx.fillStyle = '#25D366';
+    ctx.beginPath();
+    ctx.arc(x + 5.5, cy, 5.8, 0, Math.PI * 2);
+    ctx.fill();
+    if (typeof Path2D !== 'undefined') {
+      ctx.save();
+      ctx.translate(x + 1.1, cy - 4.4);
+      ctx.scale(8.8 / 32, 8.8 / 32);
+      const outerWa = new Path2D(
+        'M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z'
+      );
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.stroke(outerWa);
+      const innerWa = new Path2D(
+        'M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z'
+      );
+      ctx.fillStyle = '#ffffff';
+      ctx.fill(innerWa);
+      ctx.restore();
+    }
+  };
+  const drawBdBadge = (x: number, cy: number) => {
+    ctx.fillStyle = '#086C4D';
+    ctx.beginPath();
+    ctx.arc(x + 5.5, cy, 5.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#E72948';
+    ctx.beginPath();
+    ctx.arc(x + 5.1, cy, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  const c1Y = saudiText && bdText ? 758 : 762;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = `700 11.5px ${ID_CARD_FONT}`;
@@ -711,66 +749,44 @@ async function renderIdCardToCanvas(
   ctx.fillText(cLabel, guideAreaLeft, c1Y);
   const cLabelW = ctx.measureText(cLabel).width;
   const numStartX = guideAreaLeft + cLabelW + 5;
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `700 11.5px ${ID_CARD_FONT}`;
-  const saudiText = form.saudiContact || '';
-  drawTruncatedText(ctx, saudiText, numStartX, c1Y, 138);
-  const saudiTextW = Math.min(ctx.measureText(saudiText).width, 138);
-  const saudiBadgeX = numStartX + saudiTextW + 7;
-  ctx.fillStyle = '#0D8A4E';
-  ctx.beginPath();
-  ctx.arc(saudiBadgeX + 5.5, c1Y, 6, 0, Math.PI * 2);
-  ctx.fill();
-  if (saudiImg) {
-    ctx.save();
+
+  if (saudiText) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 11.5px ${ID_CARD_FONT}`;
+    drawTruncatedText(ctx, saudiText, numStartX, c1Y, 138);
+    const saudiTextW = Math.min(ctx.measureText(saudiText).width, 138);
+    const saudiBadgeX = numStartX + saudiTextW + 7;
+    ctx.fillStyle = '#0D8A4E';
     ctx.beginPath();
-    ctx.arc(saudiBadgeX + 5.5, c1Y, 5.2, 0, Math.PI * 2);
-    ctx.clip();
-    drawImageContain(ctx, saudiImg, saudiBadgeX + 1.2, c1Y - 4.3, 8.6, 8.6);
-    ctx.restore();
+    ctx.arc(saudiBadgeX + 5.5, c1Y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    if (saudiImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(saudiBadgeX + 5.5, c1Y, 5.2, 0, Math.PI * 2);
+      ctx.clip();
+      drawImageContain(ctx, saudiImg, saudiBadgeX + 1.2, c1Y - 4.3, 8.6, 8.6);
+      ctx.restore();
+    }
+  } else if (bdText) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 11.5px ${ID_CARD_FONT}`;
+    drawTruncatedText(ctx, bdText, numStartX, c1Y, 128);
+    const bdTextW = Math.min(ctx.measureText(bdText).width, 128);
+    const bdBadgeX = numStartX + bdTextW + 7;
+    drawBdBadge(bdBadgeX, c1Y);
+    drawWaIcon(bdBadgeX + 14.5, c1Y);
   }
 
-  // Contact Row 2: +880 1746 900 513 [BD flag circle] [WhatsApp green circle]
-  const c2Y = 774;
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `700 11.5px ${ID_CARD_FONT}`;
-  const bdText = form.bdContact || '';
-  drawTruncatedText(ctx, bdText, numStartX, c2Y, 128);
-  const bdTextW = Math.min(ctx.measureText(bdText).width, 128);
-  const bdBadgeX = numStartX + bdTextW + 7;
-  // Circular BD flag
-  ctx.fillStyle = '#086C4D';
-  ctx.beginPath();
-  ctx.arc(bdBadgeX + 5.5, c2Y, 5.8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#E72948';
-  ctx.beginPath();
-  ctx.arc(bdBadgeX + 5.1, c2Y, 2.8, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Circular green WhatsApp icon
-  const waX = bdBadgeX + 14.5;
-  ctx.fillStyle = '#25D366';
-  ctx.beginPath();
-  ctx.arc(waX + 5.5, c2Y, 5.8, 0, Math.PI * 2);
-  ctx.fill();
-  if (typeof Path2D !== 'undefined') {
-    ctx.save();
-    ctx.translate(waX + 1.1, c2Y - 4.4);
-    ctx.scale(8.8 / 32, 8.8 / 32);
-    const outerWa = new Path2D(
-      'M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z'
-    );
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.6;
-    ctx.lineJoin = 'round';
-    ctx.stroke(outerWa);
-    const innerWa = new Path2D(
-      'M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z'
-    );
+  if (saudiText && bdText) {
+    const c2Y = 774;
     ctx.fillStyle = '#ffffff';
-    ctx.fill(innerWa);
-    ctx.restore();
+    ctx.font = `700 11.5px ${ID_CARD_FONT}`;
+    drawTruncatedText(ctx, bdText, numStartX, c2Y, 128);
+    const bdTextW = Math.min(ctx.measureText(bdText).width, 128);
+    const bdBadgeX = numStartX + bdTextW + 7;
+    drawBdBadge(bdBadgeX, c2Y);
+    drawWaIcon(bdBadgeX + 14.5, c2Y);
   }
 
   return canvas;
@@ -783,106 +799,147 @@ function CanonicalIdCardInner({
   form: EditableCardState;
   qrImageSrc?: string;
 }) {
+  const clipId = React.useId().replace(/:/g, '');
   const displayFullName = (form.fullName.trim() || 'PILGRIM FULL NAME').toUpperCase();
-  const nameFontSize = getNameFontSize(displayFullName);
+  const nameFontSize = Math.min(28, getNameFontSize(displayFullName) + 2);
   const displayUserId = form.userId.trim().toUpperCase();
   const purposeBadge = getTravelPurposeBadge(form.travelPurpose);
   const guideBadgeText = formatGuideTitle(form.guideTitle);
   const { main: guideMain, sub: guideSub } = splitGuideName(form.guideName);
+  const saudiText = (form.saudiContact || '').trim();
+  const bdText = (form.bdContact || '').trim();
+
+  const renderBdAndWaBadges = () => (
+    <>
+      <svg viewBox="0 0 16 16" className="w-[11.5px] h-[11.5px] shrink-0 block" aria-label="BD">
+        <circle cx="8" cy="8" r="7.5" fill="#086C4D" />
+        <circle cx="7.4" cy="8" r="3.6" fill="#E72948" />
+      </svg>
+      <span className="w-[11.5px] h-[11.5px] rounded-full bg-[#25D366] inline-flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 32 32" className="w-[8px] h-[8px] block" fill="none" aria-label="WhatsApp">
+          <path
+            d="M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z"
+            stroke="#ffffff"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z"
+            fill="#ffffff"
+          />
+        </svg>
+      </span>
+    </>
+  );
 
   return (
     <>
-      {/* 1. Top diagonal charcoal + brushed gold header with exact logos */}
+      {/* 1. Top swept gold banner + dark charcoal wedge + MUTTAQI wordmark */}
       <img
-        src={V2_HEADER_URL}
+        src={V3_HEADER_URL}
         alt="Muttaqi Hajj & Consultancy"
         crossOrigin="anonymous"
-        className="absolute top-0 left-0 w-[550px] h-[225.6px] block pointer-events-none select-none z-0"
+        className="absolute top-0 left-0 w-[550px] h-[108px] block pointer-events-none select-none z-0"
       />
 
-      {/* 2. Subtle center translucent Kaaba & airplane watermark */}
+      {/* 2. Top-right PILGRIM OF BANGLADESH label + rounded Bangladesh flag */}
+      <div className="absolute right-[106px] top-[48px] h-[41px] flex items-center z-10">
+        <div className="text-right text-[13.8px] font-bold leading-[1.2] text-[#2E2E2E] uppercase whitespace-pre-line">
+          {form.pilgrimLabel}
+        </div>
+      </div>
+      <div className="absolute left-[454px] top-[49px] w-[64px] h-[39px] rounded-[6px] overflow-hidden z-10">
+        <svg viewBox="0 0 64 39" className="w-full h-full block" aria-label="Bangladesh Flag">
+          <rect width="64" height="39" fill="#086C4D" />
+          <circle cx="28.5" cy="19.5" r="12.2" fill="#E72948" />
+        </svg>
+      </div>
+
+      {/* 3. Subtle center translucent Kaaba & airplane watermark */}
       <img
         src={V2_WATERMARK_URL}
         alt=""
         crossOrigin="anonymous"
-        className="absolute left-[108px] top-[255px] w-[334px] h-[295px] object-contain opacity-20 block pointer-events-none select-none z-[1]"
+        className="absolute left-[118px] top-[270px] w-[314px] h-[260px] object-contain opacity-[0.24] block pointer-events-none select-none z-[1]"
       />
 
-      {/* 3. Pilgrim User ID pill extending right from bottom of diamond */}
-      {displayUserId && (
-        <div
-          className="absolute left-[186px] top-[225.5px] w-[194px] h-[45px] rounded-full bg-[#ffffff] border-[2.4px] border-[#C7A05B] flex items-center justify-center pl-[38px] pr-[12px] z-10"
-        >
-          <span
-            className="font-bold text-[#3A8B4C] uppercase tracking-[0.01em] leading-none truncate tabular-nums"
-            style={{ fontSize: displayUserId.length > 10 ? '16px' : '21px' }}
-          >
-            {displayUserId}
-          </span>
-        </div>
-      )}
-
-      {/* 4. Rotated 45° diamond portrait photo frame with warm gold border */}
+      {/* 4. Upright notched green-bordered pilgrim portrait frame */}
       <div
-        className="absolute z-20 flex items-center justify-center"
+        className="absolute z-20"
         style={{
-          left: '115.5px',
-          top: '84px',
-          width: '148px',
-          height: '148px',
-          transform: 'rotate(45deg)',
-          borderRadius: '11px',
-          padding: '5.8px',
-          background: 'linear-gradient(135deg, #E4BE6F 0%, #CFA45A 50%, #B48B4A 100%)'
+          left: `${PORTRAIT_X}px`,
+          top: `${PORTRAIT_Y}px`,
+          width: `${PORTRAIT_W}px`,
+          height: `${PORTRAIT_H}px`
         }}
       >
+        <svg
+          width="0"
+          height="0"
+          className="absolute pointer-events-none"
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id={`portrait-clip-${clipId}`} clipPathUnits="userSpaceOnUse">
+              <path d={NOTCHED_PORTRAIT_SVG_PATH} />
+            </clipPath>
+          </defs>
+        </svg>
+
         <div
           className="w-full h-full bg-[#ffffff] overflow-hidden relative flex items-center justify-center"
-          style={{ borderRadius: '7px' }}
+          style={{ clipPath: `url(#portrait-clip-${clipId})` }}
         >
           {form.photoUrl ? (
             <img
               src={form.photoUrl}
               alt={displayFullName}
               crossOrigin="anonymous"
-              className="object-cover block max-w-none"
+              className="object-cover block w-full h-full"
               style={{
-                width: '212px',
-                height: '212px',
                 objectPosition: '50% 50%',
-                transform: `rotate(-45deg) translateY(${getPhotoOffsetY(form.photoPositionY)}px) scale(${Math.max(0.3, (form.photoZoom ?? 100) / 100)})`,
+                transform: `translateY(${getPhotoOffsetY(form.photoPositionY)}px) scale(${Math.max(0.3, (form.photoZoom ?? 100) / 100)})`,
                 transformOrigin: 'center center'
               }}
             />
           ) : (
-            <div
-              className="flex flex-col items-center justify-center text-[#7c8280] text-center"
-              style={{ transform: 'rotate(-45deg)' }}
-            >
+            <div className="flex flex-col items-center justify-center text-[#7c8280] text-center">
               <User className="w-12 h-12 mb-1 opacity-60" />
               <span className="text-[11px] font-semibold leading-tight">Pilgrim Photo</span>
             </div>
           )}
         </div>
-      </div>
 
-      {/* 5. Top-right PILGRIM OF BANGLADESH label + rounded Bangladesh flag */}
-      <div className="absolute right-[129.5px] top-[158px] h-[41px] flex items-center z-10">
-        <div className="text-right text-[14px] font-bold leading-[1.22] text-[#383938] uppercase whitespace-pre-line">
-          {form.pilgrimLabel}
-        </div>
-      </div>
-      <div className="absolute left-[431.5px] top-[158px] w-[71.5px] h-[41px] rounded-[6px] overflow-hidden z-10">
-        <svg viewBox="0 0 72 41" className="w-full h-full block" aria-label="Bangladesh Flag">
-          <rect width="72" height="41" fill="#086C4D" />
-          <circle cx="32" cy="20.5" r="13" fill="#E72948" />
+        <svg
+          viewBox={`0 0 ${PORTRAIT_W} ${PORTRAIT_H}`}
+          className="absolute inset-0 w-full h-full pointer-events-none z-10"
+          aria-hidden="true"
+        >
+          <path
+            d={NOTCHED_PORTRAIT_SVG_PATH}
+            fill="none"
+            stroke="#2F7D4E"
+            strokeWidth="3"
+          />
         </svg>
       </div>
 
+      {/* 5. Pilgrim User ID tucked neatly beside bottom-right cutout notch */}
+      {displayUserId && (
+        <div className="absolute left-[307px] top-[282px] h-[32px] max-w-[220px] flex items-center z-20">
+          <span
+            className="font-bold text-[#2F7D4E] uppercase tracking-[0.01em] leading-none truncate tabular-nums"
+            style={{ fontSize: displayUserId.length > 12 ? '16px' : displayUserId.length > 10 ? '19px' : '22px' }}
+          >
+            {displayUserId}
+          </span>
+        </div>
+      )}
+
       {/* 6. Pilgrim Full Name */}
-      <div className="absolute left-[28px] right-[28px] top-[289px] h-[60px] flex items-center justify-center text-center z-10">
+      <div className="absolute left-[24px] right-[24px] top-[332px] h-[52px] flex items-center justify-center text-center z-10">
         <div
-          className="text-[#383938] font-bold uppercase leading-[1.18] tracking-[0.01em] whitespace-pre-line break-words w-full"
+          className="text-[#2F2E2E] font-bold uppercase leading-[1.15] tracking-[0.01em] whitespace-pre-line break-words w-full"
           style={{ fontSize: `${nameFontSize}px` }}
         >
           {displayFullName}
@@ -890,7 +947,7 @@ function CanonicalIdCardInner({
       </div>
 
       {/* 7. Details Grid: Passport No.: / Visa No.: / Nationality: */}
-      <div className="absolute left-[40px] right-[30px] top-[351px] z-10 grid grid-cols-[216px_26px_1fr] gap-y-[12px] items-center text-[#383938] text-[20px] font-normal leading-[1.35]">
+      <div className="absolute left-[36px] right-[28px] top-[392px] z-10 grid grid-cols-[224px_26px_1fr] gap-y-[9px] items-center text-[#333333] text-[20.5px] font-normal leading-[1.34]">
         <span className="text-right">Passport No.:</span>
         <span />
         <span className="text-left tabular-nums truncate">{form.passportNo || '—'}</span>
@@ -905,13 +962,13 @@ function CanonicalIdCardInner({
       </div>
 
       {/* 8. Left of QR: For VISA Inquiry / Scan the QR Code */}
-      <div className="absolute left-[36px] top-[538px] w-[162px] text-center text-[#383938] text-[13.8px] font-normal leading-[1.48] z-10">
+      <div className="absolute left-[26px] top-[556px] w-[168px] text-center text-[#333333] text-[14px] font-normal leading-[1.52] z-10">
         <div className="truncate">{form.visaBannerTitle || 'For VISA Inquiry'}</div>
         <div className="truncate">{form.visaBannerSubtitle || 'Scan the QR Code'}</div>
       </div>
 
       {/* 9. Center Visa Inquiry QR Code Box (blank until link or image is provided) */}
-      <div className="absolute left-[202px] top-[485px] w-[147px] h-[154px] rounded-[13px] bg-[#ffffff] border-[2.4px] border-[#C7A05B] p-[10px] flex items-center justify-center z-10">
+      <div className="absolute left-[200px] top-[492px] w-[152px] h-[162px] rounded-[14px] bg-[#ffffff] border-[2.6px] border-[#C8A159] p-[10px] flex items-center justify-center z-10">
         {qrImageSrc ? (
           <img
             src={qrImageSrc}
@@ -923,35 +980,27 @@ function CanonicalIdCardInner({
       </div>
 
       {/* 10. Right of QR: Travel Purpose + Green Pill */}
-      <div className="absolute left-[358px] top-[538px] w-[154px] flex flex-col items-center gap-[6px] z-10">
-        <span className="text-[14.5px] font-normal text-[#383938] leading-tight">
+      <div className="absolute left-[366px] top-[549px] w-[154px] flex flex-col items-center gap-[6px] z-10">
+        <span className="text-[14.5px] font-normal text-[#333333] leading-tight">
           Travel Purpose
         </span>
         <span
-          className="inline-flex items-center justify-center min-w-[78px] max-w-[132px] h-[21.5px] px-[14px] rounded-full text-[#ffffff] text-[11.5px] font-medium uppercase tracking-[0.03em] leading-none truncate"
+          className="inline-flex items-center justify-center min-w-[84px] max-w-[132px] h-[22.5px] px-[16px] rounded-full text-[#ffffff] text-[11.5px] font-medium uppercase tracking-[0.03em] leading-none truncate"
           style={{ background: 'linear-gradient(90deg, #309A49 0%, #4AB659 100%)' }}
         >
           {purposeBadge}
         </span>
       </div>
 
-      {/* 11. Horizontal MUTTAQI HAJJ & CONSULTANCY wordmark */}
+      {/* 11. Bottom Footer Base Artwork */}
       <img
-        src={V2_WORDMARK_URL}
-        alt="Muttaqi Hajj & Consultancy"
-        crossOrigin="anonymous"
-        className="absolute left-0 top-[650px] w-[550px] h-[38.4px] block pointer-events-none select-none z-10"
-      />
-
-      {/* 12. Bottom Footer Base Artwork */}
-      <img
-        src={V2_FOOTER_BASE_URL}
+        src={V3_FOOTER_BASE_URL}
         alt=""
         crossOrigin="anonymous"
         className="absolute left-0 top-[701.5px] w-[550px] h-[98.5px] block pointer-events-none select-none z-10"
       />
 
-      {/* 13. Editable Guide Block on dark charcoal footer */}
+      {/* 12. Editable Guide Block on dark charcoal footer */}
       <div
         className="absolute left-[225px] top-[711.5px] h-[14.5px] min-w-[74px] max-w-[150px] px-[11px] rounded-full inline-flex items-center justify-center z-20"
         style={{ background: 'linear-gradient(90deg, #C49A56 0%, #E6C274 100%)' }}
@@ -968,40 +1017,37 @@ function CanonicalIdCardInner({
         )}
       </div>
 
-      <div className="absolute left-[240px] top-[750px] w-[208px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20">
+      <div
+        className="absolute left-[240px] w-[208px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20"
+        style={{ top: saudiText && bdText ? '750px' : '755px' }}
+      >
         <span className="text-[#39B54A] shrink-0">Contact:</span>
-        <span className="text-[#ffffff] tabular-nums truncate">{form.saudiContact}</span>
-        <span className="w-[12px] h-[12px] rounded-full bg-[#0D8A4E] inline-flex items-center justify-center shrink-0 overflow-hidden p-[1.5px]">
-          <img
-            src={SAUDI_EMBLEM_URL}
-            alt="Saudi"
-            crossOrigin="anonymous"
-            className="w-full h-full object-contain block"
-          />
-        </span>
+        {saudiText ? (
+          <>
+            <span className="text-[#ffffff] tabular-nums truncate">{saudiText}</span>
+            <span className="w-[12px] h-[12px] rounded-full bg-[#0D8A4E] inline-flex items-center justify-center shrink-0 overflow-hidden p-[1.5px]">
+              <img
+                src={SAUDI_EMBLEM_URL}
+                alt="Saudi"
+                crossOrigin="anonymous"
+                className="w-full h-full object-contain block"
+              />
+            </span>
+          </>
+        ) : bdText ? (
+          <>
+            <span className="text-[#ffffff] tabular-nums truncate">{bdText}</span>
+            {renderBdAndWaBadges()}
+          </>
+        ) : null}
       </div>
 
-      <div className="absolute left-[292px] top-[767px] w-[156px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20">
-        <span className="text-[#ffffff] tabular-nums truncate">{form.bdContact}</span>
-        <svg viewBox="0 0 16 16" className="w-[11.5px] h-[11.5px] shrink-0 block" aria-label="BD">
-          <circle cx="8" cy="8" r="7.5" fill="#086C4D" />
-          <circle cx="7.4" cy="8" r="3.6" fill="#E72948" />
-        </svg>
-        <span className="w-[11.5px] h-[11.5px] rounded-full bg-[#25D366] inline-flex items-center justify-center shrink-0">
-          <svg viewBox="0 0 32 32" className="w-[8px] h-[8px] block" fill="none" aria-label="WhatsApp">
-            <path
-              d="M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z"
-              stroke="#ffffff"
-              strokeWidth="2.6"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z"
-              fill="#ffffff"
-            />
-          </svg>
-        </span>
-      </div>
+      {saudiText && bdText && (
+        <div className="absolute left-[292px] top-[767px] w-[156px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20">
+          <span className="text-[#ffffff] tabular-nums truncate">{bdText}</span>
+          {renderBdAndWaBadges()}
+        </div>
+      )}
     </>
   );
 }
