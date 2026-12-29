@@ -10,18 +10,19 @@ import {
   TrendingDown,
   AlertCircle,
   Search,
-  RefreshCw,
   ArrowUpRight,
   Building2,
-  Eye
+  Eye,
+  User,
+  Plus,
+  X
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
+import { smartFilterHajis } from '../utils/hajiSearch';
 import {
   extractItemType,
-  extractItemYear,
-  extractItemGroup,
-  normalizeBengaliYear
+  extractItemGroup
 } from '../utils/drillDownHelpers';
 import type {
   HajiFinanceRecord,
@@ -82,16 +83,6 @@ const isHajiOrUmrahItem = (i: Partial<InquiryItem>) =>
         i.registrationRef.startsWith('UMD') ||
         i.registrationRef.startsWith('MUT-'))));
 
-const matchesYear = (raw: string | undefined, selectedYear: string): boolean => {
-  if (!selectedYear || selectedYear === 'all') return true;
-  if (!raw) return false;
-  const normalizedTarget = normalizeBengaliYear(selectedYear);
-  const normalizedRaw = normalizeBengaliYear(raw);
-  if (normalizedRaw.includes(normalizedTarget)) return true;
-  if (normalizedTarget === '2026' && /2026|২০২৬/i.test(raw)) return true;
-  return false;
-};
-
 export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   onNavigateTab,
   onOpenRegistrationView,
@@ -103,17 +94,15 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     hajiFinanceRecords,
     officeExpenses,
     getFinanceSummary,
-    silentRefreshFromSupabase,
     openInquiryModal,
-    showToast
+    canSubAdminAdd
   } = useAdmin();
 
-  const [selectedYear, setSelectedYear] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [activeListTab, setActiveListTab] = useState<
     'registrations' | 'finance' | 'office' | 'pending'
   >(canViewRegistrations ? 'registrations' : 'finance');
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const allHajiRegistrations = useMemo(
     () => inquiries.filter(isHajiOrUmrahItem),
@@ -123,33 +112,6 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     () => inquiries.filter(isPrimaryHajiItem),
     [inquiries]
   );
-
-  const availableYears = useMemo(() => {
-    const years = new Set<string>();
-    const pushYearFromText = (raw?: string) => {
-      if (!raw) return;
-      const m = raw.match(/(20\d{2}|২০\d{2})/);
-      if (m) years.add(normalizeBengaliYear(m[1]));
-    };
-    if (canViewRegistrations) {
-      allHajiRegistrations.forEach((h) => {
-        const y = extractItemYear(h);
-        if (y) years.add(normalizeBengaliYear(y));
-        pushYearFromText(`${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''}`);
-      });
-    }
-    if (canViewFinance) {
-      hajiFinanceRecords.forEach((r) => {
-        const y = extractItemYear(r);
-        if (y) years.add(normalizeBengaliYear(y));
-        pushYearFromText(r.yearSeason);
-      });
-      officeExpenses.forEach((e) => pushYearFromText(`${e.yearSeason || ''} ${e.date || ''}`));
-    }
-    return Array.from(years)
-      .filter((y) => /^\d{4}$/.test(y))
-      .sort((a, b) => Number(b) - Number(a));
-  }, [allHajiRegistrations, hajiFinanceRecords, officeExpenses, canViewFinance, canViewRegistrations]);
 
   const financeByKey = useMemo(() => {
     const map = new Map<string, HajiFinanceRecord>();
@@ -168,6 +130,29 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       ? financeByKey.get(`ref:${h.registrationRef.trim().toLowerCase()}`)
       : undefined);
 
+  const getHajiPhoto = (h?: InquiryItem | null): string | undefined =>
+    h?.photoUrl?.trim() || h?.pilgrimPhoto?.trim() || h?.idCardData?.photoUrl?.trim() || undefined;
+
+  const inquiryByKey = useMemo(() => {
+    const map = new Map<string, InquiryItem>();
+    inquiries.forEach((inq) => {
+      map.set(`id:${inq.id}`, inq);
+      if (inq.hajiUserId) map.set(`uid:${inq.hajiUserId.trim().toLowerCase()}`, inq);
+      if (inq.registrationRef) map.set(`ref:${inq.registrationRef.trim().toLowerCase()}`, inq);
+    });
+    return map;
+  }, [inquiries]);
+
+  const findPhotoForFinance = (r: HajiFinanceRecord): string | undefined => {
+    const inq =
+      (r.inquiryId ? inquiryByKey.get(`id:${r.inquiryId}`) : undefined) ||
+      (r.hajiUserId ? inquiryByKey.get(`uid:${r.hajiUserId.trim().toLowerCase()}`) : undefined) ||
+      (r.registrationRef
+        ? inquiryByKey.get(`ref:${r.registrationRef.trim().toLowerCase()}`)
+        : undefined);
+    return getHajiPhoto(inq);
+  };
+
   const query = searchTerm.trim().toLowerCase();
 
   const totalHajjCount = useMemo(
@@ -183,33 +168,26 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     [allPrimaryRegistrations]
   );
 
-  const yearHajjCount = useMemo(
+  const yearHajjCount = totalHajjCount;
+  const yearUmrahCount = totalUmrahCount;
+
+  const quickSearch = useMemo(
     () =>
-      allHajiRegistrations.filter(
-        (h) =>
-          matchesYear(
-            `${extractItemYear(h)} ${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''} ${h.approvedAt || ''}`,
-            selectedYear
-          ) && extractItemType(h) === 'hajj'
-      ).length,
-    [allHajiRegistrations, selectedYear]
-  );
-  const yearUmrahCount = useMemo(
-    () =>
-      allHajiRegistrations.filter(
-        (h) =>
-          matchesYear(
-            `${extractItemYear(h)} ${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''} ${h.approvedAt || ''}`,
-            selectedYear
-          ) && extractItemType(h) === 'umrah'
-      ).length,
-    [allHajiRegistrations, selectedYear]
+      smartFilterHajis(allHajiRegistrations, searchTerm, (h) => ({
+        nameBn: h.nameBn,
+        nameEn: h.nameEn || h.englishName,
+        name: h.name,
+        hajiUserId: h.hajiUserId,
+        registrationRef: h.registrationRef,
+        passportNo: h.passportNo,
+        nidNo: h.nidNo || h.passportOrNid,
+        phone: h.phone
+      })),
+    [allHajiRegistrations, searchTerm]
   );
 
   const filteredRegistrations = useMemo(() => {
     return allHajiRegistrations.filter((h) => {
-      const yearSource = `${extractItemYear(h)} ${h.selectedGroup || ''} ${h.serviceName || ''} ${h.date || ''} ${h.approvedAt || ''}`;
-      if (!matchesYear(yearSource, selectedYear)) return false;
       if (!query) return true;
       return [
         h.hajiUserId,
@@ -229,11 +207,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         .toLowerCase()
         .includes(query);
     });
-  }, [allHajiRegistrations, selectedYear, query]);
+  }, [allHajiRegistrations, query]);
 
   const filteredFinanceRecords = useMemo(() => {
     return hajiFinanceRecords.filter((r) => {
-      if (!matchesYear(r.yearSeason, selectedYear)) return false;
       if (!query) return true;
       return [
         r.hajiUserId,
@@ -249,12 +226,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         .toLowerCase()
         .includes(query);
     });
-  }, [hajiFinanceRecords, selectedYear, query]);
+  }, [hajiFinanceRecords, query]);
 
   const filteredOfficeEntries = useMemo(() => {
     return officeExpenses
       .filter((e) => {
-        if (!matchesYear(`${e.yearSeason || ''} ${e.date || ''}`, selectedYear)) return false;
         if (!query) return true;
         return [e.title, e.voucherNo, e.customCategoryName, OFFICE_CATEGORY_LABELS[e.category]]
           .filter(Boolean)
@@ -263,20 +239,19 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           .includes(query);
       })
       .sort((a, b) => (b.date || b.createdAt || '').localeCompare(a.date || a.createdAt || ''));
-  }, [officeExpenses, selectedYear, query]);
+  }, [officeExpenses, query]);
 
   const pendingPayments = useMemo(() => {
     return hajiFinanceRecords.flatMap((rec) => {
-      if (!matchesYear(rec.yearSeason, selectedYear)) return [];
       return (rec.payments || [])
         .filter((p) => p.status === 'pending')
         .map((payment) => ({ record: rec, payment }));
     });
-  }, [hajiFinanceRecords, selectedYear]);
+  }, [hajiFinanceRecords]);
 
   const summary = useMemo(
-    () => getFinanceSummary(selectedYear === 'all' ? 'all' : selectedYear),
-    [getFinanceSummary, selectedYear, hajiFinanceRecords, officeExpenses]
+    () => getFinanceSummary('all'),
+    [getFinanceSummary, hajiFinanceRecords, officeExpenses]
   );
 
   const collectionRate =
@@ -290,23 +265,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       0
     );
 
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await silentRefreshFromSupabase();
-      showToast('আপডেট হয়েছে');
-    } catch {
-      showToast('আপডেট করা যায়নি');
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
   return (
     <div className="space-y-5 motion-tab-enter">
-      {/* 1. Minimal Header Bar */}
-      <div className="bg-[#0d221c] text-white rounded-2xl px-5 py-4 border border-[#DCB473]/30 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      {/* 1. Header Bar: Title + Add Haji Button + Smart Search */}
+      <div className="bg-[#0d221c] text-white rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 border border-[#DCB473]/30 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="w-10 h-10 rounded-xl bg-[#DCB473] text-[#0d221c] flex items-center justify-center shrink-0">
             <LayoutDashboard className="w-5 h-5" />
           </div>
@@ -315,31 +278,88 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value)}
-            className="bg-white/10 hover:bg-white/15 text-white border border-[#DCB473]/40 rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
-            aria-label="সেশন"
-          >
-            <option value="all" className="text-stone-900">সকল সেশন</option>
-            {availableYears.map((yr) => (
-              <option key={yr} value={yr} className="text-stone-900">
-                {yr}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 lg:ml-4">
+          {canSubAdminAdd('haji-registrations') && (
+            <button
+              type="button"
+              onClick={() => openInquiryModal('new-haji')}
+              className="px-4 py-2.5 bg-gradient-to-r from-[#DCB473] to-[#C99C53] hover:from-[#c99c53] hover:to-[#b88c42] text-[#0f2922] font-black rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>নতুন হাজী যোগ করুন</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            title="রিফ্রেশ"
-            aria-label="রিফ্রেশ"
-            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer disabled:opacity-60 transition-colors"
-          >
-            <RefreshCw className={`w-4 h-4 text-[#DCB473] ${isRefreshing ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchTerm}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="হাজীর নাম বা আইডি / পাসপোর্ট / মোবাইল দিয়ে খুঁজুন..."
+              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#DCB473]/40 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#DCB473] shadow-xs"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                aria-label="সার্চ মুছুন"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+
+            {searchFocused && searchTerm.trim() && (
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white text-stone-900 rounded-2xl shadow-2xl border border-stone-200 z-40 max-h-80 overflow-y-auto divide-y divide-stone-100">
+                {quickSearch.results.length === 0 ? (
+                  <p className="p-4 text-center text-xs font-bold text-stone-400">
+                    কোনো হাজী পাওয়া যায়নি
+                  </p>
+                ) : (
+                  quickSearch.results.slice(0, 8).map((h) => {
+                    const photo = getHajiPhoto(h);
+                    return (
+                      <button
+                        key={h.id}
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setSearchFocused(false);
+                          openInquiryModal(h);
+                        }}
+                        className="w-full p-3 flex items-center gap-3 hover:bg-emerald-50/70 transition-colors text-left cursor-pointer"
+                      >
+                        {photo ? (
+                          <img
+                            src={photo}
+                            alt={h.nameBn || h.name || 'হাজী'}
+                            className="w-9 h-9 rounded-full object-cover border border-[#DCB473]/70 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                            <User className="w-4 h-4" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-stone-900 truncate">
+                            {h.nameBn || h.name || h.nameEn || h.englishName || '—'}
+                          </p>
+                          <p className="text-[11px] font-mono text-emerald-700 truncate">
+                            {h.hajiUserId || h.registrationRef || '—'}
+                            {h.phone ? ` · ${h.phone}` : ''}
+                          </p>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 text-stone-400 shrink-0" />
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -657,15 +677,32 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     const type = extractItemType(h);
                     const group = extractItemGroup(h);
                     const fin = findFinanceForHaji(h);
+                    const photo = getHajiPhoto(h);
                     return (
                       <tr key={h.id} className="hover:bg-stone-50/80">
                         <td className="py-3 px-4">
-                          <div className="font-bold text-stone-900">
-                            {h.nameBn || h.name || h.nameEn || h.englishName || '—'}
-                          </div>
-                          <div className="text-[11px] font-mono text-emerald-700">
-                            {h.hajiUserId || h.registrationRef || '—'}
-                            {group ? ` · ${group}` : ''}
+                          <div className="flex items-center gap-3">
+                            {photo ? (
+                              <img
+                                src={photo}
+                                alt={h.nameBn || h.name || 'হাজী'}
+                                className="w-9 h-9 rounded-full object-cover border border-[#DCB473]/70 shadow-xs shrink-0"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                                <User className="w-4 h-4" />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-bold text-stone-900">
+                                {h.nameBn || h.name || h.nameEn || h.englishName || '—'}
+                              </div>
+                              <div className="text-[11px] font-mono text-emerald-700">
+                                {h.hajiUserId || h.registrationRef || '—'}
+                                {group ? ` · ${group}` : ''}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td className="py-3 px-3 whitespace-nowrap">
@@ -725,16 +762,34 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
-                  {filteredFinanceRecords.map((r) => (
-                    <tr key={r.id} className="hover:bg-stone-50/80">
-                      <td className="py-3 px-4">
-                        <div className="font-bold text-stone-900">
-                          {r.hajiNameBn || r.hajiName}
-                        </div>
-                        <div className="text-[11px] font-mono text-stone-500">
-                          {r.hajiUserId || r.registrationRef || '—'}
-                        </div>
-                      </td>
+                  {filteredFinanceRecords.map((r) => {
+                    const photo = findPhotoForFinance(r);
+                    return (
+                      <tr key={r.id} className="hover:bg-stone-50/80">
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-3">
+                            {photo ? (
+                              <img
+                                src={photo}
+                                alt={r.hajiNameBn || r.hajiName}
+                                className="w-9 h-9 rounded-full object-cover border border-[#DCB473]/70 shadow-xs shrink-0"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                                <User className="w-4 h-4" />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-bold text-stone-900">
+                                {r.hajiNameBn || r.hajiName}
+                              </div>
+                              <div className="text-[11px] font-mono text-stone-500">
+                                {r.hajiUserId || r.registrationRef || '—'}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span
                           className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
@@ -755,11 +810,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                       <td className="py-3 px-3 text-right font-bold text-rose-700 tabular-nums whitespace-nowrap">
                         {formatBDT(r.dueAmount)}
                       </td>
-                      <td className="py-3 px-4 text-right font-bold text-amber-800 tabular-nums whitespace-nowrap">
-                        {formatBDT(getRealExpenseTotal(r))}
-                      </td>
-                    </tr>
-                  ))}
+                        <td className="py-3 px-4 text-right font-bold text-amber-800 tabular-nums whitespace-nowrap">
+                          {formatBDT(getRealExpenseTotal(r))}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -820,20 +876,39 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {pendingPayments.map(({ record, payment }) => (
-                  <tr key={`${record.id}-${payment.id}`} className="hover:bg-rose-50/30">
-                    <td className="py-3 px-4 font-bold text-stone-900">
-                      {record.hajiNameBn || record.hajiName}
-                    </td>
-                    <td className="py-3 px-3 text-stone-600 whitespace-nowrap">{payment.date}</td>
-                    <td className="py-3 px-3 text-stone-600 whitespace-nowrap">
-                      {PAYMENT_METHOD_LABELS[payment.method] || payment.method}
-                    </td>
-                    <td className="py-3 px-4 text-right font-extrabold text-rose-700 tabular-nums whitespace-nowrap">
-                      {formatBDT(payment.amount)}
-                    </td>
-                  </tr>
-                ))}
+                {pendingPayments.map(({ record, payment }) => {
+                  const photo = findPhotoForFinance(record);
+                  return (
+                    <tr key={`${record.id}-${payment.id}`} className="hover:bg-rose-50/30">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2.5">
+                          {photo ? (
+                            <img
+                              src={photo}
+                              alt={record.hajiNameBn || record.hajiName}
+                              className="w-8 h-8 rounded-full object-cover border border-[#DCB473]/70 shadow-xs shrink-0"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700 shrink-0">
+                              <User className="w-3.5 h-3.5" />
+                            </div>
+                          )}
+                          <span className="font-bold text-stone-900">
+                            {record.hajiNameBn || record.hajiName}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 text-stone-600 whitespace-nowrap">{payment.date}</td>
+                      <td className="py-3 px-3 text-stone-600 whitespace-nowrap">
+                        {PAYMENT_METHOD_LABELS[payment.method] || payment.method}
+                      </td>
+                      <td className="py-3 px-4 text-right font-extrabold text-rose-700 tabular-nums whitespace-nowrap">
+                        {formatBDT(payment.amount)}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
