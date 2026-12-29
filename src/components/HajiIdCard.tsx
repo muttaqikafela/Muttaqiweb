@@ -22,9 +22,10 @@ import type { HajiIdCardData, InquiryItem } from '../types';
 
 const ID_CARD_DEFAULTS_STORAGE_KEY = 'muttaqi_haji_id_card_defaults_v2';
 const V3_HEADER_URL = '/assets/id-card/v3-header-base.png';
-const V3_FOOTER_BASE_URL = '/assets/id-card/v3-footer-base.png';
+const V3_FOOTER_IMAGE_URL = '/assets/aistudio/IMG_20261229_220316_adc25c9a.jpg';
+const V3_FOOTER_Y = 706.9;
+const V3_FOOTER_H = 93.1;
 const V2_WATERMARK_URL = '/assets/id-card/v2-watermark-emblem.png';
-const SAUDI_EMBLEM_URL = '/assets/id-card/saudi-emblem.png';
 
 // Shared upright portrait frame geometry (195x196) with signature rounded bottom-right notch
 const PORTRAIT_X = 142;
@@ -233,23 +234,6 @@ function getTravelPurposeBadge(raw: string): string {
   return clean.toUpperCase();
 }
 
-function formatGuideTitle(raw: string): string {
-  const clean = (raw || 'UMRAH GUIDE:').trim().toUpperCase();
-  return clean.endsWith(':') ? clean : `${clean}:`;
-}
-
-function splitGuideName(raw: string): { main: string; sub: string } {
-  const clean = (raw || '').trim();
-  const idx = clean.indexOf('(');
-  if (idx > 0) {
-    return {
-      main: clean.slice(0, idx).trim().toUpperCase(),
-      sub: clean.slice(idx).trim()
-    };
-  }
-  return { main: clean.toUpperCase(), sub: '' };
-}
-
 const ID_CARD_FONT = "'Poppins', 'Hind Siliguri', Arial, sans-serif";
 
 function loadCanvasImage(
@@ -391,13 +375,12 @@ async function renderIdCardToCanvas(
     : null;
   const resolvedQrSrc = uploadedQrSrc || dynamicQrDataUrl || '';
 
-  const [headerImg, watermarkImg, footerImg, qrImg, saudiImg, photoImg] =
+  const [headerImg, watermarkImg, footerImg, qrImg, photoImg] =
     await Promise.all([
       loadCanvasImage(V3_HEADER_URL, assetCache),
       loadCanvasImage(V2_WATERMARK_URL, assetCache),
-      loadCanvasImage(V3_FOOTER_BASE_URL, assetCache),
+      loadCanvasImage(V3_FOOTER_IMAGE_URL, assetCache),
       resolvedQrSrc ? loadCanvasImage(resolvedQrSrc) : Promise.resolve(null),
-      loadCanvasImage(SAUDI_EMBLEM_URL, assetCache),
       form.photoUrl ? loadCanvasImage(form.photoUrl) : Promise.resolve(null)
     ]);
 
@@ -575,9 +558,9 @@ async function renderIdCardToCanvas(
     drawTruncatedText(ctx, value, 286, ry, 236);
   });
 
-  // 9. Center Visa Inquiry QR Code box (rounded tall white box with warm gold border)
+  // 9. Center Visa Inquiry QR Code box (shifted lower for clean breathing room)
   const qx = 200;
-  const qy = 492;
+  const qy = 522;
   const qw = 152;
   const qh = 162;
   ctx.save();
@@ -600,21 +583,21 @@ async function renderIdCardToCanvas(
   ctx.font = `400 14px ${ID_CARD_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  drawTruncatedText(ctx, form.visaBannerTitle || 'For VISA Inquiry', 110, 566, 158);
-  drawTruncatedText(ctx, form.visaBannerSubtitle || 'Scan the QR Code', 110, 588, 158);
+  drawTruncatedText(ctx, form.visaBannerTitle || 'For VISA Inquiry', 110, 596, 158);
+  drawTruncatedText(ctx, form.visaBannerSubtitle || 'Scan the QR Code', 110, 618, 158);
 
   // Right of QR: Travel Purpose + green rounded pill (UMRAH / HAJJ)
   ctx.fillStyle = '#333333';
   ctx.font = `400 14.5px ${ID_CARD_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Travel Purpose', 443, 558);
+  ctx.fillText('Travel Purpose', 443, 588);
 
   const purposeText = getTravelPurposeBadge(form.travelPurpose);
   const bW = Math.max(84, Math.min(130, ctx.measureText(purposeText).width + 36));
   const bH = 22.5;
   const bX = 443 - bW / 2;
-  const bY = 574;
+  const bY = 604;
   ctx.save();
   drawRoundedRectPath(ctx, bX, bY, bW, bH, bH / 2);
   const badgeGrad = ctx.createLinearGradient(bX, bY, bX + bW, bY);
@@ -629,164 +612,9 @@ async function renderIdCardToCanvas(
   drawTruncatedText(ctx, purposeText, 443, bY + bH / 2 + 0.5, bW - 14);
   ctx.restore();
 
-  // 10. Bottom footer base (left agency logo + socials + green notice + gold bar + right charcoal + website QR)
+  // 10. Uploaded footer artwork (exact replacement image)
   if (footerImg) {
-    ctx.drawImage(footerImg, 0, 701.5, W, 98.5);
-  }
-
-  // 11. Editable Guide Block inside dark charcoal footer
-  const guideBadgeText = formatGuideTitle(form.guideTitle);
-  ctx.font = `700 8px ${ID_CARD_FONT}`;
-  const gPadX = 11;
-  const gTextW = ctx.measureText(guideBadgeText).width;
-  const gW = Math.max(74, Math.min(150, gTextW + gPadX * 2));
-  const gH = 14.5;
-  const gX = 225;
-  const gY = 711.5;
-  ctx.save();
-  drawRoundedRectPath(ctx, gX, gY, gW, gH, gH / 2);
-  const gGrad = ctx.createLinearGradient(gX, gY, gX + gW, gY);
-  gGrad.addColorStop(0, '#C49A56');
-  gGrad.addColorStop(1, '#E6C274');
-  ctx.fillStyle = gGrad;
-  ctx.fill();
-  ctx.fillStyle = '#2B2C2B';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  drawTruncatedText(ctx, guideBadgeText, gX + gW / 2, gY + gH / 2 + 0.3, gW - 10);
-  ctx.restore();
-
-  // Guide Name (English bold + optional Bengali parenthetical)
-  const { main: guideMain, sub: guideSub } = splitGuideName(form.guideName);
-  const guideAreaLeft = 240;
-  const guideAreaMaxW = 208;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  const guideNameY = 738.5;
-  if (guideSub) {
-    let mainSz = 14.5;
-    let subSz = 12;
-    const measurePair = () => {
-      ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
-      const mw = ctx.measureText(guideMain).width;
-      ctx.font = `400 ${subSz}px ${ID_CARD_FONT}`;
-      const sw = ctx.measureText(` ${guideSub}`).width;
-      return { mw, sw, total: mw + sw };
-    };
-    let dims = measurePair();
-    while (dims.total > guideAreaMaxW && mainSz > 9.5) {
-      mainSz -= 0.5;
-      subSz = Math.max(8.5, mainSz - 2);
-      dims = measurePair();
-    }
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
-    ctx.fillText(guideMain, guideAreaLeft, guideNameY);
-    ctx.font = `400 ${subSz}px ${ID_CARD_FONT}`;
-    ctx.fillStyle = '#f1f1f1';
-    drawTruncatedText(
-      ctx,
-      ` ${guideSub}`,
-      guideAreaLeft + dims.mw,
-      guideNameY,
-      guideAreaMaxW - dims.mw
-    );
-  } else {
-    let mainSz = 15;
-    ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
-    while (ctx.measureText(guideMain).width > guideAreaMaxW && mainSz > 10) {
-      mainSz -= 0.5;
-      ctx.font = `700 ${mainSz}px ${ID_CARD_FONT}`;
-    }
-    ctx.fillStyle = '#ffffff';
-    drawTruncatedText(ctx, guideMain, guideAreaLeft, guideNameY, guideAreaMaxW);
-  }
-
-  // Contact rows (support both Saudi & BD numbers; if only BD exists, show it on row 1 cleanly)
-  const saudiText = (form.saudiContact || '').trim();
-  const bdText = (form.bdContact || '').trim();
-  const drawWaIcon = (x: number, cy: number) => {
-    ctx.fillStyle = '#25D366';
-    ctx.beginPath();
-    ctx.arc(x + 5.5, cy, 5.8, 0, Math.PI * 2);
-    ctx.fill();
-    if (typeof Path2D !== 'undefined') {
-      ctx.save();
-      ctx.translate(x + 1.1, cy - 4.4);
-      ctx.scale(8.8 / 32, 8.8 / 32);
-      const outerWa = new Path2D(
-        'M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z'
-      );
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.6;
-      ctx.lineJoin = 'round';
-      ctx.stroke(outerWa);
-      const innerWa = new Path2D(
-        'M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z'
-      );
-      ctx.fillStyle = '#ffffff';
-      ctx.fill(innerWa);
-      ctx.restore();
-    }
-  };
-  const drawBdBadge = (x: number, cy: number) => {
-    ctx.fillStyle = '#086C4D';
-    ctx.beginPath();
-    ctx.arc(x + 5.5, cy, 5.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#E72948';
-    ctx.beginPath();
-    ctx.arc(x + 5.1, cy, 2.8, 0, Math.PI * 2);
-    ctx.fill();
-  };
-
-  const c1Y = saudiText && bdText ? 758 : 762;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.font = `700 11.5px ${ID_CARD_FONT}`;
-  ctx.fillStyle = '#39B54A';
-  const cLabel = 'Contact:';
-  ctx.fillText(cLabel, guideAreaLeft, c1Y);
-  const cLabelW = ctx.measureText(cLabel).width;
-  const numStartX = guideAreaLeft + cLabelW + 5;
-
-  if (saudiText) {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `700 11.5px ${ID_CARD_FONT}`;
-    drawTruncatedText(ctx, saudiText, numStartX, c1Y, 138);
-    const saudiTextW = Math.min(ctx.measureText(saudiText).width, 138);
-    const saudiBadgeX = numStartX + saudiTextW + 7;
-    ctx.fillStyle = '#0D8A4E';
-    ctx.beginPath();
-    ctx.arc(saudiBadgeX + 5.5, c1Y, 6, 0, Math.PI * 2);
-    ctx.fill();
-    if (saudiImg) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(saudiBadgeX + 5.5, c1Y, 5.2, 0, Math.PI * 2);
-      ctx.clip();
-      drawImageContain(ctx, saudiImg, saudiBadgeX + 1.2, c1Y - 4.3, 8.6, 8.6);
-      ctx.restore();
-    }
-  } else if (bdText) {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `700 11.5px ${ID_CARD_FONT}`;
-    drawTruncatedText(ctx, bdText, numStartX, c1Y, 128);
-    const bdTextW = Math.min(ctx.measureText(bdText).width, 128);
-    const bdBadgeX = numStartX + bdTextW + 7;
-    drawBdBadge(bdBadgeX, c1Y);
-    drawWaIcon(bdBadgeX + 14.5, c1Y);
-  }
-
-  if (saudiText && bdText) {
-    const c2Y = 774;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `700 11.5px ${ID_CARD_FONT}`;
-    drawTruncatedText(ctx, bdText, numStartX, c2Y, 128);
-    const bdTextW = Math.min(ctx.measureText(bdText).width, 128);
-    const bdBadgeX = numStartX + bdTextW + 7;
-    drawBdBadge(bdBadgeX, c2Y);
-    drawWaIcon(bdBadgeX + 14.5, c2Y);
+    ctx.drawImage(footerImg, 0, V3_FOOTER_Y, W, V3_FOOTER_H);
   }
 
   return canvas;
@@ -804,33 +632,6 @@ function CanonicalIdCardInner({
   const nameFontSize = Math.min(28, getNameFontSize(displayFullName) + 2);
   const displayUserId = form.userId.trim().toUpperCase();
   const purposeBadge = getTravelPurposeBadge(form.travelPurpose);
-  const guideBadgeText = formatGuideTitle(form.guideTitle);
-  const { main: guideMain, sub: guideSub } = splitGuideName(form.guideName);
-  const saudiText = (form.saudiContact || '').trim();
-  const bdText = (form.bdContact || '').trim();
-
-  const renderBdAndWaBadges = () => (
-    <>
-      <svg viewBox="0 0 16 16" className="w-[11.5px] h-[11.5px] shrink-0 block" aria-label="BD">
-        <circle cx="8" cy="8" r="7.5" fill="#086C4D" />
-        <circle cx="7.4" cy="8" r="3.6" fill="#E72948" />
-      </svg>
-      <span className="w-[11.5px] h-[11.5px] rounded-full bg-[#25D366] inline-flex items-center justify-center shrink-0">
-        <svg viewBox="0 0 32 32" className="w-[8px] h-[8px] block" fill="none" aria-label="WhatsApp">
-          <path
-            d="M16 3.2C8.93 3.2 3.2 8.93 3.2 16c0 2.38.65 4.61 1.78 6.52L3.3 28.7l6.36-1.64A12.74 12.74 0 0 0 16 28.8c7.07 0 12.8-5.73 12.8-12.8S23.07 3.2 16 3.2Z"
-            stroke="#ffffff"
-            strokeWidth="2.6"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M12.35 10.6c-.28-.62-.58-.64-.85-.65h-.73c-.25 0-.66.1-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.86 1.35 3.65 1.54 3.9.19.25 2.61 4.18 6.45 5.7 3.19 1.26 3.84 1.01 4.53.94.69-.06 2.23-.91 2.55-1.79.31-.88.31-1.64.22-1.79-.1-.16-.35-.25-.73-.44-.38-.19-2.23-1.1-2.58-1.23-.35-.13-.6-.19-.85.19-.25.38-.97 1.23-1.19 1.48-.22.25-.44.28-.82.09-.38-.19-1.59-.59-3.03-1.87-1.12-1-1.88-2.23-2.1-2.61-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.83-2.06-1.16-2.81Z"
-            fill="#ffffff"
-          />
-        </svg>
-      </span>
-    </>
-  );
 
   return (
     <>
@@ -962,13 +763,13 @@ function CanonicalIdCardInner({
       </div>
 
       {/* 8. Left of QR: For VISA Inquiry / Scan the QR Code */}
-      <div className="absolute left-[26px] top-[556px] w-[168px] text-center text-[#333333] text-[14px] font-normal leading-[1.52] z-10">
+      <div className="absolute left-[26px] top-[586px] w-[168px] text-center text-[#333333] text-[14px] font-normal leading-[1.52] z-10">
         <div className="truncate">{form.visaBannerTitle || 'For VISA Inquiry'}</div>
         <div className="truncate">{form.visaBannerSubtitle || 'Scan the QR Code'}</div>
       </div>
 
       {/* 9. Center Visa Inquiry QR Code Box (blank until link or image is provided) */}
-      <div className="absolute left-[200px] top-[492px] w-[152px] h-[162px] rounded-[14px] bg-[#ffffff] border-[2.6px] border-[#C8A159] p-[10px] flex items-center justify-center z-10">
+      <div className="absolute left-[200px] top-[522px] w-[152px] h-[162px] rounded-[14px] bg-[#ffffff] border-[2.6px] border-[#C8A159] p-[10px] flex items-center justify-center z-10">
         {qrImageSrc ? (
           <img
             src={qrImageSrc}
@@ -980,7 +781,7 @@ function CanonicalIdCardInner({
       </div>
 
       {/* 10. Right of QR: Travel Purpose + Green Pill */}
-      <div className="absolute left-[366px] top-[549px] w-[154px] flex flex-col items-center gap-[6px] z-10">
+      <div className="absolute left-[366px] top-[579px] w-[154px] flex flex-col items-center gap-[6px] z-10">
         <span className="text-[14.5px] font-normal text-[#333333] leading-tight">
           Travel Purpose
         </span>
@@ -992,62 +793,14 @@ function CanonicalIdCardInner({
         </span>
       </div>
 
-      {/* 11. Bottom Footer Base Artwork */}
+      {/* 11. Uploaded Footer Artwork */}
       <img
-        src={V3_FOOTER_BASE_URL}
-        alt=""
+        src={V3_FOOTER_IMAGE_URL}
+        alt="Muttaqi Hajj & Consultancy Footer"
         crossOrigin="anonymous"
-        className="absolute left-0 top-[701.5px] w-[550px] h-[98.5px] block pointer-events-none select-none z-10"
+        className="absolute left-0 w-[550px] block pointer-events-none select-none z-10"
+        style={{ top: `${V3_FOOTER_Y}px`, height: `${V3_FOOTER_H}px` }}
       />
-
-      {/* 12. Editable Guide Block on dark charcoal footer */}
-      <div
-        className="absolute left-[225px] top-[711.5px] h-[14.5px] min-w-[74px] max-w-[150px] px-[11px] rounded-full inline-flex items-center justify-center z-20"
-        style={{ background: 'linear-gradient(90deg, #C49A56 0%, #E6C274 100%)' }}
-      >
-        <span className="text-[8px] font-bold text-[#2B2C2B] uppercase tracking-[0.02em] leading-none truncate">
-          {guideBadgeText}
-        </span>
-      </div>
-
-      <div className="absolute left-[240px] top-[729px] w-[208px] text-[#ffffff] leading-tight truncate z-20">
-        <span className="text-[14px] font-bold uppercase tracking-[0.01em]">{guideMain}</span>
-        {guideSub && (
-          <span className="text-[11.5px] font-normal text-[#f1f1f1] ml-[4px]">{guideSub}</span>
-        )}
-      </div>
-
-      <div
-        className="absolute left-[240px] w-[208px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20"
-        style={{ top: saudiText && bdText ? '750px' : '755px' }}
-      >
-        <span className="text-[#39B54A] shrink-0">Contact:</span>
-        {saudiText ? (
-          <>
-            <span className="text-[#ffffff] tabular-nums truncate">{saudiText}</span>
-            <span className="w-[12px] h-[12px] rounded-full bg-[#0D8A4E] inline-flex items-center justify-center shrink-0 overflow-hidden p-[1.5px]">
-              <img
-                src={SAUDI_EMBLEM_URL}
-                alt="Saudi"
-                crossOrigin="anonymous"
-                className="w-full h-full object-contain block"
-              />
-            </span>
-          </>
-        ) : bdText ? (
-          <>
-            <span className="text-[#ffffff] tabular-nums truncate">{bdText}</span>
-            {renderBdAndWaBadges()}
-          </>
-        ) : null}
-      </div>
-
-      {saudiText && bdText && (
-        <div className="absolute left-[292px] top-[767px] w-[156px] flex items-center gap-[5px] text-[11.5px] font-bold leading-none z-20">
-          <span className="text-[#ffffff] tabular-nums truncate">{bdText}</span>
-          {renderBdAndWaBadges()}
-        </div>
-      )}
     </>
   );
 }
