@@ -909,6 +909,28 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             </button>
           )}
 
+          {viewMode === 'drill' && (drillGroup || drillYear || drillType || showPrimaryHajiView) && (
+            <button
+              type="button"
+              onClick={() => {
+                if (drillGroup) {
+                  setDrillGroup(null);
+                } else if (drillYear) {
+                  setDrillYear(null);
+                } else if (showPrimaryHajiView) {
+                  setShowPrimaryHajiView(false);
+                } else {
+                  setDrillType(null);
+                }
+              }}
+              className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+              title="পূর্ববর্তী ধাপে ফিরে যান"
+            >
+              <ArrowLeft className="w-4 h-4 text-[#DCB473]" />
+              <span>পিছনে</span>
+            </button>
+          )}
+
           {/* Search Field with instant Name/ID smart lookup */}
           <div className="relative flex-1 min-w-[220px]">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1452,133 +1474,6 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               );
             })}
           </div>
-        </div>
-      )}
-
-      {/* STEP 4: Group Header Banner with Financial Summary if in Drill Mode and Group is chosen */}
-      {viewMode === 'drill' && drillGroup && (
-        <div className="bg-gradient-to-br from-white via-[#FAF8F5] to-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-[#DCB473]/70 space-y-4 animate-in fade-in duration-150">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-[11px] font-bold tracking-wide uppercase shadow-xs mb-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#DCB473]" />
-                <span>ধাপ ৪: গ্রুপে রেজিস্ট্রেশনকৃত হাজীদের তালিকা ও আর্থিক সমীকরণ</span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-black text-[#0f2922] flex items-center gap-2">
-                <span>গ্রুপ: {drillGroup}</span>
-                <span className="text-xs font-bold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-lg border border-stone-200">
-                  {drillType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} · {drillYear} সাল
-                </span>
-              </h3>
-              <p className="text-xs text-stone-500">
-                এই গ্রুপে রেজিস্ট্রেশনকৃত হাজীদের তালিকা এবং নির্ধারিত, পরিশোধিত ও ডিউ টাকার হিসাব সমীকরণ।
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-              <button
-                type="button"
-                onClick={handleStartBulkIdCardExport}
-                disabled={filteredHajis.length === 0 || Boolean(bulkIdCardExport)}
-                className="px-3.5 py-2 rounded-xl bg-[#0f2922] hover:bg-[#163a30] disabled:opacity-50 disabled:cursor-not-allowed text-[#DCB473] font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                title="এই তালিকার সকল হাজীর আইডি কার্ড একসাথে A4 পেজে (প্রতি পেজে ৪টি) PDF আকারে ডাউনলোড করুন"
-              >
-                {bulkIdCardExport ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <IdCard className="w-3.5 h-3.5" />
-                )}
-                <span>আইডিকার্ড ডাউনলোড ({filteredHajis.length})</span>
-                <Download className="w-3 h-3 opacity-85" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setDrillGroup(null)}
-                className="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>← গ্রুপ পরিবর্তন</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrillYear(null);
-                  setDrillGroup(null);
-                }}
-                className="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors cursor-pointer"
-              >
-                সাল পরিবর্তন
-              </button>
-            </div>
-          </div>
-
-          {/* 3 Prominent Calculation Cards for the selected Group */}
-          {currentDrillGroupSummary && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-stretch">
-              {/* ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ */}
-              <div className="bg-white p-4 sm:p-4.5 rounded-2xl border-2 border-[#0f2922]/20 shadow-xs relative flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0f2922]">
-                      <span className="w-5 h-5 rounded-full bg-[#0f2922] text-[#DCB473] text-[11px] flex items-center justify-center font-bold">১</span>
-                      <span>রেজিস্ট্রেশনকৃত টাকার পরিমাণ</span>
-                    </span>
-                    <span className="text-[10px] bg-stone-100 text-stone-600 font-bold px-2 py-0.5 rounded-full">
-                      ধার্যকৃত মোট
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mb-1.5">
-                    {drillGroup} গ্রুপে হাজী রেজিস্ট্রেশনের সময় ধার্যকৃত টাকা
-                  </p>
-                  <div className="text-xl sm:text-2xl font-black text-[#0f2922]">
-                    {formatBDT(currentDrillGroupSummary.totalContract)}
-                  </div>
-                </div>
-              </div>
-
-              {/* ২. পরিশোধিত টাকার পরিমাণ */}
-              <div className="bg-emerald-50/50 p-4 sm:p-4.5 rounded-2xl border-2 border-emerald-300 shadow-xs relative flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
-                      <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-[11px] flex items-center justify-center font-bold">২</span>
-                      <span>পরিশোধিত টাকার পরিমাণ</span>
-                    </span>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                      মোট জমা
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mb-1.5">
-                    এই গ্রুপের যাত্রীদের থেকে আদায়কৃত মোট জমা টাকা
-                  </p>
-                  <div className="text-xl sm:text-2xl font-black text-emerald-700">
-                    {formatBDT(currentDrillGroupSummary.totalDeposited)}
-                  </div>
-                </div>
-              </div>
-
-              {/* ৩. ডিউ টাকার পরিমাণ */}
-              <div className="bg-rose-50/50 p-4 sm:p-4.5 rounded-2xl border-2 border-rose-300 shadow-xs relative flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-900">
-                      <span className="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] flex items-center justify-center font-bold">৩</span>
-                      <span>ডিউ টাকার পরিমাণ</span>
-                    </span>
-                    <span className="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">
-                      মোট বকেয়া
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mb-1.5">
-                    রেজিস্ট্রেশনকৃত টাকা − পরিশোধিত টাকা = মোট ডিউ
-                  </p>
-                  <div className="text-xl sm:text-2xl font-black text-rose-700">
-                    {formatBDT(currentDrillGroupSummary.totalDue)}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       )}
 
