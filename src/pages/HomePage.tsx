@@ -9,6 +9,7 @@ import { NoticeBoard } from '../components/NoticeBoard';
 import { HomeImageSlider } from '../components/HomeImageSlider';
 import { PrayerTimes } from '../components/PrayerTimes';
 import { AdRenderer } from '../components/AdRenderer';
+import { PrimaryHajiRegistrationModal } from '../components/PrimaryHajiRegistrationModal';
 import {
   ArrowRight,
   CheckCircle2,
@@ -32,7 +33,8 @@ import {
   MessageCircle,
   Clock,
   Utensils,
-  Users
+  Users,
+  UserCheck
 } from 'lucide-react';
 
 const PACKAGE_FEATURE_ICONS = [Building2, Plane, Utensils, ShieldCheck];
@@ -133,6 +135,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const { siteSettings } = useSite();
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [isPrimaryRegOpen, setIsPrimaryRegOpen] = useState(false);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [reviewName, setReviewName] = useState('');
   const [reviewLocation, setReviewLocation] = useState('');
@@ -597,17 +600,52 @@ export const HomePage: React.FC<HomePageProps> = ({
             {siteSettings.body.ctaText}
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4 pt-3">
-            <a
-              href={`tel:${companyInfo.phone1}`}
-              className="px-7 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums"
-            >
-              <Phone className="w-4 h-4 shrink-0" />
-              <span>{companyInfo.phone1Display || companyInfo.phone1}</span>
-            </a>
-          </div>
+          {(() => {
+            const toTelHref = (raw?: string) => {
+              const bn = '০১২৩৪৫৬৭৮৯';
+              const normalized = String(raw || '').replace(/[০-৯]/g, (d) => String(bn.indexOf(d)));
+              return `tel:${normalized.replace(/[^0-9+]/g, '')}`;
+            };
+            const firstPhone = (companyInfo.phone1Display || companyInfo.phone1 || '').trim();
+            const secondPhone = (companyInfo.phone2Display || companyInfo.phone2 || '').trim();
+            return (
+              <div className="flex flex-wrap justify-center items-center gap-3 pt-3">
+                {firstPhone && (
+                  <a
+                    href={toTelHref(companyInfo.phone1 || firstPhone)}
+                    className="px-5 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums whitespace-nowrap"
+                  >
+                    <Phone className="w-4 h-4 shrink-0" />
+                    <span>{firstPhone}</span>
+                  </a>
+                )}
+                {secondPhone && (
+                  <a
+                    href={toTelHref(companyInfo.phone2 || secondPhone)}
+                    className="px-5 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums whitespace-nowrap"
+                  >
+                    <Phone className="w-4 h-4 shrink-0" />
+                    <span>{secondPhone}</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsPrimaryRegOpen(true)}
+                  className="px-6 py-3 bg-white hover:bg-emerald-50 text-[#072119] font-bold rounded-lg shadow-sm border border-[#E5C97B]/60 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap"
+                >
+                  <UserCheck className="w-4 h-4 shrink-0 text-[#0B3D2E]" />
+                  <span>হাজী প্রাথমিক রেজিস্ট্রেশন</span>
+                </button>
+              </div>
+            );
+          })()}
         </div>
       </section>
+
+      <PrimaryHajiRegistrationModal
+        isOpen={isPrimaryRegOpen}
+        onClose={() => setIsPrimaryRegOpen(false)}
+      />
 
       {/* 8. Prayer Times Schedule */}
       <div className="motion-reveal">

@@ -348,10 +348,24 @@ export const AdminSettings: React.FC = () => {
           <p>{form.footer.address} • {form.footer.officeHours}</p>
           <p className="italic">{form.footer.quote}</p>
         </div>
-        <div className="grid sm:grid-cols-2 gap-3 border-t pt-4">
+        <div className="grid sm:grid-cols-3 gap-3 border-t pt-4">
           <div>
-            <label className={labelCls}>যোগাযোগ ফোন (কোম্পানি তথ্য)</label>
-            <input value={companyForm.phone1Display} onChange={(e) => setCompanyForm({ ...companyForm, phone1Display: e.target.value, phone1: e.target.value })} className={inputCls} />
+            <label className={labelCls}>মোবাইল নম্বর ১ (হোমপেজ ও যোগাযোগ)</label>
+            <input
+              value={companyForm.phone1Display}
+              onChange={(e) => setCompanyForm({ ...companyForm, phone1Display: e.target.value, phone1: e.target.value })}
+              placeholder="যেমন: ০১৭৬৮-২৩২৫০১"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>মোবাইল নম্বর ২ (হোমপেজ ও যোগাযোগ)</label>
+            <input
+              value={companyForm.phone2Display || ''}
+              onChange={(e) => setCompanyForm({ ...companyForm, phone2Display: e.target.value, phone2: e.target.value })}
+              placeholder="যেমন: ০১৭৪৬-৯০০৫১৩"
+              className={inputCls}
+            />
           </div>
           <div>
             <label className={labelCls}>যোগাযোগ ইমেইল (কোম্পানি তথ্য)</label>
