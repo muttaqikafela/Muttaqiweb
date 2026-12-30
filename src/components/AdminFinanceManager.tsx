@@ -201,11 +201,12 @@ export const AdminFinanceManager: React.FC = () => {
     void silentRefreshFromSupabase();
   }, []);
 
-  // Sub-tabs
-  type FinanceTab = 'overview' | 'hajj' | 'umrah' | 'office' | 'pilgrim-expenses';
+  // Sub-tabs grouped under Overview, Income Calculator, and Cost Calculator
+  type FinanceTab = 'overview' | 'hajj' | 'umrah' | 'other-income' | 'pilgrim-expenses' | 'other-expense';
   const [activeTab, setActiveTab] = useState<FinanceTab>('overview');
   const [pilgrimExpenseType, setPilgrimExpenseType] = useState<HajjType | null>(null);
   const [isGeneratingExpensePdf, setIsGeneratingExpensePdf] = useState(false);
+  const inlineOfficeFormRef = useRef<HTMLFormElement | null>(null);
 
   // Pilgrim Profile Modal state (সম্পূর্ণ তথ্য, প্যাকেজ, রুম, ফ্লাইট ও মানি রিসিট স্টেটমেন্ট)
   const [profilePilgrim, setProfilePilgrim] = useState<HajiFinanceRecord | null>(null);
@@ -655,11 +656,48 @@ export const AdminFinanceManager: React.FC = () => {
     return expenseItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   };
 
-  const filteredPilgrimExpenseRecords = useMemo(() => {
-    if (!pilgrimExpenseType) return [];
+  const matchesYearFilter = (season?: string): boolean => {
+    if (yearFilter === 'all') return true;
+    const val = season || '';
+    return val.includes(yearFilter) || (yearFilter === '২০২৬' && /2026|২০২৬/i.test(val));
+  };
+
+  const getOfficeCategoryLabel = (category: string): string => {
+    switch (category) {
+      case 'rent': return 'অফিস ভাড়া';
+      case 'salary': return 'স্টাফ বেতন';
+      case 'utility': return 'ইউটিলিটি ও বিল';
+      case 'marketing': return 'বিজ্ঞাপন ও প্রচার';
+      case 'stationery': return 'আপ্যায়ন ও স্টেশনারি';
+      case 'legal_license': return 'লাইসেন্স ও সরকারি ফি';
+      case 'consultancy_fee': return 'কনসালটেন্সি ফি';
+      case 'service_charge': return 'সার্ভিস চার্জ';
+      case 'commission': return 'কমিশন ও ইনসেন্টিভ';
+      case 'donation_sponsor': return 'অনুদান ও স্পন্সর';
+      default: return 'অন্যান্য খাত';
+    }
+  };
+
+  const pilgrimRecordsWithAnyExpense = useMemo(() => {
     return hajiFinanceRecords.filter((rec) => {
-      if (rec.hajiType !== pilgrimExpenseType) return false;
-      if (yearFilter !== 'all' && !rec.yearSeason.includes(yearFilter) && !(yearFilter === '২০২৬' && /2026|২০২৬/i.test(rec.yearSeason))) return false;
+      if (!matchesYearFilter(rec.yearSeason)) return false;
+      return getPilgrimExpenseAmount(rec) > 0 || (Array.isArray(rec.expenses) && rec.expenses.length > 0);
+    });
+  }, [hajiFinanceRecords, yearFilter]);
+
+  const pilgrimExpensesHajjCount = useMemo(
+    () => pilgrimRecordsWithAnyExpense.filter((r) => r.hajiType === 'hajj').length,
+    [pilgrimRecordsWithAnyExpense]
+  );
+
+  const pilgrimExpensesUmrahCount = useMemo(
+    () => pilgrimRecordsWithAnyExpense.filter((r) => r.hajiType === 'umrah').length,
+    [pilgrimRecordsWithAnyExpense]
+  );
+
+  const filteredPilgrimExpenseRecords = useMemo(() => {
+    return pilgrimRecordsWithAnyExpense.filter((rec) => {
+      if (pilgrimExpenseType !== null && rec.hajiType !== pilgrimExpenseType) return false;
       if (searchTerm.trim()) {
         const q = searchTerm.toLowerCase();
         return (
@@ -667,20 +705,20 @@ export const AdminFinanceManager: React.FC = () => {
           (rec.hajiNameBn || '').toLowerCase().includes(q) ||
           (rec.phone || '').includes(q) ||
           (rec.registrationRef || '').toLowerCase().includes(q) ||
+          (rec.hajiUserId || '').toLowerCase().includes(q) ||
           (rec.passportNo || '').toLowerCase().includes(q) ||
           (rec.nidNo || '').includes(q)
         );
       }
       return true;
     });
-  }, [hajiFinanceRecords, pilgrimExpenseType, yearFilter, searchTerm]);
+  }, [pilgrimRecordsWithAnyExpense, pilgrimExpenseType, searchTerm]);
 
   const manualExpenseCandidates = useMemo(() => {
-    if (!pilgrimExpenseType) return [];
-    return hajiFinanceRecords.filter((record) =>
-      record.hajiType === pilgrimExpenseType &&
-      (yearFilter === 'all' || record.yearSeason.includes(yearFilter) || (yearFilter === '২০২৬' && /2026|২০২৬/i.test(record.yearSeason)))
-    );
+    return hajiFinanceRecords.filter((record) => {
+      if (pilgrimExpenseType !== null && record.hajiType !== pilgrimExpenseType) return false;
+      return matchesYearFilter(record.yearSeason);
+    });
   }, [hajiFinanceRecords, pilgrimExpenseType, yearFilter]);
 
   const pilgrimExpenseTotal = useMemo(
@@ -711,11 +749,12 @@ export const AdminFinanceManager: React.FC = () => {
   [filteredPilgrimExpenseRecords]);
 
   const filteredPilgrimOfficeOverheads = useMemo(() => {
-    if (!pilgrimExpenseType) return [];
-    const expenseType = pilgrimExpenseType === 'hajj' ? 'hajj_overhead' : 'umrah_overhead';
     return officeExpenses.filter((expense) => {
-      if (expense.entryType === 'income' || expense.expenseType !== expenseType) return false;
-      if (yearFilter !== 'all' && expense.yearSeason && !expense.yearSeason.includes(yearFilter) && !(yearFilter === '২০২৬' && /2026|২০২৬/i.test(expense.yearSeason))) return false;
+      if (expense.entryType === 'income') return false;
+      if (pilgrimExpenseType === 'hajj' && expense.expenseType !== 'hajj_overhead') return false;
+      if (pilgrimExpenseType === 'umrah' && expense.expenseType !== 'umrah_overhead') return false;
+      if (pilgrimExpenseType === null && expense.expenseType === 'general') return false;
+      if (expense.yearSeason && !matchesYearFilter(expense.yearSeason)) return false;
       return true;
     });
   }, [officeExpenses, pilgrimExpenseType, yearFilter]);
@@ -725,23 +764,42 @@ export const AdminFinanceManager: React.FC = () => {
     [filteredPilgrimOfficeOverheads]
   );
 
+  const otherIncomeRecordsAll = useMemo(
+    () => officeExpenses.filter((exp) => exp.entryType === 'income' && (!exp.yearSeason || matchesYearFilter(exp.yearSeason))),
+    [officeExpenses, yearFilter]
+  );
+
+  const otherExpenseRecordsAll = useMemo(
+    () => officeExpenses.filter((exp) => exp.entryType !== 'income' && (!exp.yearSeason || matchesYearFilter(exp.yearSeason))),
+    [officeExpenses, yearFilter]
+  );
+
+  const activeOtherEntryType: 'income' | 'expense' | null =
+    activeTab === 'other-income' ? 'income' : activeTab === 'other-expense' ? 'expense' : null;
+
   const filteredOfficeExpenses = useMemo(() => {
-    return officeExpenses.filter((exp) => {
-      if (yearFilter !== 'all' && exp.yearSeason && !exp.yearSeason.includes(yearFilter) && !(yearFilter === '২০২৬' && /2026|২০২৬/i.test(exp.yearSeason))) return false;
-      if (officeFilterType === 'income' && exp.entryType !== 'income') return false;
-      if (officeFilterType === 'expense' && exp.entryType === 'income') return false;
+    const base = activeOtherEntryType === 'income'
+      ? otherIncomeRecordsAll
+      : activeOtherEntryType === 'expense'
+      ? otherExpenseRecordsAll
+      : officeExpenses.filter((exp) => !exp.yearSeason || matchesYearFilter(exp.yearSeason));
+    return base.filter((exp) => {
+      if (!activeOtherEntryType && officeFilterType === 'income' && exp.entryType !== 'income') return false;
+      if (!activeOtherEntryType && officeFilterType === 'expense' && exp.entryType === 'income') return false;
       if (officeFilterDate && (exp.date || '').slice(0, 10) !== officeFilterDate) return false;
       if (searchTerm.trim()) {
         const q = searchTerm.toLowerCase();
         return (
           exp.title.toLowerCase().includes(q) ||
+          getOfficeCategoryLabel(exp.category).toLowerCase().includes(q) ||
           (exp.voucherNo || '').toLowerCase().includes(q) ||
-          (exp.paidBy || '').toLowerCase().includes(q)
+          (exp.paidBy || '').toLowerCase().includes(q) ||
+          (exp.note || '').toLowerCase().includes(q)
         );
       }
       return true;
     });
-  }, [officeExpenses, yearFilter, officeFilterType, officeFilterDate, searchTerm]);
+  }, [activeOtherEntryType, otherIncomeRecordsAll, otherExpenseRecordsAll, officeExpenses, officeFilterType, officeFilterDate, searchTerm, yearFilter]);
 
   // Registered Hajj/Umrah inquiries that are NOT currently present in the finance ledger
   const unimportedInquiries = useMemo(() => {
@@ -809,69 +867,15 @@ export const AdminFinanceManager: React.FC = () => {
     return `৳${Math.round(amount).toLocaleString('en-IN')}`;
   };
 
-  const handleExportPilgrimExpensesCsv = () => {
-    if (!pilgrimExpenseType) return;
-    const typeLabel = pilgrimExpenseType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ';
-    const rows: string[][] = [
-      ['বিভাগ', 'হাজীর নাম', 'রেজিস্ট্রেশন নম্বর', 'সেশন', 'খরচের ক্যাটাগরি', 'খরচের বিবরণ', 'নোট', 'ভাউচার নং', 'মানি রিসিট ফাইল', 'তারিখ', 'পরিমাণ (BDT)']
-    ];
-    filteredPilgrimExpenseRecords.forEach((record) => {
-      const expenses = Array.isArray(record.expenses) ? record.expenses : [];
-      if (expenses.length === 0) {
-        rows.push(['হাজী বাবদ খরচ', getPilgrimEnglishName(record), getUnifiedHajiId(record), record.yearSeason, 'বিস্তারিত নেই', 'সংরক্ষিত মোট খরচ', '', '', '', '', String(getPilgrimExpenseAmount(record))]);
-      } else {
-        expenses.forEach((item) => rows.push([
-          'হাজী বাবদ খরচ', getPilgrimEnglishName(record), getUnifiedHajiId(record),
-          record.yearSeason, getPilgrimExpenseCategoryLabel(item),
-          item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title,
-          item.note || '', item.voucherNo || '', item.receiptFileName || '', item.date || '', String(Number(item.amount) || 0)
-        ]));
-      }
-    });
-    rows.push(['', '', '', '', '', '', '', '', '', 'হাজী বাবদ মোট', String(pilgrimExpenseTotal)]);
-    rows.push(['', '', '', '', '', '', '', '', '', '', '']);
-    rows.push(['অফিস ওভারহেড', 'তারিখ', 'বিবরণ', 'ক্যাটাগরি', 'ভাউচার নম্বর', 'পরিশোধকারী', 'নোট', '', '', '', 'পরিমাণ (BDT)']);
-    filteredPilgrimOfficeOverheads.forEach((expense) => rows.push([
-      'অফিস ওভারহেড', expense.date, expense.title, expense.category, expense.voucherNo || '', expense.paidBy || '', expense.note || '', '', '', '', String(Number(expense.amount) || 0)
-    ]));
-    rows.push(['', '', '', '', '', '', '', '', '', 'অফিস ওভারহেড মোট', String(pilgrimOfficeOverheadTotal)]);
-
-    const csv = [
-      ['হজ ও ওমরাহ্ হাজী বাবদ খরচ', typeLabel, 'সেশন', yearFilter === 'all' ? 'সকল সেশন' : yearFilter],
-      ...rows
-    ].map((row) => row.map((cell) => {
-      const value = String(cell ?? '');
-      const safeValue = /^[\s]*[=+@-]/.test(value) ? `'${value}` : value;
-      return `"${safeValue.replace(/"/g, '""')}"`;
-    }).join(',')).join('\r\n');
-    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${pilgrimExpenseType === 'hajj' ? 'hajj' : 'umrah'}-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const handleExportPilgrimExpensesPdf = () => {
-    if (!pilgrimExpenseType) return;
-    const typeLabel = pilgrimExpenseType === 'hajj' ? 'মূল হজের খরচ' : 'ওমরাহ্ হজের খরচ';
-    const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+  const escapeHtmlForPdf = (value: unknown) =>
+    String(value ?? '').replace(/[&<>"']/g, (char) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char] || char));
-    const money = (amount: number) => `৳${Math.round(amount || 0).toLocaleString('en-IN')}`;
-    const pilgrimRows = filteredPilgrimExpenseRecords.map((record) => {
-      const expenses = Array.isArray(record.expenses) ? record.expenses : [];
-      const detailRows = expenses.length
-        ? expenses.map((item) => `<tr><td>${escapeHtml(getPilgrimExpenseCategoryLabel(item))}</td><td>${escapeHtml(item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title)}${item.note ? `<small>${escapeHtml(item.note)}</small>` : ''}</td><td>${escapeHtml(item.voucherNo || '')}</td><td>${escapeHtml(item.receiptFileName || (item.receiptDataUrl ? 'আপলোড হয়েছে' : ''))}</td><td>${escapeHtml(item.date || '')}</td><td class="amount">${money(Number(item.amount) || 0)}</td></tr>`).join('')
-        : `<tr><td colspan="5">বিস্তারিত খাত নেই</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr>`;
-      return `<section class="pilgrim"><h2>${escapeHtml(getPilgrimEnglishName(record))}</h2><p>আইডি: ${escapeHtml(getUnifiedHajiId(record))} · ${escapeHtml(record.yearSeason)}</p><table><thead><tr><th>ক্যাটাগরি</th><th>খরচের বিবরণ</th><th>ভাউচার নং</th><th>মানি রিসিট</th><th>তারিখ</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${detailRows}<tr class="total"><td colspan="5">হাজী বাবদ মোট</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr></tbody></table></section>`;
-    }).join('');
-    const overheadRows = filteredPilgrimOfficeOverheads.map((expense) => `<tr><td>${escapeHtml(expense.date)}</td><td>${escapeHtml(expense.title)}</td><td>${escapeHtml(expense.voucherNo || '')}</td><td class="amount">${money(Number(expense.amount) || 0)}</td></tr>`).join('');
-    const htmlContent = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(typeLabel)}</title><style>body{font-family:Arial,sans-serif;color:#171717;margin:24px;font-size:12px}h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:0 0 4px}.meta{color:#555;margin:0 0 18px}.summary{padding:12px;background:#f8f1e6;border:1px solid #dcb473;margin:14px 0;font-weight:bold}table{width:100%;border-collapse:collapse;margin:8px 0 18px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#f5f5f5}.amount{text-align:right;white-space:nowrap}.total{font-weight:bold;background:#fafafa}small{display:block;color:#666}.pilgrim{break-inside:avoid;margin-bottom:18px}@media print{body{margin:12mm}.pilgrim{break-inside:avoid}button{display:none}}</style></head><body><h1>হজ ও ওমরাহ্ হাজী বাবদ খরচ</h1><p class="meta">${escapeHtml(typeLabel)} · সেশন: ${escapeHtml(yearFilter === 'all' ? 'সকল সেশন' : yearFilter)} · তৈরি: ${new Date().toLocaleDateString('bn-BD')}</p><div class="summary">হাজীর ব্যক্তিগত খরচ — ${money(pilgrimExpenseTotal)} (${filteredPilgrimExpenseRecords.length} জন)</div>${pilgrimRows || '<p>এই ফিল্টারে কোনো হাজীর খরচ পাওয়া যায়নি।</p>'}<h2>অফিস ওভারহেড (আলাদা হিসাব)</h2><table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ভাউচার</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${overheadRows || '<tr><td colspan="4">কোনো ওভারহেড এন্ট্রি নেই</td></tr>'}<tr class="total"><td colspan="3">অফিস ওভারহেড মোট</td><td class="amount">${money(pilgrimOfficeOverheadTotal)}</td></tr></tbody></table></body></html>`;
 
+  const isSafeImageReceiptUrl = (url?: string): boolean =>
+    Boolean(url && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url));
+
+  const printHtmlInA4Iframe = (htmlContent: string) => {
     setIsGeneratingExpensePdf(true);
     try {
       const iframe = document.createElement('iframe');
@@ -923,12 +927,202 @@ export const AdminFinanceManager: React.FC = () => {
       };
 
       iframe.onload = triggerPrint;
-      window.setTimeout(triggerPrint, 350);
-      window.setTimeout(safeCleanup, 6000);
+      window.setTimeout(triggerPrint, 400);
+      window.setTimeout(safeCleanup, 6500);
     } catch {
       setIsGeneratingExpensePdf(false);
       window.print();
     }
+  };
+
+  const buildA4HeaderHtml = (reportTitle: string, subtitle: string) => `
+    <div class="header">
+      <div>
+        <h1>${escapeHtmlForPdf(printSlipSiteName)}</h1>
+        <p class="addr">${escapeHtmlForPdf(printSlipAddress)} · ${escapeHtmlForPdf(printSlipPhone)}</p>
+      </div>
+      <div class="badge">${escapeHtmlForPdf(reportTitle)}</div>
+    </div>
+    <p class="meta">${escapeHtmlForPdf(subtitle)} · প্রিন্ট তারিখ: ${escapeHtmlForPdf(new Date().toLocaleDateString('bn-BD'))}</p>
+  `;
+
+  const A4_BASE_CSS = `
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, 'Noto Sans Bengali', sans-serif; color: #171717; margin: 0; padding: 8px; font-size: 12px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0f2922; padding-bottom: 10px; margin-bottom: 8px; }
+    h1 { font-size: 20px; margin: 0; color: #0f2922; }
+    h2 { font-size: 14px; margin: 12px 0 4px; color: #0f2922; }
+    .addr { font-size: 11px; color: #555; margin: 4px 0 0; }
+    .badge { background: #0f2922; color: #DCB473; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; white-space: nowrap; }
+    .meta { font-size: 11px; color: #555; margin: 0 0 14px; }
+    .summary { padding: 10px 14px; background: #f8f1e6; border: 1px solid #dcb473; border-radius: 6px; margin: 10px 0 16px; font-weight: bold; display: flex; justify-content: space-between; }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 16px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f2f4f2; color: #0f2922; font-size: 11px; }
+    .amount { text-align: right; white-space: nowrap; font-weight: bold; }
+    .total { font-weight: bold; background: #f7f7f5; }
+    small { display: block; color: #666; font-size: 10px; margin-top: 2px; }
+    .pilgrim { break-inside: avoid; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px dashed #ccc; }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #fafaf9; border: 1px solid #e5e5e5; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
+    .info-label { font-size: 10px; color: #666; display: block; }
+    .info-value { font-size: 12px; font-weight: bold; color: #111; }
+    .voucher-img { max-width: 100%; max-height: 360px; object-fit: contain; border: 1px solid #ddd; border-radius: 6px; margin-top: 8px; }
+    .signs { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 8px; }
+    .sign-box { width: 180px; border-top: 1px solid #444; text-align: center; padding-top: 6px; font-size: 11px; }
+  `;
+
+  const handleExportPilgrimExpensesCsv = () => {
+    const typeLabel = pilgrimExpenseType === 'hajj' ? 'মূল হজ' : pilgrimExpenseType === 'umrah' ? 'ওমরাহ্ হজ' : 'সকল (হজ ও ওমরাহ্)';
+    const rows: string[][] = [
+      ['বিভাগ', 'ধরন', 'হাজীর নাম', 'রেজিস্ট্রেশন নম্বর', 'সেশন', 'খরচের ক্যাটাগরি', 'খরচের বিবরণ', 'নোট', 'ভাউচার নং', 'মানি রিসিট ফাইল', 'তারিখ', 'পরিমাণ (BDT)']
+    ];
+    filteredPilgrimExpenseRecords.forEach((record) => {
+      const expenses = Array.isArray(record.expenses) ? record.expenses : [];
+      const hType = record.hajiType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্';
+      if (expenses.length === 0) {
+        rows.push(['হাজী বাবদ খরচ', hType, getPilgrimEnglishName(record), getUnifiedHajiId(record), record.yearSeason, 'বিস্তারিত নেই', 'সংরক্ষিত মোট খরচ', '', '', '', '', String(getPilgrimExpenseAmount(record))]);
+      } else {
+        expenses.forEach((item) => rows.push([
+          'হাজী বাবদ খরচ', hType, getPilgrimEnglishName(record), getUnifiedHajiId(record),
+          record.yearSeason, getPilgrimExpenseCategoryLabel(item),
+          item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title,
+          item.note || '', item.voucherNo || '', item.receiptFileName || '', item.date || '', String(Number(item.amount) || 0)
+        ]));
+      }
+    });
+    rows.push(['', '', '', '', '', '', '', '', '', '', 'হাজী বাবদ মোট', String(pilgrimExpenseTotal)]);
+    const csv = [
+      ['হজ ও ওমরাহ্ হাজী বাবদ খরচ', typeLabel, 'সেশন', yearFilter === 'all' ? 'সকল সেশন' : yearFilter],
+      ...rows
+    ].map((row) => row.map((cell) => {
+      const value = String(cell ?? '');
+      const safeValue = /^[\s]*[=+@-]/.test(value) ? `'${value}` : value;
+      return `"${safeValue.replace(/"/g, '""')}"`;
+    }).join(',')).join('\r\n');
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `haji-expenses-${pilgrimExpenseType || 'all'}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handlePrintSinglePilgrimExpenseA4 = (record: HajiFinanceRecord) => {
+    const expenses = Array.isArray(record.expenses) ? record.expenses : [];
+    const total = getPilgrimExpenseAmount(record);
+    const hType = record.hajiType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ';
+    const detailRows = expenses.length
+      ? expenses.map((item, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtmlForPdf(item.date || '-')}</td>
+            <td>${escapeHtmlForPdf(getPilgrimExpenseCategoryLabel(item))}</td>
+            <td>${escapeHtmlForPdf(item.title || '-')}${item.note ? `<small>${escapeHtmlForPdf(item.note)}</small>` : ''}</td>
+            <td>${escapeHtmlForPdf(item.voucherNo || '-')}</td>
+            <td class="amount">৳${Math.round(Number(item.amount) || 0).toLocaleString('en-IN')}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="5">বিস্তারিত খাত সংরক্ষিত নেই</td><td class="amount">৳${Math.round(total).toLocaleString('en-IN')}</td></tr>`;
+
+    const htmlContent = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtmlForPdf(getPilgrimEnglishName(record))} - হাজী বাবদ খরচ</title><style>${A4_BASE_CSS}</style></head><body>
+      ${buildA4HeaderHtml('হাজী বাবদ খরচ (A4)', `${hType} · সেশন: ${record.yearSeason}`)}
+      <div class="info-grid">
+        <div><span class="info-label">হাজীর নাম</span><span class="info-value">${escapeHtmlForPdf(record.hajiNameBn || record.hajiName)} (${escapeHtmlForPdf(getPilgrimEnglishName(record))})</span></div>
+        <div><span class="info-label">আইডি / রেফারেন্স</span><span class="info-value">${escapeHtmlForPdf(getUnifiedHajiId(record))}</span></div>
+        <div><span class="info-label">মোবাইল</span><span class="info-value">${escapeHtmlForPdf(record.phone || '-')}</span></div>
+        <div><span class="info-label">সেশন / ধরন</span><span class="info-value">${escapeHtmlForPdf(hType)} · ${escapeHtmlForPdf(record.yearSeason)}</span></div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>তারিখ</th><th>ক্যাটাগরি</th><th>বিবরণ ও নোট</th><th>ভাউচার নং</th><th class="amount">পরিমাণ (৳)</th></tr></thead>
+        <tbody>${detailRows}<tr class="total"><td colspan="5">সর্বমোট হাজী বাবদ খরচ</td><td class="amount">৳${Math.round(total).toLocaleString('en-IN')}</td></tr></tbody>
+      </table>
+      <div class="signs"><div class="sign-box">প্রস্তুতকারী / হিসাবরক্ষক</div><div class="sign-box">কর্তৃপক্ষের স্বাক্ষর</div></div>
+    </body></html>`;
+    printHtmlInA4Iframe(htmlContent);
+  };
+
+  const handleExportPilgrimExpensesPdf = () => {
+    const typeLabel = pilgrimExpenseType === 'hajj' ? 'মূল হজের খরচ' : pilgrimExpenseType === 'umrah' ? 'ওমরাহ্ হজের খরচ' : 'সকল হাজী বাবদ খরচ (হজ ও ওমরাহ্)';
+    const money = (amount: number) => `৳${Math.round(amount || 0).toLocaleString('en-IN')}`;
+    const pilgrimRows = filteredPilgrimExpenseRecords.map((record) => {
+      const expenses = Array.isArray(record.expenses) ? record.expenses : [];
+      const hType = record.hajiType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্';
+      const detailRows = expenses.length
+        ? expenses.map((item) => `<tr><td>${escapeHtmlForPdf(item.date || '-')}</td><td>${escapeHtmlForPdf(getPilgrimExpenseCategoryLabel(item))}</td><td>${escapeHtmlForPdf(item.title === getPilgrimExpenseCategoryLabel(item) ? '' : item.title)}${item.note ? `<small>${escapeHtmlForPdf(item.note)}</small>` : ''}</td><td>${escapeHtmlForPdf(item.voucherNo || '-')}</td><td class="amount">${money(Number(item.amount) || 0)}</td></tr>`).join('')
+        : `<tr><td colspan="4">বিস্তারিত খাত নেই</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr>`;
+      return `<section class="pilgrim"><h2>${escapeHtmlForPdf(record.hajiNameBn || record.hajiName)} (${escapeHtmlForPdf(getPilgrimEnglishName(record))}) — ${hType}</h2><p class="meta">আইডি: ${escapeHtmlForPdf(getUnifiedHajiId(record))} · ${escapeHtmlForPdf(record.yearSeason)}</p><table><thead><tr><th>তারিখ</th><th>ক্যাটাগরি</th><th>বিবরণ</th><th>ভাউচার নং</th><th class="amount">পরিমাণ</th></tr></thead><tbody>${detailRows}<tr class="total"><td colspan="4">হাজী বাবদ মোট</td><td class="amount">${money(getPilgrimExpenseAmount(record))}</td></tr></tbody></table></section>`;
+    }).join('');
+    const htmlContent = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtmlForPdf(typeLabel)}</title><style>${A4_BASE_CSS}</style></head><body>
+      ${buildA4HeaderHtml('দলীয় হাজী বাবদ খরচ (A4)', `${typeLabel} · সেশন: ${yearFilter === 'all' ? 'সকল সেশন' : yearFilter}`)}
+      <div class="summary"><span>মোট হাজী: ${filteredPilgrimExpenseRecords.length} জন</span><span>সর্বমোট খরচ: ${money(pilgrimExpenseTotal)}</span></div>
+      ${pilgrimRows || '<p>এই ফিল্টারে কোনো হাজীর খরচ পাওয়া যায়নি।</p>'}
+      <div class="signs"><div class="sign-box">প্রস্তুতকারী / হিসাবরক্ষক</div><div class="sign-box">কর্তৃপক্ষের স্বাক্ষর</div></div>
+    </body></html>`;
+    printHtmlInA4Iframe(htmlContent);
+  };
+
+  const handlePrintSingleOfficeEntryA4 = (entry: OfficeExpense) => {
+    const isInc = entry.entryType === 'income';
+    const titleLabel = isInc ? 'অন্যান্য আয় ভাউচার (A4)' : 'অন্যান্য ব্যয় ভাউচার (A4)';
+    const money = `৳${Math.round(Number(entry.amount) || 0).toLocaleString('en-IN')}`;
+    const voucherImgBlock = isSafeImageReceiptUrl(entry.receiptDataUrl)
+      ? `<div style="margin-top:16px;"><h2>সংযুক্ত ভাউচার / রসিদ</h2><img class="voucher-img" src="${entry.receiptDataUrl}" alt="voucher" /></div>`
+      : entry.receiptFileName
+      ? `<div style="margin-top:12px;"><small>সংযুক্ত ফাইল: ${escapeHtmlForPdf(entry.receiptFileName)}</small></div>`
+      : '';
+    const htmlContent = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtmlForPdf(entry.title)} - ${escapeHtmlForPdf(titleLabel)}</title><style>${A4_BASE_CSS}</style></head><body>
+      ${buildA4HeaderHtml(titleLabel, `ভাউচার নং: ${entry.voucherNo || '-'}`)}
+      <div class="info-grid">
+        <div><span class="info-label">তারিখ</span><span class="info-value">${escapeHtmlForPdf(entry.date || '-')}</span></div>
+        <div><span class="info-label">ক্যাটাগরি</span><span class="info-value">${escapeHtmlForPdf(getOfficeCategoryLabel(entry.category))}</span></div>
+        <div><span class="info-label">${isInc ? 'গ্রহীতা / কর্মকর্তা' : 'পরিশোধকারী'}</span><span class="info-value">${escapeHtmlForPdf(entry.paidBy || '-')}</span></div>
+        <div><span class="info-label">ভাউচার নং</span><span class="info-value">${escapeHtmlForPdf(entry.voucherNo || '-')}</span></div>
+      </div>
+      <table>
+        <thead><tr><th>বিবরণ / খাত</th><th>বিস্তারিত নোট</th><th class="amount">পরিমাণ (৳)</th></tr></thead>
+        <tbody>
+          <tr><td>${escapeHtmlForPdf(entry.title)}</td><td>${escapeHtmlForPdf(entry.note || '-')}</td><td class="amount">${money}</td></tr>
+          <tr class="total"><td colspan="2">সর্বমোট ${isInc ? 'আয়' : 'ব্যয়'}</td><td class="amount">${money}</td></tr>
+        </tbody>
+      </table>
+      ${voucherImgBlock}
+      <div class="signs"><div class="sign-box">প্রস্তুতকারী</div><div class="sign-box">অনুমোদনকারী</div></div>
+    </body></html>`;
+    printHtmlInA4Iframe(htmlContent);
+  };
+
+  const handlePrintBulkOfficeEntriesA4 = (entryType: 'income' | 'expense', entries: OfficeExpense[]) => {
+    const isInc = entryType === 'income';
+    const titleLabel = isInc ? 'অন্যান্য আয়ের তালিকা (A4)' : 'অন্যান্য ব্যয়ের তালিকা (A4)';
+    const total = entries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const money = (amount: number) => `৳${Math.round(amount || 0).toLocaleString('en-IN')}`;
+    const rowsHtml = entries.length
+      ? entries.map((e, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtmlForPdf(e.date || '-')}</td>
+            <td>${escapeHtmlForPdf(e.title)}${e.note ? `<small>${escapeHtmlForPdf(e.note)}</small>` : ''}</td>
+            <td>${escapeHtmlForPdf(getOfficeCategoryLabel(e.category))}</td>
+            <td>${escapeHtmlForPdf(e.voucherNo || '-')}</td>
+            <td>${escapeHtmlForPdf(e.paidBy || '-')}</td>
+            <td class="amount">${money(Number(e.amount) || 0)}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="7">কোনো এন্ট্রি পাওয়া যায়নি।</td></tr>`;
+    const htmlContent = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtmlForPdf(titleLabel)}</title><style>${A4_BASE_CSS}</style></head><body>
+      ${buildA4HeaderHtml(titleLabel, `সেশন: ${yearFilter === 'all' ? 'সকল সেশন' : yearFilter}${officeFilterDate ? ` · তারিখ: ${officeFilterDate}` : ''}`)}
+      <div class="summary"><span>মোট এন্ট্রি: ${entries.length} টি</span><span>সর্বমোট ${isInc ? 'আয়' : 'ব্যয়'}: ${money(total)}</span></div>
+      <table>
+        <thead><tr><th>#</th><th>তারিখ</th><th>খাত / বিবরণ</th><th>ক্যাটাগরি</th><th>ভাউচার</th><th>${isInc ? 'গ্রহীতা' : 'পরিশোধকারী'}</th><th class="amount">পরিমাণ (৳)</th></tr></thead>
+        <tbody>${rowsHtml}<tr class="total"><td colspan="6">সর্বমোট</td><td class="amount">${money(total)}</td></tr></tbody>
+      </table>
+      <div class="signs"><div class="sign-box">প্রস্তুতকারী / হিসাবরক্ষক</div><div class="sign-box">কর্তৃপক্ষের স্বাক্ষর</div></div>
+    </body></html>`;
+    printHtmlInA4Iframe(htmlContent);
   };
 
   // Open Payment Modal (টাকা জমা গ্রহণ ও মানি রিসিট আপলোড)
@@ -1470,7 +1664,9 @@ export const AdminFinanceManager: React.FC = () => {
     setOfficeExpAmount(0);
     setOfficeExpVoucher('');
     setOfficeExpNote('');
-    setOfficeEntryType('expense');
+    setOfficeExpType('general');
+    setOfficeEntryType(activeTab === 'other-income' ? 'income' : 'expense');
+    setOfficeExpCategory(activeTab === 'other-income' ? 'consultancy_fee' : 'rent');
     setIsOfficeOverheadEntry(false);
     setEditingOfficeExpense(null);
     setOfficeReceiptDataUrl('');
@@ -1478,17 +1674,56 @@ export const AdminFinanceManager: React.FC = () => {
     setOfficeReceiptMimeType('');
     setIsOfficeReceiptRemoved(false);
     if (editingOfficeExpense) showToast('এন্ট্রিটি সফলভাবে আপডেট হয়েছে!');
-    else showToast(`${savedEntryType === 'income' ? 'অন্যান্য আয়' : 'পরিচালন ব্যয়'} সফলভাবে সংরক্ষিত হয়েছে!`);
+    else showToast(`${savedEntryType === 'income' ? 'অন্যান্য আয়' : 'অন্যান্য ব্যয়'} সফলভাবে সংরক্ষিত হয়েছে!`);
+  };
+
+  const resetInlineOfficeForm = (targetType: 'income' | 'expense') => {
+    setEditingOfficeExpense(null);
+    setIsOfficeOverheadEntry(false);
+    setOfficeEntryType(targetType);
+    setOfficeExpTitle('');
+    setOfficeExpCategory(targetType === 'income' ? 'consultancy_fee' : 'rent');
+    setOfficeExpAmount(0);
+    setOfficeExpDate(new Date().toISOString().split('T')[0]);
+    setOfficeExpType('general');
+    setOfficeExpVoucher('');
+    setOfficeExpPayer(targetType === 'income' ? 'মুত্তাকী ক্যাশিয়ার' : 'অফিস অ্যাকাউন্টস');
+    setOfficeExpNote('');
+    setOfficeReceiptDataUrl('');
+    setOfficeReceiptFileName('');
+    setOfficeReceiptMimeType('');
+    setIsOfficeReceiptRemoved(false);
+  };
+
+  const loadOfficeEntryIntoInlineForm = (expense: OfficeExpense) => {
+    setEditingOfficeExpense(expense);
+    setIsOfficeOverheadEntry(false);
+    setOfficeEntryType(expense.entryType === 'income' ? 'income' : 'expense');
+    setOfficeExpTitle(expense.title);
+    setOfficeExpCategory(expense.category);
+    setOfficeExpAmount(Number(expense.amount) || 0);
+    setOfficeExpDate(expense.date || new Date().toISOString().split('T')[0]);
+    setOfficeExpType(expense.expenseType || 'general');
+    setOfficeExpVoucher(expense.voucherNo || '');
+    setOfficeExpPayer(expense.paidBy || '');
+    setOfficeExpNote(expense.note || '');
+    setOfficeReceiptDataUrl(expense.receiptDataUrl || '');
+    setOfficeReceiptFileName(expense.receiptFileName || '');
+    setOfficeReceiptMimeType(expense.receiptMimeType || '');
+    setIsOfficeReceiptRemoved(false);
+    window.setTimeout(() => {
+      inlineOfficeFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
   };
 
 
   return (
     <div className="space-y-8">
-      {/* Navigation Sub-Tabs & Filtering Toolbar */}
-      <div className="bg-white p-3 rounded-2xl shadow-xs border border-stone-200 space-y-3">
+      {/* Navigation Toolbar: সার্বিক ব্যালেন্স শিট | ইনকাম ক্যালকুলেটর | কস্ট ক্যালকুলেটর */}
+      <div className="bg-white p-3.5 rounded-2xl shadow-xs border border-stone-200 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Sub-Tabs (+ Back arrow when inside sub-tab or drilled down) */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          {/* Primary Group Buttons (+ Back button) */}
+          <div className="flex flex-wrap items-center gap-2">
             {activeTab !== 'overview' && (
               <button
                 type="button"
@@ -1501,8 +1736,6 @@ export const AdminFinanceManager: React.FC = () => {
                     } else {
                       setActiveTab('overview');
                     }
-                  } else if (activeTab === 'pilgrim-expenses' && pilgrimExpenseType !== null) {
-                    setPilgrimExpenseType(null);
                   } else {
                     setActiveTab('overview');
                   }
@@ -1515,42 +1748,71 @@ export const AdminFinanceManager: React.FC = () => {
                 <span className="hidden sm:inline">পিছনে</span>
               </button>
             )}
-            {[
-              { id: 'overview', label: 'সার্বিক ব্যালেন্স শিট', icon: Calculator, pendingCount: allPendingPilgrimPayments.length },
-              { id: 'hajj', label: `মূল হজ লেজার (${filteredHajjRecords.length})`, icon: Compass, pendingCount: hajjPendingPaymentsCount },
-              { id: 'umrah', label: `ওমরাহ্ লেজার (${filteredUmrahRecords.length})`, icon: Users, pendingCount: umrahPendingPaymentsCount },
-              { id: 'office', label: `অন্যান্য আয় ও ব্যয়ের হিসাব (${filteredOfficeExpenses.length})`, icon: Building2, pendingCount: 0 },
-              { id: 'pilgrim-expenses', label: 'হাজী বাবদ খরচ', icon: Receipt, pendingCount: 0 },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id as FinanceTab);
-                    if (tab.id === 'hajj' || tab.id === 'umrah') {
-                      setFinDrillYear(null);
-                      setFinDrillGroup(null);
-                    }
-                    if (tab.id === 'pilgrim-expenses') setPilgrimExpenseType(null);
-                  }}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
-                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                  {tab.pendingCount > 0 && (
-                    <span className="ml-0.5 px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-500 text-white">
-                      {tab.pendingCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('overview');
+                setSearchTerm('');
+              }}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'overview'
+                  ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                  : 'text-stone-700 bg-stone-50 hover:bg-stone-100 border border-stone-200'
+              }`}
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              <span>সার্বিক ব্যালেন্স শিট</span>
+              {allPendingPilgrimPayments.length > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-500 text-white">
+                  {allPendingPilgrimPayments.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (activeTab !== 'hajj' && activeTab !== 'umrah' && activeTab !== 'other-income') {
+                  setActiveTab('hajj');
+                  setFinDrillYear(null);
+                  setFinDrillGroup(null);
+                  setSearchTerm('');
+                }
+              }}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'hajj' || activeTab === 'umrah' || activeTab === 'other-income'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200'
+              }`}
+            >
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>ইনকাম ক্যালকুলেটর</span>
+              {(hajjPendingPaymentsCount + umrahPendingPaymentsCount) > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-500 text-white">
+                  {hajjPendingPaymentsCount + umrahPendingPaymentsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (activeTab !== 'pilgrim-expenses' && activeTab !== 'other-expense') {
+                  setActiveTab('pilgrim-expenses');
+                  setPilgrimExpenseType(null);
+                  setSearchTerm('');
+                }
+              }}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'pilgrim-expenses' || activeTab === 'other-expense'
+                  ? 'bg-rose-700 text-white shadow-xs'
+                  : 'text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200'
+              }`}
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              <span>কস্ট ক্যালকুলেটর</span>
+            </button>
           </div>
 
           {/* Quick Year / Season Filter */}
@@ -1569,16 +1831,125 @@ export const AdminFinanceManager: React.FC = () => {
           </div>
         </div>
 
-        {/* Search Bar for Table Views (Name -> all matching; Exact ID -> exact Haji) */}
-        {(activeTab === 'hajj' || activeTab === 'umrah' || activeTab === 'office' || (activeTab === 'pilgrim-expenses' && pilgrimExpenseType !== null)) && (
+        {/* Sub-buttons inside ইনকাম ক্যালকুলেটর */}
+        {(activeTab === 'hajj' || activeTab === 'umrah' || activeTab === 'other-income') && (
+          <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-emerald-100 bg-emerald-50/50 -mx-1 px-2.5 py-2 rounded-xl">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('hajj');
+                setFinDrillYear(null);
+                setFinDrillGroup(null);
+                setSearchTerm('');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'hajj'
+                  ? 'bg-[#0f2922] text-[#DCB473] shadow-2xs'
+                  : 'bg-white text-stone-700 border border-emerald-200 hover:bg-emerald-50'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>মূল হজ লেজার ({filteredHajjRecords.length})</span>
+              {hajjPendingPaymentsCount > 0 && (
+                <span className="px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-amber-500 text-white">
+                  {hajjPendingPaymentsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('umrah');
+                setFinDrillYear(null);
+                setFinDrillGroup(null);
+                setSearchTerm('');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'umrah'
+                  ? 'bg-[#0f2922] text-[#DCB473] shadow-2xs'
+                  : 'bg-white text-stone-700 border border-emerald-200 hover:bg-emerald-50'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>ওমরাহ্ লেজার ({filteredUmrahRecords.length})</span>
+              {umrahPendingPaymentsCount > 0 && (
+                <span className="px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-amber-500 text-white">
+                  {umrahPendingPaymentsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('other-income');
+                resetInlineOfficeForm('income');
+                setSearchTerm('');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'other-income'
+                  ? 'bg-emerald-700 text-white shadow-2xs'
+                  : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>অন্যান্য আয় ({otherIncomeRecordsAll.length})</span>
+            </button>
+          </div>
+        )}
+
+        {/* Sub-buttons inside কস্ট ক্যালকুলেটর */}
+        {(activeTab === 'pilgrim-expenses' || activeTab === 'other-expense') && (
+          <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-rose-100 bg-rose-50/50 -mx-1 px-2.5 py-2 rounded-xl">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('pilgrim-expenses');
+                setPilgrimExpenseType(null);
+                setSearchTerm('');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'pilgrim-expenses'
+                  ? 'bg-rose-700 text-white shadow-2xs'
+                  : 'bg-white text-rose-800 border border-rose-200 hover:bg-rose-50'
+              }`}
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              <span>হাজী বাবদ খরচ ({pilgrimRecordsWithAnyExpense.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('other-expense');
+                resetInlineOfficeForm('expense');
+                setSearchTerm('');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'other-expense'
+                  ? 'bg-rose-700 text-white shadow-2xs'
+                  : 'bg-white text-rose-800 border border-rose-200 hover:bg-rose-50'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>অন্যান্য ব্যয়ের হিসাব ({otherExpenseRecordsAll.length})</span>
+            </button>
+          </div>
+        )}
+
+        {/* Search Bar for Table Views */}
+        {activeTab !== 'overview' && (
           <div className="pt-2 border-t border-stone-100 space-y-2.5">
             <div className="relative w-full">
               <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-2.5 pointer-events-none" />
               <input
                 type="text"
                 placeholder={
-                  activeTab === 'office'
-                    ? 'অন্যান্য আয় বা খরচের বিবরণ, খাত বা ভাউচার দিয়ে খুঁজুন...'
+                  activeTab === 'other-income'
+                    ? 'অন্যান্য আয়ের বিবরণ, খাত, ভাউচার বা গ্রহীতা দিয়ে খুঁজুন...'
+                    : activeTab === 'other-expense'
+                    ? 'অন্যান্য ব্যয়ের বিবরণ, খাত, ভাউচার বা পরিশোধকারী দিয়ে খুঁজুন...'
                     : 'হাজীর নাম বা আইডি (User ID / রেফারেন্স / পাসপোর্ট / মোবাইল) দিয়ে খুঁজুন...'
                 }
                 value={searchTerm}
@@ -1597,7 +1968,7 @@ export const AdminFinanceManager: React.FC = () => {
               )}
             </div>
 
-            {activeTab !== 'office' && searchTerm.trim() && (
+            {activeTab !== 'other-income' && activeTab !== 'other-expense' && searchTerm.trim() && (
               <div className="rounded-2xl border border-[#DCB473]/60 bg-[#FAF8F4] overflow-hidden shadow-xs">
                 <div className="px-3.5 py-2 bg-[#0f2922] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-[#DCB473]">
@@ -1930,324 +2301,232 @@ export const AdminFinanceManager: React.FC = () => {
         )}
 
       {activeTab === 'pilgrim-expenses' && (
-        <section className="space-y-5" aria-labelledby="pilgrim-expenses-heading">
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+        <section className="space-y-4" aria-labelledby="pilgrim-expenses-heading">
+          <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="pilgrim-expenses-heading" className="text-lg sm:text-xl font-extrabold text-[#0f2922]">হাজী বাবদ খরচ</h3>
-                <p className="mt-1 text-xs sm:text-sm text-stone-500">নিবন্ধিত হাজীর ব্যক্তিগত খরচের খাত ও পরিমাণ দেখুন। অফিসের সাধারণ বা overhead খরচ এই হিসাবে অন্তর্ভুক্ত নয়।</p>
+                <h3 id="pilgrim-expenses-heading" className="text-lg font-extrabold text-[#0f2922]">
+                  হাজী বাবদ খরচ ({filteredPilgrimExpenseRecords.length})
+                </h3>
+                <p className="mt-0.5 text-xs text-stone-500">
+                  যেকোনো হাজীর প্রোফাইল বা এখান থেকে খরচ যোগ করলে সরাসরি এই তালিকায় জমা হবে।
+                </p>
               </div>
-              <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-left sm:text-right shrink-0">
-                <span className="block text-[11px] font-bold text-rose-800">সর্বমোট হাজী বাবদ খরচ</span>
-                <strong className="text-lg sm:text-xl font-black text-rose-700">
-                  {formatBDT(summary.hajjPilgrimsExpense + summary.umrahPilgrimsExpense)}
+              <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2 text-left sm:text-right shrink-0">
+                <span className="block text-[11px] font-bold text-rose-800">মোট খরচ</span>
+                <strong className="text-lg sm:text-xl font-black text-rose-700 tabular-nums">
+                  {formatBDT(pilgrimExpenseTotal)}
                 </strong>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="হাজীর ধরন অনুযায়ী খরচ বাছাই">
-              <button
-                type="button"
-                onClick={() => setPilgrimExpenseType('hajj')}
-                aria-pressed={pilgrimExpenseType === 'hajj'}
-                className={`px-4 py-2.5 rounded-xl text-sm font-bold border transition-colors cursor-pointer inline-flex items-center gap-2 ${pilgrimExpenseType === 'hajj' ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}`}
-              >
-                <span>মূল হজের খরচ</span>
-                <span className={`px-2 py-0.5 rounded-md text-xs font-extrabold ${pilgrimExpenseType === 'hajj' ? 'bg-white/15 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
-                  {formatBDT(summary.hajjPilgrimsExpense)}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPilgrimExpenseType('umrah')}
-                aria-pressed={pilgrimExpenseType === 'umrah'}
-                className={`px-4 py-2.5 rounded-xl text-sm font-bold border transition-colors cursor-pointer inline-flex items-center gap-2 ${pilgrimExpenseType === 'umrah' ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}`}
-              >
-                <span>ওমরাহ্ হজের খরচ</span>
-                <span className={`px-2 py-0.5 rounded-md text-xs font-extrabold ${pilgrimExpenseType === 'umrah' ? 'bg-white/15 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
-                  {formatBDT(summary.umrahPilgrimsExpense)}
-                </span>
-              </button>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="হাজীর ধরন অনুযায়ী খরচ বাছাই">
+                <button
+                  type="button"
+                  onClick={() => setPilgrimExpenseType(null)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                    pilgrimExpenseType === null
+                      ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                      : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
+                  }`}
+                >
+                  <span>সকল ({pilgrimRecordsWithAnyExpense.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPilgrimExpenseType('hajj')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                    pilgrimExpenseType === 'hajj'
+                      ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                      : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
+                  }`}
+                >
+                  <span>মূল হজ ({pilgrimExpensesHajjCount})</span>
+                  <span className="font-mono">{formatBDT(summary.hajjPilgrimsExpense)}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPilgrimExpenseType('umrah')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                    pilgrimExpenseType === 'umrah'
+                      ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                      : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
+                  }`}
+                >
+                  <span>ওমরাহ্ ({pilgrimExpensesUmrahCount})</span>
+                  <span className="font-mono">{formatBDT(summary.umrahPilgrimsExpense)}</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {canSubAdminAdd('finance') && (
+                  <button
+                    type="button"
+                    disabled={manualExpenseCandidates.length === 0}
+                    onClick={() => {
+                      setManualExpenseRecordId('');
+                      const emptyManualExpenseLines = {
+                        ...createEmptyManualExpenseLines(),
+                        ...Object.fromEntries(customPilgrimExpenseCategories.map((name) => {
+                          const lineKey = `saved:${encodeURIComponent(name)}`;
+                          return [lineKey, { ...createEmptyManualExpenseLine('misc'), customCategoryName: name }];
+                        }))
+                      };
+                      manualExpenseLinesRef.current = emptyManualExpenseLines;
+                      setManualExpenseLines(emptyManualExpenseLines);
+                      setManualExpenseDate(new Date().toISOString().split('T')[0]);
+                      setManualExpenseNote('');
+                      setIsManualPilgrimExpenseModalOpen(true);
+                    }}
+                    className="px-3 py-2 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> খরচ যোগ করুন
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleExportPilgrimExpensesPdf}
+                  disabled={isGeneratingExpensePdf || filteredPilgrimExpenseRecords.length === 0}
+                  className="px-3 py-2 rounded-xl bg-[#0f2922] text-[#DCB473] text-xs font-bold hover:bg-[#164438] transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Printer className="w-3.5 h-3.5" /> {isGeneratingExpensePdf ? 'PDF হচ্ছে...' : 'দলীয় PDF (A4)'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportPilgrimExpensesCsv}
+                  disabled={filteredPilgrimExpenseRecords.length === 0}
+                  className="px-3 py-2 rounded-xl bg-stone-100 border border-stone-200 text-stone-700 text-xs font-bold hover:bg-stone-200 transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" /> CSV
+                </button>
+              </div>
             </div>
           </div>
 
-          {pilgrimExpenseType && (
-            <>
-              <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                  <h4 className="font-extrabold text-rose-950">{pilgrimExpenseType === 'hajj' ? 'মূল হজের খরচ' : 'ওমরাহ্ হজের খরচ'}</h4>
-                  <p className="text-xs text-rose-800 mt-1">{filteredPilgrimExpenseRecords.length} জন হাজীর নিবন্ধিত ব্যক্তিগত খরচ</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="text-xl sm:text-2xl font-black text-rose-700 mr-2">{formatBDT(pilgrimExpenseTotal)}</div>
-                  <button
-                    type="button"
-                    onClick={handleExportPilgrimExpensesCsv}
-                    className="px-3 py-2 rounded-lg bg-white border border-rose-200 text-rose-900 text-xs font-bold hover:bg-rose-100 transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Excel/CSV ডাউনলোড
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleExportPilgrimExpensesPdf}
-                    disabled={isGeneratingExpensePdf}
-                    className="px-3 py-2 rounded-lg bg-white border border-rose-200 text-rose-900 text-xs font-bold hover:bg-rose-100 transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
-                  >
-                    <Printer className="w-3.5 h-3.5" /> {isGeneratingExpensePdf ? 'পিডিএফ প্রস্তুত হচ্ছে...' : 'PDF / প্রিন্ট'}
-                  </button>
-                  {canSubAdminAdd('finance') && (
-                    <button
-                      type="button"
-                      disabled={manualExpenseCandidates.length === 0}
-                      onClick={() => {
-                        setManualExpenseRecordId('');
-                        const emptyManualExpenseLines = {
-                          ...createEmptyManualExpenseLines(),
-                          ...Object.fromEntries(customPilgrimExpenseCategories.map((name) => {
-                            const lineKey = `saved:${encodeURIComponent(name)}`;
-                            return [lineKey, { ...createEmptyManualExpenseLine('misc'), customCategoryName: name }];
-                          }))
-                        };
-                        manualExpenseLinesRef.current = emptyManualExpenseLines;
-                        setManualExpenseLines(emptyManualExpenseLines);
-                        setManualExpenseDate(new Date().toISOString().split('T')[0]);
-                        setManualExpenseNote('');
-                        setIsManualPilgrimExpenseModalOpen(true);
-                      }}
-                      className="px-3 py-2 rounded-lg bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> হাজীর খরচ ম্যানুয়ালি যোগ
-                    </button>
-                  )}
-                  {canSubAdminAdd('finance') && (
-                    <button
-                      type="button"
-                      onClick={() => openNewOfficeExpenseEditor('expense', pilgrimExpenseType === 'hajj' ? 'hajj_overhead' : 'umrah_overhead')}
-                      className="px-3 py-2 rounded-lg bg-[#0f2922] text-[#DCB473] text-xs font-bold hover:bg-[#164438] transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> অফিস ওভারহেড যোগ
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-5" aria-labelledby="pilgrim-expense-summary-heading">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-xl bg-rose-50 p-2 text-rose-700"><BarChart3 className="w-5 h-5" aria-hidden="true" /></div>
-                  <div>
-                    <h4 id="pilgrim-expense-summary-heading" className="font-extrabold text-stone-900">খরচের সামারি ও গ্রাফ</h4>
-                    <p className="mt-1 text-xs text-stone-500">ব্যক্তিগত হিসাব বর্তমান হজ/ওমরাহ, সেশন ও হাজীর সার্চ অনুযায়ী; অফিস ওভারহেড আলাদা দেখানো হয়েছে।</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-                  <div className="rounded-xl bg-rose-50 border border-rose-100 p-3"><p className="text-[11px] text-rose-800">ব্যক্তিগত খরচের মোট</p><p className="mt-1 text-lg font-black text-rose-900">{formatBDT(pilgrimExpenseTotal)}</p></div>
-                  <div className="rounded-xl bg-stone-50 border border-stone-200 p-3"><p className="text-[11px] text-stone-600">গড় / নিবন্ধিত হাজী</p><p className="mt-1 text-lg font-black text-stone-900">{formatBDT(filteredPilgrimExpenseRecords.length ? pilgrimExpenseTotal / filteredPilgrimExpenseRecords.length : 0)}</p></div>
-                  <div className="rounded-xl bg-amber-50 border border-amber-100 p-3"><p className="text-[11px] text-amber-800">অফিস ওভারহেড (আলাদা)</p><p className="mt-1 text-lg font-black text-amber-900">{formatBDT(pilgrimOfficeOverheadTotal)}</p></div>
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3"><p className="text-[11px] text-emerald-800">খরচের খাত</p><p className="mt-1 text-lg font-black text-emerald-900">{pilgrimExpenseCategorySummary.length}টি</p></div>
-                </div>
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-                  <div className="rounded-xl border border-stone-200 p-4">
-                    <h5 className="text-sm font-bold text-stone-800">খাতভিত্তিক খরচ</h5>
-                    {pilgrimExpenseCategorySummary.length === 0 ? <p className="mt-3 text-xs text-stone-500">খাতভিত্তিক বিস্তারিত খরচ পাওয়া যায়নি।</p> : (
-                      <div className="mt-3 space-y-3" role="group" aria-label="খাতভিত্তিক খরচের বার চার্ট">
-                        {pilgrimExpenseCategorySummary.map((item) => (
-                          <div key={item.name}>
-                            <div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate text-stone-700">{item.name} <span className="text-stone-400">({item.entries}টি)</span></span><strong className="shrink-0 text-stone-900">{formatBDT(item.amount)}</strong></div>
-                            <div className="h-2.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-rose-600" style={{ width: `${Math.max(2, (item.amount / (pilgrimExpenseCategorySummary[0]?.amount || 1)) * 100)}%` }} /></div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div className="rounded-xl border border-stone-200 p-4">
-                    <h5 className="text-sm font-bold text-stone-800">সর্বোচ্চ খরচের হাজী (শীর্ষ ৫)</h5>
-                    {topPilgrimExpenseRecords.length === 0 ? <p className="mt-3 text-xs text-stone-500">দেখানোর মতো কোনো খরচ নেই।</p> : (
-                      <div className="mt-3 space-y-3" role="group" aria-label="হাজীভিত্তিক মোট খরচের বার চার্ট">
-                        {topPilgrimExpenseRecords.map(({ record, amount }) => (
-                          <div key={record.id}>
-                            <div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate text-stone-700 uppercase font-semibold">{getPilgrimEnglishName(record)}</span><strong className="shrink-0 text-stone-900">{formatBDT(amount)}</strong></div>
-                            <div className="h-2.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-emerald-700" style={{ width: `${Math.max(2, (amount / (topPilgrimExpenseRecords[0]?.amount || 1)) * 100)}%` }} /></div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <p className="text-[11px] text-stone-500">খাতভিত্তিক গ্রাফ বিস্তারিত expense item থেকে; পুরোনো যেসব রেকর্ডে শুধু মোট খরচ আছে, সেগুলো মোট সামারিতে আছে কিন্তু খাতের গ্রাফে নেই।</p>
-              </div>
-
-              {filteredPilgrimExpenseRecords.length === 0 ? (
-                <div className="bg-white p-10 rounded-2xl border border-stone-200 text-center text-sm text-stone-500">
-                  এই বছর/সেশন বা সার্চে কোনো হাজীর খরচ পাওয়া যায়নি।
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {filteredPilgrimExpenseRecords.map((record) => {
-                    const expenseItems = Array.isArray(record.expenses) ? record.expenses : [];
-                    const pilgrimPhoto = getPilgrimPhotoForFinance(record);
-                    const englishName = getPilgrimEnglishName(record);
-                    return (
-                      <article key={record.id} className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-                        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div className="flex items-start gap-3">
-                            <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0">
-                              {pilgrimPhoto ? (
-                                <img src={pilgrimPhoto} alt={englishName} className="w-full h-full object-cover" />
-                              ) : (
-                                <User className="w-5 h-5 text-stone-400" />
-                              )}
-                            </div>
-                            <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <h5 className="font-extrabold text-stone-900 uppercase">{englishName}</h5>
-                              {record.isApproved === false && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
-                                  <Clock className="w-2.5 h-2.5" />
-                                  <span>পেন্ডিং (অ্যাডমিন অনুমোদনের অপেক্ষায়)</span>
-                                </span>
-                              )}
-                            </div>
-                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
-                                <span>আইডি: {getUnifiedHajiId(record)}</span>
-                                {record.phone && <span>মোবাইল: {record.phone}</span>}
-                                <span>{record.yearSeason}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between sm:justify-end gap-4">
-                            <div className="text-right">
-                              <span className="block text-[11px] text-stone-500">মোট হাজী বাবদ খরচ</span>
-                              <strong className="text-lg font-black text-rose-700">{formatBDT(getPilgrimExpenseAmount(record))}</strong>
-                            </div>
-                            <EditLogBadge
-                              targetId={record.id}
-                              secondaryIds={[record.inquiryId, record.registrationRef]}
-                              targetTitle={record.hajiName}
-                              compact
-                            />
-                            {canEditRecord('finance', record.isApproved !== false) ? (
-                              <button type="button" onClick={() => handleOpenExpenseModal(record)} className="px-3 py-2 rounded-lg bg-rose-100 text-rose-900 text-xs font-bold hover:bg-rose-200">খরচ এডিট / যোগ / বাদ</button>
-                            ) : isEmployee && record.isApproved !== false ? (
-                              <span className="px-2.5 py-1.5 rounded-lg bg-stone-100 text-stone-500 text-[11px] font-bold inline-flex items-center gap-1" title="অ্যাডমিন অনুমোদিত তথ্য পরিবর্তন করা যাবে না">
-                                <Lock className="w-3 h-3" /> অনুমোদিত
-                              </span>
-                            ) : null}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setPrintPaymentId(null);
-                                setPrintReceiptViewMode('expenses');
-                                setPrintPilgrim(record);
-                              }}
-                              className="px-3 py-2 rounded-lg bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                              title="এই হাজীর খরচের ইতিহাস প্রিন্ট করুন"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                              <span>প্রিন্ট</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setExpandedPilgrimId(expandedPilgrimId === record.id ? null : record.id)}
-                              aria-expanded={expandedPilgrimId === record.id}
-                              className="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
-                            >
-                              {expandedPilgrimId === record.id ? 'বিস্তারিত বন্ধ' : 'খরচের বিস্তারিত'}
-                            </button>
-                          </div>
+          {filteredPilgrimExpenseRecords.length === 0 ? (
+            <div className="bg-white p-10 rounded-2xl border border-stone-200 text-center space-y-2">
+              <Receipt className="w-10 h-10 text-stone-300 mx-auto" />
+              <p className="text-sm font-bold text-stone-700">এখনো কোনো হাজী বাবদ খরচ যুক্ত হয়নি</p>
+              <p className="text-xs text-stone-500">যেকোনো হাজীর প্রোফাইল থেকে বা উপরের “খরচ যোগ করুন” বাটন থেকে খরচ যোগ করুন।</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredPilgrimExpenseRecords.map((record) => {
+                const expenseItems = Array.isArray(record.expenses) ? record.expenses : [];
+                const pilgrimPhoto = getPilgrimPhotoForFinance(record);
+                const englishName = getPilgrimEnglishName(record);
+                return (
+                  <article key={record.id} className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+                    <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0">
+                          {pilgrimPhoto ? (
+                            <img src={pilgrimPhoto} alt={englishName} className="w-full h-full object-cover" />
+                          ) : (
+                            <User className="w-5 h-5 text-stone-400" />
+                          )}
                         </div>
-                        {expandedPilgrimId === record.id && (
-                          <div className="border-t border-stone-200 bg-stone-50/70 p-4 sm:p-5">
-                            {expenseItems.length === 0 ? (
-                              <p className="text-sm text-stone-500">এই রেকর্ডে আলাদা খরচের খাতের বিবরণ নেই।</p>
-                            ) : (
-                              <div className="divide-y divide-stone-200">
-                                {expenseItems.map((item) => (
-                                  <div key={item.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
-                                    <div>
-                                      <span className="mr-2 inline-flex rounded-md bg-white border border-stone-200 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">{getPilgrimExpenseCategoryLabel(item)}</span>
-                                      {item.title !== getPilgrimExpenseCategoryLabel(item) && <span className="font-semibold text-stone-800">{item.title}</span>}
-                                      {item.note && <span className="ml-2 text-xs text-stone-500">{item.note}</span>}
-                                      {item.date && <span className="ml-2 text-xs text-stone-400">{item.date}</span>}
-                                      {item.voucherNo && <span className="ml-2 text-xs font-semibold text-stone-600">ভাউচার নং: {item.voucherNo}</span>}
-                                      {isSafeManualReceiptDataUrl(item.receiptDataUrl) && (
-                                        <a href={item.receiptDataUrl} download={item.receiptFileName || 'money-receipt'} className="ml-2 text-xs font-semibold text-emerald-800 underline">মানি রিসিট ডাউনলোড</a>
-                                      )}
-                                    </div>
-                                    <span className="font-bold text-rose-700">{formatBDT(Number(item.amount) || 0)}</span>
-                                  </div>
-                                ))}
-                                <div className="pt-3 flex justify-between gap-2 font-extrabold text-stone-900">
-                                  <span>মোট</span>
-                                  <span className="text-rose-700">{formatBDT(getPilgrimExpenseAmount(record))}</span>
-                                </div>
-                              </div>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h5 className="font-extrabold text-stone-900">{record.hajiNameBn || record.hajiName}</h5>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200">
+                              {record.hajiType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্'}
+                            </span>
+                            {record.isApproved === false && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
+                                <Clock className="w-2.5 h-2.5" /> পেন্ডিং
+                              </span>
                             )}
                           </div>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
+                            <span>আইডি: {getUnifiedHajiId(record)}</span>
+                            {record.phone && <span>মোবাইল: {record.phone}</span>}
+                            <span>{record.yearSeason}</span>
+                            <span>{expenseItems.length}টি এন্ট্রি</span>
+                          </div>
+                        </div>
+                      </div>
 
-              <section className="bg-white rounded-2xl border border-amber-200 overflow-hidden shadow-xs" aria-labelledby="office-overhead-heading">
-                <div className="p-4 sm:p-5 bg-amber-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h4 id="office-overhead-heading" className="font-extrabold text-amber-950">অফিস ওভারহেড — হাজীর খরচ থেকে আলাদা</h4>
-                    <p className="text-xs text-amber-800 mt-1">{filteredPilgrimOfficeOverheads.length}টি অফিস খরচ · এই রিপোর্টের হাজীভিত্তিক মোটে যোগ করা হয়নি</p>
-                  </div>
-                  <div className="text-lg font-black text-amber-900">{formatBDT(pilgrimOfficeOverheadTotal)}</div>
-                </div>
-                {filteredPilgrimOfficeOverheads.length === 0 ? (
-                  <p className="p-4 text-sm text-stone-500">এই বছর/সেশনে কোনো অফিস ওভারহেড এন্ট্রি নেই।</p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-stone-700">
-                      <thead className="bg-stone-50 border-y border-stone-200 text-[11px] font-bold text-stone-500">
-                        <tr><th className="p-3">তারিখ</th><th className="p-3">বিবরণ</th><th className="p-3">ভাউচার</th><th className="p-3">পরিশোধকারী</th><th className="p-3 text-right">পরিমাণ</th><th className="p-3 text-center">অ্যাকশন</th></tr>
-                      </thead>
-                      <tbody className="divide-y divide-stone-100">
-                        {filteredPilgrimOfficeOverheads.map((expense) => {
-                          const isApprovedExpense = expense.isApproved !== false;
-                          return (
-                          <tr key={expense.id}>
-                            <td className="p-3 whitespace-nowrap">{expense.date}</td>
-                            <td className="p-3 font-semibold">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span>{expense.title}</span>
-                                {!isApprovedExpense && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
-                                    <Clock className="w-2.5 h-2.5" /> পেন্ডিং
-                                  </span>
-                                )}
+                      <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+                        <div className="text-left lg:text-right mr-2">
+                          <span className="block text-[10px] text-stone-500">মোট খরচ</span>
+                          <strong className="text-lg font-black text-rose-700 tabular-nums">{formatBDT(getPilgrimExpenseAmount(record))}</strong>
+                        </div>
+                        <EditLogBadge
+                          targetId={record.id}
+                          secondaryIds={[record.inquiryId, record.registrationRef]}
+                          targetTitle={record.hajiName}
+                          compact
+                        />
+                        {canEditRecord('finance', record.isApproved !== false) && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenExpenseModal(record)}
+                            className="px-3 py-2 rounded-lg bg-rose-100 text-rose-900 text-xs font-bold hover:bg-rose-200 cursor-pointer"
+                          >
+                            এডিট / যোগ
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handlePrintSinglePilgrimExpenseA4(record)}
+                          disabled={isGeneratingExpensePdf}
+                          className="px-3 py-2 rounded-lg bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+                          title="এই হাজীর খরচের A4 PDF ডাউনলোড/প্রিন্ট করুন"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>A4 PDF</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedPilgrimId(expandedPilgrimId === record.id ? null : record.id)}
+                          aria-expanded={expandedPilgrimId === record.id}
+                          className="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          {expandedPilgrimId === record.id ? 'বন্ধ' : 'বিস্তারিত'}
+                        </button>
+                      </div>
+                    </div>
+                    {expandedPilgrimId === record.id && (
+                      <div className="border-t border-stone-200 bg-stone-50/70 p-4 sm:p-5">
+                        {expenseItems.length === 0 ? (
+                          <p className="text-sm text-stone-500">এই রেকর্ডে আলাদা খরচের খাতের বিবরণ নেই।</p>
+                        ) : (
+                          <div className="divide-y divide-stone-200">
+                            {expenseItems.map((item) => (
+                              <div key={item.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <div>
+                                  <span className="mr-2 inline-flex rounded-md bg-white border border-stone-200 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">{getPilgrimExpenseCategoryLabel(item)}</span>
+                                  {item.title !== getPilgrimExpenseCategoryLabel(item) && <span className="font-semibold text-stone-800">{item.title}</span>}
+                                  {item.note && <span className="ml-2 text-xs text-stone-500">{item.note}</span>}
+                                  {item.date && <span className="ml-2 text-xs text-stone-400">{item.date}</span>}
+                                  {item.voucherNo && <span className="ml-2 text-xs font-semibold text-stone-600">ভাউচার নং: {item.voucherNo}</span>}
+                                  {isSafeManualReceiptDataUrl(item.receiptDataUrl) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setReceiptViewer({ url: item.receiptDataUrl!, fileName: item.receiptFileName, title: item.title, amount: Number(item.amount) || 0, date: item.date })}
+                                      className="ml-2 text-xs font-semibold text-emerald-800 underline cursor-pointer"
+                                    >
+                                      ভাউচার দেখুন
+                                    </button>
+                                  )}
+                                </div>
+                                <span className="font-bold text-rose-700 tabular-nums">{formatBDT(Number(item.amount) || 0)}</span>
                               </div>
-                              {expense.note && <span className="block text-[11px] text-stone-500">{expense.note}</span>}
-                              {expense.receiptDataUrl && <button type="button" onClick={() => setReceiptViewer({ url: expense.receiptDataUrl!, fileName: expense.receiptFileName, title: expense.title, amount: expense.amount, date: expense.date })} className="mt-1 block text-[10px] font-semibold text-emerald-800 underline">মানি রিসিট দেখুন / ডাউনলোড</button>}
-                            </td>
-                            <td className="p-3">{expense.voucherNo || '-'}</td>
-                            <td className="p-3">{expense.paidBy || '-'}</td>
-                            <td className="p-3 text-right font-bold text-amber-900 whitespace-nowrap">{formatBDT(Number(expense.amount) || 0)}</td>
-                            <td className="p-3 text-center whitespace-nowrap">
-                              {canApproveRecords && !isApprovedExpense && (
-                                <button type="button" onClick={() => approveOfficeExpense(expense.id)} className="mr-1 rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-700">অনুমোদন</button>
-                              )}
-                              <EditLogBadge targetId={expense.id} targetTitle={expense.title} compact className="mr-1" />
-                              {canEditRecord('finance', isApprovedExpense) && <button type="button" onClick={() => openOfficeExpenseEditor(expense)} className="mr-1 rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold text-stone-700 hover:bg-stone-200">এডিট</button>}
-                              {canDeleteRecord('finance', isApprovedExpense) && <button type="button" onClick={() => requestConfirm({ title: 'অফিস ওভারহেড মুছবেন?', message: `আপনি কি “${expense.title}” ওভারহেড এন্ট্রিটি মুছতে চান?`, onConfirm: () => deleteOfficeExpense(expense.id) })} className="rounded-md bg-rose-50 px-2 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100">ডিলিট</button>}
-                              {isEmployee && isApprovedExpense && (
-                                <span className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-1 text-[10px] font-semibold text-stone-500" title="অ্যাডমিন অনুমোদিত তথ্য শুধু ভিউ করা যাবে">
-                                  <Lock className="w-3 h-3" /> অনুমোদিত
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
-            </>
+                            ))}
+                            <div className="pt-3 flex justify-between gap-2 font-extrabold text-stone-900">
+                              <span>মোট</span>
+                              <span className="text-rose-700 tabular-nums">{formatBDT(getPilgrimExpenseAmount(record))}</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           )}
         </section>
       )}
@@ -3475,257 +3754,380 @@ export const AdminFinanceManager: React.FC = () => {
       )}
 
       {/* ======================================================== */}
-      {/* SUB-TAB 4: অন্যান্য আয় ও ব্যয়ের হিসাব (Other Incomes & Expenses) */}
+      {/* SUB-TABS: অন্যান্য আয় (Income Calc) & অন্যান্য ব্যয়ের হিসাব (Cost Calc) */}
       {/* ======================================================== */}
-      {activeTab === 'office' && (
-        <div className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-stone-200">
-            <div>
-              <h3 className="font-bold text-stone-900 text-base sm:text-lg flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-blue-600" />
-                <span>অন্যান্য আয় ও পরিচালন ব্যয়ের হিসাব</span>
-              </h3>
-              <p className="text-xs text-stone-500 mt-0.5">
-                কাফেলার অন্যান্য সকল আয় (কনসালটেন্সি, সার্ভিস চার্জ, কমিশন) ও সকল পরিচালন ব্যয়ের সমন্বিত হিসাব
-              </p>
-            </div>
+      {(activeTab === 'other-income' || activeTab === 'other-expense') && (() => {
+        const isIncomeTab = activeTab === 'other-income';
+        const targetType: 'income' | 'expense' = isIncomeTab ? 'income' : 'expense';
+        const sectionTotal = filteredOfficeExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const isEditingThisType = Boolean(editingOfficeExpense && (editingOfficeExpense.entryType === 'income' ? 'income' : 'expense') === targetType);
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-2 bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200 text-xs">
-                <span className="text-stone-500 font-medium">আয়:</span>
-                <span className="font-bold text-emerald-700">+{formatBDT(summary.totalOtherIncome)}</span>
-                <span className="text-stone-300">|</span>
-                <span className="text-stone-500 font-medium">ব্যয়:</span>
-                <span className="font-bold text-rose-600">-{formatBDT(summary.totalOfficeExpense)}</span>
-                <span className="text-stone-300">|</span>
-                <span className="text-stone-500 font-medium">স্থিতি:</span>
-                <span className={`font-black ${summary.netOtherBalance >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
-                  {formatBDT(summary.netOtherBalance)}
-                </span>
+        return (
+          <div className="space-y-4">
+            {/* Header Summary + Bulk A4 PDF */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+              <div>
+                <h3 className="font-extrabold text-stone-900 text-base sm:text-lg flex items-center gap-2">
+                  <Building2 className={`w-5 h-5 ${isIncomeTab ? 'text-emerald-700' : 'text-rose-700'}`} />
+                  <span>{isIncomeTab ? 'অন্যান্য আয়' : 'অন্যান্য ব্যয়ের হিসাব'} ({filteredOfficeExpenses.length})</span>
+                </h3>
               </div>
 
-              {canSubAdminAdd('finance') && (
-                <button
-                  onClick={() => openNewOfficeExpenseEditor('income')}
-                  className="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>+ আয় এন্ট্রি</span>
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className={`px-3.5 py-2 rounded-xl border text-xs font-bold ${isIncomeTab ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`}>
+                  মোট {isIncomeTab ? 'আয়' : 'ব্যয়'}:{' '}
+                  <strong className="text-sm font-black tabular-nums">{formatBDT(sectionTotal)}</strong>
+                </div>
 
-              {canSubAdminAdd('finance') && (
-                <button
-                  onClick={() => openNewOfficeExpenseEditor('expense')}
-                  className="px-3.5 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>- ব্যয় এন্ট্রি</span>
-                </button>
-              )}
-            </div>
-          </div>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="date"
+                    value={officeFilterDate}
+                    onChange={(e) => setOfficeFilterDate(e.target.value)}
+                    aria-label="তারিখ ফিল্টার"
+                    className="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 font-mono text-stone-700"
+                  />
+                  {officeFilterDate && (
+                    <button
+                      type="button"
+                      onClick={() => setOfficeFilterDate('')}
+                      className="px-2 py-1.5 text-xs font-bold rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
 
-          {/* Filter Bar for Other Income / Expense */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-xl border border-stone-200 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="text-stone-500 font-medium">ফিল্টার:</span>
-              <div className="flex items-center gap-1 bg-stone-100 p-0.5 rounded-lg">
                 <button
-                  onClick={() => setOfficeFilterType('all')}
-                  className={`px-2.5 py-1 rounded-md font-bold text-xs transition-colors cursor-pointer ${
-                    officeFilterType === 'all'
-                      ? 'bg-white text-stone-900 shadow-xs'
-                      : 'text-stone-500 hover:text-stone-900'
-                  }`}
+                  type="button"
+                  onClick={() => handlePrintBulkOfficeEntriesA4(targetType, filteredOfficeExpenses)}
+                  disabled={isGeneratingExpensePdf || filteredOfficeExpenses.length === 0}
+                  className="px-3.5 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  সকল হিসাব ({officeExpenses.length})
-                </button>
-                <button
-                  onClick={() => setOfficeFilterType('income')}
-                  className={`px-2.5 py-1 rounded-md font-bold text-xs transition-colors cursor-pointer ${
-                    officeFilterType === 'income'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-emerald-700 hover:text-emerald-900'
-                  }`}
-                >
-                  শুধু আয় (+ {formatBDT(summary.totalOtherIncome)})
-                </button>
-                <button
-                  onClick={() => setOfficeFilterType('expense')}
-                  className={`px-2.5 py-1 rounded-md font-bold text-xs transition-colors cursor-pointer ${
-                    officeFilterType === 'expense'
-                      ? 'bg-rose-600 text-white shadow-xs'
-                      : 'text-rose-700 hover:text-rose-900'
-                  }`}
-                >
-                  শুধু ব্যয় (- {formatBDT(summary.totalOfficeExpense)})
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>দলীয় PDF (A4)</span>
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5">
-                <label htmlFor="office-filter-date" className="text-[11px] font-bold text-stone-500">
-                  তারিখ:
-                </label>
-                <input
-                  id="office-filter-date"
-                  type="date"
-                  value={officeFilterDate}
-                  onChange={(e) => setOfficeFilterDate(e.target.value)}
-                  className="px-2 py-1 text-xs rounded-lg border border-stone-200 bg-stone-50 font-mono text-stone-700 focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
-                />
-                {officeFilterDate && (
+            {/* Inline Add / Edit Form */}
+            {(canSubAdminAdd('finance') || isEditingThisType) && (
+              <form
+                ref={inlineOfficeFormRef}
+                onSubmit={handleSaveOfficeExpense}
+                className={`bg-white p-5 rounded-2xl border shadow-xs space-y-3.5 ${
+                  isIncomeTab ? 'border-emerald-200' : 'border-rose-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-100">
+                  <h4 className="font-extrabold text-sm text-stone-900 flex items-center gap-1.5">
+                    {isEditingThisType ? (
+                      <>
+                        <Edit2 className="w-4 h-4 text-amber-600" />
+                        <span>{isIncomeTab ? 'আয়ের তথ্য সম্পাদনা' : 'ব্যয়ের তথ্য সম্পাদনা'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className={`w-4 h-4 ${isIncomeTab ? 'text-emerald-700' : 'text-rose-700'}`} />
+                        <span>{isIncomeTab ? 'নতুন অন্যান্য আয় যোগ করুন' : 'নতুন অন্যান্য ব্যয় যোগ করুন'}</span>
+                      </>
+                    )}
+                  </h4>
+                  {isEditingThisType && (
+                    <button
+                      type="button"
+                      onClick={() => resetInlineOfficeForm(targetType)}
+                      className="text-xs font-bold text-stone-600 hover:text-stone-900 px-2.5 py-1 rounded-lg bg-stone-100 cursor-pointer"
+                    >
+                      বাতিল
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="lg:col-span-2">
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                      {isIncomeTab ? 'আয়ের খাত / বিবরণ *' : 'ব্যয়ের খাত / বিবরণ *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder={isIncomeTab ? 'যেমন: কনসালটেন্সি ফি / সার্ভিস চার্জ' : 'যেমন: অফিস ভাড়া / স্টাফ বেতন / বিদ্যুৎ বিল'}
+                      value={officeExpTitle}
+                      onChange={(e) => setOfficeExpTitle(e.target.value)}
+                      className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">ক্যাটাগরি</label>
+                    <select
+                      value={officeExpCategory}
+                      onChange={(e) => setOfficeExpCategory(e.target.value as OfficeExpenseCategory)}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50"
+                    >
+                      {isIncomeTab ? (
+                        <>
+                          <option value="consultancy_fee">কনসালটেন্সি ফি</option>
+                          <option value="service_charge">সার্ভিস চার্জ</option>
+                          <option value="commission">কমিশন ও ইনসেন্টিভ</option>
+                          <option value="donation_sponsor">অনুদান ও স্পন্সর</option>
+                          <option value="other">অন্যান্য আয়</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="rent">অফিস ভাড়া</option>
+                          <option value="salary">স্টাফ বেতন</option>
+                          <option value="utility">বিদ্যুৎ ও ইন্টারনেট</option>
+                          <option value="marketing">বিজ্ঞাপন ও প্রচার</option>
+                          <option value="stationery">আপ্যায়ন ও স্টেশনারি</option>
+                          <option value="legal_license">লাইসেন্স ও সরকারি ফি</option>
+                          <option value="other">অন্যান্য ব্যয়</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">টাকার পরিমাণ (৳) *</label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      placeholder="0"
+                      value={officeExpAmount || ''}
+                      onChange={(e) => setOfficeExpAmount(Number(e.target.value))}
+                      className={`w-full px-3 py-2 text-xs font-black rounded-xl border border-stone-300 bg-stone-50 focus:bg-white text-right ${
+                        isIncomeTab ? 'text-emerald-700' : 'text-rose-700'
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">তারিখ *</label>
+                    <input
+                      type="date"
+                      required
+                      value={officeExpDate}
+                      onChange={(e) => setOfficeExpDate(e.target.value)}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">ভাউচার / রসিদ নং</label>
+                    <input
+                      type="text"
+                      placeholder={isIncomeTab ? 'REC-101' : 'VCH-101'}
+                      value={officeExpVoucher}
+                      onChange={(e) => setOfficeExpVoucher(e.target.value)}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                      {isIncomeTab ? 'গ্রহীতা / কর্মকর্তা' : 'পরিশোধকারী'}
+                    </label>
+                    <input
+                      type="text"
+                      value={officeExpPayer}
+                      onChange={(e) => setOfficeExpPayer(e.target.value)}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">নোট (ঐচ্ছিক)</label>
+                    <input
+                      type="text"
+                      placeholder="সংক্ষিপ্ত মন্তব্য"
+                      value={officeExpNote}
+                      onChange={(e) => setOfficeExpNote(e.target.value)}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold cursor-pointer border border-stone-200">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isOfficeReceiptUploading ? 'আপলোড হচ্ছে...' : 'ভাউচার আপলোড'}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        disabled={isOfficeReceiptUploading}
+                        onChange={(e) => {
+                          const file = e.currentTarget.files?.[0] || null;
+                          e.currentTarget.value = '';
+                          setOfficeEntryType(targetType);
+                          void handleOfficeReceiptUpload(file);
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                    {officeReceiptDataUrl && !isOfficeReceiptRemoved && (
+                      <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800">
+                        <span className="max-w-[160px] truncate font-semibold">{officeReceiptFileName || 'ভাউচার সংযুক্ত'}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOfficeReceiptDataUrl('');
+                            setOfficeReceiptFileName('');
+                            setOfficeReceiptMimeType('');
+                            setIsOfficeReceiptRemoved(true);
+                          }}
+                          className="text-rose-600 font-bold cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   <button
-                    type="button"
-                    onClick={() => setOfficeFilterDate('')}
-                    className="px-1.5 py-1 text-[11px] font-bold rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 cursor-pointer"
-                    title="তারিখ ফিল্টার মুছুন"
+                    type="submit"
+                    disabled={isOfficeReceiptUploading}
+                    onClick={() => {
+                      setIsOfficeOverheadEntry(false);
+                      setOfficeEntryType(targetType);
+                    }}
+                    className={`px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50 ${
+                      isIncomeTab
+                        ? 'bg-emerald-700 hover:bg-emerald-800'
+                        : 'bg-rose-700 hover:bg-rose-800'
+                    }`}
                   >
-                    ✕
+                    {isEditingThisType
+                      ? 'পরিবর্তন সংরক্ষণ করুন'
+                      : isIncomeTab
+                      ? '+ আয় যোগ করুন'
+                      : '+ ব্যয় যোগ করুন'}
                   </button>
-                )}
-              </div>
-              <span className="text-[11px] text-stone-400">
-                মোট প্রদর্শিত এন্ট্রি: {filteredOfficeExpenses.length} টি
-              </span>
-            </div>
-          </div>
+                </div>
+              </form>
+            )}
 
-          {filteredOfficeExpenses.length === 0 ? (
-            <div className="bg-white p-12 rounded-2xl border border-stone-200 text-center space-y-3">
-              <Building2 className="w-10 h-10 text-stone-300 mx-auto" />
-              <h4 className="font-bold text-stone-700">কোনো আয় বা ব্যয়ের রেকর্ড পাওয়া যায়নি</h4>
-              <p className="text-xs text-stone-400">নতুন আয় বা খরচের ভাউচার যোগ করতে উপরের বাটন চাপুন।</p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-stone-700">
-                  <thead className="bg-stone-50 border-b border-stone-200 text-[11px] font-bold text-stone-500 uppercase">
-                    <tr>
-                      <th className="p-3.5">তারিখ</th>
-                      <th className="p-3.5">ধরণ</th>
-                      <th className="p-3.5">বিবরণ / খাত</th>
-                      <th className="p-3.5">ক্যাটাগরি</th>
-                      <th className="p-3.5">ভাউচার নং</th>
-                      <th className="p-3.5">পরিশোধকারী / গ্রহীতা</th>
-                      <th className="p-3.5 text-right">পরিমাণ (৳)</th>
-                      <th className="p-3.5 text-center">অ্যাকশন</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-100">
-                    {filteredOfficeExpenses.map((exp) => {
-                      const isIncome = exp.entryType === 'income';
-                      const isApprovedExp = exp.isApproved !== false;
-                      return (
-                        <tr key={exp.id} className="hover:bg-stone-50/60 transition-colors">
-                          <td className="p-3.5 font-bold text-stone-800 whitespace-nowrap">{exp.date}</td>
-                          <td className="p-3.5 whitespace-nowrap">
-                            <span
-                              className={`px-2 py-0.5 rounded-full font-bold text-[10px] inline-flex items-center gap-1 ${
-                                isIncome
-                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                                  : 'bg-rose-100 text-rose-800 border border-rose-300'
-                              }`}
-                            >
-                              {isIncome ? '+ আয় (Income)' : '- ব্যয় (Expense)'}
-                            </span>
-                          </td>
-                          <td className="p-3.5">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-bold text-stone-900">{exp.title}</span>
-                              {!isApprovedExp && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
-                                  <Clock className="w-2.5 h-2.5" /> পেন্ডিং
-                                </span>
-                              )}
-                            </div>
-                            {exp.note && <span className="text-[11px] text-stone-400 block">{exp.note}</span>}
-                            {exp.receiptDataUrl && <button type="button" onClick={() => setReceiptViewer({ url: exp.receiptDataUrl!, fileName: exp.receiptFileName, title: exp.title, amount: exp.amount, date: exp.date })} className="mt-1 inline-block text-[10px] font-semibold text-emerald-800 underline">মানি রিসিট দেখুন / ডাউনলোড</button>}
-                          </td>
-                          <td className="p-3.5 whitespace-nowrap">
-                            <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-stone-100 text-stone-700 border border-stone-200">
-                              {exp.category === 'rent'
-                                ? 'অফিস ভাড়া'
-                                : exp.category === 'salary'
-                                ? 'স্টাফ বেতন'
-                                : exp.category === 'utility'
-                                ? 'ইউটিলিটি ও বিল'
-                                : exp.category === 'marketing'
-                                ? 'বিজ্ঞাপন ও প্রচার'
-                                : exp.category === 'stationery'
-                                ? 'আপ্যায়ন ও স্টেশনারি'
-                                : exp.category === 'legal_license'
-                                ? 'লাইসেন্স ও সরকারি ফি'
-                                : exp.category === 'consultancy_fee'
-                                ? 'কনসালটেন্সি ফি'
-                                : exp.category === 'service_charge'
-                                ? 'সার্ভিস চার্জ'
-                                : exp.category === 'commission'
-                                ? 'কমিশন ও ইনসেন্টিভ'
-                                : exp.category === 'donation_sponsor'
-                                ? 'অনুদান ও স্পন্সর'
-                                : 'অন্যান্য খাত'}
-                            </span>
-                          </td>
-                          <td className="p-3.5 font-mono text-[11px] text-stone-600">{exp.voucherNo || '-'}</td>
-                          <td className="p-3.5 text-stone-600">{exp.paidBy || '-'}</td>
-                          <td
-                            className={`p-3.5 text-right font-black text-sm whitespace-nowrap ${
-                              isIncome ? 'text-emerald-700' : 'text-rose-600'
-                            }`}
-                          >
-                            {isIncome ? `+ ${formatBDT(exp.amount)}` : `- ${formatBDT(exp.amount)}`}
-                          </td>
-                          <td className="p-3.5 text-center whitespace-nowrap">
-                            {canApproveRecords && !isApprovedExp && (
-                              <button
-                                type="button"
-                                onClick={() => approveOfficeExpense(exp.id)}
-                                className="mr-2 rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-700 cursor-pointer"
-                                title="কর্মচারীর দাখিলকৃত হিসাব অনুমোদন করুন"
-                              >
-                                অনুমোদন
-                              </button>
-                            )}
-                            <EditLogBadge targetId={exp.id} targetTitle={exp.title} compact className="mr-2" />
-                            {canEditRecord('finance', isApprovedExp) && (
-                              <button type="button" onClick={() => openOfficeExpenseEditor(exp)} className="mr-2 rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold text-stone-700 hover:bg-stone-200" title="আয়/ব্যয় এডিট করুন">এডিট</button>
-                            )}
-                            {canDeleteRecord('finance', isApprovedExp) ? (
-                              <button
-                                onClick={() => {
-                                  requestConfirm({
-                                    title: `${isIncome ? 'আয়' : 'ব্যয়'} হিসাব মুছবেন?`,
-                                    message: `আপনি কি "${exp.title}" এর রেকর্ডটি নিশ্চিতভাবে মুছে ফেলতে চান?`,
-                                    onConfirm: () => deleteOfficeExpense(exp.id)
-                                  });
-                                }}
-                                className="p-1 text-stone-300 hover:text-rose-500 cursor-pointer transition-colors"
-                                title="মুছে ফেলুন"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            ) : isEmployee && isApprovedExp ? (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-1 text-[10px] font-semibold text-stone-500" title="অ্যাডমিন কর্তৃক অনুমোদিত তথ্য পরিবর্তন/ডিলিট করা যাবে না">
-                                <Lock className="w-3 h-3" /> অনুমোদিত
-                              </span>
-                            ) : !canEditRecord('finance', isApprovedExp) ? (
-                              <span className="text-stone-300 text-xs">-</span>
-                            ) : null}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+            {/* List / Table Directly Below */}
+            {filteredOfficeExpenses.length === 0 ? (
+              <div className="bg-white p-10 rounded-2xl border border-stone-200 text-center space-y-2">
+                <Building2 className="w-10 h-10 text-stone-300 mx-auto" />
+                <p className="font-bold text-sm text-stone-700">
+                  {isIncomeTab ? 'কোনো অন্যান্য আয়ের রেকর্ড পাওয়া যায়নি' : 'কোনো অন্যান্য ব্যয়ের রেকর্ড পাওয়া যায়নি'}
+                </p>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            ) : (
+              <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-stone-700">
+                    <thead className="bg-stone-50 border-b border-stone-200 text-[11px] font-bold text-stone-500">
+                      <tr>
+                        <th className="p-3.5">তারিখ</th>
+                        <th className="p-3.5">খাত / বিবরণ</th>
+                        <th className="p-3.5">ক্যাটাগরি</th>
+                        <th className="p-3.5">ভাউচার</th>
+                        <th className="p-3.5">{isIncomeTab ? 'গ্রহীতা' : 'পরিশোধকারী'}</th>
+                        <th className="p-3.5 text-right">পরিমাণ (৳)</th>
+                        <th className="p-3.5 text-center">অ্যাকশন</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100">
+                      {filteredOfficeExpenses.map((exp) => {
+                        const isApprovedExp = exp.isApproved !== false;
+                        return (
+                          <tr key={exp.id} className="hover:bg-stone-50/60 transition-colors">
+                            <td className="p-3.5 font-bold text-stone-800 whitespace-nowrap">{exp.date}</td>
+                            <td className="p-3.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-bold text-stone-900">{exp.title}</span>
+                                {!isApprovedExp && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
+                                    <Clock className="w-2.5 h-2.5" /> পেন্ডিং
+                                  </span>
+                                )}
+                              </div>
+                              {exp.note && <span className="text-[11px] text-stone-400 block">{exp.note}</span>}
+                              {exp.receiptDataUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => setReceiptViewer({ url: exp.receiptDataUrl!, fileName: exp.receiptFileName, title: exp.title, amount: exp.amount, date: exp.date })}
+                                  className="mt-1 inline-block text-[10px] font-semibold text-emerald-800 underline cursor-pointer"
+                                >
+                                  ভাউচার দেখুন / ডাউনলোড
+                                </button>
+                              )}
+                            </td>
+                            <td className="p-3.5 whitespace-nowrap">
+                              <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-stone-100 text-stone-700 border border-stone-200">
+                                {getOfficeCategoryLabel(exp.category)}
+                              </span>
+                            </td>
+                            <td className="p-3.5 font-mono text-[11px] text-stone-600">{exp.voucherNo || '-'}</td>
+                            <td className="p-3.5 text-stone-600">{exp.paidBy || '-'}</td>
+                            <td className={`p-3.5 text-right font-black text-sm whitespace-nowrap tabular-nums ${isIncomeTab ? 'text-emerald-700' : 'text-rose-600'}`}>
+                              {isIncomeTab ? `+ ${formatBDT(exp.amount)}` : `- ${formatBDT(exp.amount)}`}
+                            </td>
+                            <td className="p-3.5 text-center whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1.5">
+                                {canApproveRecords && !isApprovedExp && (
+                                  <button
+                                    type="button"
+                                    onClick={() => approveOfficeExpense(exp.id)}
+                                    className="rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                                  >
+                                    অনুমোদন
+                                  </button>
+                                )}
+                                <EditLogBadge targetId={exp.id} targetTitle={exp.title} compact />
+                                {canEditRecord('finance', isApprovedExp) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => loadOfficeEntryIntoInlineForm(exp)}
+                                    className="rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold text-stone-700 hover:bg-stone-200 cursor-pointer"
+                                  >
+                                    এডিট
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handlePrintSingleOfficeEntryA4(exp)}
+                                  disabled={isGeneratingExpensePdf}
+                                  className="rounded-md bg-[#0f2922] px-2 py-1 text-[10px] font-bold text-[#DCB473] hover:bg-[#164438] cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+                                  title="একক A4 PDF"
+                                >
+                                  <Printer className="w-3 h-3" />
+                                  <span>A4</span>
+                                </button>
+                                {canDeleteRecord('finance', isApprovedExp) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      requestConfirm({
+                                        title: `${isIncomeTab ? 'আয়' : 'ব্যয়'} হিসাব মুছবেন?`,
+                                        message: `আপনি কি "${exp.title}" এর রেকর্ডটি নিশ্চিতভাবে মুছে ফেলতে চান?`,
+                                        onConfirm: () => deleteOfficeExpense(exp.id)
+                                      });
+                                    }}
+                                    className="p-1 text-stone-400 hover:text-rose-600 cursor-pointer transition-colors"
+                                    title="মুছে ফেলুন"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ======================================================== */}
       {/* MODAL 0: হাজীর রেজিস্ট্রেশন ফি ও জমার হিসাব সম্পাদনা       */}
@@ -4214,7 +4616,13 @@ export const AdminFinanceManager: React.FC = () => {
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
               <div>
                 <h4 id="manual-pilgrim-expense-title" className="font-extrabold text-stone-900 text-base">হাজীর খরচ ম্যানুয়ালি যোগ</h4>
-                <p className="text-xs text-stone-500 mt-1">{pilgrimExpenseType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} হাজীর খরচের খাত</p>
+                <p className="text-xs text-stone-500 mt-1">
+                  {pilgrimExpenseType === 'hajj'
+                    ? 'মূল হজ হাজীর খরচের খাত'
+                    : pilgrimExpenseType === 'umrah'
+                    ? 'ওমরাহ্ হজ হাজীর খরচের খাত'
+                    : 'সকল হজ ও ওমরাহ্ হাজীর খরচের খাত'}
+                </p>
               </div>
               <button type="button" onClick={() => setIsManualPilgrimExpenseModalOpen(false)} disabled={isAnyManualReceiptUploading} aria-label="বন্ধ করুন" className="text-stone-400 hover:text-stone-700 text-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">✕</button>
             </div>
