@@ -4,6 +4,7 @@ import { useAdmin } from '../context/AdminContext';
 import { ServicesGrid } from '../components/ServicesGrid';
 import { PackageCalculator } from '../components/PackageCalculator';
 import { AdRenderer } from '../components/AdRenderer';
+import { Button, PageHeader, PageSection } from '@/components/ui';
 import { CheckCircle2, Phone, ShieldCheck, HeartHandshake } from 'lucide-react';
 import { toTelHref } from '../utils/phone';
 
@@ -21,55 +22,36 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
   const { companyInfo } = useAdmin();
 
   return (
-    <div className="bg-[#F8F9F7]">
-      {/* Page Title & Breadcrumb Banner */}
-      <section className="bg-[#0B3D2E] text-white py-14 sm:py-20 relative overflow-hidden border-b border-[#C9A24B]/20">
-        <div className="absolute inset-0 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] opacity-12 [background-size:28px_28px] pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-3">
-            আমাদের সেবাসমূহ
-          </h1>
-          <nav className="flex justify-center items-center gap-2 text-sm text-emerald-100/80" aria-label="Breadcrumb">
-            <button
-              onClick={() => {
-                setCurrentPage('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="hover:text-[#E5C97B] transition-colors cursor-pointer"
-            >
-              হোম
-            </button>
-            <span className="text-[#C9A24B]">/</span>
-            <span className="text-[#E5C97B] font-medium">আমাদের সেবাসমূহ</span>
-          </nav>
-        </div>
-      </section>
+    <div className="bg-background">
+      <PageHeader
+        title="আমাদের সেবাসমূহ"
+        description="বিশ্বস্ততা ও সুনামের সাথে প্রতিটি সেবায় আমরা সর্বোচ্চ পেশাদারিত্ব ও সততা বজায় রাখি।"
+        currentLabel="আমাদের সেবাসমূহ"
+        onHomeClick={() => {
+          setCurrentPage('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
-      {/* Services Grid Section */}
-      <section className="py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-semibold text-[#8B6B23] tracking-wide block mb-1.5">
-              মুত্তাকী হজ্ব ও কন্সাল্টেন্সি
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
-              আমরা আপনার জন্য যা করছি
-            </h2>
-            <p className="mt-3 text-[#4F5D57] text-sm sm:text-base">
-              বিশ্বস্ততা ও সুনামের সাথে প্রতিটি সেবায় আমরা সর্বোচ্চ পেশাদারিত্ব ও সততা বজায় রাখি।
-            </p>
-          </div>
-
-          <ServicesGrid
-            onSelectService={onSelectService}
-            onInquire={onOpenInquiry}
-          />
+      <PageSection muted>
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-1.5">
+          <span className="text-xs font-semibold text-gold-ink tracking-wide block">
+            মুত্তাকী হজ্ব ও কন্সাল্টেন্সি
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-primary">
+            আমরা আপনার জন্য যা করছি
+          </h2>
         </div>
-      </section>
+
+        <ServicesGrid
+          onSelectService={onSelectService}
+          onInquire={onOpenInquiry}
+        />
+      </PageSection>
 
       {/* Mission & Gateway Section */}
-      <section className="py-16 bg-white border-y border-stone-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <PageSection bordered>
+        <div className="space-y-14">
           {/* Block 1: We are on a mission */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 rounded-3xl overflow-hidden shadow-xl border-2 border-stone-100">
@@ -146,7 +128,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
             </div>
           </div>
         </div>
-      </section>
+      </PageSection>
 
       {/* Middle Sponsored Ad */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
@@ -154,37 +136,36 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
       </div>
 
       {/* Package Calculator */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <PackageCalculator onOpenInquiry={onOpenInquiry} />
-        </div>
-      </section>
+      <PageSection muted>
+        <PackageCalculator onOpenInquiry={onOpenInquiry} />
+      </PageSection>
 
       {/* Quick Consultation Banner */}
-      <section className="py-14 bg-[#0B3D2E] text-white border-t border-[#C9A24B]/20">
+      <section className="py-14 bg-primary text-primary-foreground border-t border-accent/25">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">
+          <div className="space-y-1 text-center sm:text-left">
+            <h3 className="text-xl sm:text-2xl font-bold text-primary-foreground">
               যেকোনো সেবার ব্যাপারে সরাসরি কথা বলতে চান?
             </h3>
-            <p className="text-sm text-emerald-50/85">
+            <p className="text-sm text-primary-foreground/80">
               আমাদের অভিজ্ঞ কনসালট্যান্টরা আপনার প্রশ্নের উত্তর দিতে সার্বক্ষণিক প্রস্তুত।
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => onOpenInquiry()}
-              className="px-6 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg text-sm transition-colors cursor-pointer"
-            >
+          <div className="flex flex-wrap justify-center items-center gap-3">
+            <Button variant="gold" size="lg" onClick={() => onOpenInquiry()}>
               অনুসন্ধান ফরম পূরণ করুন
-            </button>
-            <a
-              href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
-              className="px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-medium rounded-lg text-sm border border-white/25 transition-colors flex items-center gap-2 tabular-nums"
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground tabular-nums"
             >
-              <Phone className="w-4 h-4 text-[#C9A24B]" />
-              <span>{companyInfo.phone1Display}</span>
-            </a>
+              <a href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}>
+                <Phone className="w-4 h-4 text-accent" />
+                <span>{companyInfo.phone1Display}</span>
+              </a>
+            </Button>
           </div>
         </div>
       </section>

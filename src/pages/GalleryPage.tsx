@@ -3,6 +3,14 @@ import { PageId, GalleryItem } from '../types';
 import { useAdmin } from '../context/AdminContext';
 import { useSite, DEFAULT_SITE_SETTINGS } from '../context/SiteContext';
 import {
+  Button,
+  Input,
+  Label,
+  PageHeader,
+  PageSection,
+  Textarea,
+} from '@/components/ui';
+import {
   X,
   ChevronLeft,
   ChevronRight,
@@ -133,48 +141,33 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
   };
 
   return (
-    <div className="bg-[#F8F9F7] min-h-screen">
-      {/* Page Title & Breadcrumb Banner */}
-      <section className="bg-[#0B3D2E] text-white py-14 sm:py-20 relative overflow-hidden border-b border-[#C9A24B]/20">
-        <div className="absolute inset-0 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] opacity-12 [background-size:28px_28px] pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-3">
-            ফটো গ্যালারি
-          </h1>
-          <nav className="flex justify-center items-center gap-2 text-sm text-emerald-100/80" aria-label="Breadcrumb">
-            <button
-              onClick={() => {
-                setCurrentPage('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="hover:text-[#E5C97B] transition-colors cursor-pointer"
-            >
-              হোম
-            </button>
-            <span className="text-[#C9A24B]">/</span>
-            <span className="text-[#E5C97B] font-medium">গ্যালারি</span>
-          </nav>
-        </div>
-      </section>
+    <div className="bg-background min-h-screen">
+      <PageHeader
+        title="ফটো গ্যালারি"
+        description={
+          siteSettings.body.galleryText ||
+          DEFAULT_SITE_SETTINGS.body.galleryText ||
+          'আমাদের সম্মানিত হাজীদের সফল হজ্ব ও ওমরাহ যাত্রা, হারামাইন শরীফাইনের মনোমুগ্ধকর দৃশ্য এবং কাফেলার কিছু খণ্ডচিত্র।'
+        }
+        currentLabel="গ্যালারি"
+        onHomeClick={() => {
+          setCurrentPage('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {/* Gallery Section */}
-      <section className="py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-xs font-semibold text-[#8B6B23] tracking-wide block mb-1.5">
-              {siteSettings.siteNameBn || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
-              {siteSettings.body.galleryTitle ||
-                DEFAULT_SITE_SETTINGS.body.galleryTitle ||
-                'পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ'}
-            </h2>
-            <p className="mt-3 text-[#4F5D57] text-sm sm:text-base leading-relaxed">
-              {siteSettings.body.galleryText ||
-                DEFAULT_SITE_SETTINGS.body.galleryText ||
-                'আমাদের সম্মানিত হাজীদের সফল হজ্ব ও ওমরাহ যাত্রা, হারামাইন শরীফাইনের মনোমুগ্ধকর দৃশ্য এবং কাফেলার কিছু খণ্ডচিত্র।'}
-            </p>
-          </div>
+      <PageSection muted>
+        <div className="text-center max-w-2xl mx-auto mb-8 space-y-1.5">
+          <span className="text-xs font-semibold text-gold-ink tracking-wide block">
+            {siteSettings.siteNameBn || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-primary">
+            {siteSettings.body.galleryTitle ||
+              DEFAULT_SITE_SETTINGS.body.galleryTitle ||
+              'পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ'}
+          </h2>
+        </div>
 
           {/* Admin Add Photo Banner + Quick Text Edit */}
           {isAdminLoggedIn && (canSubAdminAdd('gallery') || canEditGalleryText) && (
@@ -186,24 +179,26 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {canEditGalleryText && (
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={handleOpenHeaderEditor}
-                      className="px-3.5 py-2 bg-white hover:bg-stone-100 text-[#0f2922] border border-stone-300 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
                     >
-                      <Edit2 className="w-3.5 h-3.5 text-[#b88e44]" />
+                      <Edit2 className="w-3.5 h-3.5 text-gold-ink" />
                       <span>{isEditingHeader ? 'এডিট বন্ধ করুন' : 'শিরোনাম ও বিবরণ এডিট করুন'}</span>
-                    </button>
+                    </Button>
                   )}
 
                   {canSubAdminAdd('gallery') && (
-                    <button
+                    <Button
+                      type="button"
+                      size="sm"
                       onClick={() => openGalleryModal('new')}
-                      className="px-4 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-transform hover:scale-102"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-4 h-4 text-accent" />
                       <span>নতুন ছবি যোগ করুন</span>
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -211,49 +206,42 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
               {isEditingHeader && canEditGalleryText && (
                 <form
                   onSubmit={handleSaveGalleryHeader}
-                  className="pt-3 border-t border-[#DCB473]/40 grid grid-cols-1 gap-3"
+                  className="pt-3 border-t border-border grid grid-cols-1 gap-3"
                 >
-                  <div>
-                    <label className="block text-xs font-bold text-[#0f2922] mb-1">
-                      গ্যালারির মূল শিরোনাম *
-                    </label>
-                    <input
+                  <div className="space-y-1.5">
+                    <Label htmlFor="gallery-title-input">গ্যালারির মূল শিরোনাম *</Label>
+                    <Input
+                      id="gallery-title-input"
                       type="text"
                       required
                       value={galleryTitleInput}
                       onChange={(e) => setGalleryTitleInput(e.target.value)}
                       placeholder="যেমন: পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ"
-                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[#0f2922] mb-1">
-                      গ্যালারির বিবরণ / সাবটাইটেল
-                    </label>
-                    <textarea
+                  <div className="space-y-1.5">
+                    <Label htmlFor="gallery-text-input">গ্যালারির বিবরণ / সাবটাইটেল</Label>
+                    <Textarea
+                      id="gallery-text-input"
                       rows={2}
                       value={galleryTextInput}
                       onChange={(e) => setGalleryTextInput(e.target.value)}
                       placeholder="ফটো গ্যালারির সংক্ষিপ্ত বিবরণ লিখুন..."
-                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
                     />
                   </div>
                   <div className="flex items-center justify-end gap-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => setIsEditingHeader(false)}
-                      className="px-3.5 py-2 rounded-xl bg-white border border-stone-300 text-stone-700 text-xs font-bold cursor-pointer"
                     >
                       বাতিল
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSavingHeader}
-                      className="px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-                    >
+                    </Button>
+                    <Button type="submit" size="sm" disabled={isSavingHeader}>
                       <Check className="w-3.5 h-3.5" />
                       <span>{isSavingHeader ? 'সংরক্ষণ হচ্ছে...' : 'সংরক্ষণ করুন'}</span>
-                    </button>
+                    </Button>
                   </div>
                 </form>
               )}
@@ -263,17 +251,15 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
           {/* Filter Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
             {categories.map((cat) => (
-              <button
+              <Button
                 key={cat.id}
+                type="button"
+                variant={selectedCategory === cat.id ? 'default' : 'outline'}
+                size="sm"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                  selectedCategory === cat.id
-                    ? 'bg-[#0f2922] text-[#DCB473] shadow-md'
-                    : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200'
-                }`}
               >
                 {cat.label}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -398,8 +384,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
               ))}
             </div>
           )}
-        </div>
-      </section>
+      </PageSection>
 
       {/* Fullscreen Lightbox Modal */}
       {activeImageIndex !== null && filteredItems[activeImageIndex] && (

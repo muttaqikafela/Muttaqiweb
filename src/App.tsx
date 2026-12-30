@@ -23,6 +23,7 @@ import { InquiryEditModal } from './components/InquiryEditModal';
 import { HajiPortalModal } from './components/HajiPortalModal';
 import { ScrollNavigationButtons } from './components/ScrollNavigationButtons';
 import { LiveChatWidget } from './components/LiveChatWidget';
+import { Button, Toaster, TooltipProvider } from '@/components/ui';
 import { CheckCircle, AlertTriangle, RotateCcw, Home, User, Receipt, ArrowLeft } from 'lucide-react';
 
 interface ErrorBoundaryState {
@@ -84,22 +85,23 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
               </div>
             )}
             <div className="flex flex-col gap-2.5 pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>পুনরায় রিফ্রেশ করুন</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
                 onClick={this.handleResetLocalCacheAndReload}
-                className="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full"
               >
                 <Home className="w-4 h-4" />
                 <span>লোকাল ক্যাশ রিসেট করে হোমে ফিরুন</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -259,14 +261,15 @@ function AppContent() {
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="gold"
+              size="sm"
               onClick={() => setHajiProfileOpen(true)}
-              className="px-3.5 py-1.5 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>প্রোফাইল হিস্টোরি ও টাকা জমা</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -281,15 +284,17 @@ function AppContent() {
       {/* Global Back Arrow Bar on Sub-Pages (and Home when navigated from another page) */}
       {currentPage !== 'admin' && (currentPage !== 'home' || pageHistory.length > 0) && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 w-full">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleGoBack}
             aria-label="পিছনে যান"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#EEF4F0] text-[#0B3D2E] border border-[#CFE0D5] text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+            className="text-primary border-border hover:bg-muted"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#8B6B23]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-gold-ink" />
             <span>পিছনে যান</span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -417,13 +422,16 @@ function AppContent() {
 export function App() {
   return (
     <AppErrorBoundary>
-      <AdminProvider>
-        <SiteProvider>
-          <AppErrorBoundary>
-            <AppContent />
-          </AppErrorBoundary>
-        </SiteProvider>
-      </AdminProvider>
+      <TooltipProvider>
+        <AdminProvider>
+          <SiteProvider>
+            <AppErrorBoundary>
+              <AppContent />
+              <Toaster />
+            </AppErrorBoundary>
+          </SiteProvider>
+        </AdminProvider>
+      </TooltipProvider>
     </AppErrorBoundary>
   );
 }

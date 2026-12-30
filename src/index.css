@@ -1,8 +1,13 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
   --font-sans: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
   --font-serif: 'Anek Bangla', 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Muttaqi brand tokens */
   --color-emerald-brand: #0B3D2E;
   --color-emerald-deep: #072119;
   --color-emerald-surface: #0F4C3A;
@@ -13,6 +18,76 @@
   --color-ink: #1F2925;
   --color-ink-muted: #4F5D57;
   --color-hairline: #E3E7E2;
+
+  /* shadcn/ui semantic design tokens */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #F8F9F7;
+  --foreground: #1F2925;
+  --card: #FFFFFF;
+  --card-foreground: #1F2925;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F2925;
+  --primary: #0B3D2E;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1F3EF;
+  --secondary-foreground: #1F2925;
+  --muted: #F1F3EF;
+  --muted-foreground: #4F5D57;
+  --accent: #C9A24B;
+  --accent-foreground: #072119;
+  --destructive: #B91C1C;
+  --destructive-foreground: #FFFFFF;
+  --border: #E3E7E2;
+  --input: #D8DDD7;
+  --ring: #0B3D2E;
+}
+
+.dark {
+  --background: #0B1914;
+  --foreground: #F2F5F3;
+  --card: #10241D;
+  --card-foreground: #F2F5F3;
+  --popover: #10241D;
+  --popover-foreground: #F2F5F3;
+  --primary: #C9A24B;
+  --primary-foreground: #072119;
+  --secondary: #163026;
+  --secondary-foreground: #E8EDE9;
+  --muted: #163026;
+  --muted-foreground: #A6B5AE;
+  --accent: #1C3E31;
+  --accent-foreground: #F2F5F3;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #224436;
+  --input: #224436;
+  --ring: #C9A24B;
 }
 
 @layer base {

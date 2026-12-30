@@ -12,6 +12,21 @@ import { AdRenderer } from '../components/AdRenderer';
 import { PrimaryHajiRegistrationModal } from '../components/PrimaryHajiRegistrationModal';
 import { normalizeWhatsAppDigits, toCallHrefFromWhatsApp, toTelHref } from '../utils/phone';
 import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Label,
+  Separator,
+  Textarea,
+} from '@/components/ui';
+import {
   ArrowRight,
   CheckCircle2,
   Phone,
@@ -304,45 +319,45 @@ export const HomePage: React.FC<HomePageProps> = ({
                 const isCurtainOpen = Boolean(expandedPackageIds[pkg.id]);
 
                 return (
-                  <div
+                  <Card
                     key={pkg.id}
-                    className="group relative bg-white rounded-2xl p-5 sm:p-6 border border-[#E3E7E2] border-t-2 border-t-[#C9A24B] shadow-[0_14px_38px_rgba(7,31,23,0.14)] hover:border-[#C9A24B]/80 hover:shadow-[0_18px_42px_rgba(7,31,23,0.18)] transition-all duration-200 flex flex-col"
+                    className="group relative gap-0 rounded-2xl p-5 sm:p-6 border border-border border-t-2 border-t-accent bg-card shadow-[0_12px_32px_rgba(7,31,23,0.12)] hover:border-accent/80 hover:shadow-[0_16px_38px_rgba(7,31,23,0.16)] transition-all duration-200"
                   >
-                    {/* Initially visible section (marked area: Price Summary + Action Buttons) */}
+                    {/* Initially visible section (Price Summary + Action Buttons) */}
                     <div>
                       <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <h3 className="text-sm sm:text-base font-bold text-[#0B3D2E] truncate">
+                        <h3 className="text-sm sm:text-base font-bold text-primary truncate">
                           {pkg.title}
                         </h3>
                         {pkg.durationDays && (
-                          <span className="text-[11px] font-semibold text-[#8B6B23] shrink-0">
+                          <span className="text-xs font-medium text-muted-foreground shrink-0 tabular-nums">
                             {pkg.durationDays} দিন
                           </span>
                         )}
                       </div>
 
                       {/* Live Calculated Price Box */}
-                      <div className="mb-3.5 bg-gradient-to-r from-emerald-50 via-teal-50/50 to-white p-3.5 rounded-2xl border border-emerald-200 flex flex-col justify-between shadow-2xs">
+                      <div className="mb-3.5 bg-muted/60 p-3.5 rounded-xl border border-border">
                         <div className="flex items-baseline justify-between gap-2">
                           <div>
-                            <span className="text-[11px] text-stone-600 font-semibold block">
+                            <span className="text-xs text-muted-foreground font-medium block">
                               আপনার নির্বাচনে সর্বমোট খরচ:
                             </span>
                             <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
-                              <span className="text-2xl font-black text-[#06231a] font-mono">
+                              <span className="text-2xl font-extrabold text-primary tabular-nums">
                                 ৳{totalPrice.toLocaleString('bn-BD')}
                               </span>
                               {travelers > 1 && (
-                                <span className="text-[11px] font-bold text-emerald-800">
+                                <span className="text-xs font-semibold text-primary">
                                   (মোট {travelers} জনের)
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-stone-500 font-medium block mt-0.5">
+                            <span className="text-xs text-muted-foreground block mt-0.5 tabular-nums">
                               জনপ্রতি: ৳{perPersonPrice.toLocaleString('bn-BD')}
                             </span>
                           </div>
-                          <span className="text-[10px] text-emerald-800 font-bold bg-white px-2 py-1 rounded-lg border border-emerald-200 shadow-2xs shrink-0 text-center">
+                          <span className="text-xs text-primary font-semibold shrink-0 tabular-nums">
                             {travelers} জন হাজী
                           </span>
                         </div>
@@ -350,8 +365,11 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                       {/* Action Buttons: Details Button & Apply Button */}
                       <div className="grid grid-cols-2 gap-2">
-                        <button
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-10 text-xs font-bold"
                           onClick={() => {
                             setSelectedCustomizedPackage({
                               pkg,
@@ -362,22 +380,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                               totalPrice
                             });
                           }}
-                          className="py-2.5 px-3 bg-white hover:bg-stone-100 text-[#06231a] border border-stone-300 hover:border-[#DCB473] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#b88e44]" />
+                          <Eye className="w-3.5 h-3.5 text-gold-ink" />
                           <span>বিস্তারিত দেখুন</span>
-                        </button>
+                        </Button>
 
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
+                          className="h-10 text-xs font-bold text-accent"
                           onClick={() => {
                             onOpenInquiry('haji-full-registration');
                           }}
-                          className="py-2.5 px-3 bg-gradient-to-r from-[#06231a] to-[#0a382a] hover:from-[#0a382a] hover:to-[#0f4634] text-[#DCB473] font-bold rounded-xl text-xs flex items-center justify-center gap-1 transition-all cursor-pointer shadow-sm group-hover:shadow"
                         >
                           <span>আবেদন করুন</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-[#DCB473]" />
-                        </button>
+                          <ChevronRight className="w-3.5 h-3.5 text-accent" />
+                        </Button>
                       </div>
                     </div>
 
@@ -559,22 +577,24 @@ export const HomePage: React.FC<HomePageProps> = ({
                         )}
                       </div>
                     </button>
-                  </div>
+                  </Card>
                 );
               })}
           </div>
 
           <div className="mt-10 text-center">
-            <button
+            <Button
+              variant="outline"
+              size="lg"
               onClick={() => {
                 setCurrentPage('services');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-stone-800 hover:text-[#06231a] border border-stone-300 font-bold rounded-xl text-xs sm:text-sm transition-all shadow-xs hover:shadow cursor-pointer"
+              className="text-sm font-bold"
             >
               <span>সকল হজ্ব, ওমরাহ, হোটেল ও বিমান প্যাকেজ দেখুন</span>
-              <ArrowRight className="w-4 h-4 text-[#b88e44]" />
-            </button>
+              <ArrowRight className="w-4 h-4 text-gold-ink" />
+            </Button>
           </div>
         </div>
       </section>
@@ -601,72 +621,67 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* 6. Approved Pilgrim Testimonials / Reviews Section */}
-      <section className="motion-reveal py-16 sm:py-20 bg-[#F8F9F7] border-t border-[#E3E7E2]">
+      <section className="motion-reveal py-16 sm:py-20 bg-background border-t border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#0B3D2E]">
-              হাজীদের <span className="text-[#8B6B23]">মতামত</span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-primary">
+              হাজীদের <span className="text-gold-ink">মতামত</span>
             </h2>
 
-            <button
-              onClick={() => setReviewModalOpen(true)}
-              className="px-5 py-2.5 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-semibold rounded-lg text-sm flex items-center gap-2 cursor-pointer shrink-0 transition-colors"
-            >
-              <Plus className="w-4 h-4 text-[#C9A24B]" />
+            <Button onClick={() => setReviewModalOpen(true)}>
+              <Plus className="w-4 h-4 text-accent" />
               <span>আপনার অভিজ্ঞতা জানান</span>
-            </button>
+            </Button>
           </div>
 
           <div className="motion-stagger grid grid-cols-1 md:grid-cols-3 gap-6">
             {displayReviews.map((rev) => (
-              <div
-                key={rev.id}
-                className="bg-white p-6 rounded-2xl border border-[#E3E7E2] shadow-[0_1px_2px_rgba(9,42,32,0.04)] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex text-[#C9A24B] gap-0.5" aria-label={`${rev.rating} স্টার রেটিং`}>
+              <Card key={rev.id} className="justify-between gap-4 p-6">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex text-accent gap-0.5" aria-label={`${rev.rating} স্টার রেটিং`}>
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
                           className={`w-4 h-4 ${
-                            i < rev.rating ? 'fill-[#C9A24B] text-[#C9A24B]' : 'text-stone-300'
+                            i < rev.rating ? 'fill-accent text-accent' : 'text-stone-300'
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-xs text-[#4F5D57] tabular-nums">{rev.date}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{rev.date}</span>
                   </div>
 
-                  <p className="text-sm text-[#31403A] leading-relaxed mb-5">
+                  <p className="text-sm text-foreground/85 leading-relaxed">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#ECEFE9]">
-                  <h4 className="font-semibold text-sm text-[#1F2925]">{rev.name}</h4>
-                  <p className="text-xs text-[#4F5D57] mt-0.5">
+                <div>
+                  <Separator className="mb-3" />
+                  <h4 className="font-semibold text-sm text-foreground">{rev.name}</h4>
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {rev.location} {rev.packageTaken ? `· ${rev.packageTaken}` : ''}
                   </p>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
       {/* 7. Call to Action (CTA) Banner */}
-      <section className="motion-reveal py-16 bg-[#0B3D2E] text-white border-t border-[#C9A24B]/20">
+      <section className="motion-reveal py-16 bg-primary text-primary-foreground border-t border-accent/25">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-          <p className="text-xs sm:text-sm font-semibold text-[#E5C97B] tracking-wide">
+          <p className="text-xs sm:text-sm font-semibold text-accent tracking-wide">
             পবিত্র সফর ২০২৬–২০২৭ প্রাক-নিবন্ধন
           </p>
 
-          <h2 className="text-2xl sm:text-4xl font-bold text-white">
+          <h2 className="text-2xl sm:text-4xl font-bold text-primary-foreground">
             {siteSettings.body.ctaTitle}
           </h2>
 
-          <p className="max-w-2xl mx-auto text-emerald-50/90 text-sm sm:text-base leading-relaxed">
+          <p className="max-w-2xl mx-auto text-primary-foreground/85 text-sm sm:text-base leading-relaxed">
             {siteSettings.body.ctaText}
           </p>
 
@@ -676,31 +691,31 @@ export const HomePage: React.FC<HomePageProps> = ({
             return (
               <div className="flex flex-wrap justify-center items-center gap-3 pt-3">
                 {firstPhone && (
-                  <a
-                    href={toTelHref(companyInfo.phone1, firstPhone)}
-                    className="px-5 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums whitespace-nowrap"
-                  >
-                    <Phone className="w-4 h-4 shrink-0" />
-                    <span>{firstPhone}</span>
-                  </a>
+                  <Button asChild variant="gold" size="lg" className="tabular-nums">
+                    <a href={toTelHref(companyInfo.phone1, firstPhone)}>
+                      <Phone className="w-4 h-4 shrink-0" />
+                      <span>{firstPhone}</span>
+                    </a>
+                  </Button>
                 )}
                 {secondPhone && (
-                  <a
-                    href={toTelHref(companyInfo.phone2, secondPhone)}
-                    className="px-5 py-3 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-2 tabular-nums whitespace-nowrap"
-                  >
-                    <Phone className="w-4 h-4 shrink-0" />
-                    <span>{secondPhone}</span>
-                  </a>
+                  <Button asChild variant="gold" size="lg" className="tabular-nums">
+                    <a href={toTelHref(companyInfo.phone2, secondPhone)}>
+                      <Phone className="w-4 h-4 shrink-0" />
+                      <span>{secondPhone}</span>
+                    </a>
+                  </Button>
                 )}
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="lg"
                   onClick={() => setIsPrimaryRegOpen(true)}
-                  className="px-6 py-3 bg-white hover:bg-emerald-50 text-[#072119] font-bold rounded-lg shadow-sm border border-[#E5C97B]/60 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap"
+                  className="bg-card text-primary border-accent/60 hover:bg-muted font-bold"
                 >
-                  <UserCheck className="w-4 h-4 shrink-0 text-[#0B3D2E]" />
+                  <UserCheck className="w-4 h-4 shrink-0 text-primary" />
                   <span>হাজী প্রাথমিক রেজিস্ট্রেশন</span>
-                </button>
+                </Button>
               </div>
             );
           })()}
@@ -717,110 +732,100 @@ export const HomePage: React.FC<HomePageProps> = ({
         <PrayerTimes />
       </div>
 
-      {/* Review Submission Modal */}
-      {reviewModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-[#DCB473]/30">
-            {reviewSubmitted ? (
-              <div className="text-center py-6">
-                <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
-                <h3 className="text-xl font-bold text-stone-900 mb-1">ধন্যবাদ!</h3>
-                <p className="text-xs text-stone-600">
-                  আপনার মতামত সফলভাবে জমা হয়েছে। এডমিন অনুমোদনের পর তা ওয়েবসাইটে প্রদর্শিত হবে।
-                </p>
+      {/* Review Submission Dialog (shadcn/ui) */}
+      <Dialog open={reviewModalOpen} onOpenChange={setReviewModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          {reviewSubmitted ? (
+            <div className="text-center py-6 space-y-2">
+              <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+              <h3 className="text-xl font-bold text-foreground">ধন্যবাদ!</h3>
+              <p className="text-sm text-muted-foreground">
+                আপনার মতামত সফলভাবে জমা হয়েছে। এডমিন অনুমোদনের পর তা ওয়েবসাইটে প্রদর্শিত হবে।
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleReviewSubmit} className="space-y-4">
+              <DialogHeader>
+                <DialogTitle>আপনার মূল্যবান মতামত দিন</DialogTitle>
+                <DialogDescription>
+                  মুত্তাকী কাফেলার সাথে আপনার অভিজ্ঞতা অন্যদের সাথে শেয়ার করুন।
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="review-name">আপনার নাম *</Label>
+                <Input
+                  id="review-name"
+                  type="text"
+                  required
+                  value={reviewName}
+                  onChange={(e) => setReviewName(e.target.value)}
+                  placeholder="উদাঃ মোঃ আব্দুল করিম"
+                />
               </div>
-            ) : (
-              <form onSubmit={handleReviewSubmit} className="space-y-4">
-                <div className="flex justify-between items-center border-b pb-2">
-                  <h3 className="font-bold text-base text-[#06231a]">আপনার মূল্যবান মতামত দিন</h3>
-                  <button
-                    type="button"
-                    onClick={() => setReviewModalOpen(false)}
-                    className="text-stone-400 hover:text-stone-700"
-                  >
-                    ✕
-                  </button>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">আপনার নাম *</label>
-                  <input
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="review-location">এলাকা / জেলা</Label>
+                  <Input
+                    id="review-location"
                     type="text"
-                    required
-                    value={reviewName}
-                    onChange={(e) => setReviewName(e.target.value)}
-                    placeholder="উদাঃ মোঃ আব্দুল করিম"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300"
+                    value={reviewLocation}
+                    onChange={(e) => setReviewLocation(e.target.value)}
+                    placeholder="উদাঃ দুপচাঁচিয়া, বগুড়া"
                   />
                 </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1">এলাকা / জেলা</label>
-                    <input
-                      type="text"
-                      value={reviewLocation}
-                      onChange={(e) => setReviewLocation(e.target.value)}
-                      placeholder="উদাঃ দুপচাঁচিয়া, বগুড়া"
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1">রেটিং</label>
-                    <select
-                      value={reviewRating}
-                      onChange={(e) => setReviewRating(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white"
-                    >
-                      <option value={5}>★★★★★ (৫ স্টার)</option>
-                      <option value={4}>★★★★☆ (৪ স্টার)</option>
-                      <option value={3}>★★★☆☆ (৩ স্টার)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">গৃহীত সেবা / প্যাকেজ</label>
-                  <input
-                    type="text"
-                    value={reviewPackage}
-                    onChange={(e) => setReviewPackage(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">আপনার অভিজ্ঞতা লিখুন *</label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={reviewComment}
-                    onChange={(e) => setReviewComment(e.target.value)}
-                    placeholder="মুত্তাকী কাফেলার সাথে আপনার অভিজ্ঞতা কেমন ছিল..."
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setReviewModalOpen(false)}
-                    className="px-3 py-1.5 border rounded-lg text-xs cursor-pointer"
+                <div className="space-y-1.5">
+                  <Label htmlFor="review-rating">রেটিং</Label>
+                  <select
+                    id="review-rating"
+                    value={reviewRating}
+                    onChange={(e) => setReviewRating(Number(e.target.value))}
+                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 outline-none"
                   >
-                    বাতিল
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-1.5 bg-[#06231a] text-[#DCB473] font-bold rounded-lg text-xs cursor-pointer"
-                  >
-                    মতামত জমা দিন
-                  </button>
+                    <option value={5}>★★★★★ (৫ স্টার)</option>
+                    <option value={4}>★★★★☆ (৪ স্টার)</option>
+                    <option value={3}>★★★☆☆ (৩ স্টার)</option>
+                  </select>
                 </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="review-package">গৃহীত সেবা / প্যাকেজ</Label>
+                <Input
+                  id="review-package"
+                  type="text"
+                  value={reviewPackage}
+                  onChange={(e) => setReviewPackage(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="review-comment">আপনার অভিজ্ঞতা লিখুন *</Label>
+                <Textarea
+                  id="review-comment"
+                  rows={3}
+                  required
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="মুত্তাকী কাফেলার সাথে আপনার অভিজ্ঞতা কেমন ছিল..."
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setReviewModalOpen(false)}
+                >
+                  বাতিল
+                </Button>
+                <Button type="submit">মতামত জমা দিন</Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
       {/* Interactive Package Details Modal (বিস্তারিত বিবরণ ও নির্বাচিত খরচ মডাল) */}
       {(selectedCustomizedPackage || selectedPackage) && (
         (() => {
