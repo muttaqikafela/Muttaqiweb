@@ -177,12 +177,12 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Main Slider Container with Soft White Background & Golden Islamic Frame */}
-      <div className="relative h-[380px] sm:h-[400px] md:h-[430px] rounded-3xl overflow-hidden shadow-xl border-2 sm:border-3 border-[#DCB473]/50 bg-gradient-to-br from-white via-[#FCFBF9] to-[#F5EFE6]">
+      <div className="relative h-[380px] sm:h-[400px] md:h-[430px] rounded-3xl overflow-hidden shadow-xl border-2 sm:border-3 border-[#C9A24B]/50 bg-gradient-to-br from-white via-[#FCFBF9] to-[#F5EFE6]">
 
         {/* Top Badges Bar */}
         <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between pointer-events-none">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#DCB473]/50 text-[#8d6928] text-xs font-bold shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#b88e44]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#C9A24B]/50 text-[#8d6928] text-xs font-bold shadow-xs">
+            <Sparkles className="w-3.5 h-3.5 text-[#C9A24B]" />
             <span>মুত্তাকী কাফেলা গ্যালারি অ্যালবাম (৫টি ছবি স্লাইডার)</span>
           </div>
 
@@ -197,7 +197,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
                   setCurrentPage('gallery');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="p-1.5 rounded-full bg-white/95 hover:bg-[#DCB473] text-stone-700 hover:text-white border border-stone-200 transition-colors pointer-events-auto cursor-pointer shadow-xs"
+                className="p-1.5 rounded-full bg-white/95 hover:bg-[#C9A24B] text-stone-700 hover:text-white border border-stone-200 transition-colors pointer-events-auto cursor-pointer shadow-xs"
                 title="সম্পূর্ণ গ্যালারি দেখুন"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
@@ -257,7 +257,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
 
               {/* Bottom Caption Overlay */}
               <div className="absolute inset-x-2.5 bottom-2.5 text-white pointer-events-none">
-                <div className="mb-0.5 flex items-center gap-1 text-[10px] font-semibold text-[#DCB473]">
+                <div className="mb-0.5 flex items-center gap-1 text-[10px] font-semibold text-[#C9A24B]">
                   <Compass className="h-3 w-3 shrink-0" />
                   <span className="truncate">পবিত্র সফর ও ঐতিহাসিক দৃশ্য</span>
                 </div>
@@ -279,14 +279,14 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
           <>
             <button
               onClick={handlePrev}
-              className="absolute left-1.5 sm:left-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-stone-300/90 bg-white/95 text-stone-800 shadow-md backdrop-blur-sm transition-all hover:bg-[#DCB473] hover:text-stone-950 sm:h-10 sm:w-10 cursor-pointer"
+              className="absolute left-1.5 sm:left-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-stone-300/90 bg-white/95 text-stone-800 shadow-md backdrop-blur-sm transition-all hover:bg-[#C9A24B] hover:text-stone-950 sm:h-10 sm:w-10 cursor-pointer"
               aria-label="পূর্ববর্তী ছবি"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               onClick={handleNext}
-              className="absolute right-1.5 sm:right-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-stone-300/90 bg-white/95 text-stone-800 shadow-md backdrop-blur-sm transition-all hover:bg-[#DCB473] hover:text-stone-950 sm:h-10 sm:w-10 cursor-pointer"
+              className="absolute right-1.5 sm:right-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-stone-300/90 bg-white/95 text-stone-800 shadow-md backdrop-blur-sm transition-all hover:bg-[#C9A24B] hover:text-stone-950 sm:h-10 sm:w-10 cursor-pointer"
               aria-label="পরবর্তী ছবি"
             >
               <ChevronRight className="h-5 w-5" />
@@ -301,7 +301,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
               key={dotIdx}
               onClick={() => setCurrentIndex(dotIdx)}
               className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                dotIdx === currentIndex ? 'w-6 bg-[#DCB473]' : 'w-2 bg-stone-300 hover:bg-stone-400'
+                dotIdx === currentIndex ? 'w-6 bg-[#C9A24B]' : 'w-2 bg-stone-300 hover:bg-stone-400'
               }`}
               aria-label={`ছবি ${dotIdx + 1} দেখুন`}
             />
@@ -310,8 +310,8 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
       </div>
 
       {/* Floating Trust Badge - Positioned cleanly on bottom-right with soft white styling */}
-      <div className="absolute -bottom-5 -right-2 sm:-right-4 z-30 hidden sm:flex items-center gap-3 bg-white/95 text-stone-900 p-3 sm:p-3.5 rounded-2xl shadow-xl border-2 border-[#DCB473]/60 backdrop-blur-md">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#DCB473] to-[#b88e44] text-[#06231a] flex items-center justify-center font-extrabold text-lg shadow-inner">
+      <div className="absolute -bottom-5 -right-2 sm:-right-4 z-30 hidden sm:flex items-center gap-3 bg-white/95 text-stone-900 p-3 sm:p-3.5 rounded-2xl shadow-xl border-2 border-[#C9A24B]/60 backdrop-blur-md">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#C9A24B] text-[#0B3D2E] flex items-center justify-center font-extrabold text-lg shadow-inner">
           ✓
         </div>
         <div>

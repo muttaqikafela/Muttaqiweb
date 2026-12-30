@@ -139,7 +139,7 @@ export const Hero: React.FC<HeroProps> = () => {
           <button
             type="button"
             onClick={() => setIsPrimaryRegOpen(true)}
-            className="px-7 py-3.5 bg-[#C9A24B] hover:bg-[#D5B25F] text-[#072119] font-bold text-sm sm:text-base rounded-xl shadow-lg transition-colors flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
+            className="px-7 py-3.5 bg-[#C9A24B] hover:bg-[#D5B25F] text-[#0B3D2E] font-bold text-sm sm:text-base rounded-xl shadow-lg transition-colors flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
           >
             <UserCheck className="w-5 h-5 shrink-0" />
             <span>হাজী প্রাথমিক রেজিস্ট্রেশন</span>
@@ -158,7 +158,7 @@ export const Hero: React.FC<HeroProps> = () => {
               aria-label={`স্লাইড ${idx + 1}`}
               className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                 idx === activeSlideIndex % Math.min(slides.length, 12)
-                  ? 'w-6 bg-[#E5C97B]'
+                  ? 'w-6 bg-[#C9A24B]'
                   : 'w-1.5 bg-white/50 hover:bg-white/80'
               }`}
             />

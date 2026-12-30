@@ -234,7 +234,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div ref={pageRef} className="space-y-0 bg-[#faf8f5]">
+    <div ref={pageRef} className="space-y-0 bg-[#F8F9F7]">
       {/* 1. Hero Section */}
       <Hero setCurrentPage={setCurrentPage} onOpenInquiry={onOpenInquiry} />
 
@@ -258,7 +258,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setPackageCategoryTab('all')}
                 className={`relative z-10 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer ${
                   packageCategoryTab === 'all'
-                    ? 'text-[#072119]'
+                    ? 'text-[#0B3D2E]'
                     : 'text-white/90 hover:text-[#F1D88A]'
                 }`}
               >
@@ -270,7 +270,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setPackageCategoryTab('hajj')}
                 className={`relative z-10 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
                   packageCategoryTab === 'hajj'
-                    ? 'text-[#072119]'
+                    ? 'text-[#0B3D2E]'
                     : 'text-white/90 hover:text-[#F1D88A]'
                 }`}
               >
@@ -282,7 +282,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setPackageCategoryTab('umrah')}
                 className={`relative z-10 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
                   packageCategoryTab === 'umrah'
-                    ? 'text-[#072119]'
+                    ? 'text-[#0B3D2E]'
                     : 'text-white/90 hover:text-[#F1D88A]'
                 }`}
               >
@@ -446,7 +446,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           {/* Hotel & Plane Selection Box (কাস্টমাইজেশন ও লাইভ খরচ নির্বাচন) */}
                           <div className="mt-3 p-3 rounded-2xl bg-amber-50/50 border border-amber-200/60 text-xs">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="font-bold text-[#06231a] flex items-center gap-1 text-[11px]">
+                              <span className="font-bold text-[#0B3D2E] flex items-center gap-1 text-[11px]">
                                 <Sparkles className="w-3 h-3 text-amber-600" />
                                 <span>হোটেল ও বিমান নির্বাচন করুন:</span>
                               </span>
@@ -514,7 +514,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 >
                                   -
                                 </button>
-                                <span className="text-xs font-bold text-[#06231a] px-2 min-w-8 text-center">
+                                <span className="text-xs font-bold text-[#0B3D2E] px-2 min-w-8 text-center">
                                   {travelers} জন
                                 </span>
                                 <button
@@ -569,7 +569,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <ChevronUp className="w-4 h-4 text-[#8B6B23]" />
                           </span>
                         ) : (
-                          <span className="package-ribbon-label relative z-10 text-xs font-extrabold text-[#06231A] flex items-center gap-1.5">
+                          <span className="package-ribbon-label relative z-10 text-xs font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
                             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#0B3D2E]" />
                             <span>মোর</span>
                             <ChevronDown className="w-3.5 h-3.5 text-[#0B3D2E]" />
@@ -861,7 +861,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={closeModal}
             >
               <div
-                className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-2 border-[#DCB473]/50 max-h-[92vh] overflow-y-auto relative animate-in zoom-in-95 duration-200 text-stone-800"
+                className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-2 border-[#C9A24B]/50 max-h-[92vh] overflow-y-auto relative animate-in zoom-in-95 duration-200 text-stone-800"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Close Button */}
@@ -876,7 +876,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 {/* Header / Badges */}
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="px-3.5 py-1 rounded-full bg-[#06231a] text-[#DCB473] text-xs font-bold shadow-xs">
+                  <span className="px-3.5 py-1 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold shadow-xs">
                     {activePkg.durationDays ? `${activePkg.durationDays} দিনের সফর` : 'কাফেলা সফর'}
                   </span>
                   <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
@@ -893,7 +893,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 {activePkg.subtitle && (
                   <p className="text-sm font-bold text-[#8d6928] mb-4 flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-[#b88e44]" />
+                    <Compass className="w-4 h-4 text-[#C9A24B]" />
                     <span>{activePkg.subtitle}</span>
                   </p>
                 )}
@@ -904,7 +904,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 {/* Selected Hotel & Flight Customization Box */}
                 <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 mb-5 space-y-2.5">
-                  <span className="text-xs font-bold text-[#06231a] uppercase tracking-wider block flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider block flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-amber-600" />
                     <span>আপনার নির্বাচিত আবাসন ও বিমান বিবরণ:</span>
                   </span>
@@ -941,9 +941,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 {/* Pricing Summary Card */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-[#06231a] to-[#0f3a2c] text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 shadow-md border border-[#DCB473]/40">
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-[#0B3D2E] to-[#0f3a2c] text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 shadow-md border border-[#C9A24B]/40">
                   <div>
-                    <span className="text-xs text-[#DCB473] uppercase tracking-wider font-semibold block">
+                    <span className="text-xs text-[#C9A24B] uppercase tracking-wider font-semibold block">
                       পছন্দ অনুযায়ী মোট প্রাক্কলিত চুক্তি মূল্য
                     </span>
                     <div className="flex items-baseline gap-2 mt-0.5">
@@ -969,7 +969,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 {/* Comprehensive Inclusions Checklist */}
                 <div className="space-y-3 mb-6">
-                  <h4 className="font-extrabold text-sm text-[#06231a] uppercase tracking-wider flex items-center gap-2 border-b border-stone-200 pb-2">
+                  <h4 className="font-extrabold text-sm text-[#0B3D2E] uppercase tracking-wider flex items-center gap-2 border-b border-stone-200 pb-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     <span>প্যাকেজে অন্তর্ভুক্ত সুবিধাসমূহ (Inclusions)</span>
                   </h4>
@@ -1033,7 +1033,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       closeModal();
                       onOpenInquiry('haji-full-registration');
                     }}
-                    className="flex-1 py-3 px-5 bg-gradient-to-r from-[#06231a] to-[#0a382a] hover:from-[#0a382a] hover:to-[#0f4634] text-[#DCB473] font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+                    className="flex-1 py-3 px-5 bg-gradient-to-r from-[#0B3D2E] to-[#0a382a] hover:from-[#0a382a] hover:to-[#0f4634] text-[#C9A24B] font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
                   >
                     <span>এই প্যাকেজে আবেদন ও প্রাক-নিবন্ধন</span>
                     <ChevronRight className="w-4 h-4" />

@@ -236,7 +236,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-7 shadow-2xl relative border border-[#DCB473]/30 max-h-[92vh] overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-7 shadow-2xl relative border border-[#C9A24B]/30 max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -253,16 +253,16 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
               <img
                 src={liveHaji.photoUrl}
                 alt="হাজীর ছবি"
-                className="w-14 aspect-[7/9] rounded-xl object-contain bg-stone-50 border-2 border-[#DCB473] shadow-xs"
+                className="w-14 aspect-[7/9] rounded-xl object-contain bg-stone-50 border-2 border-[#C9A24B] shadow-xs"
               />
             ) : (
-              <div className="w-14 h-14 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center font-bold text-lg shadow-xs">
+              <div className="w-14 h-14 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center font-bold text-lg shadow-xs">
                 <Compass className="w-7 h-7" />
               </div>
             )}
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg sm:text-xl font-bold text-[#0f2922]">
+                <h3 className="text-lg sm:text-xl font-bold text-[#0B3D2E]">
                   {liveHaji.nameBn || liveHaji.name}
                 </h3>
                 {liveHaji.status === 'approved' ? (
@@ -288,7 +288,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                     ইউজার আইডি: {liveHaji.hajiUserId}
                   </span>
                 )}
-                <span className="text-[#b88e44] font-bold">
+                <span className="text-[#C9A24B] font-bold">
                   রেফারেন্স: {liveHaji.registrationRef || liveHaji.id}
                 </span>
                 {liveHaji.approvedAt && (
@@ -305,7 +305,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
               type="button"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              className="px-3 py-1.5 text-xs font-bold text-[#0f2922] bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer border border-stone-200 disabled:opacity-60"
+              className="px-3 py-1.5 text-xs font-bold text-[#0B3D2E] bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer border border-stone-200 disabled:opacity-60"
               title="সর্বশেষ অনুমোদিত হিসাব রিফ্রেশ করুন"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -323,13 +323,13 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
         </div>
 
         {/* ACTION BAR: DOWNLOAD PDF, PRINT SLIP & ADD PAYMENT */}
-        <div className="bg-gradient-to-r from-[#0f2922] via-[#163f34] to-[#0f2922] text-white p-3.5 sm:p-4 rounded-2xl mb-4 border border-[#DCB473]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#163f34] to-[#0B3D2E] text-white p-3.5 sm:p-4 rounded-2xl mb-4 border border-[#C9A24B]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#DCB473]/20 text-[#DCB473] flex items-center justify-center shrink-0 border border-[#DCB473]/40">
-              <Sparkles className="w-5 h-5 text-[#DCB473]" />
+            <div className="w-9 h-9 rounded-xl bg-[#C9A24B]/20 text-[#C9A24B] flex items-center justify-center shrink-0 border border-[#C9A24B]/40">
+              <Sparkles className="w-5 h-5 text-[#C9A24B]" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-[#DCB473]">
+              <h4 className="text-xs sm:text-sm font-bold text-[#C9A24B]">
                 হাজী রেজিস্ট্রেশন সনদ ও অনলাইন পেমেন্ট পোর্টাল
               </h4>
               <p className="text-[11px] text-stone-300">
@@ -345,7 +345,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                 setDepositAmount(totalDue > 0 ? totalDue : 0);
                 setIsDepositModalOpen(true);
               }}
-              className="px-3.5 py-2 bg-[#DCB473] hover:bg-[#c9a05e] text-[#0f2922] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+              className="px-3.5 py-2 bg-[#C9A24B] hover:bg-[#c9a05e] text-[#0B3D2E] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>টাকা জমা ও রিসিট আপলোড</span>
@@ -376,8 +376,8 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
         <div id="haji-printable-profile-slip" className="space-y-4 bg-white p-1 rounded-2xl">
           {/* Package & Pilgrimage Details */}
           <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200/80 space-y-2 text-xs">
-            <h4 className="font-bold text-[#0f2922] uppercase tracking-wider text-[11px] pb-1.5 border-b border-stone-200 flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-[#DCB473]" />
+            <h4 className="font-bold text-[#0B3D2E] uppercase tracking-wider text-[11px] pb-1.5 border-b border-stone-200 flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 text-[#C9A24B]" />
               নির্বাচিত প্যাকেজ ও কাফেলা বিবরণ
             </h4>
 
@@ -414,9 +414,9 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
           </div>
 
           {/* 1. Payment & Remaining Due Ledger Card */}
-          <div className="p-4 bg-gradient-to-br from-stone-900 via-[#0f2922] to-[#163f34] text-white rounded-2xl border border-[#DCB473]/50 shadow-md space-y-3 text-xs">
+          <div className="p-4 bg-gradient-to-br from-stone-900 via-[#0B3D2E] to-[#163f34] text-white rounded-2xl border border-[#C9A24B]/50 shadow-md space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between pb-2 border-b border-white/10 gap-2">
-              <h4 className="font-bold text-[#DCB473] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <h4 className="font-bold text-[#C9A24B] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                 <Receipt className="w-3.5 h-3.5" />
                 পেমেন্ট ও বকেয়া হিসাব (Payment & Due Balance)
               </h4>
@@ -451,7 +451,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
               </div>
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
                 <span className="text-amber-300 text-[10px] block">৩. অবশিষ্ট ডিউ / বকেয়া:</span>
-                <span className="font-mono text-sm sm:text-base font-bold text-[#DCB473] block mt-0.5">
+                <span className="font-mono text-sm sm:text-base font-bold text-[#C9A24B] block mt-0.5">
                   ৳ {totalDue.toLocaleString('bn-BD')}
                 </span>
               </div>
@@ -481,7 +481,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                   setDepositAmount(totalDue > 0 ? totalDue : 0);
                   setIsDepositModalOpen(true);
                 }}
-                className="px-3 py-1.5 bg-[#DCB473] text-[#0f2922] font-bold rounded-lg hover:bg-white transition-colors cursor-pointer"
+                className="px-3 py-1.5 bg-[#C9A24B] text-[#0B3D2E] font-bold rounded-lg hover:bg-white transition-colors cursor-pointer"
               >
                 + বাকি টাকা জমা ও রিসিট আপলোড
               </button>
@@ -492,7 +492,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
           <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200/90 space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between pb-2 border-b border-stone-200 gap-2">
               <div>
-                <h4 className="font-bold text-[#0f2922] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                <h4 className="font-bold text-[#0B3D2E] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                   <CreditCard className="w-3.5 h-3.5 text-emerald-700" />
                   জমা টাকার কিস্তিসমূহ ও মানি রিসিট তালিকা (Payment & Receipts)
                 </h4>
@@ -507,7 +507,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                   setDepositAmount(totalDue > 0 ? totalDue : 0);
                   setIsDepositModalOpen(true);
                 }}
-                className="px-2.5 py-1.5 bg-[#0f2922] hover:bg-[#163f34] text-[#DCB473] font-bold text-[11px] rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 bg-[#0B3D2E] hover:bg-[#163f34] text-[#C9A24B] font-bold text-[11px] rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>নতুন জমা দিন</span>
@@ -686,7 +686,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                     className="p-3 bg-white rounded-xl border border-emerald-200 shadow-2xs space-y-1"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-sm text-[#0f2922]">{comp.name}</span>
+                      <span className="font-bold text-sm text-[#0B3D2E]">{comp.name}</span>
                       {comp.group && (
                         <span className="text-[10px] font-bold text-purple-900 bg-purple-100 px-2 py-0.5 rounded border border-purple-200">
                           {comp.group}
@@ -705,8 +705,8 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
 
           {/* Personal & Address Info */}
           <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200/80 space-y-2 text-xs">
-            <h4 className="font-bold text-[#0f2922] uppercase tracking-wider text-[11px] pb-1.5 border-b border-stone-200 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[#DCB473]" />
+            <h4 className="font-bold text-[#0B3D2E] uppercase tracking-wider text-[11px] pb-1.5 border-b border-stone-200 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-[#C9A24B]" />
               ব্যক্তিগত ও পরিচয়পত্র তথ্য
             </h4>
 
@@ -754,14 +754,14 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
             জরুরি সহায়তা ও হেল্পলাইন:{' '}
             <a
               href={toTelHref(companyInfo.phone1, '01724976776')}
-              className="font-bold text-[#0f2922] hover:underline"
+              className="font-bold text-[#0B3D2E] hover:underline"
             >
               {companyInfo.phone1Display || companyInfo.phone1 || '০১৭২৪-৯৭৬৭৭৬'}
             </a>
           </span>
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-[#0f2922] text-[#DCB473] font-bold rounded-xl hover:bg-[#163f34] transition-colors cursor-pointer"
+            className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-xl hover:bg-[#163f34] transition-colors cursor-pointer"
           >
             বন্ধ করুন
           </button>
@@ -773,7 +773,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
       {/* ======================================================== */}
       {isDepositModalOpen && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl relative border-2 border-[#DCB473]">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl relative border-2 border-[#C9A24B]">
             <button
               onClick={() => setIsDepositModalOpen(false)}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
@@ -782,11 +782,11 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
             </button>
 
             <div className="border-b pb-3 mb-4">
-              <span className="text-[10px] font-bold text-[#b88e44] uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[10px] font-bold text-[#C9A24B] uppercase tracking-wider flex items-center gap-1.5">
                 <CreditCard className="w-3.5 h-3.5" />
                 অনলাইন পেমেন্ট জমা ও ভাউচার আপলোড
               </span>
-              <h3 className="text-lg font-bold text-[#0f2922]">
+              <h3 className="text-lg font-bold text-[#0B3D2E]">
                 টাকা জমা ও মানি রিসিট আপলোড করুন
               </h3>
               <p className="text-[11px] text-stone-500 mt-0.5">
@@ -815,7 +815,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                     value={depositAmount || ''}
                     onChange={(e) => setDepositAmount(Number(e.target.value))}
                     placeholder="যেমন: ৫০,০০০"
-                    className="w-full pl-8 pr-3 py-2 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full pl-8 pr-3 py-2 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               </div>
@@ -828,7 +828,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                   <select
                     value={depositMethod}
                     onChange={(e) => setDepositMethod(e.target.value as PaymentMethod)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   >
                     <option value="bank">ব্যাংক ডিপোজিট / ট্রান্সফার</option>
                     <option value="bkash">বিকাশ (bKash)</option>
@@ -848,7 +848,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                     required
                     value={depositDate}
                     onChange={(e) => setDepositDate(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               </div>
@@ -862,7 +862,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                   placeholder="যেমন: TRX-99238 বা ব্যাংক ভাউচার নং"
                   value={depositVoucher}
                   onChange={(e) => setDepositVoucher(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -923,9 +923,9 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <label className="border-2 border-dashed border-amber-400 hover:border-[#0f2922] bg-amber-50/40 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-colors text-center">
-                    <Upload className="w-6 h-6 text-[#b88e44] mb-1" />
-                    <span className="text-xs font-bold text-[#0f2922]">
+                  <label className="border-2 border-dashed border-amber-400 hover:border-[#0B3D2E] bg-amber-50/40 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-colors text-center">
+                    <Upload className="w-6 h-6 text-[#C9A24B] mb-1" />
+                    <span className="text-xs font-bold text-[#0B3D2E]">
                       {isReceiptUploading ? 'ফাইল প্রসেসিং হচ্ছে...' : 'মানি রিসিট বা জমা স্লিপের ছবি/PDF নির্বাচন করুন *'}
                     </span>
                     <span className="text-[10px] text-stone-500 mt-0.5">
@@ -951,7 +951,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                   placeholder="যেমন: ইসলামী ব্যাংক উত্তরা শাখা থেকে ট্রান্সফার"
                   value={depositNote}
                   onChange={(e) => setDepositNote(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -974,7 +974,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                 <button
                   type="submit"
                   disabled={isReceiptUploading}
-                  className="px-5 py-2 bg-[#0f2922] text-[#DCB473] hover:bg-[#163f34] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#163f34] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>জমা দিন (অনুমোদনের জন্য প্রেরণ)</span>
@@ -990,14 +990,14 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
       {/* ======================================================== */}
       {viewingReceipt && (
         <div className="fixed inset-0 z-70 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl relative border-2 border-[#DCB473] max-h-[90vh] flex flex-col">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl relative border-2 border-[#C9A24B] max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-stone-200">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
                   <Receipt className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-[#0f2922]">
+                  <h4 className="font-bold text-sm text-[#0B3D2E]">
                     {viewingReceipt.title || 'মানি রিসিট প্রিভিউ'}
                   </h4>
                   {viewingReceipt.date && (
@@ -1012,7 +1012,7 @@ export const HajiPortalModal: React.FC<HajiPortalModalProps> = ({
                 <a
                   href={viewingReceipt.url}
                   download={viewingReceipt.fileName || 'Money-Receipt'}
-                  className="px-3 py-1.5 bg-[#DCB473] text-[#0f2922] font-bold text-xs rounded-xl flex items-center gap-1 shadow-xs hover:bg-white border border-[#DCB473] transition-colors"
+                  className="px-3 py-1.5 bg-[#C9A24B] text-[#0B3D2E] font-bold text-xs rounded-xl flex items-center gap-1 shadow-xs hover:bg-white border border-[#C9A24B] transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>ডাউনলোড</span>

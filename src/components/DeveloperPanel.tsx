@@ -204,18 +204,18 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
   return (
     <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-150">
       <div
-        className={`bg-white rounded-3xl w-full p-4 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto border border-[#DCB473]/40 transition-all ${
+        className={`bg-white rounded-3xl w-full p-4 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto border border-[#C9A24B]/40 transition-all ${
           tab === 'source' ? 'max-w-7xl' : 'max-w-4xl'
         }`}
       >
         {/* Top Header */}
         <div className="flex justify-between items-center pb-4 mb-5 border-b border-stone-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center font-bold">
               <Code className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-[#0f2922]">
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#0B3D2E]">
                 ডেভেলপার কন্ট্রোল প্যানেল
               </h2>
               <p className="text-xs text-stone-500">
@@ -248,7 +248,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                 onClick={() => setTab(t.id as 'credit' | 'ads' | 'global' | 'source' | 'password')}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#0f2922] text-[#DCB473] shadow-md'
+                    ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-md'
                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
                 }`}
               >
@@ -274,7 +274,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   value={credit.name}
                   onChange={(e) => setCredit({ ...credit, name: e.target.value })}
                   placeholder="যেমন: মোঃ সিহাবুল ইসলাম"
-                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#DCB473] outline-none"
+                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#C9A24B] outline-none"
                 />
               </div>
 
@@ -285,7 +285,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   value={credit.phone}
                   onChange={(e) => setCredit({ ...credit, phone: e.target.value })}
                   placeholder="যেমন: +8801700-000000"
-                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#DCB473] outline-none"
+                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#C9A24B] outline-none"
                 />
               </div>
 
@@ -296,7 +296,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   value={credit.email}
                   onChange={(e) => setCredit({ ...credit, email: e.target.value })}
                   placeholder="যেমন: sizu111@gmail.com"
-                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#DCB473] outline-none"
+                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#C9A24B] outline-none"
                 />
               </div>
 
@@ -307,7 +307,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   value={credit.address || ''}
                   onChange={(e) => setCredit({ ...credit, address: e.target.value })}
                   placeholder="যেমন: দুপচাঁচিয়া, বগুড়া, বাংলাদেশ"
-                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#DCB473] outline-none font-medium"
+                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#C9A24B] outline-none font-medium"
                 />
               </div>
 
@@ -318,7 +318,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   value={credit.whatsapp}
                   onChange={(e) => setCredit({ ...credit, whatsapp: e.target.value })}
                   placeholder="যেমন: https://wa.me/8801700000000"
-                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#DCB473] outline-none"
+                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#C9A24B] outline-none"
                 />
               </div>
 
@@ -329,7 +329,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   value={credit.facebook}
                   onChange={(e) => setCredit({ ...credit, facebook: e.target.value })}
                   placeholder="যেমন: https://facebook.com/username"
-                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#DCB473] outline-none"
+                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#C9A24B] outline-none"
                 />
               </div>
 
@@ -340,7 +340,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   value={credit.youtube}
                   onChange={(e) => setCredit({ ...credit, youtube: e.target.value })}
                   placeholder="যেমন: https://youtube.com/@channel"
-                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#DCB473] outline-none"
+                  className="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#C9A24B] outline-none"
                 />
               </div>
             </div>
@@ -353,7 +353,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   <img
                     src={credit.photoUrl}
                     alt="Developer Profile"
-                    className="w-16 h-16 rounded-2xl object-cover border-2 border-[#DCB473] shadow-sm"
+                    className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C9A24B] shadow-sm"
                   />
                 ) : (
                   <div className="w-16 h-16 rounded-2xl bg-stone-100 border border-dashed border-stone-300 flex items-center justify-center text-stone-400">
@@ -370,7 +370,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   />
                   <div className="flex items-center gap-2">
                     <label className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition-colors">
-                      <Upload className="w-3.5 h-3.5 text-[#DCB473]" />
+                      <Upload className="w-3.5 h-3.5 text-[#C9A24B]" />
                       <span>ডিভাইস থেকে ছবি আপলোড</span>
                       <input
                         type="file"
@@ -401,7 +401,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                 type="button"
                 onClick={handleSaveCredit}
                 disabled={savingCredit}
-                className="px-6 py-2.5 bg-[#0f2922] hover:bg-[#163c32] text-[#DCB473] font-bold rounded-xl text-sm transition-all shadow-md cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2.5 bg-[#0B3D2E] hover:bg-[#163c32] text-[#C9A24B] font-bold rounded-xl text-sm transition-all shadow-md cursor-pointer flex items-center gap-2 disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
                 <span>{savingCredit ? 'সংরক্ষণ ও ক্লাউডে সিঙ্ক হচ্ছে...' : 'ফুটার ক্রেডিট সংরক্ষণ করুন'}</span>
@@ -416,7 +416,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
             {/* Form for new/editing ad */}
             <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-sm text-[#0f2922]">
+                <h3 className="font-bold text-sm text-[#0B3D2E]">
                   {editingAdId ? 'বিজ্ঞাপন স্লট সম্পাদনা' : 'নতুন বিজ্ঞাপন স্লট / লিংক যুক্ত করুন'}
                 </h3>
                 {editingAdId && (
@@ -507,7 +507,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
               <button
                 onClick={handleSaveAd}
-                className="px-5 py-2.5 bg-[#0f2922] hover:bg-[#163c32] text-[#DCB473] font-bold rounded-xl text-xs sm:text-sm cursor-pointer shadow-sm transition-all"
+                className="px-5 py-2.5 bg-[#0B3D2E] hover:bg-[#163c32] text-[#C9A24B] font-bold rounded-xl text-xs sm:text-sm cursor-pointer shadow-sm transition-all"
               >
                 {editingAdId ? 'বিজ্ঞাপন স্লট আপডেট করুন' : '+ বিজ্ঞাপন স্লট যুক্ত করুন'}
               </button>
@@ -552,7 +552,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-[#0f2922]">{ad.slotName}</span>
+                        <span className="font-bold text-sm text-[#0B3D2E]">{ad.slotName}</span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             ad.isEnabled ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'
@@ -614,7 +614,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
             {/* Sub-Admins & Employees (Developer Can View/Edit Passwords & Delete Sub-Admins) */}
             <section className="bg-purple-50/70 border border-purple-200 p-4 rounded-2xl space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold text-sm text-[#0f2922] flex items-center gap-2">
+                <h3 className="font-bold text-sm text-[#0B3D2E] flex items-center gap-2">
                   <UserCheck className="w-4 h-4 text-purple-700" />
                   <span>সাব-এডমিন ও কর্মচারী আইডি ({subAdmins.length}) — পাসওয়ার্ড দেখা, এডিট ও ডিলিট</span>
                 </h3>
@@ -775,7 +775,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
             {/* Inquiries / Haji */}
             <section className="bg-stone-50 border border-stone-200 p-4 rounded-2xl space-y-2">
-              <h3 className="font-bold text-sm text-[#0f2922]">
+              <h3 className="font-bold text-sm text-[#0B3D2E]">
                 হাজী নিবন্ধন ও আবেদন ({inquiries.length})
               </h3>
               <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1">
@@ -801,7 +801,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
             {/* Services */}
             <section className="bg-stone-50 border border-stone-200 p-4 rounded-2xl space-y-2">
-              <h3 className="font-bold text-sm text-[#0f2922]">
+              <h3 className="font-bold text-sm text-[#0B3D2E]">
                 সেবাসমূহ ({services.length})
               </h3>
               <div className="space-y-1.5">
@@ -827,7 +827,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
             {/* Team Members */}
             <section className="bg-stone-50 border border-stone-200 p-4 rounded-2xl space-y-2">
-              <h3 className="font-bold text-sm text-[#0f2922]">
+              <h3 className="font-bold text-sm text-[#0B3D2E]">
                 পরিচালনা পর্ষদ ও সদস্য ({teamMembers.length})
               </h3>
               <div className="space-y-1.5">
@@ -854,7 +854,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
             {/* Gallery Items */}
             <section className="bg-stone-50 border border-stone-200 p-4 rounded-2xl space-y-2">
-              <h3 className="font-bold text-sm text-[#0f2922]">
+              <h3 className="font-bold text-sm text-[#0B3D2E]">
                 ফটো গ্যালারি ({galleryItems.length})
               </h3>
               <div className="space-y-1.5">
@@ -881,7 +881,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
             {/* Reviews */}
             <section className="bg-stone-50 border border-stone-200 p-4 rounded-2xl space-y-2">
-              <h3 className="font-bold text-sm text-[#0f2922]">
+              <h3 className="font-bold text-sm text-[#0B3D2E]">
                 রিভিউ ও হাজীদের মন্তব্য ({reviews.length})
               </h3>
               <div className="space-y-1.5">
@@ -907,7 +907,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
             {/* Messages */}
             <section className="bg-stone-50 border border-stone-200 p-4 rounded-2xl space-y-2">
-              <h3 className="font-bold text-sm text-[#0f2922]">
+              <h3 className="font-bold text-sm text-[#0B3D2E]">
                 যোগাযোগ বার্তা ({contactMessages.length})
               </h3>
               <div className="space-y-1.5">
@@ -981,7 +981,7 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
                   setConfirm('');
                 }
               }}
-              className="px-5 py-2.5 bg-[#0f2922] hover:bg-[#163c32] text-[#DCB473] font-bold rounded-xl text-sm transition-all shadow-md cursor-pointer"
+              className="px-5 py-2.5 bg-[#0B3D2E] hover:bg-[#163c32] text-[#C9A24B] font-bold rounded-xl text-sm transition-all shadow-md cursor-pointer"
             >
               পাসওয়ার্ড পরিবর্তন করুন
             </button>

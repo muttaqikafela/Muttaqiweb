@@ -950,16 +950,16 @@ export const AdminFinanceManager: React.FC = () => {
     @page { size: A4 portrait; margin: 12mm; }
     * { box-sizing: border-box; }
     body { font-family: Arial, 'Noto Sans Bengali', sans-serif; color: #171717; margin: 0; padding: 8px; font-size: 12px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0f2922; padding-bottom: 10px; margin-bottom: 8px; }
-    h1 { font-size: 20px; margin: 0; color: #0f2922; }
-    h2 { font-size: 14px; margin: 12px 0 4px; color: #0f2922; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0B3D2E; padding-bottom: 10px; margin-bottom: 8px; }
+    h1 { font-size: 20px; margin: 0; color: #0B3D2E; }
+    h2 { font-size: 14px; margin: 12px 0 4px; color: #0B3D2E; }
     .addr { font-size: 11px; color: #555; margin: 4px 0 0; }
-    .badge { background: #0f2922; color: #DCB473; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; white-space: nowrap; }
+    .badge { background: #0B3D2E; color: #C9A24B; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; white-space: nowrap; }
     .meta { font-size: 11px; color: #555; margin: 0 0 14px; }
-    .summary { padding: 10px 14px; background: #f8f1e6; border: 1px solid #dcb473; border-radius: 6px; margin: 10px 0 16px; font-weight: bold; display: flex; justify-content: space-between; }
+    .summary { padding: 10px 14px; background: #f8f1e6; border: 1px solid #C9A24B; border-radius: 6px; margin: 10px 0 16px; font-weight: bold; display: flex; justify-content: space-between; }
     table { width: 100%; border-collapse: collapse; margin: 6px 0 16px; }
     th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
-    th { background: #f2f4f2; color: #0f2922; font-size: 11px; }
+    th { background: #f2f4f2; color: #0B3D2E; font-size: 11px; }
     .amount { text-align: right; white-space: nowrap; font-weight: bold; }
     .total { font-weight: bold; background: #f7f7f5; }
     small { display: block; color: #666; font-size: 10px; margin-top: 2px; }
@@ -1470,7 +1470,7 @@ export const AdminFinanceManager: React.FC = () => {
               value={line.amount || ''}
               onChange={(e) => updateManualExpenseLine(lineKey, { amount: Number(e.target.value) || 0 })}
               placeholder="০"
-              className="w-full pl-7 pr-2.5 py-2 text-sm font-bold rounded-lg border border-stone-300 bg-white text-right focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+              className="w-full pl-7 pr-2.5 py-2 text-sm font-bold rounded-lg border border-stone-300 bg-white text-right focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
             />
           </div>
         </div>
@@ -1742,7 +1742,7 @@ export const AdminFinanceManager: React.FC = () => {
                 }}
                 title="পিছনে যান"
                 aria-label="পিছনে যান"
-                className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold text-[#0f2922] bg-stone-100 hover:bg-[#DCB473]/25 border border-stone-200 transition-colors cursor-pointer shrink-0"
+                className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold text-[#0B3D2E] bg-stone-100 hover:bg-[#C9A24B]/25 border border-stone-200 transition-colors cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">পিছনে</span>
@@ -1757,7 +1757,7 @@ export const AdminFinanceManager: React.FC = () => {
               }}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'overview'
-                  ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                  ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                   : 'text-stone-700 bg-stone-50 hover:bg-stone-100 border border-stone-200'
               }`}
             >
@@ -1821,7 +1821,7 @@ export const AdminFinanceManager: React.FC = () => {
             <select
               value={yearFilter}
               onChange={(e) => setYearFilter(e.target.value)}
-              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-50 text-stone-800 focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-50 text-stone-800 focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
             >
               <option value="all">সকল বছর / সেশন</option>
               <option value="২০২৬">২০২৬ (১৪৪৭ হি.)</option>
@@ -1844,7 +1844,7 @@ export const AdminFinanceManager: React.FC = () => {
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'hajj'
-                  ? 'bg-[#0f2922] text-[#DCB473] shadow-2xs'
+                  ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-2xs'
                   : 'bg-white text-stone-700 border border-emerald-200 hover:bg-emerald-50'
               }`}
             >
@@ -1867,7 +1867,7 @@ export const AdminFinanceManager: React.FC = () => {
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'umrah'
-                  ? 'bg-[#0f2922] text-[#DCB473] shadow-2xs'
+                  ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-2xs'
                   : 'bg-white text-stone-700 border border-emerald-200 hover:bg-emerald-50'
               }`}
             >
@@ -1954,7 +1954,7 @@ export const AdminFinanceManager: React.FC = () => {
                 }
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-9 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-stone-50 focus:bg-white"
+                className="w-full pl-10 pr-9 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-stone-50 focus:bg-white"
               />
               {searchTerm && (
                 <button
@@ -1969,9 +1969,9 @@ export const AdminFinanceManager: React.FC = () => {
             </div>
 
             {activeTab !== 'other-income' && activeTab !== 'other-expense' && searchTerm.trim() && (
-              <div className="rounded-2xl border border-[#DCB473]/60 bg-[#FAF8F4] overflow-hidden shadow-xs">
-                <div className="px-3.5 py-2 bg-[#0f2922] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-[#DCB473]">
+              <div className="rounded-2xl border border-[#C9A24B]/60 bg-[#FAF8F4] overflow-hidden shadow-xs">
+                <div className="px-3.5 py-2 bg-[#0B3D2E] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-[#C9A24B]">
                     {financeSearchData.results.length === 0
                       ? 'কোনো হাজী পাওয়া যায়নি'
                       : financeSearchData.isExactIdMatch
@@ -1985,7 +1985,7 @@ export const AdminFinanceManager: React.FC = () => {
                         setNewPilgrimType(activeTab === 'umrah' ? 'umrah' : 'hajj');
                         setIsAddPilgrimModalOpen(true);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#DCB473] hover:bg-[#e5c284] text-[#0f2922] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#C9A24B] hover:bg-[#e5c284] text-[#0B3D2E] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       <span>নতুন হাজী যোগ</span>
@@ -2011,16 +2011,16 @@ export const AdminFinanceManager: React.FC = () => {
                           className="p-3 hover:bg-emerald-50/60 transition-colors cursor-pointer flex flex-wrap items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <div className="w-10 h-10 rounded-full bg-[#0f2922]/10 text-[#0f2922] border border-[#DCB473]/40 overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs">
+                            <div className="w-10 h-10 rounded-full bg-[#0B3D2E]/10 text-[#0B3D2E] border border-[#C9A24B]/40 overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs">
                               {photo ? (
                                 <img src={photo} alt={displayName} className="w-full h-full object-cover" />
                               ) : (
-                                <User className="w-4 h-4 text-[#0f2922]/70" />
+                                <User className="w-4 h-4 text-[#0B3D2E]/70" />
                               )}
                             </div>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-xs sm:text-sm font-extrabold text-[#0f2922] truncate">
+                                <span className="text-xs sm:text-sm font-extrabold text-[#0B3D2E] truncate">
                                   {displayName}
                                 </span>
                                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
@@ -2045,7 +2045,7 @@ export const AdminFinanceManager: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setProfilePilgrim(rec)}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#0f2922] hover:bg-[#184035] text-[#DCB473] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0B3D2E] hover:bg-[#184035] text-[#C9A24B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3 h-3" />
                               <span>প্রোফাইল</span>
@@ -2112,7 +2112,7 @@ export const AdminFinanceManager: React.FC = () => {
                   <Clock className="w-5 h-5" />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-extrabold text-[#0f2922]">
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#0B3D2E]">
                     পেন্ডিং পেমেন্ট অনুমোদন
                   </h3>
                   <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-extrabold">
@@ -2191,7 +2191,7 @@ export const AdminFinanceManager: React.FC = () => {
                               <User className="w-4 h-4 text-stone-400" />
                             )}
                           </div>
-                          <span className="font-extrabold text-sm sm:text-base text-[#0f2922] uppercase">
+                          <span className="font-extrabold text-sm sm:text-base text-[#0B3D2E] uppercase">
                             {getPilgrimEnglishName(record)}
                           </span>
                           <span
@@ -2305,7 +2305,7 @@ export const AdminFinanceManager: React.FC = () => {
           <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="pilgrim-expenses-heading" className="text-lg font-extrabold text-[#0f2922]">
+                <h3 id="pilgrim-expenses-heading" className="text-lg font-extrabold text-[#0B3D2E]">
                   হাজী বাবদ খরচ ({filteredPilgrimExpenseRecords.length})
                 </h3>
                 <p className="mt-0.5 text-xs text-stone-500">
@@ -2327,7 +2327,7 @@ export const AdminFinanceManager: React.FC = () => {
                   onClick={() => setPilgrimExpenseType(null)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     pilgrimExpenseType === null
-                      ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                      ? 'bg-[#0B3D2E] text-[#C9A24B] border-[#0B3D2E]'
                       : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
                   }`}
                 >
@@ -2338,7 +2338,7 @@ export const AdminFinanceManager: React.FC = () => {
                   onClick={() => setPilgrimExpenseType('hajj')}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     pilgrimExpenseType === 'hajj'
-                      ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                      ? 'bg-[#0B3D2E] text-[#C9A24B] border-[#0B3D2E]'
                       : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
                   }`}
                 >
@@ -2350,7 +2350,7 @@ export const AdminFinanceManager: React.FC = () => {
                   onClick={() => setPilgrimExpenseType('umrah')}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     pilgrimExpenseType === 'umrah'
-                      ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                      ? 'bg-[#0B3D2E] text-[#C9A24B] border-[#0B3D2E]'
                       : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
                   }`}
                 >
@@ -2388,7 +2388,7 @@ export const AdminFinanceManager: React.FC = () => {
                   type="button"
                   onClick={handleExportPilgrimExpensesPdf}
                   disabled={isGeneratingExpensePdf || filteredPilgrimExpenseRecords.length === 0}
-                  className="px-3 py-2 rounded-xl bg-[#0f2922] text-[#DCB473] text-xs font-bold hover:bg-[#164438] transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-3 py-2 rounded-xl bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold hover:bg-[#0B3D2E] transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <Printer className="w-3.5 h-3.5" /> {isGeneratingExpensePdf ? 'PDF হচ্ছে...' : 'দলীয় PDF (A4)'}
                 </button>
@@ -2472,7 +2472,7 @@ export const AdminFinanceManager: React.FC = () => {
                           type="button"
                           onClick={() => handlePrintSinglePilgrimExpenseA4(record)}
                           disabled={isGeneratingExpensePdf}
-                          className="px-3 py-2 rounded-lg bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+                          className="px-3 py-2 rounded-lg bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
                           title="এই হাজীর খরচের A4 PDF ডাউনলোড/প্রিন্ট করুন"
                         >
                           <Printer className="w-3.5 h-3.5" />
@@ -2546,15 +2546,15 @@ export const AdminFinanceManager: React.FC = () => {
             {/* ১. নিবন্ধন ও বকেয়া হিসাব — পরিষ্কার ও সহজ সারসংক্ষেপ */}
             <section className="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
               <div className="px-5 sm:px-7 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-base sm:text-lg font-black text-[#0f2922]">
+                <h3 className="text-base sm:text-lg font-black text-[#0B3D2E]">
                   নিবন্ধন ও বকেয়া হিসাব
                 </h3>
 
                 <div className="flex items-center gap-2.5">
-                  <div className="inline-flex items-center gap-2 bg-[#0f2922]/5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#0f2922]">
+                  <div className="inline-flex items-center gap-2 bg-[#0B3D2E]/5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#0B3D2E]">
                     <Users className="w-3.5 h-3.5 text-[#b58d3d]" />
                     <span>মোট হজযাত্রী:</span>
-                    <span className="font-mono font-extrabold text-[#0f2922]">
+                    <span className="font-mono font-extrabold text-[#0B3D2E]">
                       {summary.totalPilgrims} জন
                     </span>
                   </div>
@@ -2572,10 +2572,10 @@ export const AdminFinanceManager: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-stone-100">
                 {/* রেজিস্ট্রেশনকৃত টাকা */}
-                <div className="p-5 sm:p-6 border-t-4 border-t-[#0f2922] flex flex-col justify-between gap-4">
+                <div className="p-5 sm:p-6 border-t-4 border-t-[#0B3D2E] flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
                     <p className="text-xs font-bold text-stone-500">রেজিস্ট্রেশনকৃত টাকা</p>
-                    <p className="text-2xl sm:text-3xl font-black text-[#0f2922] tracking-tight tabular-nums">
+                    <p className="text-2xl sm:text-3xl font-black text-[#0B3D2E] tracking-tight tabular-nums">
                       {formatBDT(summary.grandTotalContract)}
                     </p>
                   </div>
@@ -2621,11 +2621,11 @@ export const AdminFinanceManager: React.FC = () => {
                 </span>
                 <div className="flex-1 h-2 bg-stone-200/80 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#0f2922] to-emerald-600 rounded-full transition-all duration-300"
+                    className="h-full bg-gradient-to-r from-[#0B3D2E] to-emerald-600 rounded-full transition-all duration-300"
                     style={{ width: `${collectionPct}%` }}
                   />
                 </div>
-                <span className="text-xs font-extrabold text-[#0f2922] tabular-nums shrink-0">
+                <span className="text-xs font-extrabold text-[#0B3D2E] tabular-nums shrink-0">
                   {collectionPct}%
                 </span>
               </div>
@@ -2635,7 +2635,7 @@ export const AdminFinanceManager: React.FC = () => {
             <section className="space-y-3" aria-labelledby="overall-finance-dashboard-heading">
               <h3
                 id="overall-finance-dashboard-heading"
-                className="text-base sm:text-lg font-black text-[#0f2922] px-1"
+                className="text-base sm:text-lg font-black text-[#0B3D2E] px-1"
               >
                 সার্বিক আয়-ব্যয়
               </h3>
@@ -2699,16 +2699,16 @@ export const AdminFinanceManager: React.FC = () => {
                 <article
                   className={`rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4 border ${
                     isProfit
-                      ? 'bg-gradient-to-br from-[#0f2922] to-[#174236] border-[#DCB473]/50 text-white'
+                      ? 'bg-gradient-to-br from-[#0B3D2E] to-[#174236] border-[#C9A24B]/50 text-white'
                       : 'bg-rose-50 border-rose-300 text-rose-950'
                   }`}
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className={`text-xs font-bold ${isProfit ? 'text-[#DCB473]' : 'text-rose-800'}`}>
+                      <p className={`text-xs font-bold ${isProfit ? 'text-[#C9A24B]' : 'text-rose-800'}`}>
                         নিট লাভ / লস
                       </p>
-                      <TrendingUp className={`w-4 h-4 shrink-0 ${isProfit ? 'text-[#DCB473]' : 'text-rose-600'}`} />
+                      <TrendingUp className={`w-4 h-4 shrink-0 ${isProfit ? 'text-[#C9A24B]' : 'text-rose-600'}`} />
                     </div>
                     <p className={`text-2xl sm:text-3xl font-black tracking-tight tabular-nums ${isProfit ? 'text-white' : 'text-rose-700'}`}>
                       {formatBDT(summary.grandNetProfit)}
@@ -2717,7 +2717,7 @@ export const AdminFinanceManager: React.FC = () => {
                   <div className={`space-y-2 border-t pt-3.5 text-xs ${isProfit ? 'border-white/15 text-stone-200' : 'border-rose-200 text-rose-900'}`}>
                     <p className="flex justify-between gap-2 items-center">
                       <span>প্রফিট মার্জিন</span>
-                      <b className={`text-sm font-black tabular-nums ${isProfit ? 'text-[#DCB473]' : 'text-rose-700'}`}>
+                      <b className={`text-sm font-black tabular-nums ${isProfit ? 'text-[#C9A24B]' : 'text-rose-700'}`}>
                         {summary.overallProfitMargin}%
                       </b>
                     </p>
@@ -2756,7 +2756,7 @@ export const AdminFinanceManager: React.FC = () => {
               <button
                 type="button"
                 onClick={() => syncAllHajisToFinance()}
-                className="px-4 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-extrabold rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] text-xs font-extrabold rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>এখনই লেজারে যুক্ত করুন</span>
@@ -2768,7 +2768,7 @@ export const AdminFinanceManager: React.FC = () => {
           {finViewMode === 'drill' && finDrillYear === null && (
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-                <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+                <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
                   {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} — সাল নির্বাচন
                 </h3>
               </div>
@@ -2781,16 +2781,16 @@ export const AdminFinanceManager: React.FC = () => {
                       setFinDrillYear(year);
                       setFinDrillGroup(null);
                     }}
-                    className="group bg-gradient-to-br from-stone-50 to-white hover:from-amber-50/50 hover:to-white border-2 border-stone-200 hover:border-[#DCB473] p-5 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                    className="group bg-gradient-to-br from-stone-50 to-white hover:from-amber-50/50 hover:to-white border-2 border-stone-200 hover:border-[#C9A24B] p-5 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <Calendar className="w-6 h-6 text-[#DCB473]" />
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-mono font-bold">
+                        <Calendar className="w-6 h-6 text-[#C9A24B]" />
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-xs font-mono font-bold">
                           {count} জন যাত্রী
                         </span>
                       </div>
-                      <h4 className="text-lg font-black text-[#0f2922] group-hover:text-amber-800">
+                      <h4 className="text-lg font-black text-[#0B3D2E] group-hover:text-amber-800">
                         {year} সাল (১৪৪৭ হি.)
                       </h4>
                       <p className="text-[11px] text-stone-500 mt-1">
@@ -2813,7 +2813,7 @@ export const AdminFinanceManager: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-stone-700 group-hover:text-[#0f2922]">
+                    <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-stone-700 group-hover:text-[#0B3D2E]">
                       <span>রেজিস্ট্রেশনকৃত গ্রুপ দেখুন</span>
                       <span className="group-hover:translate-x-1 transition-transform">➔</span>
                     </div>
@@ -2827,7 +2827,7 @@ export const AdminFinanceManager: React.FC = () => {
           {finViewMode === 'drill' && finDrillYear !== null && finDrillGroup === null && (
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-                <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+                <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
                   {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} ({finDrillYear}) — গ্রুপ নির্বাচন
                 </h3>
 
@@ -2859,15 +2859,15 @@ export const AdminFinanceManager: React.FC = () => {
                       onClick={() => setFinDrillGroup(grp.groupName)}
                       className={`group p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
                         grpPendingCount > 0
-                          ? 'bg-gradient-to-br from-amber-50/70 via-white to-emerald-50/30 border-amber-400 hover:border-[#0f2922] shadow-xs hover:shadow-md'
+                          ? 'bg-gradient-to-br from-amber-50/70 via-white to-emerald-50/30 border-amber-400 hover:border-[#0B3D2E] shadow-xs hover:shadow-md'
                           : hasPilgrims
-                          ? 'bg-gradient-to-br from-emerald-50/70 via-white to-purple-50/30 border-emerald-400 hover:border-[#0f2922] shadow-xs hover:shadow-md'
+                          ? 'bg-gradient-to-br from-emerald-50/70 via-white to-purple-50/30 border-emerald-400 hover:border-[#0B3D2E] shadow-xs hover:shadow-md'
                           : 'bg-stone-50/80 border-stone-200 hover:border-stone-300'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-1.5 mb-2 flex-wrap">
-                          <span className="font-mono text-xs font-bold text-[#0f2922] bg-white px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs">
+                          <span className="font-mono text-xs font-bold text-[#0B3D2E] bg-white px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs">
                             {grp.groupName}
                           </span>
                           <div className="flex items-center gap-1">
@@ -2914,7 +2914,7 @@ export const AdminFinanceManager: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs font-extrabold text-[#0f2922]">
+                      <div className="mt-4 pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs font-extrabold text-[#0B3D2E]">
                         <span>গ্রুপের লেজার ও হাজীদের হিসাব</span>
                         <span className="group-hover:translate-x-1 transition-transform">➔</span>
                       </div>
@@ -2932,11 +2932,11 @@ export const AdminFinanceManager: React.FC = () => {
               {finViewMode === 'drill' && finDrillGroup && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#0f2922] text-[#DCB473] text-[11px] font-bold uppercase tracking-wide mb-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#DCB473]" />
+                    <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[11px] font-bold uppercase tracking-wide mb-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C9A24B]" />
                       <span>ধাপ ৪: গ্রুপের আর্থিক সমীকরণ ও নিবন্ধিত হাজীদের লেজার</span>
                     </div>
-                    <h3 className="text-base sm:text-lg font-black text-[#0f2922] flex items-center gap-2">
+                    <h3 className="text-base sm:text-lg font-black text-[#0B3D2E] flex items-center gap-2">
                       <span>গ্রুপ: {finDrillGroup}</span>
                       <span className="text-xs font-bold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-lg border border-stone-200">
                         {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} · {finDrillYear} সাল
@@ -2969,27 +2969,27 @@ export const AdminFinanceManager: React.FC = () => {
 
               {/* 3 Prominent Calculation Cards with Exact Requested Names */}
               {/* সূত্র: রেজিস্ট্রেশনকৃত টাকার পরিমাণ - পরিশোধিত টাকার পরিমাণ = ডিউ টাকার পরিমাণ */}
-              <div className="bg-gradient-to-br from-white via-[#FAF8F5] to-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-[#DCB473]/60 relative overflow-hidden space-y-4">
+              <div className="bg-gradient-to-br from-white via-[#F8F9F7] to-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-[#C9A24B]/60 relative overflow-hidden space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2922] text-[#DCB473] text-[11px] font-bold tracking-wide uppercase shadow-xs mb-1">
-                      {activeTab === 'hajj' ? <Compass className="w-3.5 h-3.5 text-[#DCB473]" /> : <Users className="w-3.5 h-3.5 text-[#DCB473]" />}
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[11px] font-bold tracking-wide uppercase shadow-xs mb-1">
+                      {activeTab === 'hajj' ? <Compass className="w-3.5 h-3.5 text-[#C9A24B]" /> : <Users className="w-3.5 h-3.5 text-[#C9A24B]" />}
                       <span>
                         {finViewMode === 'drill' && finDrillGroup
                           ? `${finDrillGroup} গ্রুপের লেজার সমীকরণ`
                           : (activeTab === 'hajj' ? 'মূল হজ নিবন্ধন ও বকেয়া লেজার সমীকরণ' : 'ওমরাহ্ নিবন্ধন ও বকেয়া লেজার সমীকরণ')}
                       </span>
                     </div>
-                    <h3 className="text-lg sm:text-xl font-black text-[#0f2922]">
+                    <h3 className="text-lg sm:text-xl font-black text-[#0B3D2E]">
                       {finViewMode === 'drill' && finDrillGroup
                         ? `${finDrillGroup} — আর্থিক হিসাব`
                         : (activeTab === 'hajj' ? 'মূল হজ হিসাব' : 'ওমরাহ্ হজ হিসাব')}
                     </h3>
                   </div>
 
-                  <div className="inline-flex items-center gap-2 bg-[#0f2922]/5 px-3.5 py-2 rounded-2xl border border-[#0f2922]/10 text-xs font-bold text-[#0f2922] self-start sm:self-auto">
+                  <div className="inline-flex items-center gap-2 bg-[#0B3D2E]/5 px-3.5 py-2 rounded-2xl border border-[#0B3D2E]/10 text-xs font-bold text-[#0B3D2E] self-start sm:self-auto">
                     <span>যাত্রী সংখ্যা:</span>
-                    <span className="bg-[#0f2922] text-[#DCB473] px-2.5 py-0.5 rounded-lg font-mono">
+                    <span className="bg-[#0B3D2E] text-[#C9A24B] px-2.5 py-0.5 rounded-lg font-mono">
                       {displayedLedgerRecords.length} জন
                     </span>
                   </div>
@@ -2998,11 +2998,11 @@ export const AdminFinanceManager: React.FC = () => {
                 {/* 3 Prominent Calculation Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
                   {/* ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ */}
-                  <div className="bg-white p-5 rounded-2xl border-2 border-[#0f2922]/20 shadow-xs relative flex flex-col justify-between">
+                  <div className="bg-white p-5 rounded-2xl border-2 border-[#0B3D2E]/20 shadow-xs relative flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0f2922] uppercase tracking-wide">
-                          <span className="w-5 h-5 rounded-full bg-[#0f2922] text-[#DCB473] text-[11px] flex items-center justify-center font-bold">১</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B3D2E] uppercase tracking-wide">
+                          <span className="w-5 h-5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[11px] flex items-center justify-center font-bold">১</span>
                           <span>রেজিস্ট্রেশনকৃত টাকার পরিমাণ</span>
                         </span>
                         <span className="text-[10px] bg-stone-100 text-stone-600 font-semibold px-2 py-0.5 rounded-full">
@@ -3014,7 +3014,7 @@ export const AdminFinanceManager: React.FC = () => {
                           ? `${finDrillGroup} গ্রুপে হাজী রেজিস্ট্রেশনের সময় ধার্যকৃত টাকা`
                           : (activeTab === 'hajj' ? 'মূল হজ সকল হাজির রেজিস্ট্রেশনের সময় ধার্যকৃত টাকা' : 'ওমরাহ্ সকল হাজির রেজিস্ট্রেশনের সময় ধার্যকৃত টাকা')}
                       </p>
-                      <div className="text-2xl sm:text-3xl font-black text-[#0f2922] tracking-tight">
+                      <div className="text-2xl sm:text-3xl font-black text-[#0B3D2E] tracking-tight">
                         {formatBDT(
                           finViewMode === 'drill' && currentFinGroupSummary
                             ? currentFinGroupSummary.totalContract
@@ -3122,8 +3122,8 @@ export const AdminFinanceManager: React.FC = () => {
                   return (
                     <div className="p-3 bg-stone-100/90 rounded-2xl border border-stone-200/90 flex flex-wrap items-center justify-between gap-3 text-xs">
                       <div className="flex flex-wrap items-center gap-2 text-stone-700 font-semibold">
-                        <span className="font-bold text-[#0f2922]">হিসাব সূত্র:</span>
-                        <span className="bg-white px-2.5 py-1 rounded-lg border border-stone-200 font-bold text-[#0f2922]">
+                        <span className="font-bold text-[#0B3D2E]">হিসাব সূত্র:</span>
+                        <span className="bg-white px-2.5 py-1 rounded-lg border border-stone-200 font-bold text-[#0B3D2E]">
                           রেজিস্ট্রেশনকৃত টাকার পরিমাণ ({formatBDT(contract)})
                         </span>
                         <span className="text-stone-500 font-black">−</span>
@@ -3154,7 +3154,7 @@ export const AdminFinanceManager: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => syncAllHajisToFinance()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold rounded-xl cursor-pointer shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold rounded-xl cursor-pointer shadow-xs"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>{unimportedForActiveLedger.length} জন নিবন্ধিত যাত্রী লেজারে যুক্ত করুন</span>
@@ -3168,7 +3168,7 @@ export const AdminFinanceManager: React.FC = () => {
                 return (
                   <div
                     key={record.id}
-                    className="bg-white rounded-2xl border border-stone-200 shadow-xs hover:border-[#DCB473]/50 transition-all overflow-hidden"
+                    className="bg-white rounded-2xl border border-stone-200 shadow-xs hover:border-[#C9A24B]/50 transition-all overflow-hidden"
                   >
                     {/* Row Summary */}
                     <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -3511,7 +3511,7 @@ export const AdminFinanceManager: React.FC = () => {
                         <div>
                           <div className="flex items-center justify-between mb-2">
                             <h5 className="font-bold text-stone-800 text-xs sm:text-sm flex items-center gap-1.5">
-                              <FileText className="w-4 h-4 text-[#DCB473]" />
+                              <FileText className="w-4 h-4 text-[#C9A24B]" />
                               <span>এই যাত্রীর পেছনে খরচসমূহ (Itemized Expenses Breakdown)</span>
                             </h5>
                             <span className="text-xs font-bold text-stone-700">
@@ -3578,7 +3578,7 @@ export const AdminFinanceManager: React.FC = () => {
                                       className="bg-white p-3 rounded-xl border border-stone-200 text-xs flex flex-wrap items-center justify-between gap-3 shadow-2xs"
                                     >
                                       <div className="flex flex-wrap items-center gap-2">
-                                        <span className="px-2 py-0.5 rounded bg-[#0f2922]/10 text-[#0f2922] font-bold text-[10px]">
+                                        <span className="px-2 py-0.5 rounded bg-[#0B3D2E]/10 text-[#0B3D2E] font-bold text-[10px]">
                                           {isAdmissionDeposit
                                             ? `#১ অ্যাডমিশন জমা`
                                             : `#${pmtIdx + 1} কিস্তি`}
@@ -3802,7 +3802,7 @@ export const AdminFinanceManager: React.FC = () => {
                   type="button"
                   onClick={() => handlePrintBulkOfficeEntriesA4(targetType, filteredOfficeExpenses)}
                   disabled={isGeneratingExpensePdf || filteredOfficeExpenses.length === 0}
-                  className="px-3.5 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>দলীয় PDF (A4)</span>
@@ -3855,7 +3855,7 @@ export const AdminFinanceManager: React.FC = () => {
                       placeholder={isIncomeTab ? 'যেমন: কনসালটেন্সি ফি / সার্ভিস চার্জ' : 'যেমন: অফিস ভাড়া / স্টাফ বেতন / বিদ্যুৎ বিল'}
                       value={officeExpTitle}
                       onChange={(e) => setOfficeExpTitle(e.target.value)}
-                      className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+                      className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
                     />
                   </div>
 
@@ -4093,7 +4093,7 @@ export const AdminFinanceManager: React.FC = () => {
                                   type="button"
                                   onClick={() => handlePrintSingleOfficeEntryA4(exp)}
                                   disabled={isGeneratingExpensePdf}
-                                  className="rounded-md bg-[#0f2922] px-2 py-1 text-[10px] font-bold text-[#DCB473] hover:bg-[#164438] cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+                                  className="rounded-md bg-[#0B3D2E] px-2 py-1 text-[10px] font-bold text-[#C9A24B] hover:bg-[#0B3D2E] cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
                                   title="একক A4 PDF"
                                 >
                                   <Printer className="w-3 h-3" />
@@ -4183,7 +4183,7 @@ export const AdminFinanceManager: React.FC = () => {
                       min="0"
                       value={editPkgPrice}
                       onChange={(e) => setEditPkgPrice(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0f2922]"
+                      className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]"
                     />
                   </div>
                   <div>
@@ -4196,7 +4196,7 @@ export const AdminFinanceManager: React.FC = () => {
                       max={editPkgPrice}
                       value={editDiscountAmt}
                       onChange={(e) => setEditDiscountAmt(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0f2922]"
+                      className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]"
                     />
                   </div>
                 </div>
@@ -4251,7 +4251,7 @@ export const AdminFinanceManager: React.FC = () => {
                     value={editFinanceReason}
                     onChange={(e) => setEditFinanceReason(e.target.value)}
                     placeholder="যেমন: প্যাকেজ ফি ও জমার টাকা হালনাগাদ"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-[#0f2922]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]"
                   />
                 </div>
 
@@ -4265,7 +4265,7 @@ export const AdminFinanceManager: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 text-xs font-bold text-[#DCB473] bg-[#0f2922] hover:bg-[#163d33] rounded-xl cursor-pointer transition-colors shadow-xs flex items-center gap-1.5"
+                    className="px-5 py-2 text-xs font-bold text-[#C9A24B] bg-[#0B3D2E] hover:bg-[#163d33] rounded-xl cursor-pointer transition-colors shadow-xs flex items-center gap-1.5"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>উভয় শীটে আপডেট করুন</span>
@@ -4319,7 +4319,7 @@ export const AdminFinanceManager: React.FC = () => {
                   min="1"
                   value={paymentAmountInput || ''}
                   onChange={(e) => setPaymentAmountInput(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0f2922]"
+                  className="w-full px-3 py-2 text-sm font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]"
                 />
               </div>
 
@@ -4549,7 +4549,7 @@ export const AdminFinanceManager: React.FC = () => {
                       aria-label="খরচের তারিখ"
                       value={exp.date || ''}
                       onChange={(e) => handleUpdateExpenseItem(exp.id, { date: e.target.value })}
-                      className="px-2 py-1 text-[11px] font-mono rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+                      className="px-2 py-1 text-[11px] font-mono rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
                     />
                     <span className="text-stone-500 font-medium">৳</span>
                     <input
@@ -4557,7 +4557,7 @@ export const AdminFinanceManager: React.FC = () => {
                       min="0"
                       value={exp.amount}
                       onChange={(e) => handleUpdateExpenseItemAmount(exp.id, Number(e.target.value))}
-                      className="w-28 px-2.5 py-1 text-xs font-bold rounded-lg border border-stone-300 bg-white text-right focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+                      className="w-28 px-2.5 py-1 text-xs font-bold rounded-lg border border-stone-300 bg-white text-right focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
                     />
                     <button
                       type="button"
@@ -4600,7 +4600,7 @@ export const AdminFinanceManager: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSaveEditedExpenses}
-                  className="px-5 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm"
+                  className="px-5 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm"
                 >
                   খরচ সংরক্ষণ করুন
                 </button>
@@ -4651,7 +4651,7 @@ export const AdminFinanceManager: React.FC = () => {
                     if (customPilgrimExpenseCategories.length >= 30) { showToast('সর্বোচ্চ ৩০টি নিজস্ব খাত যোগ করা যাবে।'); return; }
                     savePilgrimExpenseCategorySettings([...customPilgrimExpenseCategories, name], hiddenPilgrimExpenseCategories);
                     setNewPilgrimExpenseCategory('');
-                  }} className="shrink-0 rounded-lg bg-[#0f2922] px-3 py-2 text-xs font-bold text-[#DCB473]">যোগ</button>
+                  }} className="shrink-0 rounded-lg bg-[#0B3D2E] px-3 py-2 text-xs font-bold text-[#C9A24B]">যোগ</button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {customPilgrimExpenseCategories.map((name) => (
@@ -4690,7 +4690,7 @@ export const AdminFinanceManager: React.FC = () => {
                               value={line.amount || ''}
                               onChange={(e) => updateManualExpenseLine(category, { amount: Number(e.target.value) || 0 })}
                               placeholder="০"
-                              className="w-full pl-7 pr-2.5 py-2 text-sm font-bold rounded-lg border border-stone-300 bg-white text-right focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+                              className="w-full pl-7 pr-2.5 py-2 text-sm font-bold rounded-lg border border-stone-300 bg-white text-right focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
                             />
                           </div>
                         </div>
@@ -4773,7 +4773,7 @@ export const AdminFinanceManager: React.FC = () => {
           <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#DCB473]/20 text-[#0f2922] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-[#C9A24B]/20 text-[#0B3D2E] flex items-center justify-center font-bold">
                   <Plus className="w-4 h-4" />
                 </div>
                 <div>
@@ -4802,7 +4802,7 @@ export const AdminFinanceManager: React.FC = () => {
                     }}
                     className={`py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                       newPilgrimType === 'hajj'
-                        ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                        ? 'bg-[#0B3D2E] text-[#C9A24B] border-[#0B3D2E]'
                         : 'bg-stone-50 text-stone-700 border-stone-200'
                     }`}
                   >
@@ -4817,7 +4817,7 @@ export const AdminFinanceManager: React.FC = () => {
                     }}
                     className={`py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                       newPilgrimType === 'umrah'
-                        ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                        ? 'bg-[#0B3D2E] text-[#C9A24B] border-[#0B3D2E]'
                         : 'bg-stone-50 text-stone-700 border-stone-200'
                     }`}
                   >
@@ -4834,7 +4834,7 @@ export const AdminFinanceManager: React.FC = () => {
                   placeholder="যেমন: আলহাজ্ব মো: আব্দুস সামাদ"
                   value={newPilgrimName}
                   onChange={(e) => setNewPilgrimName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+                  className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
                 />
               </div>
 
@@ -4943,7 +4943,7 @@ export const AdminFinanceManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm"
+                  className="flex-1 py-2.5 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm"
                 >
                   হিসাব তৈরি করুন
                 </button>
@@ -5054,7 +5054,7 @@ export const AdminFinanceManager: React.FC = () => {
                   }
                   value={officeExpTitle}
                   onChange={(e) => setOfficeExpTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-1 focus:ring-[#0f2922]"
+                  className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
                 />
               </div>
 
@@ -5192,7 +5192,7 @@ export const AdminFinanceManager: React.FC = () => {
                   className={`flex-1 py-2.5 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm ${
                     officeEntryType === 'income'
                       ? 'bg-emerald-700 hover:bg-emerald-800'
-                      : 'bg-[#0f2922] hover:bg-[#164438] text-[#DCB473]'
+                      : 'bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B]'
                   }`}
                 >
                   {isOfficeReceiptUploading ? 'রসিদ প্রস্তুত হচ্ছে...' : editingOfficeExpense ? 'পরিবর্তন সংরক্ষণ করুন' : officeEntryType === 'income' ? 'আয় সংরক্ষণ করুন' : 'খরচ সংরক্ষণ করুন'}
@@ -5262,7 +5262,7 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
 
                 <div className="flex-1 text-center leading-tight space-y-0.5">
-                  <h2 className="text-base sm:text-lg print:text-[17px] font-extrabold text-[#0f2922] leading-tight">
+                  <h2 className="text-base sm:text-lg print:text-[17px] font-extrabold text-[#0B3D2E] leading-tight">
                     {printSlipSiteName}
                   </h2>
                   <h3 className="text-[11px] sm:text-xs print:text-[10.5px] font-bold text-[#9a722c] print:text-stone-800">
@@ -5278,7 +5278,7 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
 
                 <div className="w-20 sm:w-24 print:w-[82px] shrink-0 flex flex-col items-end justify-start">
-                  <span className="inline-block px-2 py-0.5 rounded border border-[#0f2922] bg-[#0f2922] text-[#DCB473] text-[9.5px] print:text-[8.5px] font-extrabold whitespace-nowrap">
+                  <span className="inline-block px-2 py-0.5 rounded border border-[#0B3D2E] bg-[#0B3D2E] text-[#C9A24B] text-[9.5px] print:text-[8.5px] font-extrabold whitespace-nowrap">
                     {copyBadge}
                   </span>
                 </div>
@@ -5349,7 +5349,7 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
                 <div className="flex items-baseline gap-1">
                   <span className="shrink-0">মোট প্রদেয়:</span>
-                  <span className="font-mono font-extrabold text-[#0f2922]">
+                  <span className="font-mono font-extrabold text-[#0B3D2E]">
                     {formatBDT(livePrintPilgrim.finalTotalAmount)}
                   </span>
                 </div>
@@ -5414,7 +5414,7 @@ export const AdminFinanceManager: React.FC = () => {
                           {/* Deposit Details */}
                           <div className="min-w-0 flex-1 space-y-0.5 text-[8.5px] print:text-[7.8px] leading-tight">
                             <div className="flex flex-wrap items-center gap-1">
-                              <span className="px-1 py-0.2 rounded bg-[#0f2922] text-[#DCB473] font-bold text-[8px] print:text-[7px]">
+                              <span className="px-1 py-0.2 rounded bg-[#0B3D2E] text-[#C9A24B] font-bold text-[8px] print:text-[7px]">
                                 {isAdm ? '#১ অ্যাডমিশন' : `#${idx + 1}`}
                               </span>
                               <span className="font-mono font-bold text-stone-700">{pmt.date}</span>
@@ -5483,7 +5483,7 @@ export const AdminFinanceManager: React.FC = () => {
 
           const modalNode = (
             <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-              <div className="bg-white rounded-3xl p-4 sm:p-6 max-w-3xl w-full shadow-2xl border-2 border-[#DCB473] max-h-[94vh] overflow-y-auto print:border-0 print:rounded-none print:shadow-none print:p-0 print:max-w-full print:max-h-none print:overflow-visible">
+              <div className="bg-white rounded-3xl p-4 sm:p-6 max-w-3xl w-full shadow-2xl border-2 border-[#C9A24B] max-h-[94vh] overflow-y-auto print:border-0 print:rounded-none print:shadow-none print:p-0 print:max-w-full print:max-h-none print:overflow-visible">
                 {/* Screen-Only Action & View Mode Bar */}
                 <div className="print:hidden space-y-2.5 pb-3 mb-3 border-b border-stone-200">
                   <div className="flex flex-wrap justify-between items-center gap-2">
@@ -5493,8 +5493,8 @@ export const AdminFinanceManager: React.FC = () => {
                         onClick={() => setPrintReceiptViewMode('receipt')}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                           printReceiptViewMode === 'receipt'
-                            ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
-                            : 'text-stone-600 hover:text-[#0f2922]'
+                            ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
+                            : 'text-stone-600 hover:text-[#0B3D2E]'
                         }`}
                       >
                         ১। পেমেন্ট রসিদ (A4 ডুয়াল)
@@ -5504,8 +5504,8 @@ export const AdminFinanceManager: React.FC = () => {
                         onClick={() => setPrintReceiptViewMode('expenses')}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                           printReceiptViewMode === 'expenses'
-                            ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
-                            : 'text-stone-600 hover:text-[#0f2922]'
+                            ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
+                            : 'text-stone-600 hover:text-[#0B3D2E]'
                         }`}
                       >
                         ২। খরচ ও হিসাব বিবরণী
@@ -5516,7 +5516,7 @@ export const AdminFinanceManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="px-4 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+                        className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
                       >
                         <Printer className="w-3.5 h-3.5" />
                         <span>A4 প্রিন্ট / PDF সংরক্ষণ</span>
@@ -5554,15 +5554,15 @@ export const AdminFinanceManager: React.FC = () => {
                   </div>
                 ) : (
                   /* Printable Expense & Account Statement */
-                  <div className="haji-print-slip-card p-6 bg-[#fffdf9] rounded-2xl border border-[#DCB473]/30 space-y-5 text-stone-800 print:p-2 print:border-0">
-                    <div className="text-center pb-4 border-b-2 border-[#0f2922]">
-                      <h2 className="text-2xl font-black text-[#0f2922] tracking-wide">
+                  <div className="haji-print-slip-card p-6 bg-[#fffdf9] rounded-2xl border border-[#C9A24B]/30 space-y-5 text-stone-800 print:p-2 print:border-0">
+                    <div className="text-center pb-4 border-b-2 border-[#0B3D2E]">
+                      <h2 className="text-2xl font-black text-[#0B3D2E] tracking-wide">
                         {printSlipSiteName}
                       </h2>
                       <p className="text-xs text-stone-600 font-medium">
                         {printSlipAddress} | মোবাইল: {printSlipPhone}
                       </p>
-                      <div className="inline-block mt-2 px-3 py-1 bg-[#0f2922] text-[#DCB473] text-xs font-bold rounded-full uppercase tracking-wider">
+                      <div className="inline-block mt-2 px-3 py-1 bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold rounded-full uppercase tracking-wider">
                         মানি রিসিট ও হজযাত্রী ব্যয় বিবরণী
                       </div>
                     </div>
@@ -5598,7 +5598,7 @@ export const AdminFinanceManager: React.FC = () => {
                       </div>
                       <div className="text-right">
                         <span className="text-stone-400 block">প্যাকেজের বিবরণ:</span>
-                        <span className="font-bold text-[#0f2922]">
+                        <span className="font-bold text-[#0B3D2E]">
                           {livePrintPilgrim.packageName}
                         </span>
                       </div>
@@ -5610,7 +5610,7 @@ export const AdminFinanceManager: React.FC = () => {
                           <span className="text-[11px] text-stone-500 font-bold block mb-0.5">
                             ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ
                           </span>
-                          <span className="font-black text-[#0f2922] text-sm">
+                          <span className="font-black text-[#0B3D2E] text-sm">
                             {formatBDT(livePrintPilgrim.finalTotalAmount)}
                           </span>
                         </div>
@@ -5798,7 +5798,7 @@ export const AdminFinanceManager: React.FC = () => {
               {/* Header */}
               <div className="flex justify-between items-start pb-4 border-b border-stone-100 shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center font-bold text-lg overflow-hidden shrink-0 shadow-xs">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center font-bold text-lg overflow-hidden shrink-0 shadow-xs">
                     {photoUrl ? (
                       <img src={photoUrl} alt={livePilgrim.hajiName} className="w-full h-full object-cover" />
                     ) : (
@@ -5895,7 +5895,7 @@ export const AdminFinanceManager: React.FC = () => {
                       <span className="text-[11px] text-stone-500 font-bold block mb-1">
                         ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ
                       </span>
-                      <span className="text-lg sm:text-xl font-black text-[#0f2922]">
+                      <span className="text-lg sm:text-xl font-black text-[#0B3D2E]">
                         {formatBDT(livePilgrim.finalTotalAmount)}
                       </span>
                       <span className="text-[10px] text-stone-400 block mt-0.5">চুক্তি অনুযায়ী মোট মূল্য</span>
@@ -6024,7 +6024,7 @@ export const AdminFinanceManager: React.FC = () => {
                     <div className="grid grid-cols-2 gap-2.5 text-xs">
                       <div>
                         <span className="text-stone-400 block text-[11px]">রেজিস্ট্রেশন গ্রুপ:</span>
-                        <span className="font-bold text-[#0f2922]">
+                        <span className="font-bold text-[#0B3D2E]">
                           {liveInquiry?.selectedGroup || extractItemGroup(livePilgrim, inquiries, kafelaGroups) || 'Group-DECEMBER 2026'}
                         </span>
                       </div>
@@ -6133,7 +6133,7 @@ export const AdminFinanceManager: React.FC = () => {
                             </div>
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="px-2 py-0.5 rounded bg-[#0f2922]/10 text-[#0f2922] text-[10px] font-bold">
+                                <span className="px-2 py-0.5 rounded bg-[#0B3D2E]/10 text-[#0B3D2E] text-[10px] font-bold">
                                   {isAdmissionDeposit ? 'অ্যাডমিশন জমা' : `কিস্তি #${idx + 1}`}
                                 </span>
                                 <span className="font-extrabold text-stone-900 text-xs sm:text-sm">
@@ -6372,7 +6372,7 @@ export const AdminFinanceManager: React.FC = () => {
             {/* Lightbox Header */}
             <div className="p-4 sm:p-5 bg-stone-900 text-white flex justify-between items-center shrink-0">
               <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="w-8 h-8 rounded-lg bg-[#DCB473]/20 text-[#DCB473] flex items-center justify-center font-bold shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#C9A24B]/20 text-[#C9A24B] flex items-center justify-center font-bold shrink-0">
                   <Receipt className="w-4 h-4" />
                 </div>
                 <div className="overflow-hidden">
@@ -6388,7 +6388,7 @@ export const AdminFinanceManager: React.FC = () => {
                 <a
                   href={receiptViewer.url}
                   download={receiptViewer.fileName || 'money-receipt'}
-                  className="px-3 py-1.5 bg-[#DCB473] hover:bg-[#c99f5e] text-stone-900 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
+                  className="px-3 py-1.5 bg-[#C9A24B] hover:bg-[#c99f5e] text-stone-900 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>ডাউনলোড</span>

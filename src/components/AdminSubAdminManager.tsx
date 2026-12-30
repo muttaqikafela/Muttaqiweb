@@ -396,12 +396,12 @@ export const AdminSubAdminManager: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Quick Counter Cards & Action Buttons Bar */}
-      <div className="bg-gradient-to-r from-[#0f2922] via-[#153e33] to-[#0f2922] text-white p-4 sm:p-5 rounded-3xl shadow-sm border border-[#DCB473]/30">
+      <div className="bg-gradient-to-r from-[#0B3D2E] via-[#153e33] to-[#0B3D2E] text-white p-4 sm:p-5 rounded-3xl shadow-sm border border-[#C9A24B]/30">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="bg-white/10 backdrop-blur-xs p-3 px-4 rounded-2xl border border-white/10 text-center">
               <span className="text-[11px] text-stone-300 block">সাব-এডমিন</span>
-              <span className="text-xl font-bold text-[#DCB473] font-mono">{subAdminCount}</span>
+              <span className="text-xl font-bold text-[#C9A24B] font-mono">{subAdminCount}</span>
             </div>
             <div className="bg-white/10 backdrop-blur-xs p-3 px-4 rounded-2xl border border-white/10 text-center">
               <span className="text-[11px] text-blue-200 block">কর্মচারী আইডি</span>
@@ -416,7 +416,7 @@ export const AdminSubAdminManager: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenAddModal('sub_admin')}
-                  className="px-4 py-3 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold text-xs sm:text-sm rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer hover:shadow-lg"
+                  className="px-4 py-3 bg-[#C9A24B] hover:bg-[#c99f5e] text-[#0B3D2E] font-bold text-xs sm:text-sm rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer hover:shadow-lg"
                   title="নতুন সাব-এডমিন আইডি তৈরি করুন"
                 >
                   <Plus className="w-4 h-4" />
@@ -458,8 +458,8 @@ export const AdminSubAdminManager: React.FC = () => {
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-[#b88e44]" />
-            <h3 className="text-sm font-bold text-[#0f2922]">
+            <UserCheck className="w-4 h-4 text-[#C9A24B]" />
+            <h3 className="text-sm font-bold text-[#0B3D2E]">
               নিবন্ধিত আইডি তালিকা ({filteredStaffList.length} জন)
             </h3>
           </div>
@@ -471,7 +471,7 @@ export const AdminSubAdminManager: React.FC = () => {
               onClick={() => setRoleFilter('all')}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                 roleFilter === 'all'
-                  ? 'bg-white text-[#0f2922] shadow-xs'
+                  ? 'bg-white text-[#0B3D2E] shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -482,7 +482,7 @@ export const AdminSubAdminManager: React.FC = () => {
               onClick={() => setRoleFilter('sub_admin')}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 roleFilter === 'sub_admin'
-                  ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                  ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -563,7 +563,7 @@ export const AdminSubAdminManager: React.FC = () => {
                       </div>
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <h4 className="text-base font-bold text-[#0f2922]">{sub.englishName}</h4>
+                          <h4 className="text-base font-bold text-[#0B3D2E]">{sub.englishName}</h4>
                           <span
                             className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
                               isEmp
@@ -600,7 +600,7 @@ export const AdminSubAdminManager: React.FC = () => {
                         লগইন ইউজার আইডি (User ID):
                       </span>
                       <div className="flex items-center gap-1">
-                        <span className={`font-mono font-bold px-2 py-0.5 rounded border shadow-2xs ${isEmp ? 'bg-blue-50 text-blue-900 border-blue-200' : 'bg-white text-[#0f2922] border-stone-200'}`}>
+                        <span className={`font-mono font-bold px-2 py-0.5 rounded border shadow-2xs ${isEmp ? 'bg-blue-50 text-blue-900 border-blue-200' : 'bg-white text-[#0B3D2E] border-stone-200'}`}>
                           {displayUsername}
                         </span>
                         <button
@@ -847,7 +847,7 @@ export const AdminSubAdminManager: React.FC = () => {
                 {formData.role === 'employee' ? <Briefcase className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
                 {formData.role === 'employee' ? 'কর্মচারী আইডি রেজিস্ট্রেশন ও পারমিশন ফরম' : 'সাব-এডমিন একাউন্ট ফরম'}
               </span>
-              <h3 className="text-xl font-bold text-[#0f2922]">
+              <h3 className="text-xl font-bold text-[#0B3D2E]">
                 {editingSubAdmin
                   ? `"${editingSubAdmin.englishName}" (${formData.role === 'employee' ? 'কর্মচারী' : 'সাব-এডমিন'}) এর তথ্য পরিবর্তন`
                   : formData.role === 'employee'
@@ -937,7 +937,7 @@ export const AdminSubAdminManager: React.FC = () => {
                 <div className="flex-1 space-y-1.5">
                   <span className="block font-bold text-stone-800">প্রোফাইল ছবি (ঐচ্ছিক)</span>
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="px-3 py-1.5 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                    <label className="px-3 py-1.5 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
                       <Upload className="w-3 h-3" />
                       <span>{isUploadingPhoto ? 'প্রসেস হচ্ছে...' : formData.photoUrl ? 'ছবি পরিবর্তন' : 'ছবি আপলোড'}</span>
                       <input

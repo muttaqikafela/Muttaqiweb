@@ -171,10 +171,10 @@ export const PrimaryHajiRegistrationModal: React.FC<PrimaryHajiRegistrationModal
         onClick={(e) => e.stopPropagation()}
       >
         {/* Emerald-Gold Header */}
-        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0F4C3A] to-[#0B3D2E] px-5 py-4 sm:px-6 text-white flex items-center justify-between gap-3 border-b-2 border-[#C9A24B]/60">
+        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0B3D2E] to-[#0B3D2E] px-5 py-4 sm:px-6 text-white flex items-center justify-between gap-3 border-b-2 border-[#C9A24B]/60">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
-              <UserCheck className="w-5 h-5 text-[#E5C97B]" />
+              <UserCheck className="w-5 h-5 text-[#C9A24B]" />
             </div>
             <div className="min-w-0">
               <h3 id="primary-haji-modal-title" className="text-lg sm:text-xl font-bold text-white leading-tight truncate">
@@ -208,7 +208,7 @@ export const PrimaryHajiRegistrationModal: React.FC<PrimaryHajiRegistrationModal
                   আলহামদুলিল্লাহ! আপনার আবেদন জমা হয়েছে
                 </h4>
                 <p className="text-sm text-[#4F5D57] mt-1">
-                  সম্মানিত হাজী <strong className="text-[#1F2925]">{submittedRecord.name}</strong>, আপনার প্রাথমিক তথ্য সফলভাবে গ্রহণ করা হয়েছে।
+                  সম্মানিত হাজী <strong className="text-[#0B3D2E]">{submittedRecord.name}</strong>, আপনার প্রাথমিক তথ্য সফলভাবে গ্রহণ করা হয়েছে।
                 </p>
               </div>
 
@@ -219,16 +219,16 @@ export const PrimaryHajiRegistrationModal: React.FC<PrimaryHajiRegistrationModal
                 </div>
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E3E7E2]">
                   <span className="text-[#4F5D57]">মোবাইল নম্বর (লগইন আইডি)</span>
-                  <span className="font-mono font-semibold text-[#1F2925] tabular-nums">{submittedRecord.phone}</span>
+                  <span className="font-mono font-semibold text-[#0B3D2E] tabular-nums">{submittedRecord.phone}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E3E7E2]">
                   <span className="text-[#4F5D57]">নিবন্ধনের ধরণ</span>
-                  <span className="font-semibold text-[#1F2925]">{submittedRecord.packageLabel}</span>
+                  <span className="font-semibold text-[#0B3D2E]">{submittedRecord.packageLabel}</span>
                 </div>
                 {submittedRecord.address && (
                   <div className="flex items-start justify-between gap-3 pb-2 border-b border-[#E3E7E2]">
                     <span className="text-[#4F5D57] shrink-0">ঠিকানা</span>
-                    <span className="font-medium text-[#1F2925] text-right">{submittedRecord.address}</span>
+                    <span className="font-medium text-[#0B3D2E] text-right">{submittedRecord.address}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">
@@ -244,14 +244,14 @@ export const PrimaryHajiRegistrationModal: React.FC<PrimaryHajiRegistrationModal
                 <button
                   type="button"
                   onClick={() => setSubmittedRecord(null)}
-                  className="px-5 py-2.5 rounded-xl border border-[#D8DED7] bg-white hover:bg-[#FAFBF9] text-[#1F2925] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl border border-[#D8DED7] bg-white hover:bg-[#FAFBF9] text-[#0B3D2E] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
                   নতুন আরেকটি রেজিস্ট্রেশন
                 </button>
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-6 py-2.5 rounded-xl bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                 >
                   ঠিক আছে
                 </button>
@@ -422,16 +422,16 @@ export const PrimaryHajiRegistrationModal: React.FC<PrimaryHajiRegistrationModal
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 bg-gradient-to-r from-[#0f2922] via-[#14372e] to-[#0f2922] hover:from-[#183d34] hover:to-[#183d34] disabled:opacity-60 text-[#DCB473] font-bold text-sm sm:text-base rounded-2xl shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 border border-[#DCB473]/50"
+                  className="w-full py-3.5 px-6 bg-gradient-to-r from-[#0B3D2E] via-[#14372e] to-[#0B3D2E] hover:from-[#183d34] hover:to-[#183d34] disabled:opacity-60 text-[#C9A24B] font-bold text-sm sm:text-base rounded-2xl shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 border border-[#C9A24B]/50"
                 >
                   {isSubmitting ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-[#DCB473] border-t-transparent rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-[#C9A24B] border-t-transparent rounded-full animate-spin" />
                       <span>আবেদন জমা হচ্ছে...</span>
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-5 h-5 text-[#DCB473]" />
+                      <CheckCircle2 className="w-5 h-5 text-[#C9A24B]" />
                       <span>প্রাথমিক রেজিস্ট্রেশন সম্পন্ন করুন</span>
                       <ArrowRight className="w-4 h-4" />
                     </>

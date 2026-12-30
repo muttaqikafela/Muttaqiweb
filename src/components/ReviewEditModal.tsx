@@ -67,7 +67,7 @@ export const ReviewEditModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] my-8">
+      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] my-8">
         <button
           onClick={closeReviewModal}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
@@ -77,10 +77,10 @@ export const ReviewEditModal: React.FC = () => {
         </button>
 
         <div className="border-b pb-4 mb-6">
-          <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
             মতামত ও রিভিউ নিয়ন্ত্রণ
           </span>
-          <h3 className="text-xl font-bold text-[#0f2922]">
+          <h3 className="text-xl font-bold text-[#0B3D2E]">
             {isEditing ? 'হাজীর মতামত সম্পাদন করুন' : 'নতুন রিভিউ যুক্ত করুন'}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -100,7 +100,7 @@ export const ReviewEditModal: React.FC = () => {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="উদাঃ আলহাজ্ব মোঃ রফিকুল ইসলাম"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
 
@@ -113,7 +113,7 @@ export const ReviewEditModal: React.FC = () => {
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
                 placeholder="উদাঃ দুপচাঁচিয়া, বগুড়া"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
           </div>
@@ -128,7 +128,7 @@ export const ReviewEditModal: React.FC = () => {
                 value={form.packageTaken}
                 onChange={(e) => setForm({ ...form, packageTaken: e.target.value })}
                 placeholder="উদাঃ পবিত্র ওমরাহ প্যাকেজ ২০২৬"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
 
@@ -163,7 +163,7 @@ export const ReviewEditModal: React.FC = () => {
             <select
               value={form.isApproved ? 'true' : 'false'}
               onChange={(e) => setForm({ ...form, isApproved: e.target.value === 'true' })}
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             >
               <option value="true">✓ অনুমোদিত (হোমপেজে লাইভ)</option>
               <option value="false">⏳ অননুমোদিত (ড্রাফট / অপেক্ষমাণ)</option>
@@ -180,7 +180,7 @@ export const ReviewEditModal: React.FC = () => {
               value={form.comment}
               onChange={(e) => setForm({ ...form, comment: e.target.value })}
               placeholder="মুত্তাকী কাফেলার সেবা নিয়ে অভিজ্ঞতা..."
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
@@ -194,7 +194,7 @@ export const ReviewEditModal: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="px-6 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{isEditing ? 'পরিবর্তন সংরক্ষণ করুন' : 'রিভিউ যোগ করুন'}</span>

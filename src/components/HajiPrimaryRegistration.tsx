@@ -169,7 +169,7 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
                   আলহামদুলিল্লাহ! আপনার আবেদন জমা হয়েছে
                 </h3>
                 <p className="text-[#4F5D57] text-sm mt-1.5 max-w-lg mx-auto">
-                  সম্মানিত হাজী <strong className="text-[#1F2925]">{registeredData.name}</strong>, আপনার প্রাথমিক তথ্য সফলভাবে গ্রহণ করা হয়েছে।
+                  সম্মানিত হাজী <strong className="text-[#0B3D2E]">{registeredData.name}</strong>, আপনার প্রাথমিক তথ্য সফলভাবে গ্রহণ করা হয়েছে।
                 </p>
               </div>
 
@@ -184,12 +184,12 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
 
                 <div className="flex items-center justify-between pb-2 border-b border-[#E3E7E2]">
                   <span className="text-[#4F5D57] font-medium">মোবাইল নম্বর (লগইন আইডি):</span>
-                  <span className="font-mono font-bold text-[#1F2925] tabular-nums">{registeredData.phone}</span>
+                  <span className="font-mono font-bold text-[#0B3D2E] tabular-nums">{registeredData.phone}</span>
                 </div>
 
                 <div className="flex items-center justify-between pb-2 border-b border-[#E3E7E2]">
                   <span className="text-[#4F5D57] font-medium">কাফেলা সেবা:</span>
-                  <span className="font-semibold text-[#1F2925]">{registeredData.packageType}</span>
+                  <span className="font-semibold text-[#0B3D2E]">{registeredData.packageType}</span>
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -215,9 +215,9 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
                 <button
                   type="button"
                   onClick={onOpenLogin}
-                  className="px-6 py-2.5 bg-[#0f2922] hover:bg-[#183d34] text-[#DCB473] font-bold rounded-xl text-xs sm:text-sm shadow-md flex items-center gap-2 cursor-pointer transition-transform active:scale-95 border border-[#DCB473]/40"
+                  className="px-6 py-2.5 bg-[#0B3D2E] hover:bg-[#183d34] text-[#C9A24B] font-bold rounded-xl text-xs sm:text-sm shadow-md flex items-center gap-2 cursor-pointer transition-transform active:scale-95 border border-[#C9A24B]/40"
                 >
-                  <LogIn className="w-4 h-4 text-[#DCB473]" />
+                  <LogIn className="w-4 h-4 text-[#C9A24B]" />
                   <span>লগইন উইন্ডো খুলুন</span>
                 </button>
 
@@ -380,16 +380,16 @@ export const HajiPrimaryRegistration: React.FC<HajiPrimaryRegistrationProps> = (
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 bg-gradient-to-r from-[#0f2922] via-[#14372e] to-[#0f2922] hover:from-[#183d34] hover:to-[#183d34] text-[#DCB473] font-bold text-sm sm:text-base rounded-2xl shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 border border-[#DCB473]/50"
+                  className="w-full py-3.5 px-6 bg-gradient-to-r from-[#0B3D2E] via-[#14372e] to-[#0B3D2E] hover:from-[#183d34] hover:to-[#183d34] text-[#C9A24B] font-bold text-sm sm:text-base rounded-2xl shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 border border-[#C9A24B]/50"
                 >
                   {isSubmitting ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-[#DCB473] border-t-transparent rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-[#C9A24B] border-t-transparent rounded-full animate-spin" />
                       <span>আবেদন জমা হচ্ছে...</span>
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-5 h-5 text-[#DCB473]" />
+                      <CheckCircle2 className="w-5 h-5 text-[#C9A24B]" />
                       <span>প্রাথমিক রেজিস্ট্রেশন সম্পন্ন করুন</span>
                       <ArrowRight className="w-4 h-4" />
                     </>

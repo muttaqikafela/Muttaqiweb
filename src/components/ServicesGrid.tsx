@@ -49,20 +49,20 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({
   const getIcon = (name: string) => {
     switch (name) {
       case 'Plane':
-        return <Plane className="w-6 h-6 text-[#b88e44]" />;
+        return <Plane className="w-6 h-6 text-[#C9A24B]" />;
       case 'Compass':
-        return <Compass className="w-6 h-6 text-[#b88e44]" />;
+        return <Compass className="w-6 h-6 text-[#C9A24B]" />;
       case 'FileCheck':
-        return <FileCheck className="w-6 h-6 text-[#b88e44]" />;
+        return <FileCheck className="w-6 h-6 text-[#C9A24B]" />;
       case 'BookUser':
-        return <BookUser className="w-6 h-6 text-[#b88e44]" />;
+        return <BookUser className="w-6 h-6 text-[#C9A24B]" />;
       case 'Users':
-        return <Users className="w-6 h-6 text-[#b88e44]" />;
+        return <Users className="w-6 h-6 text-[#C9A24B]" />;
       case 'Globe':
-        return <Globe className="w-6 h-6 text-[#b88e44]" />;
+        return <Globe className="w-6 h-6 text-[#C9A24B]" />;
       case 'Kaaba':
       default:
-        return <Sparkles className="w-6 h-6 text-[#b88e44]" />;
+        return <Sparkles className="w-6 h-6 text-[#C9A24B]" />;
     }
   };
 
@@ -86,7 +86,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({
 
           <button
             onClick={() => openServiceModal('new')}
-            className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-medium rounded-lg text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-white font-medium rounded-lg text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4 text-[#C9A24B]" />
             <span>নতুন সেবা যোগ করুন</span>
@@ -179,7 +179,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({
                 </div>
               </div>
 
-              <h3 className="text-lg sm:text-xl font-semibold text-[#1F2925] group-hover:text-[#0B3D2E] transition-colors mb-1.5">
+              <h3 className="text-lg sm:text-xl font-semibold text-[#0B3D2E] group-hover:text-[#0B3D2E] transition-colors mb-1.5">
                 {service.title}
               </h3>
 
@@ -215,7 +215,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({
 
               <button
                 onClick={() => onInquire(service.id)}
-                className="px-4 py-2 text-xs font-semibold bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 text-xs font-semibold bg-[#C9A24B] hover:bg-[#B58E38] text-[#0B3D2E] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 পরামর্শ নিন
               </button>

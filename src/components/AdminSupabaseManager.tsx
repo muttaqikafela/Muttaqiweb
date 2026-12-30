@@ -74,7 +74,7 @@ export const AdminSupabaseManager: React.FC = () => {
               <Database className="w-3.5 h-3.5" />
               <span>ক্লাউড ডাটাবেজ ইন্টিগ্রেশন (PostgreSQL)</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#E5C97B]">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#C9A24B]">
               Supabase ডাটা স্টোরেজ কানেকশন
             </h2>
             <p className="text-emerald-100/90 text-sm max-w-2xl leading-relaxed">

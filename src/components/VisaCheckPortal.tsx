@@ -756,13 +756,13 @@ export const VisaCheckPortal: React.FC = () => {
       {/* Main Framed Card: Visa Check Portal */}
       <div className="bg-white rounded-2xl border border-[#E3E7E2] shadow-[0_2px_12px_rgba(9,42,32,0.05)] overflow-hidden">
         {/* Emerald-Gold Coordinated Header */}
-        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0F4C3A] to-[#0B3D2E] text-white px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-[#C9A24B]/60">
+        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0B3D2E] to-[#0B3D2E] text-white px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-[#C9A24B]/60">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
-              <Globe className="w-5 h-5 text-[#E5C97B]" />
+              <Globe className="w-5 h-5 text-[#C9A24B]" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-[#E5C97B] tracking-wide">
+              <p className="text-[11px] font-semibold text-[#C9A24B] tracking-wide">
                 অফিশিয়াল সরকারি পোর্টাল · ৪২+ দেশ
               </p>
               <h2 className="text-xl sm:text-2xl font-bold text-white leading-tight truncate">
@@ -780,7 +780,7 @@ export const VisaCheckPortal: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="দেশ খুঁজুন... (সৌদি, দুবাই, কাতার, USA, পাসপোর্ট)"
               aria-label="ভিসা চেক বা পাসপোর্ট আবেদনের জন্য খুঁজুন"
-              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-white/20 bg-white text-[#1F2925] placeholder:text-[#6B7872] focus:outline-hidden focus:ring-2 focus:ring-[#C9A24B] shadow-xs transition-all"
+              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-white/20 bg-white text-[#0B3D2E] placeholder:text-[#6B7872] focus:outline-hidden focus:ring-2 focus:ring-[#C9A24B] shadow-xs transition-all"
             />
             {searchQuery && (
               <button
@@ -807,7 +807,7 @@ export const VisaCheckPortal: React.FC = () => {
                   onClick={() => setSelectedRegion(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-2xs'
+                      ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-2xs'
                       : 'bg-transparent text-[#3B4A44] hover:bg-[#ECEFE9]'
                   }`}
                 >
@@ -826,7 +826,7 @@ export const VisaCheckPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAutoPlay((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#ECEFE9] text-[#1F2925] border border-[#D8DED7] text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#ECEFE9] text-[#0B3D2E] border border-[#D8DED7] text-xs font-semibold transition-colors cursor-pointer"
                 title={isAutoPlay ? 'অটো স্লাইড থামান' : 'অটো স্লাইড চালু করুন'}
               >
                 {isAutoPlay ? (
@@ -847,7 +847,7 @@ export const VisaCheckPortal: React.FC = () => {
                   type="button"
                   onClick={handleSlidePrev}
                   aria-label="পূর্ববর্তী ভিসা স্লাইড"
-                  className="w-8 h-8 rounded-lg bg-white hover:bg-[#0B3D2E] text-[#0B3D2E] hover:text-[#E5C97B] border border-[#D8DED7] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white hover:bg-[#0B3D2E] text-[#0B3D2E] hover:text-[#C9A24B] border border-[#D8DED7] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -855,7 +855,7 @@ export const VisaCheckPortal: React.FC = () => {
                   type="button"
                   onClick={handleSlideNext}
                   aria-label="পরবর্তী ভিসা স্লাইড"
-                  className="w-8 h-8 rounded-lg bg-white hover:bg-[#0B3D2E] text-[#0B3D2E] hover:text-[#E5C97B] border border-[#D8DED7] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white hover:bg-[#0B3D2E] text-[#0B3D2E] hover:text-[#C9A24B] border border-[#D8DED7] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -880,7 +880,7 @@ export const VisaCheckPortal: React.FC = () => {
                   type="button"
                   onClick={handleSlidePrev}
                   aria-label="বামে স্লাইড করুন"
-                  className="hidden md:flex absolute -left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] border border-[#C9A24B]/70 shadow-md items-center justify-center transition-all hover:scale-105 cursor-pointer"
+                  className="hidden md:flex absolute -left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] border border-[#C9A24B]/70 shadow-md items-center justify-center transition-all hover:scale-105 cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -892,7 +892,7 @@ export const VisaCheckPortal: React.FC = () => {
                   type="button"
                   onClick={handleSlideNext}
                   aria-label="ডানে স্লাইড করুন"
-                  className="hidden md:flex absolute -right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] border border-[#C9A24B]/70 shadow-md items-center justify-center transition-all hover:scale-105 cursor-pointer"
+                  className="hidden md:flex absolute -right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] border border-[#C9A24B]/70 shadow-md items-center justify-center transition-all hover:scale-105 cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -920,7 +920,7 @@ export const VisaCheckPortal: React.FC = () => {
                           ? 'bg-gradient-to-br from-[#07291E] via-[#0C4131] to-[#07241A] text-white border border-[#C9A24B]/75 shadow-sm hover:shadow-md'
                           : isSaudi
                             ? 'bg-gradient-to-br from-[#062118] via-[#0B3629] to-[#07231A] text-white border border-[#C9A24B]/65 shadow-sm hover:shadow-md'
-                            : 'bg-[#FAFBF9] hover:bg-white text-[#1F2925] border border-[#E3E7E2] hover:border-[#C9A24B]/80 hover:shadow-sm'
+                            : 'bg-[#FAFBF9] hover:bg-white text-[#0B3D2E] border border-[#E3E7E2] hover:border-[#C9A24B]/80 hover:shadow-sm'
                       }`}
                     >
                       <div>
@@ -929,7 +929,7 @@ export const VisaCheckPortal: React.FC = () => {
                             <span
                               className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border ${
                                 isDarkFeatured
-                                  ? 'bg-[#0F4C3A]/80 border-[#C9A24B]/45'
+                                  ? 'bg-[#0B3D2E]/80 border-[#C9A24B]/45'
                                   : 'bg-white border-[#E3E7E2]'
                               }`}
                               aria-hidden="true"
@@ -938,20 +938,20 @@ export const VisaCheckPortal: React.FC = () => {
                             </span>
                             <div className="min-w-0">
                               {isPassport && (
-                                <p className="text-[10px] font-semibold text-[#E5C97B] truncate leading-tight mb-0.5">
+                                <p className="text-[10px] font-semibold text-[#C9A24B] truncate leading-tight mb-0.5">
                                   সরকারি ই-পাসপোর্ট পোর্টাল
                                 </p>
                               )}
                               {isSaudi && (
-                                <p className="text-[10px] font-semibold text-[#E5C97B] truncate leading-tight mb-0.5">
+                                <p className="text-[10px] font-semibold text-[#C9A24B] truncate leading-tight mb-0.5">
                                   {item.badgeLabel || 'অফিশিয়াল সৌদি পোর্টাল'}
                                 </p>
                               )}
                               <h3
                                 className={`text-sm font-bold leading-snug truncate ${
                                   isDarkFeatured
-                                    ? 'text-white group-hover/card:text-[#E5C97B]'
-                                    : 'text-[#0B3D2E] group-hover/card:text-[#0F4C3A]'
+                                    ? 'text-white group-hover/card:text-[#C9A24B]'
+                                    : 'text-[#0B3D2E] group-hover/card:text-[#0B3D2E]'
                                 }`}
                               >
                                 {item.countryBn}
@@ -969,7 +969,7 @@ export const VisaCheckPortal: React.FC = () => {
                           <ExternalLink
                             className={`w-3.5 h-3.5 shrink-0 mt-1 transition-transform group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 ${
                               isDarkFeatured
-                                ? 'text-[#E5C97B]'
+                                ? 'text-[#C9A24B]'
                                 : 'text-stone-400 group-hover/card:text-[#8B6B23]'
                             }`}
                           />
@@ -991,7 +991,7 @@ export const VisaCheckPortal: React.FC = () => {
                       >
                         <span
                           className={`text-[11px] font-mono truncate ${
-                            isDarkFeatured ? 'text-[#E5C97B]/90' : 'text-[#5A6A63]'
+                            isDarkFeatured ? 'text-[#C9A24B]/90' : 'text-[#5A6A63]'
                           }`}
                         >
                           {item.domain}
@@ -999,7 +999,7 @@ export const VisaCheckPortal: React.FC = () => {
                         <span
                           className={`text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
                             isDarkFeatured
-                              ? 'text-[#E5C97B] group-hover/card:text-white'
+                              ? 'text-[#C9A24B] group-hover/card:text-white'
                               : 'text-[#0B3D2E] group-hover/card:text-[#8B6B23]'
                           }`}
                         >
@@ -1075,7 +1075,7 @@ export const VisaCheckPortal: React.FC = () => {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] text-xs font-bold shadow-xs transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold shadow-xs transition-colors"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>&ldquo;{searchQuery}&rdquo; অফিশিয়াল ভিসা পোর্টাল খুঁজুন</span>
@@ -1101,14 +1101,14 @@ export const VisaCheckPortal: React.FC = () => {
       <div className="rounded-2xl bg-gradient-to-r from-[#07291E] via-[#0B3D2E] to-[#07291E] border border-[#C9A24B]/55 px-5 py-4 sm:px-6 sm:py-5 text-white shadow-[0_2px_12px_rgba(9,42,32,0.08)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-11 h-11 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
-            <BookOpenCheck className="w-5 h-5 text-[#E5C97B]" />
+            <BookOpenCheck className="w-5 h-5 text-[#C9A24B]" />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
               <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
                 বাংলাদেশ ই-পাসপোর্ট অনলাইন আবেদন (e-Passport Apply)
               </h3>
-              <span className="text-xs font-mono text-[#E5C97B]">
+              <span className="text-xs font-mono text-[#C9A24B]">
                 · epassport.gov.bd
               </span>
             </div>
@@ -1120,7 +1120,7 @@ export const VisaCheckPortal: React.FC = () => {
             href="https://www.epassport.gov.bd/onboarding"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C9A24B] hover:bg-[#D5B25F] text-[#072119] text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C9A24B] hover:bg-[#D5B25F] text-[#0B3D2E] text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
           >
             <span>পাসপোর্ট আবেদন করুন</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -1132,7 +1132,7 @@ export const VisaCheckPortal: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <span>পাসপোর্ট স্ট্যাটাস চেক</span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#E5C97B]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#C9A24B]" />
           </a>
         </div>
       </div>

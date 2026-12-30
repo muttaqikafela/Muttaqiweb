@@ -76,13 +76,13 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
   if (isSubmitted) {
     return (
       <div className="text-center py-4 animate-in fade-in duration-200">
-        <div className="w-16 h-16 rounded-full bg-[#0f2922] text-[#DCB473] flex items-center justify-center mx-auto mb-4 shadow-md">
+        <div className="w-16 h-16 rounded-full bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center mx-auto mb-4 shadow-md">
           <Award className="w-9 h-9" />
         </div>
-        <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+        <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
           মুত্তাকী পার্টনারশিপ নেটওয়ার্ক
         </span>
-        <h4 className="text-2xl font-bold text-[#0f2922] mb-2">
+        <h4 className="text-2xl font-bold text-[#0B3D2E] mb-2">
           পার্টনার নিবন্ধন গ্রহণ সম্পন্ন!
         </h4>
         <p className="text-xs text-stone-600 max-w-sm mx-auto mb-4">
@@ -92,7 +92,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
         <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 max-w-xs mx-auto mb-6 text-left">
           <div className="flex justify-between items-center text-xs mb-1.5">
             <span className="text-stone-500">পার্টনার রেফারেন্স:</span>
-            <span className="font-mono font-bold text-[#0f2922] bg-[#DCB473]/20 text-[#0f2922] px-2 py-0.5 rounded border border-[#DCB473]/40">
+            <span className="font-mono font-bold text-[#0B3D2E] bg-[#C9A24B]/20 text-[#0B3D2E] px-2 py-0.5 rounded border border-[#C9A24B]/40">
               {generatedRef}
             </span>
           </div>
@@ -139,7 +139,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
           <button
             type="button"
             onClick={onBackToLogin}
-            className="px-5 py-2.5 text-xs font-bold text-[#0f2922] bg-[#DCB473] hover:bg-[#c99f5e] rounded-xl transition-colors cursor-pointer shadow-sm"
+            className="px-5 py-2.5 text-xs font-bold text-[#0B3D2E] bg-[#C9A24B] hover:bg-[#c99f5e] rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             লগইন পেজে ফিরে যান
           </button>
@@ -155,22 +155,22 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
         <button
           type="button"
           onClick={onBackToLogin}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#0f2922] transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-stone-100"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#0B3D2E] transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-stone-100"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>লগইনে ফিরে যান</span>
         </button>
 
-        <span className="text-[11px] font-bold text-[#0f2922] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-300">
+        <span className="text-[11px] font-bold text-[#0B3D2E] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-300">
           Registration as "Partner"
         </span>
       </div>
 
       <div className="text-center mb-5">
-        <div className="w-12 h-12 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center mx-auto mb-2 shadow-sm">
+        <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center mx-auto mb-2 shadow-sm">
           <Briefcase className="w-6 h-6" />
         </div>
-        <h3 className="text-xl font-bold text-[#0f2922]">
+        <h3 className="text-xl font-bold text-[#0B3D2E]">
           পার্টনার হিসেবে নিবন্ধন (Registration as "Partner")
         </h3>
         <p className="text-xs text-stone-500 mt-0.5">
@@ -193,7 +193,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
                 value={formData.agencyName}
                 onChange={(e) => setFormData({ ...formData, agencyName: e.target.value })}
                 placeholder="যেমন: আল-আমীন ট্রাভেলস"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
           </div>
@@ -208,7 +208,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
               value={formData.designation}
               onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
               placeholder="যেমন: স্বত্বাধিকারী / পরিচালক"
-              className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
         </div>
@@ -227,7 +227,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
                 value={formData.contactPerson}
                 onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                 placeholder="পূর্ণ নাম"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
           </div>
@@ -244,7 +244,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="০১৭১১-XXXXXX"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
           </div>
@@ -264,7 +264,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="partner@agency.com"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
           </div>
@@ -280,7 +280,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
                 value={formData.tradeLicense}
                 onChange={(e) => setFormData({ ...formData, tradeLicense: e.target.value })}
                 placeholder="TR-XXXXXX (ঐচ্ছিক)"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
           </div>
@@ -295,7 +295,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
             <select
               value={formData.partnershipType}
               onChange={(e) => setFormData({ ...formData, partnershipType: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             >
               <option value="B2B সাব-এজেন্ট (B2B Sub-Agency)">B2B সাব-এজেন্ট (B2B Sub-Agency)</option>
               <option value="জেলা / উপজেলা আঞ্চলিক প্রতিনিধি">জেলা / উপজেলা আঞ্চলিক প্রতিনিধি</option>
@@ -313,7 +313,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
               <select
                 value={formData.yearlyVolume}
                 onChange={(e) => setFormData({ ...formData, yearlyVolume: e.target.value })}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               >
                 <option value="৫ - ১০ জন যাত্রী">৫ - ১০ জন যাত্রী</option>
                 <option value="১০ - ২৫ জন যাত্রী">১০ - ২৫ জন যাত্রী</option>
@@ -337,7 +337,7 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
               value={formData.officeAddress}
               onChange={(e) => setFormData({ ...formData, officeAddress: e.target.value })}
               placeholder="রোড নং, মার্কেট/ভবন, থানা ও জেলা"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
         </div>
@@ -352,14 +352,14 @@ export const PartnerRegistrationForm: React.FC<PartnerRegistrationFormProps> = (
             value={formData.proposalMessage}
             onChange={(e) => setFormData({ ...formData, proposalMessage: e.target.value })}
             placeholder="আপনার এজেন্সির অভিজ্ঞতা বা কাফেলার সাথে কীভাবে কাজ করতে চান..."
-            className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+            className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
           />
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
+          className="w-full py-3 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
         >
           {isSubmitting ? (
             <span>আবেদন গ্রহণ করা হচ্ছে...</span>

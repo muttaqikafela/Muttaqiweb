@@ -896,13 +896,13 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Action Button & Live Smart Search Bar */}
-      <div className="bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0f2922] text-white p-4 sm:p-5 rounded-3xl shadow-sm border border-[#DCB473]/30">
+      <div className="bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white p-4 sm:p-5 rounded-3xl shadow-sm border border-[#C9A24B]/30">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           {canSubAdminAdd('haji-registrations') && (
             <button
               type="button"
               onClick={() => openInquiryModal('new-haji')}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#DCB473] to-[#C99C53] hover:from-[#c99c53] hover:to-[#b88c42] text-[#0f2922] font-black rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer shrink-0"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#C9A24B] to-[#C9A24B] hover:from-[#C9A24B] hover:to-[#B58E38] text-[#0B3D2E] font-black rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>নতুন হাজী যোগ করুন</span>
@@ -926,7 +926,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
               title="পূর্ববর্তী ধাপে ফিরে যান"
             >
-              <ArrowLeft className="w-4 h-4 text-[#DCB473]" />
+              <ArrowLeft className="w-4 h-4 text-[#C9A24B]" />
               <span>পিছনে</span>
             </button>
           )}
@@ -939,7 +939,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="হাজীর নাম বা আইডি (User ID / রেফারেন্স / পাসপোর্ট / NID / মোবাইল) দিয়ে খুঁজুন..."
-              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#DCB473]/40 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#DCB473] shadow-xs"
+              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#C9A24B]/40 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] shadow-xs"
             />
             {searchTerm && (
               <button
@@ -953,9 +953,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             )}
 
             {searchTerm.trim() && (
-              <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl border border-[#DCB473]/70 bg-white text-stone-800 shadow-2xl overflow-hidden">
-                <div className="px-3.5 py-2 bg-[#0f2922] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-[#DCB473]">
+              <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl border border-[#C9A24B]/70 bg-white text-stone-800 shadow-2xl overflow-hidden">
+                <div className="px-3.5 py-2 bg-[#0B3D2E] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-[#C9A24B]">
                     {hajiQuickSearch.results.length === 0
                       ? 'কোনো হাজী পাওয়া যায়নি'
                       : hajiQuickSearch.isExactIdMatch
@@ -966,7 +966,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                     <button
                       type="button"
                       onClick={() => openInquiryModal('new-haji')}
-                      className="px-2.5 py-1 rounded-lg bg-[#DCB473] hover:bg-[#e5c284] text-[#0f2922] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#C9A24B] hover:bg-[#e5c284] text-[#0B3D2E] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       <span>নতুন হাজী যোগ</span>
@@ -992,16 +992,16 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           className="p-3 hover:bg-emerald-50/60 transition-colors cursor-pointer flex flex-wrap items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <div className="w-10 h-10 rounded-full bg-[#0f2922]/10 border border-[#DCB473]/40 overflow-hidden shrink-0 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-full bg-[#0B3D2E]/10 border border-[#C9A24B]/40 overflow-hidden shrink-0 flex items-center justify-center">
                               {photo ? (
                                 <img src={photo} alt={displayName} className="w-full h-full object-cover" />
                               ) : (
-                                <User className="w-4 h-4 text-[#0f2922]/70" />
+                                <User className="w-4 h-4 text-[#0B3D2E]/70" />
                               )}
                             </div>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-xs sm:text-sm font-extrabold text-[#0f2922] truncate">
+                                <span className="text-xs sm:text-sm font-extrabold text-[#0B3D2E] truncate">
                                   {displayName}
                                 </span>
                                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
@@ -1026,7 +1026,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                             <button
                               type="button"
                               onClick={() => setSelectedProfileHaji(haji)}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#0f2922] hover:bg-[#184035] text-[#DCB473] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0B3D2E] hover:bg-[#184035] text-[#C9A24B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3 h-3" />
                               <span>প্রোফাইল</span>
@@ -1078,7 +1078,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       {viewMode === 'drill' && drillType === null && !showPrimaryHajiView && (
         <div className="motion-tab-enter bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6">
           <div className="text-center max-w-xl mx-auto">
-            <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+            <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
               হজের ধরন নির্বাচন করুন
             </h3>
           </div>
@@ -1092,24 +1092,24 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                 setDrillYear(null);
                 setDrillGroup(null);
               }}
-              className="group bg-gradient-to-br from-amber-50/80 via-white to-amber-50/40 border-2 border-amber-300 hover:border-[#0f2922] hover:shadow-lg p-6 rounded-3xl transition-all cursor-pointer flex flex-col justify-between"
+              className="group bg-gradient-to-br from-amber-50/80 via-white to-amber-50/40 border-2 border-amber-300 hover:border-[#0B3D2E] hover:shadow-lg p-6 rounded-3xl transition-all cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center font-black text-xl shadow-xs">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center font-black text-xl shadow-xs">
                     ১
                   </div>
                   <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
                     {hajjRegistrationCount} জন নিবন্ধিত
                   </span>
                 </div>
-                <h4 className="text-xl font-black text-[#0f2922] group-hover:text-amber-700 transition-colors flex items-center gap-2">
-                  <Compass className="w-5 h-5 text-[#DCB473]" />
+                <h4 className="text-xl font-black text-[#0B3D2E] group-hover:text-amber-700 transition-colors flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-[#C9A24B]" />
                   <span>১। মূল হজ</span>
                 </h4>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-amber-200/60 flex items-center justify-between text-xs font-bold text-amber-900 group-hover:text-[#0f2922]">
+              <div className="mt-5 pt-4 border-t border-amber-200/60 flex items-center justify-between text-xs font-bold text-amber-900 group-hover:text-[#0B3D2E]">
                 <span>সাল নির্বাচন</span>
                 <span className="text-base group-hover:translate-x-1 transition-transform">➔</span>
               </div>
@@ -1154,18 +1154,18 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                 setDrillGroup(null);
                 setShowPrimaryHajiView(true);
               }}
-              className="group bg-gradient-to-br from-teal-50/80 via-white to-stone-50 border-2 border-teal-300 hover:border-[#0f2922] hover:shadow-lg p-6 rounded-3xl transition-all cursor-pointer flex flex-col justify-between"
+              className="group bg-gradient-to-br from-teal-50/80 via-white to-stone-50 border-2 border-teal-300 hover:border-[#0B3D2E] hover:shadow-lg p-6 rounded-3xl transition-all cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="w-12 h-12 rounded-2xl bg-teal-700 text-[#E5C97B] flex items-center justify-center font-black text-xl shadow-xs">
+                  <div className="w-12 h-12 rounded-2xl bg-teal-700 text-[#C9A24B] flex items-center justify-center font-black text-xl shadow-xs">
                     ৩
                   </div>
                   <span className="px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-extrabold">
                     {primaryHajiList.length} জন{primaryPendingCount > 0 ? ` (${primaryPendingCount} নতুন)` : ''}
                   </span>
                 </div>
-                <h4 className="text-xl font-black text-[#0f2922] group-hover:text-teal-700 transition-colors flex items-center gap-2">
+                <h4 className="text-xl font-black text-[#0B3D2E] group-hover:text-teal-700 transition-colors flex items-center gap-2">
                   <FileText className="w-5 h-5 text-teal-600 shrink-0" />
                   <span>Primary Haji Registration</span>
                 </h4>
@@ -1174,7 +1174,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                 </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-teal-200/60 flex items-center justify-between text-xs font-bold text-teal-900 group-hover:text-[#0f2922]">
+              <div className="mt-5 pt-4 border-t border-teal-200/60 flex items-center justify-between text-xs font-bold text-teal-900 group-hover:text-[#0B3D2E]">
                 <span>তালিকা দেখুন</span>
                 <span className="text-base group-hover:translate-x-1 transition-transform">➔</span>
               </div>
@@ -1188,7 +1188,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
         <div className="motion-tab-enter bg-white p-5 sm:p-6 rounded-3xl border border-stone-200 shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
             <div>
-              <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+              <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
                 Primary Haji Registration
               </h3>
               <p className="text-xs text-stone-500 mt-0.5">
@@ -1212,7 +1212,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               value={primarySearchTerm}
               onChange={(e) => setPrimarySearchTerm(e.target.value)}
               placeholder="নাম, মোবাইল নম্বর, ঠিকানা বা রেফারেন্স খুঁজুন..."
-              className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-stone-50/50 focus:bg-white"
+              className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-stone-50/50 focus:bg-white"
             />
             {primarySearchTerm && (
               <button
@@ -1232,7 +1232,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-stone-200">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead className="bg-[#0f2922] text-[#E5C97B]">
+                <thead className="bg-[#0B3D2E] text-[#C9A24B]">
                   <tr>
                     <th className="px-4 py-3 font-bold whitespace-nowrap"># / রেফারেন্স</th>
                     <th className="px-4 py-3 font-bold whitespace-nowrap">হাজীর নাম</th>
@@ -1260,7 +1260,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       <tr key={item.id} className="hover:bg-stone-50/80 transition-colors">
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className="font-bold text-stone-500 mr-1.5">{idx + 1}.</span>
-                          <span className="font-mono text-xs font-semibold text-[#0f2922]">
+                          <span className="font-mono text-xs font-semibold text-[#0B3D2E]">
                             {item.hajiUserId?.trim() || item.registrationRef?.trim() || item.id}
                           </span>
                         </td>
@@ -1350,7 +1350,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       {viewMode === 'drill' && !showPrimaryHajiView && drillType !== null && drillYear === null && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-            <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+            <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
               {drillType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} — সাল নির্বাচন
             </h3>
 
@@ -1376,16 +1376,16 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   setDrillYear(year);
                   setDrillGroup(null);
                 }}
-                className="group bg-gradient-to-br from-stone-50 to-white hover:from-amber-50/50 hover:to-white border-2 border-stone-200 hover:border-[#DCB473] p-5 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                className="group bg-gradient-to-br from-stone-50 to-white hover:from-amber-50/50 hover:to-white border-2 border-stone-200 hover:border-[#C9A24B] p-5 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <Calendar className="w-6 h-6 text-[#DCB473]" />
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#0f2922] text-[#DCB473] text-xs font-mono font-bold">
+                    <Calendar className="w-6 h-6 text-[#C9A24B]" />
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-xs font-mono font-bold">
                       {count} জন যাত্রী
                     </span>
                   </div>
-                  <h4 className="text-lg font-black text-[#0f2922] group-hover:text-amber-800">
+                  <h4 className="text-lg font-black text-[#0B3D2E] group-hover:text-amber-800">
                     {year} সাল (১৪৪৭ হি.)
                   </h4>
                   <p className="text-[11px] text-stone-500 mt-1">
@@ -1393,7 +1393,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-stone-700 group-hover:text-[#0f2922]">
+                <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-stone-700 group-hover:text-[#0B3D2E]">
                   <span>রেজিস্ট্রেশনকৃত গ্রুপ দেখুন</span>
                   <span className="group-hover:translate-x-1 transition-transform">➔</span>
                 </div>
@@ -1407,7 +1407,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       {viewMode === 'drill' && drillType !== null && drillYear !== null && drillGroup === null && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-            <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+            <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
               {drillType === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} ({drillYear}) — গ্রুপ নির্বাচন
             </h3>
 
@@ -1436,7 +1436,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   onClick={() => setDrillGroup(grp.groupName)}
                   className={`group w-full text-left px-5 py-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
                     hasPilgrims
-                      ? 'bg-gradient-to-br from-emerald-50/70 via-white to-purple-50/30 border-emerald-400 hover:border-[#0f2922] shadow-xs hover:shadow-md'
+                      ? 'bg-gradient-to-br from-emerald-50/70 via-white to-purple-50/30 border-emerald-400 hover:border-[#0B3D2E] shadow-xs hover:shadow-md'
                       : 'bg-stone-50/80 border-stone-200 hover:border-stone-300'
                   }`}
                 >
@@ -1456,7 +1456,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                     >
                       {grp.count} জন
                     </span>
-                    <span className="text-sm font-bold text-[#0f2922] group-hover:translate-x-1 transition-transform">
+                    <span className="text-sm font-bold text-[#0B3D2E] group-hover:translate-x-1 transition-transform">
                       →
                     </span>
                   </div>
@@ -1474,7 +1474,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-purple-700" />
-              <h3 className="text-sm sm:text-base font-bold text-[#0f2922]">
+              <h3 className="text-sm sm:text-base font-bold text-[#0B3D2E]">
                 কাফেলা গ্রুপভিত্তিক হজযাত্রী আসন ট্র্যাকার (গ্রুপ নিয়ন্ত্রণ ও আসন সংখ্যা)
               </h3>
             </div>
@@ -1628,9 +1628,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#FAF8F5] border-b border-stone-200">
-            <div className="text-xs font-bold text-[#0f2922] flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#0f2922]" />
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#F8F9F7] border-b border-stone-200">
+            <div className="text-xs font-bold text-[#0B3D2E] flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#0B3D2E]" />
               <span>
                 {viewMode === 'drill' && drillGroup
                   ? `৪. হাজীদের তালিকা (${drillGroup}) — মোট ${filteredHajis.length} জন`
@@ -1641,7 +1641,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               type="button"
               onClick={handleStartBulkIdCardExport}
               disabled={filteredHajis.length === 0 || Boolean(bulkIdCardExport)}
-              className="px-3.5 py-2 rounded-xl bg-[#0f2922] hover:bg-[#163a30] disabled:opacity-50 disabled:cursor-not-allowed text-[#DCB473] font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer border border-[#DCB473]/50"
+              className="px-3.5 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#0B3D2E] disabled:opacity-50 disabled:cursor-not-allowed text-[#C9A24B] font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer border border-[#C9A24B]/50"
               title="এই তালিকার সকল হাজীর আইডি কার্ড একসাথে A4 পেজে (প্রতি পেজে ৪টি) PDF আকারে ডাউনলোড করুন"
             >
               {bulkIdCardExport ? (
@@ -1768,7 +1768,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           </div>
                         ) : (
                           <>
-                        <div className="text-[14px] font-black text-[#0f2922] tabular-nums">
+                        <div className="text-[14px] font-black text-[#0B3D2E] tabular-nums">
                           ৳ {determinedTotal.toLocaleString('bn-BD')}
                         </div>
                         <div className="mt-1 space-y-1 text-[11.5px]">
@@ -1904,10 +1904,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           <button
                             type="button"
                             onClick={() => setIdCardHaji(haji)}
-                            className="inline-flex items-center gap-1 px-1.5 py-1 text-[11.5px] font-bold text-[#0f2922] bg-[#DCB473]/25 hover:bg-[#DCB473]/45 border border-[#DCB473]/60 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 px-1.5 py-1 text-[11.5px] font-bold text-[#0B3D2E] bg-[#C9A24B]/25 hover:bg-[#C9A24B]/45 border border-[#C9A24B]/60 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
                             title="হাজী আইডি কার্ড তৈরি ও এডিট করুন"
                           >
-                            <IdCard className="w-[13px] h-[13px] text-[#0f2922]" />
+                            <IdCard className="w-[13px] h-[13px] text-[#0B3D2E]" />
                             <span>আইডি কার্ড</span>
                           </button>
                           <button
@@ -2075,7 +2075,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                         </div>
                       ) : (
                         <>
-                      <span className="font-black text-[#0f2922] text-sm block">
+                      <span className="font-black text-[#0B3D2E] text-sm block">
                         ৳ {determinedTotal.toLocaleString('bn-BD')}
                       </span>
                       {dueAmt <= 0 ? (
@@ -2170,10 +2170,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       <button
                         type="button"
                         onClick={() => setIdCardHaji(haji)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-[#0f2922] bg-[#DCB473]/25 hover:bg-[#DCB473]/45 border border-[#DCB473]/60 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-[#0B3D2E] bg-[#C9A24B]/25 hover:bg-[#C9A24B]/45 border border-[#C9A24B]/60 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                         title="হাজী আইডি কার্ড তৈরি ও এডিট করুন"
                       >
-                        <IdCard className="w-3.5 h-3.5 text-[#0f2922]" />
+                        <IdCard className="w-3.5 h-3.5 text-[#0B3D2E]" />
                         <span>আইডি কার্ড</span>
                       </button>
                       <button
@@ -2240,14 +2240,14 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden border border-stone-200 my-auto flex flex-col max-h-[92vh]">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0f2922] text-white flex items-start justify-between gap-4 shrink-0">
+            <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white flex items-start justify-between gap-4 shrink-0">
               <div className="flex items-center gap-4">
                 <div className="relative">
                   {getHajiProfilePhoto(activeProfileHaji) ? (
                     <img
                       src={getHajiProfilePhoto(activeProfileHaji)}
                       alt={activeProfileHaji.nameBn || activeProfileHaji.name}
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#DCB473] shadow-md cursor-pointer hover:opacity-90"
+                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C9A24B] shadow-md cursor-pointer hover:opacity-90"
                       onClick={() =>
                         setPreviewDoc({
                           url: getHajiProfilePhoto(activeProfileHaji)!,
@@ -2257,7 +2257,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       }
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-emerald-950/80 border-2 border-[#DCB473]/50 flex items-center justify-center text-[#DCB473]">
+                    <div className="w-16 h-16 rounded-2xl bg-emerald-950/80 border-2 border-[#C9A24B]/50 flex items-center justify-center text-[#C9A24B]">
                       <User className="w-8 h-8" />
                     </div>
                   )}
@@ -2271,7 +2271,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           hajiName: activeProfileHaji.nameBn || activeProfileHaji.name
                         })
                       }
-                      className="absolute -bottom-1 -right-1 p-1 bg-[#DCB473] text-[#0f2922] rounded-full shadow-sm hover:scale-105"
+                      className="absolute -bottom-1 -right-1 p-1 bg-[#C9A24B] text-[#0B3D2E] rounded-full shadow-sm hover:scale-105"
                       title="ছবি বড় করে দেখুন"
                     >
                       <Eye className="w-3 h-3" />
@@ -2281,7 +2281,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
 
                 <div>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="font-mono text-xs font-bold bg-[#DCB473] text-[#0f2922] px-2.5 py-0.5 rounded-full">
+                    <span className="font-mono text-xs font-bold bg-[#C9A24B] text-[#0B3D2E] px-2.5 py-0.5 rounded-full">
                       ID: {activeProfileHaji.hajiUserId?.trim() || activeProfileHaji.registrationRef?.trim() || activeProfileHaji.id}
                     </span>
                     <span className="text-[11px] text-stone-300 font-mono">
@@ -2301,7 +2301,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                     {activeProfileHaji.nameBn || activeProfileHaji.name}
                   </h3>
                   {activeProfileHaji.nameEn && (
-                    <p className="text-xs text-[#DCB473] font-mono tracking-wider">
+                    <p className="text-xs text-[#C9A24B] font-mono tracking-wider">
                       {activeProfileHaji.nameEn}
                     </p>
                   )}
@@ -2575,7 +2575,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                             [activeProfileHaji.id]: e.target.value
                           }))
                         }
-                        className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-emerald-300 bg-white font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-emerald-300 bg-white font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                       >
                         <option value="">-- সঙ্গী হিসেবে যোগ করতে হাজী নির্বাচন --</option>
                         {hajiList
@@ -2615,7 +2615,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               <div className="p-4 rounded-2xl bg-gradient-to-r from-stone-50 to-amber-50/40 border border-stone-200 space-y-3">
                 <div className="flex items-center justify-between border-b border-stone-200 pb-2">
                   <h4 className="font-bold text-stone-900 text-sm flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-[#b88e44]" />
+                    <Receipt className="w-4 h-4 text-[#C9A24B]" />
                     আর্থিক হিসাব ও এডমিন ছাড় (Financial Accounting)
                   </h4>
                   {canEditRecord('haji-registrations', activeProfileHaji.status === 'approved') && (
@@ -2627,7 +2627,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                         setDiscountPercentInput(synced.discountPercent || 0);
                         setDiscountNoteInput(activeProfileHaji.discountNote || '');
                       }}
-                      className="px-3 py-1 bg-[#0f2922] hover:bg-[#163d33] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+                      className="px-3 py-1 bg-[#0B3D2E] hover:bg-[#163d33] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <BadgePercent className="w-3.5 h-3.5" />
                       <span>{getSyncedHajiAmounts(activeProfileHaji).discountAmount > 0 ? 'ছাড় পরিবর্তন করুন' : 'বিশেষ ছাড় (%) দিন'}</span>
@@ -2657,7 +2657,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
 
                       <div className="p-2.5 bg-stone-100 rounded-xl border border-stone-300 text-stone-950">
                         <span className="text-stone-600 block text-[10px]">রেজিস্ট্রেশনকৃত নিট ফি:</span>
-                        <span className="font-mono font-extrabold text-sm text-[#0f2922]">
+                        <span className="font-mono font-extrabold text-sm text-[#0B3D2E]">
                           ৳ {synced.finalTotal.toLocaleString('bn-BD')}
                         </span>
                       </div>
@@ -2718,7 +2718,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                                 className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-2.5 text-xs"
                               >
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded bg-[#0f2922]/10 text-[#0f2922] font-bold text-[10px]">
+                                  <span className="px-2 py-0.5 rounded bg-[#0B3D2E]/10 text-[#0B3D2E] font-bold text-[10px]">
                                     {isAdm ? '#১ অ্যাডমিশন জমা' : `#${idx + 1} কিস্তি`}
                                   </span>
                                   <span className="font-mono font-bold text-stone-800">{pmt.date}</span>
@@ -2929,14 +2929,14 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   onClick={() => openPrintSelector(activeProfileHaji)}
                   className="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
-                  <Printer className="w-4 h-4 text-[#DCB473]" />
+                  <Printer className="w-4 h-4 text-[#C9A24B]" />
                   <span>প্রিন্ট অপশন</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setIdCardHaji(activeProfileHaji)}
-                  className="px-4 py-2 bg-[#0f2922] hover:bg-[#163d33] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs border border-[#DCB473]/30"
+                  className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#163d33] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs border border-[#C9A24B]/30"
                 >
                   <IdCard className="w-4 h-4" />
                   <span>হাজী আইডি কার্ড তৈরি</span>
@@ -3074,9 +3074,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0f2922] text-white flex items-center justify-between gap-3 shrink-0">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DCB473]/20 border border-[#DCB473]/40 flex items-center justify-center text-[#DCB473] shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/40 flex items-center justify-center text-[#C9A24B] shrink-0">
                   <Receipt className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -3084,7 +3084,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <p className="text-xs text-stone-300 truncate">
                     {activeExpenseHaji.nameBn || activeExpenseHaji.name}
                     {(activeExpenseHaji.hajiUserId || activeExpenseHaji.registrationRef) && (
-                      <span className="ml-2 font-mono text-[#DCB473]">
+                      <span className="ml-2 font-mono text-[#C9A24B]">
                         {activeExpenseHaji.hajiUserId || activeExpenseHaji.registrationRef}
                       </span>
                     )}
@@ -3243,7 +3243,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <div className="flex justify-end pt-1">
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#163d33] text-[#DCB473] font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+                      className="px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#163d33] text-[#C9A24B] font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <Plus className="w-4 h-4" />
                       <span>খরচ যোগ করুন</span>
@@ -3378,9 +3378,9 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 pb-2 border-b border-stone-100">
-              <Compass className="w-5 h-5 text-[#b88e44]" />
+              <Compass className="w-5 h-5 text-[#C9A24B]" />
               <div>
-                <h4 className="font-bold text-sm text-[#0f2922]">{previewDoc.title}</h4>
+                <h4 className="font-bold text-sm text-[#0B3D2E]">{previewDoc.title}</h4>
                 <p className="text-xs text-stone-500">হাজী: {previewDoc.hajiName}</p>
               </div>
             </div>
@@ -3404,7 +3404,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               </a>
               <button
                 onClick={() => setPreviewDoc(null)}
-                className="px-4 py-2 bg-[#0f2922] text-[#DCB473] font-bold rounded-xl text-xs"
+                className="px-4 py-2 bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-xl text-xs"
               >
                 বন্ধ করুন
               </button>
@@ -3419,7 +3419,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
         createPortal(
           <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150">
             {printMode === 'choose' ? (
-              <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#DCB473] space-y-5">
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] space-y-5">
                 <button
                   type="button"
                   onClick={closePrintModal}
@@ -3430,10 +3430,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                 </button>
 
                 <div className="text-center space-y-1 pt-1">
-                  <div className="w-12 h-12 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center mx-auto mb-2 shadow-sm">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center mx-auto mb-2 shadow-sm">
                     <Printer className="w-6 h-6" />
                   </div>
-                  <h3 className="text-lg font-extrabold text-[#0f2922]">প্রিন্টের ধরন নির্বাচন করুন</h3>
+                  <h3 className="text-lg font-extrabold text-[#0B3D2E]">প্রিন্টের ধরন নির্বাচন করুন</h3>
                   <p className="text-xs font-semibold text-stone-600 truncate">
                     {printHaji.nameBn || printHaji.name}
                   </p>
@@ -3443,13 +3443,13 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <button
                     type="button"
                     onClick={() => setPrintMode('profile')}
-                    className="w-full p-4 rounded-2xl border-2 border-stone-200 hover:border-[#0f2922] bg-stone-50/70 hover:bg-emerald-50/60 transition-all flex items-center gap-3.5 text-left cursor-pointer group"
+                    className="w-full p-4 rounded-2xl border-2 border-stone-200 hover:border-[#0B3D2E] bg-stone-50/70 hover:bg-emerald-50/60 transition-all flex items-center gap-3.5 text-left cursor-pointer group"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0 font-extrabold text-base group-hover:scale-105 transition-transform">
+                    <div className="w-11 h-11 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0 font-extrabold text-base group-hover:scale-105 transition-transform">
                       ১
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-extrabold text-[#0f2922] flex items-center gap-1.5">
+                      <div className="text-sm font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
                         <User className="w-4 h-4 text-emerald-700" />
                         <span>১। প্রোফাইল</span>
                       </div>
@@ -3462,13 +3462,13 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <button
                     type="button"
                     onClick={() => setPrintMode('payment')}
-                    className="w-full p-4 rounded-2xl border-2 border-[#DCB473]/60 hover:border-[#b88e44] bg-amber-50/50 hover:bg-amber-50 transition-all flex items-center gap-3.5 text-left cursor-pointer group"
+                    className="w-full p-4 rounded-2xl border-2 border-[#C9A24B]/60 hover:border-[#C9A24B] bg-amber-50/50 hover:bg-amber-50 transition-all flex items-center gap-3.5 text-left cursor-pointer group"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#DCB473] to-[#b88e44] text-[#0f2922] flex items-center justify-center shrink-0 font-extrabold text-base group-hover:scale-105 transition-transform">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#C9A24B] text-[#0B3D2E] flex items-center justify-center shrink-0 font-extrabold text-base group-hover:scale-105 transition-transform">
                       ২
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-extrabold text-[#0f2922] flex items-center gap-1.5">
+                      <div className="text-sm font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
                         <Receipt className="w-4 h-4 text-[#9a722c]" />
                         <span>২। পেমেন্ট হিস্টোরি</span>
                       </div>
@@ -3520,7 +3520,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       </div>
 
                       <div className="flex-1 text-center leading-tight space-y-0.5">
-                        <h2 className="text-base sm:text-lg print:text-[17px] font-extrabold text-[#0f2922] leading-tight">
+                        <h2 className="text-base sm:text-lg print:text-[17px] font-extrabold text-[#0B3D2E] leading-tight">
                           {printSlipSiteName}
                         </h2>
                         <h3 className="text-[11px] sm:text-xs print:text-[10.5px] font-bold text-[#9a722c] print:text-stone-800">
@@ -3535,7 +3535,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       </div>
 
                       <div className="w-20 sm:w-24 print:w-[82px] shrink-0 flex flex-col items-end justify-start">
-                        <span className="inline-block px-2 py-0.5 rounded border border-[#0f2922] bg-[#0f2922] text-[#DCB473] text-[9.5px] print:text-[8.5px] font-extrabold whitespace-nowrap">
+                        <span className="inline-block px-2 py-0.5 rounded border border-[#0B3D2E] bg-[#0B3D2E] text-[#C9A24B] text-[9.5px] print:text-[8.5px] font-extrabold whitespace-nowrap">
                           {copyBadge}
                         </span>
                       </div>
@@ -3706,7 +3706,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                                 >
                                   <div className="min-w-0 flex-1 space-y-0.5 leading-tight">
                                     <div className="flex flex-wrap items-center gap-1">
-                                      <span className="px-1 py-0.2 rounded bg-[#0f2922] text-[#DCB473] font-bold text-[7.5px]">
+                                      <span className="px-1 py-0.2 rounded bg-[#0B3D2E] text-[#C9A24B] font-bold text-[7.5px]">
                                         {isAdm ? '#১ অ্যাডমিশন' : `#${pIdx + 1}`}
                                       </span>
                                       <span className="font-mono text-stone-700">{pmt.date}</span>
@@ -3777,21 +3777,21 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                 );
 
                 return (
-                  <div className="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl relative border-2 border-[#DCB473] print:border-0 print:rounded-none print:shadow-none print:p-0 print:max-w-full max-h-[94vh] print:max-h-none overflow-y-auto print:overflow-visible">
+                  <div className="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl relative border-2 border-[#C9A24B] print:border-0 print:rounded-none print:shadow-none print:p-0 print:max-w-full max-h-[94vh] print:max-h-none overflow-y-auto print:overflow-visible">
                     {/* Top Action / Mode Bar (Screen Only) */}
                     <div className="print:hidden flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-stone-200">
                       <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200">
                         <button
                           type="button"
                           onClick={() => setPrintMode('profile')}
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-[#0f2922] cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-[#0B3D2E] cursor-pointer"
                         >
                           ১। প্রোফাইল
                         </button>
                         <button
                           type="button"
                           onClick={() => setPrintMode('payment')}
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f2922] text-[#DCB473] shadow-xs cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0B3D2E] text-[#C9A24B] shadow-xs cursor-pointer"
                         >
                           ২। পেমেন্ট হিস্টোরি (A4 ডুয়াল)
                         </button>
@@ -3800,7 +3800,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                         <button
                           type="button"
                           onClick={() => window.print()}
-                          className="px-4 py-2 bg-[#0f2922] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
+                          className="px-4 py-2 bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
                         >
                           <Printer className="w-4 h-4" />
                           <span>A4 প্রিন্ট করুন</span>
@@ -3838,21 +3838,21 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               /* ============================================================ */
               /* MODE 1: FULL PROFILE REGISTRATION SLIP                       */
               /* ============================================================ */
-              <div className="haji-print-slip-card bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] print:border-0 print:rounded-none print:shadow-none max-h-[90vh] overflow-y-auto space-y-4 print:space-y-3">
+              <div className="haji-print-slip-card bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] print:border-0 print:rounded-none print:shadow-none max-h-[90vh] overflow-y-auto space-y-4 print:space-y-3">
                 {/* Screen-Only Mode Switcher */}
                 <div className="print:hidden flex items-center justify-between gap-2 pb-2 border-b border-stone-200">
                   <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200">
                     <button
                       type="button"
                       onClick={() => setPrintMode('profile')}
-                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f2922] text-[#DCB473] shadow-xs cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0B3D2E] text-[#C9A24B] shadow-xs cursor-pointer"
                     >
                       ১। প্রোফাইল
                     </button>
                     <button
                       type="button"
                       onClick={() => setPrintMode('payment')}
-                      className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-[#0f2922] cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-[#0B3D2E] cursor-pointer"
                     >
                       ২। পেমেন্ট হিস্টোরি (A4 ডুয়াল)
                     </button>
@@ -3884,10 +3884,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   </div>
 
                   <div className="flex-1 text-center space-y-1">
-                    <h2 className="text-2xl sm:text-[26px] print:text-[28px] font-extrabold text-[#0f2922] leading-tight">
+                    <h2 className="text-2xl sm:text-[26px] print:text-[28px] font-extrabold text-[#0B3D2E] leading-tight">
                       {printSlipSiteName}
                     </h2>
-                    <h3 className="text-sm sm:text-base print:text-base font-bold text-[#b88e44] print:text-stone-800">
+                    <h3 className="text-sm sm:text-base print:text-base font-bold text-[#C9A24B] print:text-stone-800">
                       হাজী প্রাক-নিবন্ধন আবেদন রশিদ ও সারসংক্ষেপ
                     </h3>
                     <p className="text-[11px] sm:text-xs print:text-xs text-stone-600 leading-snug">
@@ -4076,7 +4076,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                                       >
                                         <div className="space-y-0.5 min-w-0">
                                           <div className="flex items-center gap-1.5">
-                                            <span className="px-1.5 py-0.5 rounded bg-[#0f2922] text-[#DCB473] text-[10px] font-bold">
+                                            <span className="px-1.5 py-0.5 rounded bg-[#0B3D2E] text-[#C9A24B] text-[10px] font-bold">
                                               {isAdm ? '#১ অ্যাডমিশন' : `#${pIdx + 1}`}
                                             </span>
                                             <span className="font-mono text-[11px] text-stone-700">
@@ -4157,7 +4157,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="px-5 py-2.5 bg-[#0f2922] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-sm"
+                    className="px-5 py-2.5 bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-sm"
                   >
                     <Printer className="w-4 h-4" />
                     <span>সরাসরি প্রিন্ট করুন</span>
@@ -4179,7 +4179,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       {/* HAJI DISCOUNT CONTROLLER MODAL */}
       {discountHaji && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473]">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B]">
             <button
               onClick={() => setDiscountHaji(null)}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
@@ -4188,11 +4188,11 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             </button>
 
             <div className="border-b pb-3 mb-4 space-y-1">
-              <span className="text-[10px] font-bold text-[#b88e44] uppercase tracking-wider flex items-center gap-1">
+              <span className="text-[10px] font-bold text-[#C9A24B] uppercase tracking-wider flex items-center gap-1">
                 <BadgePercent className="w-3.5 h-3.5" />
                 হাজীর জন্য বিশেষ ছাড় (%) নির্ধারণ ও মূল্য হ্রাস
               </span>
-              <h3 className="text-lg font-bold text-[#0f2922]">
+              <h3 className="text-lg font-bold text-[#0B3D2E]">
                 {discountHaji.nameBn || discountHaji.name}
               </h3>
               <p className="text-xs text-stone-500">
@@ -4221,7 +4221,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <div>
                     <label className="block text-xs font-bold text-stone-800 mb-1 flex items-center justify-between">
                       <span>ছাড়ের হার (Discount Percentage %) *</span>
-                      <span className="text-xs font-mono font-bold text-[#b88e44]">
+                      <span className="text-xs font-mono font-bold text-[#C9A24B]">
                         {validPercent}% ছাড়
                       </span>
                     </label>
@@ -4235,7 +4235,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                         value={discountPercentInput}
                         onChange={(e) => setDiscountPercentInput(Number(e.target.value) || 0)}
                         placeholder="যেকোনো পার্সেন্ট লিখুন (যেমন: ৫, ১০, ১৫)"
-                        className="w-full px-3.5 py-2.5 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white text-stone-900"
+                        className="w-full px-3.5 py-2.5 text-sm font-mono font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white text-stone-900"
                       />
                       <span className="absolute right-3 top-2.5 font-bold text-stone-500 text-sm">
                         %
@@ -4251,7 +4251,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           onClick={() => setDiscountPercentInput(pct)}
                           className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all cursor-pointer border ${
                             discountPercentInput === pct
-                              ? 'bg-[#0f2922] text-[#DCB473] border-[#0f2922]'
+                              ? 'bg-[#0B3D2E] text-[#C9A24B] border-[#0B3D2E]'
                               : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-200'
                           }`}
                         >
@@ -4262,7 +4262,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   </div>
 
                   {/* Live Calculation Result Preview */}
-                  <div className="p-4 bg-gradient-to-br from-[#0c241d] to-[#081813] text-white rounded-2xl border border-[#DCB473]/50 space-y-2 text-xs">
+                  <div className="p-4 bg-gradient-to-br from-[#0c241d] to-[#081813] text-white rounded-2xl border border-[#C9A24B]/50 space-y-2 text-xs">
                     <div className="flex justify-between items-center text-stone-300">
                       <span>মূল প্রাক্কলিত খরচ:</span>
                       <span className="font-mono tabular-nums">৳ {subtotal.toLocaleString('bn-BD')}</span>
@@ -4272,8 +4272,8 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       <span className="font-mono tabular-nums">- ৳ {discountAmt.toLocaleString('bn-BD')}</span>
                     </div>
                     <div className="flex justify-between items-center pt-2 border-t border-white/20 font-bold text-sm">
-                      <span className="text-[#DCB473]">চূড়ান্ত নিট প্রদেয় মূল্য:</span>
-                      <span className="font-mono text-lg font-extrabold text-[#DCB473] tabular-nums">
+                      <span className="text-[#C9A24B]">চূড়ান্ত নিট প্রদেয় মূল্য:</span>
+                      <span className="font-mono text-lg font-extrabold text-[#C9A24B] tabular-nums">
                         ৳ {finalTotal.toLocaleString('bn-BD')}
                       </span>
                     </div>
@@ -4289,7 +4289,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       value={discountNoteInput}
                       onChange={(e) => setDiscountNoteInput(e.target.value)}
                       placeholder="যেমন: পরিবার ভিত্তিক বিশেষ ছাড়, গ্রুপ কোটা, মুক্তিযোদ্ধা"
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                     />
                   </div>
 
@@ -4325,7 +4325,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           applyHajiDiscount(discountHaji.id, validPercent, discountNoteInput);
                           setDiscountHaji(null);
                         }}
-                        className="px-5 py-2 bg-[#0f2922] text-[#DCB473] hover:bg-[#184236] font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
+                        className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#184236] font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
                       >
                         <Check className="w-4 h-4" />
                         <span>ছাড় সংরক্ষণ ও প্রয়োগ করুন</span>
@@ -4356,7 +4356,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                 <Users className="w-3.5 h-3.5" />
                 কাফেলা গ্রুপ ব্যবস্থাপনা
               </span>
-              <h3 className="text-lg font-bold text-[#0f2922]">
+              <h3 className="text-lg font-bold text-[#0B3D2E]">
                 {editingGroup ? `"${editingGroup.name}" সম্পাদনা ও আসন পরিবর্তন` : 'নতুন কাফেলা গ্রুপ তৈরি করুন'}
               </h3>
               <p className="text-xs text-stone-500">

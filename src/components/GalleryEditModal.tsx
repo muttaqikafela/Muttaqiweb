@@ -232,7 +232,7 @@ export const GalleryEditModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] my-8 max-h-[92vh] overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] my-8 max-h-[92vh] overflow-y-auto">
         <button
           onClick={closeGalleryModal}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
@@ -242,10 +242,10 @@ export const GalleryEditModal: React.FC = () => {
         </button>
 
         <div className="border-b pb-4 mb-5">
-          <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
             গ্যালারি নিয়ন্ত্রণ ও স্থায়ী ক্লাউড স্টোরেজ
           </span>
-          <h3 className="text-xl font-bold text-[#0f2922]">
+          <h3 className="text-xl font-bold text-[#0B3D2E]">
             {isEditing ? 'ছবির তথ্য সম্পাদন ও লিংক নিয়ন্ত্রণ' : 'নতুন ছবি আপলোড ও স্থায়ী লিংক তৈরি'}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -264,7 +264,7 @@ export const GalleryEditModal: React.FC = () => {
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="উদাঃ পবিত্র কাবা চত্বর ও হাজীদের তাওয়াফ"
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
@@ -276,7 +276,7 @@ export const GalleryEditModal: React.FC = () => {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value as any })}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               >
                 <option value="holysites">পবিত্র স্থানসমূহ (মক্কা ও মদিনা)</option>
                 <option value="hajj">পবিত্র হজ্ব কাফেলা</option>
@@ -292,7 +292,7 @@ export const GalleryEditModal: React.FC = () => {
               <select
                 value={form.isApproved !== false ? 'true' : 'false'}
                 onChange={(e) => setForm({ ...form, isApproved: e.target.value === 'true' })}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               >
                 <option value="true">✓ অনুমোদিত ও লাইভ</option>
                 <option value="false">⏳ ড্রাফট / লুকানো</option>
@@ -301,10 +301,10 @@ export const GalleryEditModal: React.FC = () => {
           </div>
 
           {/* DEVICE UPLOAD & PERMANENT LINK CREATION SECTION */}
-          <div className="p-4 rounded-2xl bg-amber-50/70 border-2 border-dashed border-[#DCB473]/70 space-y-3">
+          <div className="p-4 rounded-2xl bg-amber-50/70 border-2 border-dashed border-[#C9A24B]/70 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#0f2922] flex items-center gap-1.5">
-                <Upload className="w-4 h-4 text-[#DCB473]" />
+              <span className="text-xs font-bold text-[#0B3D2E] flex items-center gap-1.5">
+                <Upload className="w-4 h-4 text-[#C9A24B]" />
                 <span>ডিভাইস থেকে ছবি আপলোড ও লিংক জেনারেটর</span>
               </span>
               <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
@@ -333,7 +333,7 @@ export const GalleryEditModal: React.FC = () => {
                 type="button"
                 onClick={handleGeneratePermanentLink}
                 disabled={isGeneratingLink || (!deviceImageSelected && !form.image)}
-                className="py-2.5 px-4 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all shadow-xs shrink-0"
+                className="py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all shadow-xs shrink-0"
               >
                 <Link2 className="w-4 h-4" />
                 <span>{isGeneratingLink ? 'লিংক তৈরি হচ্ছে...' : '🔗 স্থায়ী ছবি লিংক তৈরি করুন'}</span>
@@ -389,14 +389,14 @@ export const GalleryEditModal: React.FC = () => {
               value={form.image}
               onChange={(e) => setForm({ ...form, image: e.target.value })}
               placeholder="https://... অথবা উপরের স্থায়ী লিংক"
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
           {/* Quick Preset Selector */}
           <div>
             <label className="block text-xs font-bold text-stone-600 mb-1.5 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#b88e44]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#C9A24B]" />
               <span>বা একটি দ্রুত রেডি ছবি নির্বাচন করুন:</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -414,8 +414,8 @@ export const GalleryEditModal: React.FC = () => {
                     });
                     setDeviceImageSelected(null);
                   }}
-                  className={`p-2 rounded-xl border text-left flex items-center gap-2 hover:border-[#DCB473] transition-colors cursor-pointer ${
-                    form.image === preset.url ? 'border-[#0f2922] bg-[#DCB473]/10' : 'border-stone-200 bg-stone-50'
+                  className={`p-2 rounded-xl border text-left flex items-center gap-2 hover:border-[#C9A24B] transition-colors cursor-pointer ${
+                    form.image === preset.url ? 'border-[#0B3D2E] bg-[#C9A24B]/10' : 'border-stone-200 bg-stone-50'
                   }`}
                 >
                   <img src={preset.url} alt="" className="w-9 h-9 rounded-lg object-cover shrink-0" />
@@ -439,7 +439,7 @@ export const GalleryEditModal: React.FC = () => {
                 }}
               />
               <span className="absolute bottom-2 left-2 text-[10px] bg-black/70 text-white px-2 py-0.5 rounded-md flex items-center gap-1">
-                <ImageIcon className="w-3 h-3 text-[#DCB473]" />
+                <ImageIcon className="w-3 h-3 text-[#C9A24B]" />
                 <span>লাইভ প্রিভিউ {form.permanentLinkUrl ? '(স্থায়ী লিংক সক্রিয়)' : ''}</span>
               </span>
             </div>
@@ -454,7 +454,7 @@ export const GalleryEditModal: React.FC = () => {
               value={form.description || ''}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="ছবি সম্পর্কিত অতিরিক্ত তথ্য..."
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
@@ -468,7 +468,7 @@ export const GalleryEditModal: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="px-6 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{isEditing ? 'পরিবর্তন সংরক্ষণ করুন' : 'ছবি ও লিংক সংরক্ষণ করুন'}</span>

@@ -70,10 +70,12 @@ import {
   User,
   Upload,
   Copy,
-  LayoutDashboard
+  LayoutDashboard,
+  ClipboardList
 } from 'lucide-react';
 import { compressProfilePhoto } from '../utils/profileImage';
 import { AdminOverviewDashboard } from '../components/AdminOverviewDashboard';
+import { AdminHajiList } from '../components/AdminHajiList';
 import { AdminHajiRegistrations } from '../components/AdminHajiRegistrations';
 import { AdminPricingManager } from '../components/AdminPricingManager';
 import { AdminFinanceManager } from '../components/AdminFinanceManager';
@@ -93,6 +95,7 @@ interface AdminDashboardProps {
 
 type TabType =
   | 'dashboard'
+  | 'haji-list'
   | 'approvals'
   | 'finance'
   | 'haji-registrations'
@@ -592,6 +595,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
               desc: ''
             },
             {
+              id: 'haji-list' as TabType,
+              label: 'Haji List',
+              count: hajiRegistrations.length,
+              badgeText: `${hajiRegistrations.length}`,
+              icon: ClipboardList,
+              highlight: true,
+              desc: ''
+            },
+            {
               id: 'approvals' as TabType,
               label: 'অনুমোদন কেন্দ্র',
               count: totalPendingCount,
@@ -736,6 +748,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   perms.includes('haji-registrations')
                 );
               }
+              if (tab.id === 'haji-list') {
+                return (
+                  perms.includes('all') ||
+                  perms.includes('haji-registrations') ||
+                  perms.includes('dashboard') ||
+                  perms.includes('finance')
+                );
+              }
               return perms.includes('all') || perms.includes(tab.id);
             }
             return true;
@@ -749,9 +769,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
               {/* Desktop Vertical Dark Sidebar with Smooth Arrow Hide/Show Toggle */}
               <div className="hidden lg:block sticky top-20 shrink-0 relative z-20">
                 {isSidebarOpen ? (
-                  <aside className="w-[236px] bg-[#0d221c] text-stone-200 rounded-2xl p-[10px] border border-[#DCB473]/25 shadow-lg max-h-[calc(100vh-5.75rem)] overflow-y-auto liquid-scroll-strip motion-tab-enter">
+                  <aside className="w-[236px] bg-[#0B3D2E] text-stone-200 rounded-2xl p-[10px] border border-[#C9A24B]/25 shadow-lg max-h-[calc(100vh-5.75rem)] overflow-y-auto liquid-scroll-strip motion-tab-enter">
                     <div className="px-[8px] pt-[3px] pb-[8px] mb-[6px] border-b border-white/10 flex items-center justify-between gap-2">
-                      <span className="text-[13.5px] font-extrabold tracking-wide text-[#DCB473] truncate">
+                      <span className="text-[13.5px] font-extrabold tracking-wide text-[#C9A24B] truncate">
                         ড্যাশবোর্ড মেনু
                       </span>
                       <div className="flex items-center gap-[6px] shrink-0">
@@ -763,7 +783,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                           onClick={() => setIsSidebarOpen(false)}
                           title="সাইডবার হাইড করুন"
                           aria-label="সাইডবার হাইড করুন"
-                          className="w-[24px] h-[24px] rounded-md bg-white/10 hover:bg-[#DCB473] text-[#DCB473] hover:text-[#0a1d17] border border-[#DCB473]/30 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                          className="w-[24px] h-[24px] rounded-md bg-white/10 hover:bg-[#C9A24B] text-[#C9A24B] hover:text-[#0B3D2E] border border-[#C9A24B]/30 flex items-center justify-center transition-all duration-200 cursor-pointer"
                         >
                           <ChevronLeft className="w-[14px] h-[14px]" />
                         </button>
@@ -794,14 +814,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                             onClick={() => setActiveTab(tab.id as TabType)}
                             className={`relative z-10 w-full flex items-center justify-between gap-[6px] px-[10px] py-[8px] rounded-xl text-left text-[14px] font-bold transition-colors duration-200 cursor-pointer leading-snug ${
                               isActive
-                                ? 'text-[#0a1d17]'
+                                ? 'text-[#0B3D2E]'
                                 : 'text-stone-200/90 hover:text-white'
                             }`}
                           >
                             <span className="flex items-center gap-[8px] min-w-0">
                               <TabIcon
                                 className={`w-[16px] h-[16px] shrink-0 transition-colors duration-200 ${
-                                  isActive ? 'text-[#0a1d17]' : 'text-[#DCB473]/85'
+                                  isActive ? 'text-[#0B3D2E]' : 'text-[#C9A24B]/85'
                                 }`}
                               />
                               <span className="truncate">{tab.label}</span>
@@ -810,7 +830,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                               <span
                                 className={`text-[11.5px] font-mono font-extrabold px-[6px] py-[2px] rounded-full leading-none shrink-0 transition-colors duration-200 ${
                                   isActive
-                                    ? 'bg-[#0a1d17]/15 text-[#0a1d17]'
+                                    ? 'bg-[#0B3D2E]/15 text-[#0B3D2E]'
                                     : 'bg-white/10 text-stone-200'
                                 }`}
                               >
@@ -828,7 +848,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                     onClick={() => setIsSidebarOpen(true)}
                     title="সাইডবার ওপেন করুন"
                     aria-label="সাইডবার ওপেন করুন"
-                    className="w-[32px] h-[38px] rounded-xl bg-[#0d221c] hover:bg-[#163a30] text-[#DCB473] border border-[#DCB473]/40 shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer"
+                    className="w-[32px] h-[38px] rounded-xl bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] border border-[#C9A24B]/40 shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer"
                   >
                     <ChevronRight className="w-[16px] h-[16px]" />
                   </button>
@@ -843,19 +863,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   {/* Left Label & Current Selection Indicator */}
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0f2922] to-[#164438] text-[#DCB473] flex items-center justify-center shadow-inner shrink-0">
-                      <CurrentIcon className="w-5 h-5 text-[#DCB473]" />
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0B3D2E] to-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shadow-inner shrink-0">
+                      <CurrentIcon className="w-5 h-5 text-[#C9A24B]" />
                     </div>
                     <div>
                       <div className="text-[11px] font-bold text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
                         <span>বিভাগ</span>
                         {currentTab?.badgeText && (
-                          <span className="bg-[#DCB473]/20 text-[#0f2922] font-black text-[10px] px-2 py-0.5 rounded-full border border-[#DCB473]/40">
+                          <span className="bg-[#C9A24B]/20 text-[#0B3D2E] font-black text-[10px] px-2 py-0.5 rounded-full border border-[#C9A24B]/40">
                             {currentTab.badgeText}
                           </span>
                         )}
                       </div>
-                      <h2 className="text-base sm:text-lg font-black text-[#0f2922] leading-tight">
+                      <h2 className="text-base sm:text-lg font-black text-[#0B3D2E] leading-tight">
                         {currentTab?.label}
                       </h2>
                     </div>
@@ -871,7 +891,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         onChange={(e) => {
                           setActiveTab(e.target.value as TabType);
                         }}
-                        className="w-full appearance-none bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs sm:text-sm font-bold py-2.5 pl-3.5 pr-10 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0f2922] focus:border-[#0f2922] cursor-pointer transition-colors"
+                        className="w-full appearance-none bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs sm:text-sm font-bold py-2.5 pl-3.5 pr-10 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E] focus:border-[#0B3D2E] cursor-pointer transition-colors"
                       >
                         {permittedTabs.map((tab) => (
                           <option key={tab.id} value={tab.id} className="py-1">
@@ -888,7 +908,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
 
                 {/* Horizontal Elastic Liquid-Pill Quick-Tab Bar (Mobile & Tablet) */}
                 <div className="mt-3 pt-3 border-t border-stone-100 lg:hidden">
-                  <div className="liquid-scroll-strip overflow-x-auto rounded-2xl bg-[#0d221c] p-1 border border-[#DCB473]/25">
+                  <div className="liquid-scroll-strip overflow-x-auto rounded-2xl bg-[#0B3D2E] p-1 border border-[#C9A24B]/25">
                     <div
                       ref={adminTabsContainerRef}
                       className="relative inline-flex items-center gap-1 min-w-max"
@@ -913,13 +933,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                             onClick={() => setActiveTab(tab.id as TabType)}
                             className={`relative z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
                               isActive
-                                ? 'text-[#0a1d17]'
+                                ? 'text-[#0B3D2E]'
                                 : 'text-stone-200/90 hover:text-white'
                             }`}
                           >
                             <TabIcon
                               className={`w-3.5 h-3.5 shrink-0 transition-colors duration-200 ${
-                                isActive ? 'text-[#0a1d17]' : 'text-[#DCB473]/85'
+                                isActive ? 'text-[#0B3D2E]' : 'text-[#C9A24B]/85'
                               }`}
                             />
                             <span>{tab.label}</span>
@@ -927,7 +947,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                               <span
                                 className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full leading-none transition-colors duration-200 ${
                                   isActive
-                                    ? 'bg-[#0a1d17]/15 text-[#0a1d17]'
+                                    ? 'bg-[#0B3D2E]/15 text-[#0B3D2E]'
                                     : 'bg-white/10 text-stone-200'
                                 }`}
                               >
@@ -949,14 +969,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
           if (pendingRequests.length === 0) return null;
 
           return (
-            <div className="mb-6 bg-gradient-to-r from-[#191e1d] to-[#122822] rounded-3xl p-5 sm:p-6 border-2 border-[#DCB473] shadow-lg animate-in fade-in duration-150 text-white">
+            <div className="mb-6 bg-gradient-to-r from-[#191e1d] to-[#122822] rounded-3xl p-5 sm:p-6 border-2 border-[#C9A24B] shadow-lg animate-in fade-in duration-150 text-white">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-stone-700 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#DCB473] text-[#0f2922] flex items-center justify-center font-black shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-[#C9A24B] text-[#0B3D2E] flex items-center justify-center font-black shrink-0">
                     <ShieldAlert className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-base sm:text-lg text-[#DCB473] flex items-center gap-2">
+                    <h3 className="font-extrabold text-base sm:text-lg text-[#C9A24B] flex items-center gap-2">
                       <span>{isSubAdmin ? '🚨 অ্যাডমিন প্রেরিত অনুমোদনের অপেক্ষমাণ অনুরোধ' : '⏳ সাব-এডমিনের অনুমোদনের অপেক্ষমাণ অনুরোধসমূহ'}</span>
                       <span className="bg-rose-600 text-white text-xs px-2.5 py-0.5 rounded-full font-mono font-bold">
                         {pendingRequests.length}টি পেন্ডিং
@@ -989,7 +1009,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         <span className="text-[11px] font-semibold bg-white/20 text-stone-200 px-2 py-0.5 rounded-md">
                           বিভাগ: {req.targetType === 'haji' ? 'হাজী ডাটাবেজ' : req.targetType === 'finance' ? 'হজ-ওমরাহ আয়-ব্যয়' : 'অফিস খরচ'}
                         </span>
-                        <span className="text-[11px] text-[#DCB473] font-mono">তারিখ: {req.requestedAt}</span>
+                        <span className="text-[11px] text-[#C9A24B] font-mono">তারিখ: {req.requestedAt}</span>
                       </div>
 
                       <h4 className="font-bold text-white text-sm sm:text-base leading-snug">{req.targetTitle}</h4>
@@ -1036,7 +1056,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
 
         {/* Global Employee Access Level Banner */}
         {isEmployee && (
-          <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#0f2922] via-[#123846] to-[#0f2922] border-2 border-sky-400/50 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+          <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#0B3D2E] via-[#123846] to-[#0B3D2E] border-2 border-sky-400/50 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-sky-400/20 text-sky-200 border border-sky-300/40 flex items-center justify-center shrink-0">
                 <Briefcase className="w-5 h-5 text-sky-300" />
@@ -1078,14 +1098,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
           );
         })()}
 
+        {activeTab === 'haji-list' && <AdminHajiList />}
+
         {activeTab === 'approvals' && (
           <div className="space-y-8 motion-stagger">
             {/* Summary Banner */}
-            <div className="bg-gradient-to-r from-[#0f2922] to-[#164438] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-[#DCB473]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="bg-gradient-to-r from-[#0B3D2E] to-[#0B3D2E] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-[#C9A24B]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <h2 className="text-xl sm:text-2xl font-bold">অনুমোদন কেন্দ্র</h2>
 
               <div className="bg-white/10 px-5 py-2.5 rounded-2xl border border-white/20 text-center shrink-0">
-                <span className="block text-2xl font-extrabold text-[#DCB473]">{totalPendingCount}</span>
+                <span className="block text-2xl font-extrabold text-[#C9A24B]">{totalPendingCount}</span>
                 <span className="text-[11px] text-stone-200">অপেক্ষমাণ</span>
               </div>
             </div>
@@ -1107,7 +1129,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
+                      <h3 className="text-base sm:text-lg font-bold text-[#0B3D2E]">
                         পরিবর্তন ও ডিলিট অনুমোদন
                       </h3>
                       <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${pendingAdminActionCount > 0 ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-stone-100 text-stone-600 border-stone-200'}`}>
@@ -1162,7 +1184,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                           </span>
                         </div>
 
-                        <h4 className="text-sm sm:text-base font-bold text-[#0f2922]">
+                        <h4 className="text-sm sm:text-base font-bold text-[#0B3D2E]">
                           {req.targetTitle}
                         </h4>
 
@@ -1186,7 +1208,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                             setInspectingApprovalRequest(req);
                             setReviewNoteInput('');
                           }}
-                          className="px-3.5 py-2 bg-[#0f2922] hover:bg-[#164438] text-[#DCB473] font-bold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                          className="px-3.5 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] font-bold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>হিস্টোরি ও পরিবর্তন দেখুন</span>
@@ -1264,14 +1286,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             </div>
 
             {/* 1. DEDICATED PENDING HAJI REGISTRATIONS SECTION */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#DCB473]/60 shadow-md space-y-5">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#C9A24B]/60 shadow-md space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-stone-200 gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-700 border border-amber-300 flex items-center justify-center font-bold shrink-0">
                     <Compass className="w-5 h-5 text-amber-700" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0B3D2E]">
                       পেন্ডিং হাজী নিবন্ধন
                     </h3>
                     <span className="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
@@ -1283,7 +1305,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                 <button
                   type="button"
                   onClick={() => setActiveTab('haji-registrations')}
-                  className="px-4 py-2 bg-gradient-to-r from-[#0f2922] to-[#1a4438] hover:from-[#14352c] hover:to-[#225749] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 self-start sm:self-auto"
+                  className="px-4 py-2 bg-gradient-to-r from-[#0B3D2E] to-[#1a4438] hover:from-[#14352c] hover:to-[#225749] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 self-start sm:self-auto"
                 >
                   <Compass className="w-3.5 h-3.5" />
                   <span>সম্পূর্ণ হাজী রেজিস্ট্রি প্যানেল</span>
@@ -1330,21 +1352,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                                 <img
                                   src={haji.photoUrl}
                                   alt="হাজীর ছবি"
-                                  className="w-14 aspect-[7/9] rounded-xl object-contain bg-stone-50 border-2 border-[#DCB473] shadow-xs group-hover:opacity-90 transition-opacity"
+                                  className="w-14 aspect-[7/9] rounded-xl object-contain bg-stone-50 border-2 border-[#C9A24B] shadow-xs group-hover:opacity-90 transition-opacity"
                                 />
                                 <span className="absolute inset-0 rounded-2xl bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-[10px] font-bold">
                                   জুম
                                 </span>
                               </button>
                             ) : (
-                              <div className="w-14 h-14 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
+                              <div className="w-14 h-14 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
                                 <Compass className="w-7 h-7" />
                               </div>
                             )}
 
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="text-base sm:text-lg font-bold text-[#0f2922]">
+                                <h4 className="text-base sm:text-lg font-bold text-[#0B3D2E]">
                                   {haji.nameBn || haji.name}
                                 </h4>
                                 {haji.nameEn && (
@@ -1390,7 +1412,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                             {haji.registrationRef && (
                               <div className="border-l border-stone-200 pl-3">
                                 <span className="text-[10px] font-bold text-stone-500 block uppercase">রেজিস্ট্রেশন রেফ:</span>
-                                <span className="font-mono font-semibold text-[#b88e44] text-xs">
+                                <span className="font-mono font-semibold text-[#C9A24B] text-xs">
                                   {haji.registrationRef}
                                 </span>
                               </div>
@@ -1402,7 +1424,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                           {/* Col 1: Contact */}
                           <div className="p-3 bg-white rounded-2xl border border-stone-200 space-y-1.5">
-                            <span className="font-bold text-[#0f2922] block border-b border-stone-100 pb-1">
+                            <span className="font-bold text-[#0B3D2E] block border-b border-stone-100 pb-1">
                               ১. ব্যক্তিগত ও যোগাযোগ
                             </span>
                             <div>
@@ -1440,7 +1462,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
 
                           {/* Col 2: Parents */}
                           <div className="p-3 bg-white rounded-2xl border border-stone-200 space-y-1.5">
-                            <span className="font-bold text-[#0f2922] block border-b border-stone-100 pb-1">
+                            <span className="font-bold text-[#0B3D2E] block border-b border-stone-100 pb-1">
                               ২. পিতা ও মাতার নাম
                             </span>
                             <div>
@@ -1467,7 +1489,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
 
                           {/* Col 3: Addresses & Identity */}
                           <div className="p-3 bg-white rounded-2xl border border-stone-200 space-y-1.5">
-                            <span className="font-bold text-[#0f2922] block border-b border-stone-100 pb-1">
+                            <span className="font-bold text-[#0B3D2E] block border-b border-stone-100 pb-1">
                               ৩. ঠিকানা ও পরিচয়পত্র
                             </span>
                             <div>
@@ -1511,7 +1533,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                                 value={haji.selectedGroup || ''}
                                 disabled={!canEditRecord('approvals', haji.status === 'approved') && !canEditRecord('haji-registrations', haji.status === 'approved')}
                                 onChange={(e) => assignHajiGroup(haji.id, e.target.value)}
-                                className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-purple-300 bg-white font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-[#DCB473] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed shadow-2xs"
+                                className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-purple-300 bg-white font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed shadow-2xs"
                               >
                                 <option value="">-- গ্রুপ বরাদ্দ করুন --</option>
                                 {kafelaGroups.map((grp) => (
@@ -1549,7 +1571,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         {/* Package & Payment Financial Bar */}
                         <div className="p-3.5 rounded-2xl bg-stone-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="text-[#DCB473] font-bold">প্যাকেজ: {haji.serviceName}</span>
+                            <span className="text-[#C9A24B] font-bold">প্যাকেজ: {haji.serviceName}</span>
                             {haji.roomPreference && <span>• রুম: {haji.roomPreference}</span>}
                             {haji.airfareOption && <span>• ফ্লাইট: {haji.airfareOption}</span>}
                             <span>• যাত্রী: {haji.travelersCount || 1} জন</span>
@@ -1704,7 +1726,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                               <button
                                 type="button"
                                 onClick={() => openInquiryModal(haji)}
-                                className="px-3.5 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                                className="px-3.5 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                                 title="সম্পূর্ণ তথ্য সম্পাদনা করুন"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
@@ -1749,7 +1771,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                     <Receipt className="w-5 h-5 text-emerald-700" />
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base sm:text-lg font-bold text-[#0f2922]">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0B3D2E]">
                       পেন্ডিং পেমেন্ট অনুমোদন
                     </h3>
                     <span
@@ -1769,7 +1791,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   onClick={() => setActiveTab('finance')}
                   className="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 self-start sm:self-auto"
                 >
-                  <Calculator className="w-3.5 h-3.5 text-[#DCB473]" />
+                  <Calculator className="w-3.5 h-3.5 text-[#C9A24B]" />
                   <span>হজ ও ওমরাহ্ আয়-ব্যয় লেজার</span>
                 </button>
               </div>
@@ -1788,7 +1810,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                     >
                       <div className="space-y-1.5 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-sm sm:text-base text-[#0f2922]">
+                          <span className="font-bold text-sm sm:text-base text-[#0B3D2E]">
                             {record.hajiNameBn || record.hajiName}
                           </span>
                           <span className="text-[11px] font-mono font-bold bg-white text-emerald-900 px-2 py-0.5 rounded border border-emerald-200">
@@ -1871,7 +1893,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             {/* 2. GENERAL PENDING INQUIRIES SECTION (Non-Haji bookings) */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-4">
               <div className="flex justify-between items-center border-b pb-3">
-                <h3 className="font-bold text-lg text-[#0f2922] flex items-center gap-2">
+                <h3 className="font-bold text-lg text-[#0B3D2E] flex items-center gap-2">
                   <span>সাধারণ বুকিং ও অন্যান্য অনুসন্ধানসমূহ</span>
                   <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
                     {generalPendingInquiries.length}
@@ -1891,7 +1913,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-sm text-stone-900">{inq.name}</span>
-                          <span className="font-mono text-xs font-bold text-[#0f2922] bg-white px-2 py-0.5 rounded-md border">
+                          <span className="font-mono text-xs font-bold text-[#0B3D2E] bg-white px-2 py-0.5 rounded-md border">
                             {inq.phone}
                           </span>
                           <span className="text-xs text-stone-400">({inq.date})</span>
@@ -1963,7 +1985,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             {/* Pending Reviews Section */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-4">
               <div className="flex justify-between items-center border-b pb-3">
-                <h3 className="font-bold text-lg text-[#0f2922] flex items-center gap-2">
+                <h3 className="font-bold text-lg text-[#0B3D2E] flex items-center gap-2">
                   <span>অনুমোদনের অপেক্ষায় গ্রাহক মতামত / রিভিউ</span>
                   <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
                     {pendingReviewsCount}
@@ -2050,7 +2072,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             {/* Unapproved / Hidden Services & Gallery Images */}
             {(unapprovedGalleryCount > 0 || unapprovedServicesCount > 0 || unapprovedTeamCount > 0) && (
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-4">
-                <h3 className="font-bold text-lg text-[#0f2922]">
+                <h3 className="font-bold text-lg text-[#0B3D2E]">
                   অন্যান্য ড্রাফট / লুকানো আইটেম
                 </h3>
 
@@ -2173,7 +2195,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             {(pendingFinanceRecords.length > 0 || pendingOfficeExpensesList.length > 0 || pendingNoticesList.length > 0) && (
               <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-300/70 shadow-sm space-y-5">
                 <div className="flex items-center justify-between border-b pb-3">
-                  <h3 className="font-bold text-lg text-[#0f2922] flex items-center gap-2">
+                  <h3 className="font-bold text-lg text-[#0B3D2E] flex items-center gap-2">
                     <Clock className="w-5 h-5 text-sky-700" />
                     <span>কর্মচারীর দাখিলকৃত পেন্ডিং হিসাব ও নোটিশ অনুমোদন</span>
                     <span className="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">
@@ -2357,11 +2379,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {activeTab === 'services' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <h2 className="text-xl font-bold text-[#0f2922]">সেবাসমূহ ({services.length})</h2>
+              <h2 className="text-xl font-bold text-[#0B3D2E]">সেবাসমূহ ({services.length})</h2>
               {canSubAdminAdd('services') && (
                 <button
                   onClick={() => openServiceModal('new')}
-                  className="px-4 py-2.5 bg-[#0f2922] text-[#DCB473] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer"
+                  className="px-4 py-2.5 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>নতুন সেবা যুক্ত করুন</span>
@@ -2396,13 +2418,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         <EditLogBadge targetId={svc.id} targetTitle={svc.title} compact />
                       </div>
                       {svc.badge && (
-                        <span className="text-[10px] bg-[#DCB473]/20 text-[#0f2922] font-bold px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] bg-[#C9A24B]/20 text-[#0B3D2E] font-bold px-2 py-0.5 rounded-full">
                           {svc.badge}
                         </span>
                       )}
                     </div>
 
-                    {svc.subtitle && <p className="text-xs text-[#b88e44] font-semibold mb-2">{svc.subtitle}</p>}
+                    {svc.subtitle && <p className="text-xs text-[#C9A24B] font-semibold mb-2">{svc.subtitle}</p>}
                     <p className="text-xs text-stone-600 line-clamp-2 mb-3">{svc.shortDesc}</p>
                     <ul className="text-[11px] text-stone-500 space-y-1 mb-4">
                       {svc.features.slice(0, 3).map((f, i) => (
@@ -2486,12 +2508,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {activeTab === 'gallery' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <h2 className="text-xl font-bold text-[#0f2922]">গ্যালারি ({galleryItems.length})</h2>
+              <h2 className="text-xl font-bold text-[#0B3D2E]">গ্যালারি ({galleryItems.length})</h2>
 
               {canSubAdminAdd('gallery') && (
                 <button
                   onClick={() => openGalleryModal('new')}
-                  className="px-4 py-2.5 bg-[#0f2922] text-[#DCB473] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer"
+                  className="px-4 py-2.5 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>নতুন ছবি যোগ করুন</span>
@@ -2506,8 +2528,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
                 <div>
-                  <h3 className="text-base font-bold text-[#0f2922] flex items-center gap-2">
-                    <Edit2 className="w-4 h-4 text-[#DCB473]" />
+                  <h3 className="text-base font-bold text-[#0B3D2E] flex items-center gap-2">
+                    <Edit2 className="w-4 h-4 text-[#C9A24B]" />
                     <span>ফটো গ্যালারি পাতার শিরোনাম ও বিবরণ এডিট করুন</span>
                   </h3>
                   <p className="text-xs text-stone-500 mt-0.5">
@@ -2518,7 +2540,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   <button
                     type="submit"
                     disabled={isSavingGalleryHeader}
-                    className="px-4 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
+                    className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <Check className="w-4 h-4" />
                     <span>{isSavingGalleryHeader ? 'সংরক্ষণ হচ্ছে...' : 'লেখা সংরক্ষণ করুন'}</span>
@@ -2538,7 +2560,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                     value={galleryTitleDraft}
                     onChange={(e) => setGalleryTitleDraft(e.target.value)}
                     placeholder="যেমন: পবিত্র তীর্থযাত্রার স্মরণীয় মুহূর্তসমূহ"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] disabled:bg-stone-50"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] disabled:bg-stone-50"
                   />
                 </div>
                 <div>
@@ -2551,7 +2573,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                     value={galleryTextDraft}
                     onChange={(e) => setGalleryTextDraft(e.target.value)}
                     placeholder="ফটো গ্যালারির সংক্ষিপ্ত বিবরণ লিখুন..."
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] disabled:bg-stone-50"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] disabled:bg-stone-50"
                   />
                 </div>
               </div>
@@ -2619,11 +2641,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                       <EditLogBadge targetId={item.id} targetTitle={item.title} compact />
                     </div>
                     <div className="flex items-center justify-between mt-1">
-                      <span className="text-[10px] text-[#b88e44] font-medium">{item.category}</span>
+                      <span className="text-[10px] text-[#C9A24B] font-medium">{item.category}</span>
                       {(canApproveRecords || isSubAdmin) ? (
                         <button
                           onClick={() => toggleGalleryApproval(item.id)}
-                          className="text-[11px] font-bold text-stone-600 hover:text-[#0f2922] underline cursor-pointer"
+                          className="text-[11px] font-bold text-stone-600 hover:text-[#0B3D2E] underline cursor-pointer"
                         >
                           {item.isApproved === false ? 'অনুমোদন দিন' : 'লুকিয়ে রাখুন'}
                         </button>
@@ -2647,11 +2669,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {activeTab === 'team' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <h2 className="text-xl font-bold text-[#0f2922]">পরিচালনা পর্ষদ ({teamMembers.length})</h2>
+              <h2 className="text-xl font-bold text-[#0B3D2E]">পরিচালনা পর্ষদ ({teamMembers.length})</h2>
               {canSubAdminAdd('team') && (
                 <button
                   onClick={() => openTeamModal('new')}
-                  className="px-4 py-2.5 bg-[#0f2922] text-[#DCB473] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer shrink-0"
+                  className="px-4 py-2.5 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>নতুন সদস্য যুক্ত করুন</span>
@@ -2681,7 +2703,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         />
                         <div className="min-w-0">
                           <h4 className="font-bold text-sm text-stone-900 truncate">{member.name}</h4>
-                          <p className="text-xs text-[#b88e44] font-semibold truncate">{member.role}</p>
+                          <p className="text-xs text-[#C9A24B] font-semibold truncate">{member.role}</p>
                           <div className="flex items-center gap-2 flex-wrap mt-0.5 text-[11px] text-stone-500">
                             <span>{member.isApproved === false ? 'ড্রাফট / লুকানো' : 'অনুমোদিত'}</span>
                             {member.phone && (
@@ -2710,7 +2732,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                           {canEditRecord('team', member.isApproved !== false) && (
                             <button
                               onClick={() => openTeamModal(member)}
-                              className="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-[#0f2922] cursor-pointer transition-colors"
+                              className="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-[#0B3D2E] cursor-pointer transition-colors"
                               title="তথ্য ও বার্তা সম্পাদন"
                             >
                               <Edit2 className="w-4 h-4" />
@@ -2742,7 +2764,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                     </div>
 
                     {/* Director Message ("বার্তা") Preview */}
-                    <div className="rounded-xl bg-[#FAF8F5] border border-stone-200/80 px-3 py-2.5">
+                    <div className="rounded-xl bg-[#F8F9F7] border border-stone-200/80 px-3 py-2.5">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-[#a67c33] mb-1">
                         পরিচালকের বার্তা
                       </span>
@@ -2769,11 +2791,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {activeTab === 'reviews' && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <h2 className="text-xl font-bold text-[#0f2922]">রিভিউ ({reviews.length})</h2>
+              <h2 className="text-xl font-bold text-[#0B3D2E]">রিভিউ ({reviews.length})</h2>
               {canSubAdminAdd('reviews') && (
                 <button
                   onClick={() => openReviewModal('new')}
-                  className="px-4 py-2.5 bg-[#0f2922] text-[#DCB473] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
+                  className="px-4 py-2.5 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#184236] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Plus className="w-4 h-4" />
                   <span>নতুন রিভিউ যোগ করুন</span>
@@ -2872,7 +2894,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             {/* Inquiries */}
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-4">
               <div className="flex justify-between items-center border-b pb-4">
-                <h2 className="text-xl font-bold text-[#0f2922]">
+                <h2 className="text-xl font-bold text-[#0B3D2E]">
                   অনুসন্ধান তালিকা ({inquiries.length})
                 </h2>
               </div>
@@ -2895,7 +2917,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold text-sm text-stone-900">{inq.name}</span>
-                          <span className="font-mono text-xs font-bold text-[#0f2922] bg-white px-2 py-0.5 rounded-md border">
+                          <span className="font-mono text-xs font-bold text-[#0B3D2E] bg-white px-2 py-0.5 rounded-md border">
                             {inq.phone}
                           </span>
                           <span className="text-xs text-stone-400">({inq.date})</span>
@@ -2912,7 +2934,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                             </span>
                           )}
                           {inq.registrationType === 'partner' && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0f2922] text-[#DCB473] shadow-xs">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B] shadow-xs">
                               পার্টনার নিবন্ধন
                             </span>
                           )}
@@ -2983,7 +3005,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                               </span>
                             )}
                             {inq.hajPartnerIdLink && (
-                              <span className="text-[10px] font-semibold bg-[#DCB473]/20 text-[#0f2922] px-2 py-0.5 rounded border border-[#DCB473]/40">
+                              <span className="text-[10px] font-semibold bg-[#C9A24B]/20 text-[#0B3D2E] px-2 py-0.5 rounded border border-[#C9A24B]/40">
                                 পার্টনার/সঙ্গী আইডি: {inq.hajPartnerIdLink}
                               </span>
                             )}
@@ -3066,7 +3088,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             {/* Contact Messages */}
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-4">
               <div className="border-b pb-4">
-                <h2 className="text-xl font-bold text-[#0f2922]">
+                <h2 className="text-xl font-bold text-[#0B3D2E]">
                   যোগাযোগ পাতা থেকে প্রাপ্ত বার্তা ({contactMessages.length})
                 </h2>
               </div>
@@ -3083,7 +3105,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-sm text-stone-900">{msg.name}</span>
-                          <span className="font-mono text-xs font-bold text-[#0f2922] bg-white px-2 py-0.5 rounded-md border">
+                          <span className="font-mono text-xs font-bold text-[#0B3D2E] bg-white px-2 py-0.5 rounded-md border">
                             {msg.phone}
                           </span>
                           {msg.email && <span className="text-xs text-stone-500">{msg.email}</span>}
@@ -3105,7 +3127,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-[#0f2922] font-bold">বিষয়: {msg.subject}</p>
+                      <p className="text-xs text-[#0B3D2E] font-bold">বিষয়: {msg.subject}</p>
                       <p className="text-xs text-stone-700 bg-white p-2 rounded-lg border mt-1">{msg.message}</p>
                     </div>
                   ))}
@@ -3121,13 +3143,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {activeTab === 'prayers' && (
           <form onSubmit={handleSavePrayers} className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
             <div className="border-b border-stone-100 pb-4 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-[#0f2922]">নামাজের সময়সূচী</h2>
+              <h2 className="text-xl font-bold text-[#0B3D2E]">নামাজের সময়সূচী</h2>
               <div className="flex items-center gap-2 flex-wrap">
                 <EditLogBadge targetId="prayer_schedule" targetTitle="নামাজের সময়সূচী" />
                 {!isEmployee && canSubAdminEdit('prayers') ? (
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
+                    className="px-5 py-2.5 bg-[#C9A24B] hover:bg-[#c99f5e] text-[#0B3D2E] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
                   >
                     <Save className="w-4 h-4" />
                     <span>সময়সূচী সংরক্ষণ করুন</span>
@@ -3145,7 +3167,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
               {prayersForm.map((prayer, index) => (
                 <div key={prayer.nameEn} className="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col justify-between">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="font-bold text-base text-[#0f2922]">{prayer.nameBn}</span>
+                    <span className="font-bold text-base text-[#0B3D2E]">{prayer.nameBn}</span>
                     <span className="text-xs text-stone-400 font-mono uppercase">{prayer.nameEn}</span>
                   </div>
                   <div>
@@ -3159,7 +3181,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         updated[index] = { ...updated[index], time: e.target.value };
                         setPrayersForm(updated);
                       }}
-                      className="w-full px-3.5 py-2 bg-white font-mono font-bold text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] disabled:bg-stone-100 disabled:cursor-not-allowed"
+                      className="w-full px-3.5 py-2 bg-white font-mono font-bold text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] disabled:bg-stone-100 disabled:cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -3174,13 +3196,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         {activeTab === 'stats' && (
           <form onSubmit={handleSaveStats} className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
             <div className="border-b border-stone-100 pb-4 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-[#0f2922]">পরিসংখ্যান</h2>
+              <h2 className="text-xl font-bold text-[#0B3D2E]">পরিসংখ্যান</h2>
               <div className="flex items-center gap-2 flex-wrap">
                 <EditLogBadge targetId="site_stats" targetTitle="পরিসংখ্যান ও মাইলফলক" />
                 {!isEmployee && canSubAdminEdit('stats') ? (
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2.5 bg-[#C9A24B] hover:bg-[#c99f5e] text-[#0B3D2E] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     <span>সংরক্ষণ করুন</span>
@@ -3279,9 +3301,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 pb-2 border-b border-stone-100">
-              <Compass className="w-5 h-5 text-[#b88e44]" />
+              <Compass className="w-5 h-5 text-[#C9A24B]" />
               <div>
-                <h4 className="font-bold text-[#0f2922] text-sm sm:text-base">{previewDoc.title}</h4>
+                <h4 className="font-bold text-[#0B3D2E] text-sm sm:text-base">{previewDoc.title}</h4>
                 <p className="text-xs text-stone-500">হাজী: {previewDoc.hajiName}</p>
               </div>
             </div>
@@ -3326,7 +3348,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
       {/* SUB-ADMIN PASSWORD CHANGE MODAL */}
       {showSubAdminPassModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#DCB473] space-y-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] space-y-4">
             <button
               onClick={() => setShowSubAdminPassModal(false)}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
@@ -3335,11 +3357,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             </button>
 
             <div className="flex items-center gap-3 pb-3 border-b border-stone-100">
-              <div className="w-10 h-10 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center">
                 <KeyRound className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0f2922]">
+                <h3 className="text-base font-bold text-[#0B3D2E]">
                   {isEmployee ? 'কর্মচারী পাসওয়ার্ড পরিবর্তন' : 'সাব-এডমিন পাসওয়ার্ড পরিবর্তন'}
                 </h3>
                 <p className="text-xs text-stone-500">
@@ -3362,11 +3384,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             {activeSubAdmin && (
               <div className="p-3 bg-stone-50 border border-stone-200 rounded-2xl flex items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-stone-600 flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-[#b88e44]" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#C9A24B]" />
                   <span>বর্তমান পাসওয়ার্ড:</span>
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono font-bold text-[#0f2922] bg-white px-2.5 py-1 rounded-lg border border-stone-200">
+                  <span className="font-mono font-bold text-[#0B3D2E] bg-white px-2.5 py-1 rounded-lg border border-stone-200">
                     {showCurrentSubPass
                       ? (activeSubAdmin.password || activeSubAdmin.initialPassword || 'নেই')
                       : '••••••••'}
@@ -3445,7 +3467,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   value={subAdminNewPass}
                   onChange={(e) => setSubAdminNewPass(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -3459,7 +3481,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   value={subAdminConfirmPass}
                   onChange={(e) => setSubAdminConfirmPass(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -3473,7 +3495,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  className="px-5 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>পাসওয়ার্ড সংরক্ষণ করুন</span>
@@ -3487,7 +3509,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
       {/* PROFILE & PHOTO UPLOAD MODAL (Admin, Sub-Admin & Employee) */}
       {showProfileModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border-2 border-[#DCB473] max-h-[92vh] overflow-y-auto space-y-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] max-h-[92vh] overflow-y-auto space-y-4">
             <button
               type="button"
               onClick={() => setShowProfileModal(false)}
@@ -3497,11 +3519,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             </button>
 
             <div className="flex items-center gap-3 pb-3 border-b border-stone-100">
-              <div className="w-10 h-10 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0">
                 <User className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0f2922]">
+                <h3 className="text-base font-bold text-[#0B3D2E]">
                   {isSubAdmin
                     ? 'সাব-অ্যাডমিন প্রোফাইল ও ছবি এডিট'
                     : isEmployee
@@ -3528,7 +3550,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             <form onSubmit={handleSaveProfile} className="space-y-4">
               {/* Profile Photo Upload Block (Available for Admin, Sub-Admin & Employee) */}
               <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col sm:flex-row items-center gap-4">
-                <div className="w-24 h-24 rounded-2xl bg-[#0f2922]/10 border-2 border-[#DCB473] overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-24 h-24 rounded-2xl bg-[#0B3D2E]/10 border-2 border-[#C9A24B] overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
                   {profileForm.photoUrl ? (
                     <img
                       src={profileForm.photoUrl}
@@ -3548,7 +3570,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                     ছবিটি স্বয়ংক্রিয়ভাবে বর্গাকার আকারে ক্রপ ও অপ্টিমাইজ হয়ে সংরক্ষিত হবে।
                   </p>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                    <label className="px-3.5 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors">
+                    <label className="px-3.5 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{isUploadingPhoto ? 'প্রসেস হচ্ছে...' : profileForm.photoUrl ? 'ছবি পরিবর্তন করুন' : 'ছবি আপলোড করুন'}</span>
                       <input
@@ -3584,7 +3606,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         value={profileForm.englishName}
                         onChange={(e) => setProfileForm({ ...profileForm, englishName: e.target.value })}
                         placeholder="আপনার পূর্ণ নাম"
-                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                       />
                     </div>
                     <div>
@@ -3600,7 +3622,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                           })
                         }
                         placeholder="subadmin"
-                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                       />
                     </div>
                   </div>
@@ -3614,7 +3636,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         value={profileForm.email}
                         onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
                         placeholder="email@example.com"
-                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                       />
                     </div>
                     <div>
@@ -3624,7 +3646,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         value={profileForm.phone}
                         onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                         placeholder="017xxxxxxxx"
-                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                       />
                     </div>
                   </div>
@@ -3636,7 +3658,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                       value={profileForm.designation}
                       onChange={(e) => setProfileForm({ ...profileForm, designation: e.target.value })}
                       placeholder="সাব-এডমিন"
-                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                     />
                   </div>
 
@@ -3723,12 +3745,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                       value={profileForm.name}
                       onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
                       placeholder="Super Admin"
-                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                      className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                     />
                   </div>
                   <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl flex items-center justify-between">
                     <span className="text-stone-500">লগইন ইমেইল:</span>
-                    <span className="font-mono font-bold text-[#0f2922]">{adminCredentials.email}</span>
+                    <span className="font-mono font-bold text-[#0B3D2E]">{adminCredentials.email}</span>
                   </div>
                 </div>
               )}
@@ -3744,7 +3766,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                 <button
                   type="submit"
                   disabled={isUploadingPhoto}
-                  className="px-5 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   <span>সংরক্ষণ করুন</span>
@@ -3783,7 +3805,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   {inspectingApprovalRequest.targetDepartment || inspectingApprovalRequest.targetType}
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-[#0f2922]">
+              <h3 className="text-lg sm:text-xl font-bold text-[#0B3D2E]">
                 {inspectingApprovalRequest.targetTitle}
               </h3>
               <p className="text-xs text-stone-500">
@@ -3862,7 +3884,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                 value={reviewNoteInput}
                 onChange={(e) => setReviewNoteInput(e.target.value)}
                 placeholder="e.g. কাগজপত্র ও রশিদ যাচাই করে অনুমোদন দেওয়া হলো"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
 

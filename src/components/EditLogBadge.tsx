@@ -143,9 +143,9 @@ export const EditLogBadge: React.FC<EditLogBadgeProps> = ({
               className="bg-white w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden"
             >
               {/* Modal Header */}
-              <div className="px-5 py-4 bg-[#0f2922] text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="px-5 py-4 bg-[#0B3D2E] text-white flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#DCB473]/20 border border-[#DCB473]/40 flex items-center justify-center text-[#DCB473] shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/40 flex items-center justify-center text-[#C9A24B] shrink-0">
                     <History className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
@@ -153,7 +153,7 @@ export const EditLogBadge: React.FC<EditLogBadgeProps> = ({
                       <h3 className="text-sm sm:text-base font-bold truncate">
                         এডিট লগ হিস্টোরি
                       </h3>
-                      <span className="text-[10px] font-bold bg-[#DCB473]/20 text-[#DCB473] border border-[#DCB473]/40 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold bg-[#C9A24B]/20 text-[#C9A24B] border border-[#C9A24B]/40 px-2 py-0.5 rounded-md">
                         মোট {logs.length} বার এডিট
                       </span>
                       {devMode && (
@@ -417,7 +417,7 @@ export const EditLogBadge: React.FC<EditLogBadgeProps> = ({
                     setEditingEntry(null);
                     setIsOpen(false);
                   }}
-                  className="px-4 py-1.5 rounded-lg bg-[#0f2922] hover:bg-[#173a30] text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg bg-[#0B3D2E] hover:bg-[#173a30] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   বন্ধ করুন
                 </button>

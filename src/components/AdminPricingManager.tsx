@@ -392,7 +392,7 @@ export const AdminPricingManager: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Action Controls & Category Summary Cards */}
-      <div className="bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0f2922] text-white p-4 sm:p-6 rounded-3xl shadow-sm border border-[#DCB473]/30">
+      <div className="bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white p-4 sm:p-6 rounded-3xl shadow-sm border border-[#C9A24B]/30">
         <div className="flex flex-wrap items-center gap-2.5">
           {canSubAdminAdd('pricing') && !isEmployee ? (
             <>
@@ -411,7 +411,7 @@ export const AdminPricingManager: React.FC = () => {
                 <>
                   <button
                     onClick={handleOpenNewModal}
-                    className="px-4 py-2.5 bg-[#DCB473] hover:bg-[#c9a05e] text-[#0f2922] font-bold text-xs rounded-xl flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                    className="px-4 py-2.5 bg-[#C9A24B] hover:bg-[#c9a05e] text-[#0B3D2E] font-bold text-xs rounded-xl flex items-center gap-2 shadow-md transition-all cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>নতুন মূল্য নির্ধারণ করুন</span>
@@ -428,7 +428,7 @@ export const AdminPricingManager: React.FC = () => {
               )}
             </>
           ) : (
-            <span className="px-3.5 py-2 bg-white/15 text-[#DCB473] font-bold text-xs rounded-xl border border-white/20">
+            <span className="px-3.5 py-2 bg-white/15 text-[#C9A24B] font-bold text-xs rounded-xl border border-white/20">
               রিড-অনলি মোড
             </span>
           )}
@@ -446,13 +446,13 @@ export const AdminPricingManager: React.FC = () => {
                 onClick={() => setActiveTab(tab)}
                 className={`text-left p-3.5 rounded-2xl transition-all cursor-pointer border ${
                   isSelected
-                    ? 'bg-white/20 border-[#DCB473] text-white shadow-sm ring-1 ring-[#DCB473]/50'
+                    ? 'bg-white/20 border-[#C9A24B] text-white shadow-sm ring-1 ring-[#C9A24B]/50'
                     : 'bg-white/5 border-white/10 text-stone-300 hover:bg-white/10'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <Icon className={`w-4 h-4 ${isSelected ? 'text-[#DCB473]' : 'text-stone-400'}`} />
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-black/20 text-[#DCB473]">
+                  <Icon className={`w-4 h-4 ${isSelected ? 'text-[#C9A24B]' : 'text-stone-400'}`} />
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-black/20 text-[#C9A24B]">
                     {meta.count} টি
                   </span>
                 </div>
@@ -477,13 +477,13 @@ export const AdminPricingManager: React.FC = () => {
                 onClick={() => setActiveTab(tab)}
                 className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                    ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                     : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
                 }`}
               >
                 <span>{meta.label}</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  isSelected ? 'bg-[#DCB473] text-[#0f2922]' : 'bg-stone-100 text-stone-500'
+                  isSelected ? 'bg-[#C9A24B] text-[#0B3D2E]' : 'bg-stone-100 text-stone-500'
                 }`}>
                   {meta.count}
                 </span>
@@ -500,7 +500,7 @@ export const AdminPricingManager: React.FC = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={activeTab === 'group' ? 'গ্রুপ বা মোয়াল্লেম খুঁজুন...' : 'আইটেম বা বিবরণ খুঁজুন...'}
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-stone-50/50"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-stone-50/50"
           />
           {searchTerm && (
             <button
@@ -521,7 +521,7 @@ export const AdminPricingManager: React.FC = () => {
             <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
               <div className="flex items-center justify-between text-xs text-stone-500 font-semibold mb-1">
                 <span>মোট গ্রুপ</span>
-                <Users className="w-4 h-4 text-[#b88e44]" />
+                <Users className="w-4 h-4 text-[#C9A24B]" />
               </div>
               <div className="text-xl font-bold text-stone-900 font-mono">
                 {kafelaGroups.length} টি
@@ -563,7 +563,7 @@ export const AdminPricingManager: React.FC = () => {
           <div className="bg-white rounded-3xl border border-stone-200 shadow-xs overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-stone-200 bg-stone-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#b88e44]" />
+                <Users className="w-4 h-4 text-[#C9A24B]" />
                 <span>কাফেলা গ্রুপ ({filteredGroupsOccupancy.length})</span>
               </h3>
 
@@ -624,7 +624,7 @@ export const AdminPricingManager: React.FC = () => {
                 {(canSubAdminAdd('pricing') || canSubAdminAdd('haji-registrations')) && (
                   <button
                     onClick={handleOpenCreateGroup}
-                    className="mt-4 px-4 py-2 bg-[#DCB473] text-[#0f2922] text-xs font-bold rounded-xl cursor-pointer"
+                    className="mt-4 px-4 py-2 bg-[#C9A24B] text-[#0B3D2E] text-xs font-bold rounded-xl cursor-pointer"
                   >
                     + নতুন গ্রুপ তৈরি করুন
                   </button>
@@ -677,7 +677,7 @@ export const AdminPricingManager: React.FC = () => {
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600">
                         <span className="flex items-center gap-1 text-stone-800 font-medium">
-                          <Compass className="w-3.5 h-3.5 text-[#b88e44]" />
+                          <Compass className="w-3.5 h-3.5 text-[#C9A24B]" />
                           <span>পরিচালক / মোয়াল্লেম: <b>{group.leader}</b></span>
                         </span>
 
@@ -786,14 +786,14 @@ export const AdminPricingManager: React.FC = () => {
           </div>
 
           {(canSubAdminAdd('pricing') || canSubAdminAdd('haji-registrations')) && filteredGroupsOccupancy.length > 0 && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#DCB473]/40 bg-[#fffaf0] p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#C9A24B]/40 bg-[#fffaf0] p-4">
               <div>
                 <p className="text-sm font-bold text-stone-900">আরেকটি গ্রুপ তৈরি করতে চান?</p>
                 <p className="mt-0.5 text-xs text-stone-600">উপরের বিদ্যমান গ্রুপগুলো পর্যালোচনা বা এডিট/ডিলিট করার পর নিচের বাটন দিয়ে নতুন গ্রুপ যোগ করুন।</p>
               </div>
               <button
                 onClick={handleOpenCreateGroup}
-                className="shrink-0 px-4 py-2.5 bg-[#DCB473] hover:bg-[#c9a05e] text-[#0f2922] font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                className="shrink-0 px-4 py-2.5 bg-[#C9A24B] hover:bg-[#c9a05e] text-[#0B3D2E] font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>নতুন গ্রুপ তৈরি করুন</span>
@@ -812,7 +812,7 @@ export const AdminPricingManager: React.FC = () => {
             {!isEmployee && canSubAdminAdd('pricing') && (
               <button
                 onClick={handleOpenNewModal}
-                className="px-3 py-1.5 bg-[#0f2922] hover:bg-[#153a30] text-[#DCB473] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 bg-[#0B3D2E] hover:bg-[#153a30] text-[#C9A24B] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>নতুন যোগ করুন</span>
@@ -830,7 +830,7 @@ export const AdminPricingManager: React.FC = () => {
               {!isEmployee && canSubAdminAdd('pricing') && (
                 <button
                   onClick={handleOpenNewModal}
-                  className="mt-4 px-4 py-2 bg-[#DCB473] text-[#0f2922] text-xs font-bold rounded-xl cursor-pointer"
+                  className="mt-4 px-4 py-2 bg-[#C9A24B] text-[#0B3D2E] text-xs font-bold rounded-xl cursor-pointer"
                 >
                   নতুন আইটেম যোগ করুন
                 </button>
@@ -862,7 +862,7 @@ export const AdminPricingManager: React.FC = () => {
                     </div>
 
                     {item.subtitle && (
-                      <p className="text-xs font-medium text-[#b88e44]">{item.subtitle}</p>
+                      <p className="text-xs font-medium text-[#C9A24B]">{item.subtitle}</p>
                     )}
 
                     {item.description && (
@@ -873,7 +873,7 @@ export const AdminPricingManager: React.FC = () => {
                   <div className="flex items-center justify-between sm:justify-end gap-5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100">
                     {/* Price Tag */}
                     <div className="text-right">
-                      <div className="text-base sm:text-lg font-bold text-[#0f2922] font-mono tabular-nums">
+                      <div className="text-base sm:text-lg font-bold text-[#0B3D2E] font-mono tabular-nums">
                         {item.price === 0 ? '৳ ০ (০ টাকা)' : `৳ ${item.price.toLocaleString('bn-BD')}`}
                       </div>
                       <div className="text-[11px] text-stone-500 font-medium">
@@ -922,7 +922,7 @@ export const AdminPricingManager: React.FC = () => {
       {/* MODAL: Create or Edit Kafela Group */}
       {isGroupModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473]">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B]">
             <button
               onClick={() => setIsGroupModalOpen(false)}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
@@ -931,11 +931,11 @@ export const AdminPricingManager: React.FC = () => {
             </button>
 
             <div className="border-b pb-3 mb-4">
-              <span className="text-[10px] font-bold text-[#b88e44] uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[10px] font-bold text-[#C9A24B] uppercase tracking-wider flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5" />
                 কাফেলা গ্রুপ ব্যবস্থাপনা
               </span>
-              <h3 className="text-lg font-bold text-[#0f2922]">
+              <h3 className="text-lg font-bold text-[#0B3D2E]">
                 {editingGroup ? `গ্রুপ "${editingGroup.name}" সম্পাদনা` : 'নতুন কাফেলা গ্রুপ তৈরি করুন'}
               </h3>
             </div>
@@ -952,7 +952,7 @@ export const AdminPricingManager: React.FC = () => {
                     placeholder="যেমন: Group-D"
                     value={groupForm.name}
                     onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-semibold"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-semibold"
                   />
                 </div>
 
@@ -968,7 +968,7 @@ export const AdminPricingManager: React.FC = () => {
                         type: e.target.value as 'hajj' | 'umrah' | 'both'
                       })
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   >
                     <option value="both">উভয় (হজ্ব ও ওমরাহ কাফেলা)</option>
                     <option value="hajj">মূল হজ্ব কাফেলা (Hajj)</option>
@@ -987,7 +987,7 @@ export const AdminPricingManager: React.FC = () => {
                   placeholder="যেমন: মাওলানা আব্দুল হক (প্রধান মোয়াল্লেম)"
                   value={groupForm.leader}
                   onChange={(e) => setGroupForm({ ...groupForm, leader: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1008,7 +1008,7 @@ export const AdminPricingManager: React.FC = () => {
                         maxCapacity: Number(e.target.value) || MAX_PILGRIMS_PER_GROUP
                       })
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                   <span className="text-[10px] text-stone-400 mt-0.5 block">ডিফল্ট: ৫০ জন প্রতি গ্রুপ</span>
                 </div>
@@ -1022,7 +1022,7 @@ export const AdminPricingManager: React.FC = () => {
                     value={groupForm.category}
                     onChange={(e) => setGroupForm({ ...groupForm, category: e.target.value })}
                     placeholder="হজ্ব ও ওমরাহ কাফেলা"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               </div>
@@ -1036,7 +1036,7 @@ export const AdminPricingManager: React.FC = () => {
                   placeholder="যেমন: রমজান ও শীতকালীন কাফেলা ২০২৬ বা জিলহজ ১৪৪৭ হি."
                   value={groupForm.departureDate}
                   onChange={(e) => setGroupForm({ ...groupForm, departureDate: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1049,7 +1049,7 @@ export const AdminPricingManager: React.FC = () => {
                   placeholder={`কাফেলা গ্রুপ - ${groupForm.name}`}
                   value={groupForm.departureMonth}
                   onChange={(e) => setGroupForm({ ...groupForm, departureMonth: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1073,7 +1073,7 @@ export const AdminPricingManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0f2922] text-[#DCB473] hover:bg-[#163a30] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#0B3D2E] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   {editingGroup ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                   <span>{editingGroup ? 'পরিবর্তন সংরক্ষণ করুন' : 'গ্রুপ তৈরি করুন'}</span>
@@ -1087,7 +1087,7 @@ export const AdminPricingManager: React.FC = () => {
       {/* MODAL: Edit Existing Pricing Item */}
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] max-h-[calc(100vh-2rem)] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] max-h-[calc(100vh-2rem)] overflow-y-auto">
             <button
               onClick={() => setEditingItem(null)}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
@@ -1096,10 +1096,10 @@ export const AdminPricingManager: React.FC = () => {
             </button>
 
             <div className="border-b pb-3 mb-4">
-              <span className="text-[10px] font-bold text-[#b88e44] uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-[#C9A24B] uppercase tracking-wider">
                 মূল্য নির্ধারণ ও তথ্য সম্পাদনা
               </span>
-              <h3 className="text-lg font-bold text-[#0f2922]">
+              <h3 className="text-lg font-bold text-[#0B3D2E]">
                 {editingItem.title}
               </h3>
             </div>
@@ -1114,7 +1114,7 @@ export const AdminPricingManager: React.FC = () => {
                   required
                   value={editingItem.title}
                   onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1131,7 +1131,7 @@ export const AdminPricingManager: React.FC = () => {
                     onChange={(e) =>
                       setEditingItem({ ...editingItem, price: Number(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
 
@@ -1144,7 +1144,7 @@ export const AdminPricingManager: React.FC = () => {
                     value={editingItem.unit || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, unit: e.target.value })}
                     placeholder="যেমন: জনপ্রতি"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               </div>
@@ -1165,7 +1165,7 @@ export const AdminPricingManager: React.FC = () => {
                       })
                     }
                     placeholder="যেমন: ১৫ বা ৪০"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               )}
@@ -1179,7 +1179,7 @@ export const AdminPricingManager: React.FC = () => {
                   value={editingItem.subtitle || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, subtitle: e.target.value })}
                   placeholder="সংক্ষিপ্ত বৈশিষ্ট্য"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1192,7 +1192,7 @@ export const AdminPricingManager: React.FC = () => {
                   value={editingItem.description || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                   placeholder="প্যাকেজ বা খরচের সুযোগ-সুবিধা লিখুন..."
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1219,7 +1219,7 @@ export const AdminPricingManager: React.FC = () => {
                           setEditingItem({ ...editingItem, features });
                         }}
                         placeholder={`প্যাকেজ সুবিধা ${index + 1}`}
-                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                       />
                     </div>
                   ))}
@@ -1236,7 +1236,7 @@ export const AdminPricingManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0f2922] text-[#DCB473] hover:bg-[#163a30] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm"
+                  className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#0B3D2E] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>পরিবর্তন সংরক্ষণ করুন</span>
@@ -1250,7 +1250,7 @@ export const AdminPricingManager: React.FC = () => {
       {/* MODAL: Create New Pricing Item */}
       {isNewItemModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] max-h-[calc(100vh-2rem)] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] max-h-[calc(100vh-2rem)] overflow-y-auto">
             <button
               onClick={() => setIsNewItemModalOpen(false)}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
@@ -1259,10 +1259,10 @@ export const AdminPricingManager: React.FC = () => {
             </button>
 
             <div className="border-b pb-3 mb-4">
-              <span className="text-[10px] font-bold text-[#b88e44] uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-[#C9A24B] uppercase tracking-wider">
                 নতুন মূল্য সংযোজন
               </span>
-              <h3 className="text-lg font-bold text-[#0f2922]">
+              <h3 className="text-lg font-bold text-[#0B3D2E]">
                 {tabMeta[newItemForm.category].label} তৈরি করুন
               </h3>
             </div>
@@ -1285,7 +1285,7 @@ export const AdminPricingManager: React.FC = () => {
                           : newItemForm.features
                     });
                   }}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 >
                   <option value="package">হজ ও ওমরাহ্ প্যাকেজ (Package)</option>
                   <option value="room">হোটেল রুম প্যাকেজ (Hotel Room)</option>
@@ -1304,7 +1304,7 @@ export const AdminPricingManager: React.FC = () => {
                   placeholder="যেমন: এক্সক্লুসিভ ওমরাহ প্যাকেজ (১২ দিন)"
                   value={newItemForm.title}
                   onChange={(e) => setNewItemForm({ ...newItemForm, title: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1321,7 +1321,7 @@ export const AdminPricingManager: React.FC = () => {
                     onChange={(e) =>
                       setNewItemForm({ ...newItemForm, price: Number(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
 
@@ -1334,7 +1334,7 @@ export const AdminPricingManager: React.FC = () => {
                     value={newItemForm.unit}
                     onChange={(e) => setNewItemForm({ ...newItemForm, unit: e.target.value })}
                     placeholder="যেমন: জনপ্রতি"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               </div>
@@ -1355,7 +1355,7 @@ export const AdminPricingManager: React.FC = () => {
                       })
                     }
                     placeholder="১৫"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               )}
@@ -1369,7 +1369,7 @@ export const AdminPricingManager: React.FC = () => {
                   value={newItemForm.subtitle}
                   onChange={(e) => setNewItemForm({ ...newItemForm, subtitle: e.target.value })}
                   placeholder="যেমন: ৫ তারকা হোটেল ও এক্সক্লুসিভ সুবিধা"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1382,7 +1382,7 @@ export const AdminPricingManager: React.FC = () => {
                   value={newItemForm.description}
                   onChange={(e) => setNewItemForm({ ...newItemForm, description: e.target.value })}
                   placeholder="এই ফি বা প্যাকেজের মধ্যে কী কী অন্তর্ভুক্ত রয়েছে..."
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1409,7 +1409,7 @@ export const AdminPricingManager: React.FC = () => {
                           setNewItemForm({ ...newItemForm, features });
                         }}
                         placeholder={`প্যাকেজ সুবিধা ${index + 1}`}
-                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                       />
                     </div>
                   ))}
@@ -1426,7 +1426,7 @@ export const AdminPricingManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0f2922] text-[#DCB473] hover:bg-[#163a30] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm"
+                  className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#0B3D2E] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>তালিকাভুক্ত করুন</span>

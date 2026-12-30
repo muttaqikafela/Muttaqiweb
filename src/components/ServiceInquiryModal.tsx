@@ -82,7 +82,7 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-[#DCB473]/30 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-[#C9A24B]/30 max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
@@ -109,11 +109,11 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
             )}
             <div className="bg-stone-50 p-4 rounded-xl border border-stone-200 mb-6 text-xs text-stone-600 space-y-1">
               <p>জরুরি তথ্যের জন্য সরাসরি আমাদের হেল্পলাইনে কল করতে পারেন:</p>
-              <p className="text-sm font-bold text-[#0f2922]">{companyInfo.phone1Display}</p>
+              <p className="text-sm font-bold text-[#0B3D2E]">{companyInfo.phone1Display}</p>
             </div>
             <button
               onClick={handleReset}
-              className="px-6 py-2.5 bg-[#0f2922] text-white font-medium rounded-xl hover:bg-[#1a4237] transition-colors"
+              className="px-6 py-2.5 bg-[#0B3D2E] text-white font-medium rounded-xl hover:bg-[#1a4237] transition-colors"
             >
               ঠিক আছে
             </button>
@@ -121,10 +121,10 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
         ) : (
           <div>
             <div className="mb-6">
-              <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+              <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
                 মুত্তাকী হজ্ব ও কন্সাল্টেন্সি
               </span>
-              <h3 className="text-2xl font-bold text-[#0f2922]">
+              <h3 className="text-2xl font-bold text-[#0B3D2E]">
                 প্যাকেজ ও সেবা অনুসন্ধান ফরম
               </h3>
               <p className="text-xs text-stone-500 mt-1">
@@ -140,7 +140,7 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
                 <select
                   value={selectedService}
                   onChange={(e) => setSelectedService(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] focus:border-[#DCB473] bg-white"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] focus:border-[#C9A24B] bg-white"
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -161,7 +161,7 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="উদাঃ মোঃ আব্দুল্লাহ"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] focus:border-[#DCB473]"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] focus:border-[#C9A24B]"
                   />
                 </div>
 
@@ -175,7 +175,7 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="০১৭xxxxxxxx"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] focus:border-[#DCB473]"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] focus:border-[#C9A24B]"
                   />
                 </div>
               </div>
@@ -187,7 +187,7 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
                 <select
                   value={travelers}
                   onChange={(e) => setTravelers(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] focus:border-[#DCB473] bg-white"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] focus:border-[#C9A24B] bg-white"
                 >
                   <option value="১ জন (একক)">১ জন (একক)</option>
                   <option value="২ জন (দম্পতি / সঙ্গী)">২ জন (দম্পতি / সঙ্গী)</option>
@@ -209,7 +209,7 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
                 <select
                   value={selectedGroup}
                   onChange={(e) => setSelectedGroup(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] focus:border-[#DCB473] bg-white"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] focus:border-[#C9A24B] bg-white"
                 >
                   <option value="">গ্রুপ নির্ধারণ নেই (পরামর্শ অনুযায়ী ঠিক হবে)</option>
                   {groupsOccupancy.map((item) => (
@@ -233,14 +233,14 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="যেমনঃ আনুমানিক কোন মাসে যেতে চান বা বিশেষ কোন হোটেল চাওয়া আছে কি না..."
-                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] focus:border-[#DCB473]"
+                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] focus:border-[#C9A24B]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3 bg-[#C9A24B] hover:bg-[#c99f5e] text-[#0B3D2E] font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <span>প্রসেস হচ্ছে...</span>
@@ -258,9 +258,9 @@ export const ServiceInquiryModal: React.FC<ServiceInquiryModalProps> = ({
               <div className="flex gap-2">
                 <a
                   href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
-                  className="text-[#0f2922] font-bold hover:underline flex items-center gap-1"
+                  className="text-[#0B3D2E] font-bold hover:underline flex items-center gap-1"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#DCB473]" />
+                  <Phone className="w-3.5 h-3.5 text-[#C9A24B]" />
                   <span>কল করুন</span>
                 </a>
                 <span>|</span>

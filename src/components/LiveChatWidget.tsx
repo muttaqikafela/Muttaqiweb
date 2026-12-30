@@ -588,19 +588,19 @@ export const LiveChatWidget: React.FC = () => {
           {isAdminLoggedIn ? (
             <>
               {/* Admin Header */}
-              <div className="bg-gradient-to-r from-[#072119] via-[#0B3D2E] to-[#0F4C3A] text-white px-4 py-3.5 flex items-center justify-between gap-2.5 border-b border-[#C9A24B]/40 shrink-0">
+              <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0B3D2E] to-[#0B3D2E] text-white px-4 py-3.5 flex items-center justify-between gap-2.5 border-b border-[#C9A24B]/40 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {activeAdminThread ? (
                     <button
                       type="button"
                       onClick={() => setSelectedSessionId(null)}
-                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#E5C97B] flex items-center justify-center cursor-pointer shrink-0"
+                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#C9A24B] flex items-center justify-center cursor-pointer shrink-0"
                       aria-label="তালিকায় ফিরুন"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
                   ) : (
-                    <div className="w-9 h-9 rounded-full bg-[#DCB473] text-[#072119] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-[#C9A24B] text-[#0B3D2E] flex items-center justify-center shrink-0">
                       <MessageCircle className="w-5 h-5" />
                     </div>
                   )}
@@ -610,7 +610,7 @@ export const LiveChatWidget: React.FC = () => {
                         ? activeAdminThread.visitorName || 'লাইভ চ্যাট দর্শক'
                         : `চ্যাট ইনবক্স (${mergedAdminThreads.length})`}
                     </h3>
-                    <p className="text-[11px] text-[#E5C97B] font-semibold truncate mt-0.5">
+                    <p className="text-[11px] text-[#C9A24B] font-semibold truncate mt-0.5">
                       {activeAdminThread
                         ? activeAdminThread.visitorPhone || 'মোবাইল নম্বর দেওয়া হয়নি'
                         : totalUnread > 0
@@ -635,7 +635,7 @@ export const LiveChatWidget: React.FC = () => {
                       <a
                         href={toTelHref(activeAdminThread.visitorPhone)}
                         title="কল করুন"
-                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#E5C97B] flex items-center justify-center"
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#C9A24B] flex items-center justify-center"
                       >
                         <Phone className="w-3.5 h-3.5" />
                       </a>
@@ -687,7 +687,7 @@ export const LiveChatWidget: React.FC = () => {
                           onClick={() => handleSelectAdminThread(thread)}
                           className="w-full p-3.5 flex items-start gap-3 hover:bg-emerald-50/60 transition-colors text-left cursor-pointer"
                         >
-                          <div className="w-10 h-10 rounded-full bg-[#0B3D2E] text-[#DCB473] flex items-center justify-center font-bold text-sm shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center font-bold text-sm shrink-0">
                             <User className="w-4 h-4" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -771,7 +771,7 @@ export const LiveChatWidget: React.FC = () => {
                       type="submit"
                       disabled={!adminReplyDraft.trim() || sendingReply}
                       aria-label="উত্তর পাঠান"
-                      className="w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0F4C3A] disabled:opacity-45 text-[#DCB473] flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-xs"
+                      className="w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0B3D2E] disabled:opacity-45 text-[#C9A24B] flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-xs"
                     >
                       <Send className="w-4 h-4" />
                     </button>
@@ -783,7 +783,7 @@ export const LiveChatWidget: React.FC = () => {
             /* VISITOR LIVE CHAT MODE */
             <>
               {/* Header */}
-              <div className="bg-gradient-to-r from-[#072119] via-[#0B3D2E] to-[#0F4C3A] text-white px-4 py-3.5 flex items-center justify-between gap-2.5 border-b border-[#C9A24B]/40 shrink-0">
+              <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0B3D2E] to-[#0B3D2E] text-white px-4 py-3.5 flex items-center justify-between gap-2.5 border-b border-[#C9A24B]/40 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="relative w-10 h-10 rounded-full bg-white p-0.5 shrink-0 ring-2 ring-[#C9A24B]/70 flex items-center justify-center">
                     {logoSrc ? (
@@ -793,7 +793,7 @@ export const LiveChatWidget: React.FC = () => {
                         className="w-full h-full rounded-full object-contain"
                       />
                     ) : (
-                      <div className="w-full h-full rounded-full bg-[#0B3D2E] flex items-center justify-center text-[#E5C97B]">
+                      <div className="w-full h-full rounded-full bg-[#0B3D2E] flex items-center justify-center text-[#C9A24B]">
                         <MessageCircle className="w-5 h-5" />
                       </div>
                     )}
@@ -803,7 +803,7 @@ export const LiveChatWidget: React.FC = () => {
                     <h3 className="text-sm font-black text-white leading-tight truncate">
                       মুত্তাকী লাইভ চ্যাট
                     </h3>
-                    <p className="text-[11px] text-[#E5C97B] font-semibold flex items-center gap-1 mt-0.5">
+                    <p className="text-[11px] text-[#C9A24B] font-semibold flex items-center gap-1 mt-0.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#25D366] inline-block animate-pulse" />
                       <span className="truncate">অনলাইন · সরাসরি ও হোয়াটসঅ্যাপ</span>
                     </p>
@@ -843,7 +843,7 @@ export const LiveChatWidget: React.FC = () => {
               </div>
 
               {/* Optional Visitor Contact Info Toggle */}
-              <div className="bg-[#FAF8F5] border-b border-stone-200 px-3.5 py-2 shrink-0">
+              <div className="bg-[#F8F9F7] border-b border-stone-200 px-3.5 py-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowContactBar((v) => !v)}
@@ -959,7 +959,7 @@ export const LiveChatWidget: React.FC = () => {
                     type="submit"
                     disabled={!draft.trim()}
                     aria-label="বার্তা পাঠান"
-                    className="w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0F4C3A] disabled:opacity-45 text-[#DCB473] flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-xs"
+                    className="w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#0B3D2E] disabled:opacity-45 text-[#C9A24B] flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-xs"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -1006,7 +1006,7 @@ export const LiveChatWidget: React.FC = () => {
         }
         className={`group relative flex items-center gap-2 px-4 py-3 rounded-full text-white font-bold text-xs sm:text-sm border-2 border-white/85 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
           isAdminLoggedIn
-            ? 'bg-gradient-to-r from-[#0B3D2E] to-[#0F4C3A] hover:from-[#0F4C3A] hover:to-[#136049] shadow-[0_10px_28px_rgba(11,61,46,0.45)]'
+            ? 'bg-gradient-to-r from-[#0B3D2E] to-[#0B3D2E] hover:from-[#0B3D2E] hover:to-[#136049] shadow-[0_10px_28px_rgba(11,61,46,0.45)]'
             : 'bg-gradient-to-r from-[#1FA855] to-[#168A44] hover:from-[#1b994c] hover:to-[#127739] shadow-[0_10px_28px_rgba(31,168,85,0.42)] hover:shadow-[0_14px_34px_rgba(31,168,85,0.52)]'
         }`}
       >
@@ -1018,13 +1018,13 @@ export const LiveChatWidget: React.FC = () => {
         {!isOpen && !isAdminLoggedIn && (
           <span
             aria-hidden="true"
-            className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#DCB473] ring-2 ring-white animate-pulse"
+            className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#C9A24B] ring-2 ring-white animate-pulse"
           />
         )}
         {isOpen ? (
           <X className="w-5 h-5 shrink-0" />
         ) : isAdminLoggedIn ? (
-          <MessageCircle className="w-5 h-5 text-[#DCB473] shrink-0" />
+          <MessageCircle className="w-5 h-5 text-[#C9A24B] shrink-0" />
         ) : (
           <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
         )}

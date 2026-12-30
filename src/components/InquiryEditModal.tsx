@@ -1121,7 +1121,7 @@ export const InquiryEditModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl relative border-2 border-[#DCB473] my-6 max-h-[92vh] overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl relative border-2 border-[#C9A24B] my-6 max-h-[92vh] overflow-y-auto">
         <button
           onClick={closeInquiryModal}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
@@ -1132,7 +1132,7 @@ export const InquiryEditModal: React.FC = () => {
 
         {/* Modal Header Banner */}
         <div className="border-b pb-3 mb-4 pr-10">
-          <h3 className="text-xl sm:text-2xl font-black text-[#0f2922]">
+          <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
             {isCreateMode
               ? 'নতুন হাজী নিবন্ধন ও হিসাব তৈরি (Add New Haji)'
               : 'হাজীর বিস্তারিত তথ্য ও ডকুমেন্টস (Admin Edit Mode)'}
@@ -1164,7 +1164,7 @@ export const InquiryEditModal: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* SMART PASSPORT UPLOAD & AUTO-FILL CARD */}
-          <div className="p-4 bg-gradient-to-br from-[#0f2922]/5 via-amber-50/60 to-emerald-50/70 rounded-2xl border-2 border-[#DCB473]/80 space-y-2.5">
+          <div className="p-4 bg-gradient-to-br from-[#0B3D2E]/5 via-amber-50/60 to-emerald-50/70 rounded-2xl border-2 border-[#C9A24B]/80 space-y-2.5">
             {form.passportDocUrl && (
               <div className="flex justify-end">
                 <button
@@ -1178,7 +1178,7 @@ export const InquiryEditModal: React.FC = () => {
             )}
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <label className="flex-1 border-2 border-dashed border-[#0f2922]/30 hover:border-[#0f2922] bg-white/90 hover:bg-white rounded-xl p-3 flex items-center justify-center gap-2.5 cursor-pointer transition-all">
+              <label className="flex-1 border-2 border-dashed border-[#0B3D2E]/30 hover:border-[#0B3D2E] bg-white/90 hover:bg-white rounded-xl p-3 flex items-center justify-center gap-2.5 cursor-pointer transition-all">
                 {isExtractingPassport ? (
                   <>
                     <Loader2 className="w-4 h-4 text-emerald-700 animate-spin shrink-0" />
@@ -1188,8 +1188,8 @@ export const InquiryEditModal: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <Upload className="w-4 h-4 text-[#b88e44] shrink-0" />
-                    <span className="text-xs font-bold text-[#0f2922]">
+                    <Upload className="w-4 h-4 text-[#C9A24B] shrink-0" />
+                    <span className="text-xs font-bold text-[#0B3D2E]">
                       {form.passportDocUrl
                         ? 'নতুন পাসপোর্ট কপি / আরেকটি পাতা আপলোড করুন'
                         : 'এখানে পাসপোর্ট ছবি / PDF আপলোড করুন'}
@@ -1265,7 +1265,7 @@ export const InquiryEditModal: React.FC = () => {
           {/* SECTION 1: ব্যক্তিগত তথ্য (Personal Information)          */}
           {/* ======================================================== */}
           <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
-            <h4 className="text-xs font-bold text-[#0f2922] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-stone-200">
+            <h4 className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-stone-200">
               <User className="w-4 h-4 text-emerald-700" />
               ১. ব্যক্তিগত তথ্য (Personal Information)
             </h4>
@@ -1281,7 +1281,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="যেমন: আলহাজ্ব মো: রফিকুল ইসলাম"
                   value={form.nameBn || form.name}
                   onChange={(e) => setForm({ ...form, nameBn: e.target.value, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1294,7 +1294,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="e.g. ALHAJ MD. RAFIQUL ISLAM"
                   value={form.nameEn || ''}
                   onChange={(e) => setForm({ ...form, nameEn: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1307,7 +1307,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="Father Name (English)"
                   value={form.fatherNameEn || ''}
                   onChange={(e) => setForm({ ...form, fatherNameEn: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1320,7 +1320,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="Mother Name (English)"
                   value={form.motherNameEn || ''}
                   onChange={(e) => setForm({ ...form, motherNameEn: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1334,7 +1334,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="01712-XXXXXX"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1347,7 +1347,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="যেমন: MD TOZIMMAL HOSSAIN"
                   value={form.guardianName || ''}
                   onChange={(e) => setForm({ ...form, guardianName: e.target.value.toUpperCase() })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1360,7 +1360,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="যেমন: SON / WIFE / HUSBAND"
                   value={form.guardianRelation || ''}
                   onChange={(e) => setForm({ ...form, guardianRelation: e.target.value.toUpperCase() })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1373,7 +1373,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="০১৭০০-০০০০০০"
                   value={form.guardianPhone || ''}
                   onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1386,7 +1386,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="NID নম্বর"
                   value={form.nidNo || ''}
                   onChange={(e) => setForm({ ...form, nidNo: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1399,7 +1399,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="পাসপোর্ট নম্বর"
                   value={form.passportNo || ''}
                   onChange={(e) => setForm({ ...form, passportNo: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1411,7 +1411,7 @@ export const InquiryEditModal: React.FC = () => {
                   type="date"
                   value={form.dateOfBirth || ''}
                   onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -1424,7 +1424,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="example@gmail.com"
                   value={form.email || ''}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
             </div>
@@ -1435,7 +1435,7 @@ export const InquiryEditModal: React.FC = () => {
           {/* ======================================================== */}
           <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-stone-200">
-              <h4 className="text-xs font-bold text-[#0f2922] uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider flex items-center gap-1.5">
                 <Home className="w-4 h-4 text-emerald-700" />
                 ২. ঠিকানা বিবরণী (Address Information)
               </h4>
@@ -1467,7 +1467,7 @@ export const InquiryEditModal: React.FC = () => {
                       permanentAddress: sameAsPresent ? val : form.permanentAddress
                     });
                   }}
-                  className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
                 <div className="mt-1 flex items-center gap-2">
                   <span className="text-[11px] text-stone-500 font-medium">পোস্ট কোড:</span>
@@ -1498,7 +1498,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="স্থায়ী ঠিকানা লিখুন"
                   value={sameAsPresent ? form.presentAddress : (form.permanentAddress || '')}
                   onChange={(e) => setForm({ ...form, permanentAddress: e.target.value })}
-                  className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white disabled:bg-stone-100 disabled:text-stone-500 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white disabled:bg-stone-100 disabled:text-stone-500 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
                 <div className="mt-1 flex items-center gap-2">
                   <span className="text-[11px] text-stone-500 font-medium">পোস্ট কোড:</span>
@@ -1519,7 +1519,7 @@ export const InquiryEditModal: React.FC = () => {
           {/* SECTION 3: কাফেলা গ্রুপ ও সহযাত্রী তথ্য                   */}
           {/* ======================================================== */}
           <div className="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-200 space-y-3">
-            <h4 className="text-xs font-bold text-[#0f2922] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-emerald-200">
+            <h4 className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-emerald-200">
               <Users className="w-4 h-4 text-emerald-700" />
               ৩. কাফেলা গ্রুপ ও সহযাত্রী তথ্য (Kafela & Companions)
             </h4>
@@ -1532,7 +1532,7 @@ export const InquiryEditModal: React.FC = () => {
               <select
                 value={form.selectedGroup || ''}
                 onChange={(e) => setForm({ ...form, selectedGroup: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               >
                 <option value="">গ্রুপ নির্ধারণ করা নেই</option>
                 {form.selectedGroup &&
@@ -1556,7 +1556,7 @@ export const InquiryEditModal: React.FC = () => {
                 placeholder="যেমন: সহধর্মিণী: মোসাঃ রাবেয়া বেগম (পাসপোর্ট: B12345678), ভাই: মো: আব্দুল্লাহ..."
                 value={form.partnerDetails || ''}
                 onChange={(e) => setForm({ ...form, partnerDetails: e.target.value })}
-                className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
 
@@ -1564,7 +1564,7 @@ export const InquiryEditModal: React.FC = () => {
             {!isCreateMode && (
               <div className="p-3 bg-white rounded-xl border border-emerald-300 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-stone-100">
-                  <span className="text-xs font-bold text-[#0f2922] flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-[#0B3D2E] flex items-center gap-1.5">
                     <LinkIcon className="w-3.5 h-3.5 text-emerald-700" />
                     কাফেলা নিবন্ধিত যুক্ত সঙ্গী হাজীদের তালিকা (Linked Companions)
                   </span>
@@ -1598,7 +1598,7 @@ export const InquiryEditModal: React.FC = () => {
                           className="p-2.5 bg-emerald-50/60 rounded-xl border border-emerald-200 flex items-start justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0 flex-1">
-                            <div className="font-bold text-[#0f2922] truncate">{comp.name}</div>
+                            <div className="font-bold text-[#0B3D2E] truncate">{comp.name}</div>
                             <div className="text-[10.5px] text-stone-600 font-mono truncate">
                               আইডি: <strong>{comp.hajiUserId}</strong>
                             </div>
@@ -1608,7 +1608,7 @@ export const InquiryEditModal: React.FC = () => {
                               </div>
                             ) : (
                               <>
-                                <div className="text-[10.5px] font-mono font-bold text-[#0f2922] mt-0.5">
+                                <div className="text-[10.5px] font-mono font-bold text-[#0B3D2E] mt-0.5">
                                   মোট: ৳{compSummary.finalTotal.toLocaleString('bn-BD')}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
@@ -1651,7 +1651,7 @@ export const InquiryEditModal: React.FC = () => {
                                         handleDepositForCompanion(comp.id, draftVal, comp.name);
                                       }
                                     }}
-                                    className="w-[92px] sm:w-[104px] pl-5 pr-1.5 py-[4px] text-[11px] font-mono font-bold rounded-lg border border-emerald-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                                    className="w-[92px] sm:w-[104px] pl-5 pr-1.5 py-[4px] text-[11px] font-mono font-bold rounded-lg border border-emerald-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                                   />
                                 </div>
                                 <button
@@ -1699,7 +1699,7 @@ export const InquiryEditModal: React.FC = () => {
                                           handleDiscountForCompanion(comp.id, draftDiscountVal, comp.name);
                                         }
                                       }}
-                                      className="w-[92px] sm:w-[104px] pl-5 pr-1.5 py-[4px] text-[11px] font-mono font-bold rounded-lg border border-amber-300 bg-amber-50/70 text-stone-900 placeholder:text-amber-700/80 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                                      className="w-[92px] sm:w-[104px] pl-5 pr-1.5 py-[4px] text-[11px] font-mono font-bold rounded-lg border border-amber-300 bg-amber-50/70 text-stone-900 placeholder:text-amber-700/80 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                                     />
                                   </div>
                                   <button
@@ -1876,11 +1876,11 @@ export const InquiryEditModal: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {/* 1. Combined Assigned Total (Registered Haji + Linked Partners) */}
                     <div className="p-3 bg-white rounded-xl border border-emerald-300 shadow-sm flex flex-col justify-between">
-                      <span className="text-[11px] font-bold text-[#0f2922] flex items-center gap-1.5 mb-1">
+                      <span className="text-[11px] font-bold text-[#0B3D2E] flex items-center gap-1.5 mb-1">
                         <Receipt className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                         <span>মোট ধার্যকৃত টাকা {linkedList.length > 0 ? '(সঙ্গীসহ)' : ''}</span>
                       </span>
-                      <div className="text-base font-mono font-black text-[#0f2922] leading-tight">
+                      <div className="text-base font-mono font-black text-[#0B3D2E] leading-tight">
                         ৳ {combinedAssignedTotal.toLocaleString('bn-BD')}
                       </div>
                       <span className="text-[10px] font-mono text-stone-600 mt-1 leading-tight">
@@ -1892,7 +1892,7 @@ export const InquiryEditModal: React.FC = () => {
 
                     {/* 2. Group Deposited Amount (decoupled from Section 5 individual deposit) */}
                     <div className="p-3 bg-white rounded-xl border border-emerald-300 shadow-sm flex flex-col justify-between">
-                      <label className="text-[11px] font-bold text-[#0f2922] flex items-center justify-between gap-1 mb-1">
+                      <label className="text-[11px] font-bold text-[#0B3D2E] flex items-center justify-between gap-1 mb-1">
                         <span className="flex items-center gap-1.5">
                           <Wallet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                           <span>জমাকৃত টাকা (৳)</span>
@@ -1916,7 +1916,7 @@ export const InquiryEditModal: React.FC = () => {
                             value={groupPaymentsList[0]?.amount ?? ''}
                             onChange={(e) => handleSingleGroupAmountChange(e.target.value)}
                             placeholder="গ্রুপ জমার পরিমাণ লিখুন"
-                            className="w-full pl-6 pr-2.5 py-1.5 text-sm font-mono font-black rounded-lg border border-emerald-300 bg-emerald-50/50 text-emerald-900 disabled:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                            className="w-full pl-6 pr-2.5 py-1.5 text-sm font-mono font-black rounded-lg border border-emerald-300 bg-emerald-50/50 text-emerald-900 disabled:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                           />
                         </div>
                       ) : (
@@ -1940,7 +1940,7 @@ export const InquiryEditModal: React.FC = () => {
 
                     {/* 3. Group Deposit Date */}
                     <div className="p-3 bg-white rounded-xl border border-emerald-300 shadow-sm flex flex-col justify-between">
-                      <label className="text-[11px] font-bold text-[#0f2922] flex items-center gap-1.5 mb-1">
+                      <label className="text-[11px] font-bold text-[#0B3D2E] flex items-center gap-1.5 mb-1">
                         <Calendar className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                         <span>টাকা জমার তারিখ</span>
                       </label>
@@ -1950,10 +1950,10 @@ export const InquiryEditModal: React.FC = () => {
                           disabled={isSubAdmin}
                           value={activeSingleDate}
                           onChange={(e) => handleSingleGroupDateChange(e.target.value)}
-                          className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/50 text-[#0f2922] disabled:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                          className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/50 text-[#0B3D2E] disabled:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                         />
                       ) : (
-                        <div className="py-1.5 px-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 text-xs font-mono font-bold text-[#0f2922]">
+                        <div className="py-1.5 px-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 text-xs font-mono font-bold text-[#0B3D2E]">
                           {latestGroupEntry?.date || '—'}
                         </div>
                       )}
@@ -1986,8 +1986,8 @@ export const InquiryEditModal: React.FC = () => {
 
                   {/* Inline New Installment Form (opened by '+' icon) */}
                   {showNewGroupPaymentRow && !isSubAdmin && (
-                    <div className="p-3 bg-white rounded-xl border-2 border-[#DCB473] shadow-sm space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-[#0f2922]">
+                    <div className="p-3 bg-white rounded-xl border-2 border-[#C9A24B] shadow-sm space-y-2">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#0B3D2E]">
                         <span>নতুন গ্রুপ জমা (বাকি টাকা থেকে)</span>
                         <span className="font-mono text-rose-700">
                           বাকি: ৳{groupDueTotal.toLocaleString('bn-BD')}
@@ -2014,7 +2014,7 @@ export const InquiryEditModal: React.FC = () => {
                                   handleAddGroupInstallment();
                                 }
                               }}
-                              className="w-full pl-6 pr-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/40 text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                              className="w-full pl-6 pr-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/40 text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                             />
                           </div>
                         </div>
@@ -2026,7 +2026,7 @@ export const InquiryEditModal: React.FC = () => {
                             type="date"
                             value={newGroupPaymentDate}
                             onChange={(e) => setNewGroupPaymentDate(e.target.value)}
-                            className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/40 text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                            className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-emerald-50/40 text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                           />
                         </div>
                         <button
@@ -2043,7 +2043,7 @@ export const InquiryEditModal: React.FC = () => {
                   {/* Group Payment History (synced & visible on ALL linked hajis) */}
                   {groupPaymentsList.length > 0 && (
                     <div className="p-2.5 bg-white/90 rounded-xl border border-emerald-200 space-y-1.5">
-                      <div className="flex items-center justify-between text-[10.5px] font-bold text-[#0f2922] pb-1 border-b border-emerald-100">
+                      <div className="flex items-center justify-between text-[10.5px] font-bold text-[#0B3D2E] pb-1 border-b border-emerald-100">
                         <span>গ্রুপ টাকা জমার ইতিহাস ({groupPaymentsList.length}টি)</span>
                         <span className="text-emerald-700 font-medium">
                           সকল লিংকড হাজীতে দৃশ্যমান
@@ -2089,10 +2089,10 @@ export const InquiryEditModal: React.FC = () => {
           {/* ======================================================== */}
           {/* SECTION 4: প্যাকেজ, রুম, বিমান ও আনুষঙ্গিক সেবা         */}
           {/* ======================================================== */}
-          <div className="p-4 bg-stone-900 text-white rounded-2xl border border-[#DCB473]/50 space-y-4">
+          <div className="p-4 bg-stone-900 text-white rounded-2xl border border-[#C9A24B]/50 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <h4 className="text-xs font-bold text-[#DCB473] uppercase tracking-wider flex items-center gap-1.5">
-                <Receipt className="w-4 h-4 text-[#DCB473]" />
+              <h4 className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider flex items-center gap-1.5">
+                <Receipt className="w-4 h-4 text-[#C9A24B]" />
                 ৪. প্যাকেজ, রুম, বিমান ও আনুষঙ্গিক সেবা (Package & Real-Time Cost)
               </h4>
               <span className="text-[10px] text-stone-300">
@@ -2109,7 +2109,7 @@ export const InquiryEditModal: React.FC = () => {
                   required
                   value={form.serviceName || ''}
                   onChange={(e) => handlePackageChange(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl border border-stone-700 bg-stone-800 text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-2.5 py-2 rounded-xl border border-stone-700 bg-stone-800 text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 >
                   <option value="">-- প্যাকেজ নির্বাচন করুন --</option>
                   {pricingConfig.packages.map((pkg) => (
@@ -2132,7 +2132,7 @@ export const InquiryEditModal: React.FC = () => {
                 <select
                   value={form.roomPreference || ''}
                   onChange={(e) => handleRoomChange(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl border border-stone-700 bg-stone-800 text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-2.5 py-2 rounded-xl border border-stone-700 bg-stone-800 text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 >
                   {pricingConfig.rooms.map((room) => (
                     <option key={room.id} value={room.title}>
@@ -2149,7 +2149,7 @@ export const InquiryEditModal: React.FC = () => {
                 <select
                   value={form.airfareOption || ''}
                   onChange={(e) => handleAirfareChange(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl border border-stone-700 bg-stone-800 text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-2.5 py-2 rounded-xl border border-stone-700 bg-stone-800 text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 >
                   {pricingConfig.airfares.map((air) => (
                     <option key={air.id} value={air.title}>
@@ -2162,9 +2162,9 @@ export const InquiryEditModal: React.FC = () => {
 
             {isMoallimForm ? (
               <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-xs flex items-start gap-2.5">
-                <Shield className="w-4 h-4 text-[#DCB473] shrink-0 mt-0.5" />
+                <Shield className="w-4 h-4 text-[#C9A24B] shrink-0 mt-0.5" />
                 <div>
-                  <strong className="block text-[#DCB473]">মোয়াল্লিন হিসাবে নিবন্ধন (আয়-ব্যয় লেজার মুক্ত)</strong>
+                  <strong className="block text-[#C9A24B]">মোয়াল্লিন হিসাবে নিবন্ধন (আয়-ব্যয় লেজার মুক্ত)</strong>
                   <span>
                     এই নিবন্ধনটি নির্বাচিত কাফেলা গ্রুপে <b>মোয়াল্লিন</b> হিসাবে যুক্ত হবে। এর জন্য কোনো প্যাকেজ ফি বা আর্থিক হিসাব <b>"হাজী আয়-ব্যয়"</b> লেজারে যুক্ত হবে না।
                   </span>
@@ -2198,7 +2198,7 @@ export const InquiryEditModal: React.FC = () => {
                         />
                         <span className="text-[11px] font-bold">{inc.title}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-[#DCB473]">
+                      <span className="text-[10px] font-mono text-[#C9A24B]">
                         +৳{inc.price.toLocaleString('bn-BD')}
                       </span>
                     </label>
@@ -2212,7 +2212,7 @@ export const InquiryEditModal: React.FC = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                 <div className="p-2 bg-black/30 rounded-lg">
                   <span className="text-[10px] text-stone-400 block">জনপ্রতি সর্বমোট:</span>
-                  <span className="font-mono font-bold text-[#DCB473]">
+                  <span className="font-mono font-bold text-[#C9A24B]">
                     ৳{(form.perPersonTotal || 0).toLocaleString('bn-BD')}
                   </span>
                 </div>
@@ -2260,14 +2260,14 @@ export const InquiryEditModal: React.FC = () => {
                         dueAmount: Math.max(0, finalTotal - paid)
                       });
                     }}
-                    className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-stone-600 bg-stone-800 text-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-stone-600 bg-stone-800 text-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold text-stone-300 mb-1 flex items-center justify-between gap-2">
                     <span>বিশেষ ছাড় / টাকা কমানো (৳):</span>
-                    <span className="text-[#DCB473] font-mono font-bold shrink-0">
+                    <span className="text-[#C9A24B] font-mono font-bold shrink-0">
                       -৳{(form.discountAmount || 0).toLocaleString('bn-BD')}
                     </span>
                   </label>
@@ -2293,7 +2293,7 @@ export const InquiryEditModal: React.FC = () => {
                         dueAmount: Math.max(0, finalTotal - paid)
                       });
                     }}
-                    className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-stone-600 bg-stone-800 text-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-stone-600 bg-stone-800 text-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
 
@@ -2306,7 +2306,7 @@ export const InquiryEditModal: React.FC = () => {
                     placeholder="যেমন: বিশেষ কর্পোরেট কোটা, পারিবারিক ছাড়..."
                     value={form.discountNote || ''}
                     onChange={(e) => setForm({ ...form, discountNote: e.target.value })}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-600 bg-stone-800 text-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-600 bg-stone-800 text-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                   />
                 </div>
               </div>
@@ -2327,7 +2327,7 @@ export const InquiryEditModal: React.FC = () => {
           <div className="p-4 bg-emerald-950 text-white rounded-2xl border border-emerald-500/40 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-emerald-800">
               <h4 className="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-[#DCB473]" />
+                <Wallet className="w-4 h-4 text-[#C9A24B]" />
                 ৫. টাকা জমা ও অবশিষ্ট বকেয়া লেজার (Payment & Due Balance)
               </h4>
               <span className="text-[10px] font-mono font-bold">
@@ -2352,7 +2352,7 @@ export const InquiryEditModal: React.FC = () => {
                   type="date"
                   value={form.paymentDate || ''}
                   onChange={(e) => setForm({ ...form, paymentDate: e.target.value })}
-                  className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-700 bg-emerald-900/60 text-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-700 bg-emerald-900/60 text-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -2376,7 +2376,7 @@ export const InquiryEditModal: React.FC = () => {
                       dueAmount: Math.max(0, netTotal - paid)
                     });
                   }}
-                  className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-700 bg-emerald-900/60 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-1.5 text-xs font-mono font-bold rounded-lg border border-emerald-700 bg-emerald-900/60 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -2387,7 +2387,7 @@ export const InquiryEditModal: React.FC = () => {
                 <select
                   value={form.paymentMethod || 'ব্যাংক ডিপোজিট'}
                   onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
-                  className="w-full px-3 py-1.5 text-xs font-medium rounded-lg border border-emerald-700 bg-emerald-900/60 text-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-1.5 text-xs font-medium rounded-lg border border-emerald-700 bg-emerald-900/60 text-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 >
                   <option value="ব্যাংক ডিপোজিট">ব্যাংক ডিপোজিট (Bank Deposit)</option>
                   <option value="অনলাইন ট্রান্সফার">অনলাইন ট্রান্সফার (Online Transfer)</option>
@@ -2414,7 +2414,7 @@ export const InquiryEditModal: React.FC = () => {
               </div>
               <div className="bg-amber-950/40 p-2 rounded-lg border border-amber-500/40">
                 <span className="text-[10px] text-amber-300 block">অবশিষ্ট বকেয়া (Due):</span>
-                <span className="font-mono font-bold text-[#DCB473] text-xs sm:text-sm">
+                <span className="font-mono font-bold text-[#C9A24B] text-xs sm:text-sm">
                   ৳ {displayDueVal.toLocaleString('bn-BD')}
                 </span>
               </div>
@@ -2427,7 +2427,7 @@ export const InquiryEditModal: React.FC = () => {
           {/* SECTION 6: ছবি ও ডকুমেন্টস সরাসরি ডিভাইস থেকে আপলোড      */}
           {/* ======================================================== */}
           <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
-            <h4 className="text-xs font-bold text-[#0f2922] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-stone-200">
+            <h4 className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-stone-200">
               <Upload className="w-4 h-4 text-emerald-700" />
               ৬. ছবি ও ডকুমেন্টস সরাসরি ডিভাইস থেকে আপলোড ও প্রিভিউ (Direct Device Uploads)
             </h4>
@@ -2585,7 +2585,7 @@ export const InquiryEditModal: React.FC = () => {
           {/* SECTION 7: হাজী লগইন একাউন্ট তথ্য (Credentials)           */}
           {/* ======================================================== */}
           <div className="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-200 space-y-3">
-            <h4 className="text-xs font-bold text-[#0f2922] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-emerald-200">
+            <h4 className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-emerald-200">
               <KeyRound className="w-4 h-4 text-emerald-700" />
               ৭. হাজী পোর্টাল লগইন একাউন্ট তথ্য (Haji Login Credentials)
             </h4>
@@ -2600,7 +2600,7 @@ export const InquiryEditModal: React.FC = () => {
                   placeholder="e.g. UMD26-BELAL বা মোবাইল নম্বর"
                   value={form.hajiUserId || form.registrationRef || ''}
                   onChange={(e) => setForm({ ...form, hajiUserId: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 />
               </div>
 
@@ -2614,7 +2614,7 @@ export const InquiryEditModal: React.FC = () => {
                     placeholder="কমপক্ষে ৬ অক্ষর"
                     value={form.hajiPassword || ''}
                     onChange={(e) => setForm({ ...form, hajiPassword: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#DCB473] pr-10"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#C9A24B] pr-10"
                   />
                   <button
                     type="button"
@@ -2632,7 +2632,7 @@ export const InquiryEditModal: React.FC = () => {
           {/* SECTION 8: স্ট্যাটাস ও এডমিন নোট                         */}
           {/* ======================================================== */}
           <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
-            <h4 className="text-xs font-bold text-[#0f2922] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-stone-200">
+            <h4 className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-stone-200">
               <CheckCircle2 className="w-4 h-4 text-emerald-700" />
               ৮. অনুমোদন স্ট্যাটাস ও এডমিন মন্তব্য
             </h4>
@@ -2645,7 +2645,7 @@ export const InquiryEditModal: React.FC = () => {
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value as any })}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
                 >
                   <option value="approved">✓ অনুমোদিত (Approved — হাজী পোর্টালে লগইন করতে পারবেন)</option>
                   <option value="pending">⏳ অননুমোদিত (অপেক্ষমাণ / Pending)</option>
@@ -2671,7 +2671,7 @@ export const InquiryEditModal: React.FC = () => {
                 disabled={!canSubmitThisForm}
                 onChange={(e) => setForm({ ...form, adminNotes: e.target.value })}
                 placeholder="যেমন: পাসপোর্ট ও প্রয়োজনীয় ডকুমেন্টস যাচাই সম্পন্ন, টিকিট কনফার্ম..."
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] disabled:bg-stone-100"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] disabled:bg-stone-100"
               />
             </div>
           </div>
@@ -2688,7 +2688,7 @@ export const InquiryEditModal: React.FC = () => {
             {canSubmitThisForm && (
               <button
                 type="submit"
-                className="px-[16px] py-[6px] bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] font-bold rounded-lg text-[12.5px] flex items-center gap-[5px] shadow-xs transition-colors cursor-pointer"
+                className="px-[16px] py-[6px] bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] font-bold rounded-lg text-[12.5px] flex items-center gap-[5px] shadow-xs transition-colors cursor-pointer"
               >
                 <Save className="w-[14px] h-[14px]" />
                 <span>{isCreateMode ? 'সংরক্ষণ করুন' : 'তথ্য সংরক্ষণ করুন'}</span>

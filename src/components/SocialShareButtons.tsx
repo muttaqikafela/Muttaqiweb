@@ -167,8 +167,8 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
         aria-expanded={isOpen}
         className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-all shadow-xs cursor-pointer select-none ${
           isOpen
-            ? 'bg-[#0f2922] text-[#DCB473] ring-2 ring-[#DCB473]/70'
-            : 'bg-white hover:bg-stone-50 text-stone-700 hover:text-[#0f2922] border border-stone-200/90'
+            ? 'bg-[#0B3D2E] text-[#C9A24B] ring-2 ring-[#C9A24B]/70'
+            : 'bg-white hover:bg-stone-50 text-stone-700 hover:text-[#0B3D2E] border border-stone-200/90'
         } ${compact ? 'h-7 w-7 sm:h-7.5 sm:w-7.5 p-1' : 'px-3 py-1.5 text-xs'}`}
       >
         <Share2 className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4 text-[#8d6928]'} />
@@ -184,8 +184,8 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
         >
           {/* Header */}
           <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-stone-100 mb-1">
-            <span className="text-[11px] font-extrabold text-[#0f2922] flex items-center gap-1.5">
-              <Share2 className="w-3.5 h-3.5 text-[#b88e44]" />
+            <span className="text-[11px] font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
+              <Share2 className="w-3.5 h-3.5 text-[#C9A24B]" />
               শেয়ার অপশন নির্বাচন করুন
             </span>
             <button

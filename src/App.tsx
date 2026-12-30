@@ -68,7 +68,7 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8F9F7] text-[#1F2925] flex items-center justify-center p-4">
+        <div className="min-h-screen bg-[#F8F9F7] text-[#0B3D2E] flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E3E7E2] text-center space-y-4">
             <div className="w-14 h-14 rounded-xl bg-[#FBF6EA] text-[#8B6B23] flex items-center justify-center mx-auto border border-[#E6D3A3]">
               <AlertTriangle className="w-7 h-7" />
@@ -217,7 +217,7 @@ function AppContent() {
     : 0;
 
   const themeBg = siteSettings?.theme?.background || '#F8F9F7';
-  const themeText = siteSettings?.theme?.text || '#1F2925';
+  const themeText = siteSettings?.theme?.text || '#0B3D2E';
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: themeBg, color: themeText, fontFamily: 'var(--font-body)' }}>
@@ -242,18 +242,18 @@ function AppContent() {
                   className="w-8 h-8 rounded-full object-cover border border-[#C9A24B] shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-[#C9A24B]/20 text-[#E5C97B] border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#C9A24B]/20 text-[#C9A24B] border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
                   <User className="w-4 h-4" />
                 </div>
               )}
               <div className="min-w-0">
                 <p className="text-xs sm:text-sm font-semibold text-white truncate">
-                  আসসালামু আলাইকুম, <span className="text-[#E5C97B]">{activeHajiSession.nameBn || activeHajiSession.name}</span>
+                  আসসালামু আলাইকুম, <span className="text-[#C9A24B]">{activeHajiSession.nameBn || activeHajiSession.name}</span>
                 </p>
                 <p className="text-[11px] text-emerald-100/75 truncate tabular-nums">
                   আইডি: {activeHajiSession.hajiUserId || activeHajiSession.registrationRef || activeHajiSession.phone}
                   {activeHajiPendingCount > 0 && (
-                    <span className="ml-2 text-[#E5C97B] font-semibold">
+                    <span className="ml-2 text-[#C9A24B] font-semibold">
                       • {activeHajiPendingCount}টি পেমেন্ট অনুমোদনের অপেক্ষায়
                     </span>
                   )}
@@ -399,7 +399,7 @@ function AppContent() {
       {/* Global Toast Notification */}
       {toastMessage && (
         <div className="fixed top-24 right-6 z-[90] bg-[#0B3D2E] text-white px-5 py-3 rounded-xl shadow-lg border border-[#C9A24B] flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-200">
-          <CheckCircle className="w-5 h-5 text-[#E5C97B] shrink-0" />
+          <CheckCircle className="w-5 h-5 text-[#C9A24B] shrink-0" />
           <span className="text-xs sm:text-sm font-semibold">{toastMessage}</span>
         </div>
       )}

@@ -697,13 +697,13 @@ export const NoticeBoard: React.FC = () => {
 
           {/* Right Side Panel: Official Government Hajj Website Live Notices */}
           {isGovtPanelActive && (
-            <aside className="lg:col-span-4 bg-white rounded-2xl border border-[#DCB473]/50 shadow-lg overflow-hidden flex flex-col">
+            <aside className="lg:col-span-4 bg-white rounded-2xl border border-[#C9A24B]/50 shadow-lg overflow-hidden flex flex-col">
               {/* Header */}
-              <div className="bg-gradient-to-r from-[#0D3B2E] via-[#134e3d] to-[#0D3B2E] text-white p-4 border-b border-[#DCB473]/30">
+              <div className="bg-gradient-to-r from-[#0D3B2E] via-[#134e3d] to-[#0D3B2E] text-white p-4 border-b border-[#C9A24B]/30">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[#DCB473]/20 border border-[#DCB473]/40 flex items-center justify-center shrink-0">
-                      <Landmark className="w-4 h-4 text-[#DCB473]" />
+                    <div className="w-9 h-9 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/40 flex items-center justify-center shrink-0">
+                      <Landmark className="w-4 h-4 text-[#C9A24B]" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
@@ -733,7 +733,7 @@ export const NoticeBoard: React.FC = () => {
                       }
                     }}
                     title="সরকারি ওয়েবসাইট থেকে নতুন নোটিশ রিফ্রেশ করুন"
-                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#DCB473] transition shrink-0 cursor-pointer disabled:opacity-60"
+                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#C9A24B] transition shrink-0 cursor-pointer disabled:opacity-60"
                   >
                     <RefreshCw className={`w-4 h-4 ${isRefreshingGovtNotices ? 'animate-spin' : ''}`} />
                   </button>
@@ -744,9 +744,9 @@ export const NoticeBoard: React.FC = () => {
                     href={govtConfig.portalUrl || 'https://www.hajj.gov.bd/'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-emerald-100 hover:text-[#DCB473] font-semibold truncate max-w-[200px]"
+                    className="inline-flex items-center gap-1 text-emerald-100 hover:text-[#C9A24B] font-semibold truncate max-w-[200px]"
                   >
-                    <Globe className="w-3.5 h-3.5 shrink-0 text-[#DCB473]" />
+                    <Globe className="w-3.5 h-3.5 shrink-0 text-[#C9A24B]" />
                     <span className="truncate">{govtConfig.portalName || 'hajj.gov.bd'}</span>
                   </a>
                   {govtConfig.helpline && (
@@ -824,7 +824,7 @@ export const NoticeBoard: React.FC = () => {
                   className="w-full py-2 px-3 rounded-xl bg-[#0D3B2E] hover:bg-[#145240] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm"
                 >
                   <span>সরকারি পোর্টালে প্রবেশ করুন</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#DCB473]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#C9A24B]" />
                 </a>
               </div>
             </aside>

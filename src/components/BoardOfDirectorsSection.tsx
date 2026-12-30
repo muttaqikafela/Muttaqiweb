@@ -309,7 +309,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
     }
     return (
       <div
-        className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0f2922] to-[#1a4337] text-[#DCB473] font-bold ${fallbackTextClass}`}
+        className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0B3D2E] to-[#1a4337] text-[#C9A24B] font-bold ${fallbackTextClass}`}
       >
         {member.initials || member.name.charAt(0) || 'ম'}
       </div>
@@ -327,7 +327,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
             <span className="text-xs font-bold text-[#a67c33] uppercase tracking-wider block mb-1.5">
               মুত্তাকী হজ্ব ও কন্সাল্টেন্সি
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0f2922] leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B3D2E] leading-tight">
               আমাদের <span className="text-[#a67c33]">পরিচালনা পর্ষদ</span>
             </h2>
             <p className="mt-2.5 text-stone-600 text-sm sm:text-base leading-relaxed">
@@ -341,7 +341,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
             <button
               type="button"
               onClick={() => openTeamModal('new')}
-              className="min-h-[44px] px-4 py-2.5 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors shrink-0"
+              className="min-h-[44px] px-4 py-2.5 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>নতুন পরিচালক যুক্ত করুন</span>
@@ -355,11 +355,11 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
         {selectedDirector ? (
           <div className="bg-white rounded-3xl border border-stone-200/90 shadow-xl relative">
             {/* Top Controls Bar */}
-            <div className="director-stage-chrome-enter rounded-t-3xl px-4 sm:px-7 py-3.5 bg-[#FAF8F5] border-b border-stone-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div className="director-stage-chrome-enter rounded-t-3xl px-4 sm:px-7 py-3.5 bg-[#F8F9F7] border-b border-stone-200/80 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handleBackToGrid}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#173d32] text-[#DCB473] font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#173d32] text-[#C9A24B] font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>পেছনে যান (সব পরিচালক)</span>
@@ -370,7 +370,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                   <button
                     type="button"
                     onClick={() => openTeamModal(selectedDirector)}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-[#0f2922] border border-stone-300 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-[#0B3D2E] border border-stone-300 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Edit2 className="w-3.5 h-3.5 text-[#a67c33]" />
                     <span>তথ্য ও বার্তা সম্পাদন</span>
@@ -407,7 +407,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
 
             {/* Stage Content: Message on LEFT of Photo (RIGHT), Remaining Directors docked at BOTTOM */}
             <div
-              className={`bg-gradient-to-br from-white via-white to-[#FAF8F5]/80 ${
+              className={`bg-gradient-to-br from-white via-white to-[#F8F9F7]/80 ${
                 otherDirectors.length === 0 ? 'rounded-b-3xl' : ''
               }`}
             >
@@ -418,14 +418,14 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                   key={`msg-${selectedDirector.id}`}
                   className="order-2 sm:order-1 sm:col-span-7 lg:col-span-8 h-full flex flex-col justify-center director-message-enter"
                 >
-                  <div className="rounded-2xl bg-[#FAF8F5] border border-[#DCB473]/45 p-5 sm:p-7 shadow-xs flex flex-col justify-between gap-5 h-full">
+                  <div className="rounded-2xl bg-[#F8F9F7] border border-[#C9A24B]/45 p-5 sm:p-7 shadow-xs flex flex-col justify-between gap-5 h-full">
                     <div>
-                      <div className="flex items-center gap-3 mb-4 pb-3.5 border-b border-[#DCB473]/25">
-                        <div className="w-10 h-10 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="flex items-center gap-3 mb-4 pb-3.5 border-b border-[#C9A24B]/25">
+                        <div className="w-10 h-10 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0 shadow-xs">
                           <Quote className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <h4 className="text-base sm:text-lg font-extrabold text-[#0f2922]">
+                          <h4 className="text-base sm:text-lg font-extrabold text-[#0B3D2E]">
                             পরিচালকের বার্তা
                           </h4>
                           <span className="text-xs text-[#a67c33] font-semibold block truncate">
@@ -440,7 +440,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                     </div>
 
                     <div className="pt-3 border-t border-stone-200/70 flex items-center justify-between gap-2 text-xs text-stone-500">
-                      <span className="font-semibold text-[#0f2922]">
+                      <span className="font-semibold text-[#0B3D2E]">
                         — {selectedDirector.name}
                       </span>
                       <span className="text-[11px] font-semibold text-[#a67c33]">
@@ -459,23 +459,23 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                     onClick={handleBackToGrid}
                     aria-label={`${selectedDirector.name}-এর ছবি জুম আউট করে সব পরিচালক দেখুন`}
                     title="জুম আউট করতে ছবিতে ক্লিক করুন"
-                    className="group/portrait relative w-52 h-56 sm:w-full sm:max-w-[264px] sm:h-auto sm:aspect-[4/4.3] rounded-2xl overflow-hidden bg-[#0f2922]/10 border-2 border-[#DCB473]/75 shadow-xl shrink-0 cursor-zoom-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DCB473] focus-visible:ring-offset-2"
+                    className="group/portrait relative w-52 h-56 sm:w-full sm:max-w-[264px] sm:h-auto sm:aspect-[4/4.3] rounded-2xl overflow-hidden bg-[#0B3D2E]/10 border-2 border-[#C9A24B]/75 shadow-xl shrink-0 cursor-zoom-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] focus-visible:ring-offset-2"
                   >
                     {renderAvatar(
                       selectedDirector,
                       'w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover/portrait:scale-[1.03]',
                       'text-5xl'
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06231a]/60 via-transparent to-transparent opacity-0 group-hover/portrait:opacity-100 transition-opacity duration-200 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B3D2E]/60 via-transparent to-transparent opacity-0 group-hover/portrait:opacity-100 transition-opacity duration-200 pointer-events-none" />
 
                     {selectedDirector.role.includes('প্রতিষ্ঠাতা') && (
-                      <span className="absolute top-3 left-3 bg-[#0f2922]/90 text-[#DCB473] text-[11px] font-bold px-2.5 py-1 rounded-lg border border-[#DCB473]/40 shadow-sm pointer-events-none">
+                      <span className="absolute top-3 left-3 bg-[#0B3D2E]/90 text-[#C9A24B] text-[11px] font-bold px-2.5 py-1 rounded-lg border border-[#C9A24B]/40 shadow-sm pointer-events-none">
                         প্রতিষ্ঠাতা
                       </span>
                     )}
 
                     {/* Subtle Zoom-Out Cue on Portrait */}
-                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-[#0f2922]/90 text-[#DCB473] border border-[#DCB473]/45 px-2.5 py-1 text-[11px] font-bold shadow-md opacity-85 group-hover/portrait:opacity-100 transition-opacity duration-200 pointer-events-none">
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-[#0B3D2E]/90 text-[#C9A24B] border border-[#C9A24B]/45 px-2.5 py-1 text-[11px] font-bold shadow-md opacity-85 group-hover/portrait:opacity-100 transition-opacity duration-200 pointer-events-none">
                       <Minimize2 className="w-3.5 h-3.5" />
                       <span>জুম আউট</span>
                     </span>
@@ -490,7 +490,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                       <p className="text-xs sm:text-sm font-bold text-[#a67c33] tracking-wide">
                         {selectedDirector.role}
                       </p>
-                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#0f2922] leading-snug mt-1">
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B3D2E] leading-snug mt-1">
                         {selectedDirector.name}
                       </h3>
                       <p className="text-xs text-stone-500 mt-1">
@@ -508,7 +508,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                       {selectedDirector.phone && (
                         <a
                           href={`tel:${selectedDirector.phone}`}
-                          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#173d32] text-[#DCB473] font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs transition-colors"
+                          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#173d32] text-[#C9A24B] font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs transition-colors"
                         >
                           <Phone className="w-4 h-4" />
                           <span className="font-mono">{selectedDirector.phone}</span>
@@ -533,9 +533,9 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
 
               {/* Zoomed-Out Remaining Directors Docked Below (Bottom Strip instead of Side) */}
               {otherDirectors.length > 0 && (
-                <div className="rounded-b-3xl border-t border-stone-200/80 bg-[#FAF8F5]/90 px-5 sm:px-8 py-5">
+                <div className="rounded-b-3xl border-t border-stone-200/80 bg-[#F8F9F7]/90 px-5 sm:px-8 py-5">
                   <div className="director-stage-chrome-enter flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                    <span className="text-xs sm:text-sm font-bold text-[#0f2922]">
+                    <span className="text-xs sm:text-sm font-bold text-[#0B3D2E]">
                       অন্যান্য পরিচালকবৃন্দ ({otherDirectors.length})
                     </span>
                     <span className="text-[11px] font-semibold text-stone-500">
@@ -549,12 +549,12 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                         key={other.id}
                         type="button"
                         onClick={() => handleSelectDirector(other.id)}
-                        className="group p-2.5 rounded-xl bg-white hover:bg-[#0f2922] border border-stone-200/90 hover:border-[#DCB473] text-center transition-colors duration-200 hover:-translate-y-0.5 cursor-zoom-in flex flex-col items-center gap-2 shadow-2xs hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DCB473]"
+                        className="group p-2.5 rounded-xl bg-white hover:bg-[#0B3D2E] border border-stone-200/90 hover:border-[#C9A24B] text-center transition-colors duration-200 hover:-translate-y-0.5 cursor-zoom-in flex flex-col items-center gap-2 shadow-2xs hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B]"
                         title={`${other.name} — জুম ইন করে বিস্তারিত ও বার্তা দেখুন`}
                       >
                         <div
                           data-director-portrait-id={other.id}
-                          className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 group-hover:border-[#DCB473]/70 shrink-0"
+                          className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 group-hover:border-[#C9A24B]/70 shrink-0"
                         >
                           {renderAvatar(
                             other,
@@ -563,10 +563,10 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                           )}
                         </div>
                         <div className="w-full min-w-0">
-                          <span className="block text-xs font-bold text-[#0f2922] group-hover:text-white leading-tight line-clamp-2">
+                          <span className="block text-xs font-bold text-[#0B3D2E] group-hover:text-white leading-tight line-clamp-2">
                             {other.name}
                           </span>
-                          <span className="block text-[10px] font-semibold text-[#a67c33] group-hover:text-[#DCB473] truncate mt-0.5">
+                          <span className="block text-[10px] font-semibold text-[#a67c33] group-hover:text-[#C9A24B] truncate mt-0.5">
                             {other.role}
                           </span>
                         </div>
@@ -598,26 +598,26 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                       handleSelectDirector(member.id);
                     }
                   }}
-                  className={`relative bg-[#FAF8F5] rounded-2xl border shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col group cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DCB473] ${
+                  className={`relative bg-[#F8F9F7] rounded-2xl border shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col group cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] ${
                     member.isApproved === false
                       ? 'border-amber-400 bg-amber-50/20'
-                      : 'border-stone-200/90 hover:border-[#DCB473]'
+                      : 'border-stone-200/90 hover:border-[#C9A24B]'
                   }`}
                 >
                   {/* Portrait Container (FLIP Target — no outer card overflow-hidden clipping during flight) */}
                   <div
                     data-director-portrait-id={member.id}
-                    className="relative aspect-square rounded-t-2xl overflow-hidden bg-[#0f2922]/10"
+                    className="relative aspect-square rounded-t-2xl overflow-hidden bg-[#0B3D2E]/10"
                   >
                     {renderAvatar(
                       member,
                       'w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500',
                       'text-4xl'
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06231a]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B3D2E]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                     {member.role.includes('প্রতিষ্ঠাতা') && (
-                      <span className="absolute top-2.5 left-2.5 bg-[#0f2922]/90 text-[#DCB473] text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-lg border border-[#DCB473]/40 shadow-sm">
+                      <span className="absolute top-2.5 left-2.5 bg-[#0B3D2E]/90 text-[#C9A24B] text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-lg border border-[#C9A24B]/40 shadow-sm">
                         প্রতিষ্ঠাতা
                       </span>
                     )}
@@ -655,7 +655,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                     )}
 
                     {/* Subtle Hover Zoom-In Indicator */}
-                    <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-lg bg-white/90 text-[#0f2922] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm pointer-events-none">
+                    <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-lg bg-white/90 text-[#0B3D2E] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm pointer-events-none">
                       <Maximize2 className="w-3.5 h-3.5" />
                     </div>
 
@@ -673,7 +673,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                     }`}
                   >
                     <div>
-                      <h3 className="text-sm sm:text-base font-bold text-[#0f2922] leading-snug">
+                      <h3 className="text-sm sm:text-base font-bold text-[#0B3D2E] leading-snug">
                         {member.name}
                       </h3>
                       <p className="text-[11px] sm:text-xs font-semibold text-[#a67c33] mt-1">
@@ -687,7 +687,7 @@ export const BoardOfDirectorsSection: React.FC<BoardOfDirectorsSectionProps> = (
                     </div>
 
                     <div className="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-semibold text-[#0f2922] group-hover:text-[#a67c33] transition-colors">
+                      <span className="font-semibold text-[#0B3D2E] group-hover:text-[#a67c33] transition-colors">
                         বার্তা ও তথ্য দেখুন →
                       </span>
 

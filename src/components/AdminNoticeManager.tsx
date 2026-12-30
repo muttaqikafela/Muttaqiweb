@@ -420,14 +420,14 @@ export const AdminNoticeManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-[#0f2922] to-[#1a4438] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-[#DCB473]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-gradient-to-r from-[#0B3D2E] to-[#1a4438] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-[#C9A24B]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h2 className="text-xl sm:text-2xl font-bold">নোটিশ বোর্ড ও বিজ্ঞপ্তি</h2>
 
         {canSubAdminAdd('notices') ? (
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="px-5 py-2.5 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-2xl text-xs sm:text-sm flex items-center gap-2 transition shadow-md shrink-0 cursor-pointer"
+            className="px-5 py-2.5 bg-[#C9A24B] hover:bg-[#c99f5e] text-[#0B3D2E] font-bold rounded-2xl text-xs sm:text-sm flex items-center gap-2 transition shadow-md shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>নতুন নোটিশ</span>
@@ -440,13 +440,13 @@ export const AdminNoticeManager: React.FC = () => {
       </div>
 
       {/* Government Hajj Portal Live Notice Integration Card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-[#DCB473]/50 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-[#C9A24B]/50 overflow-hidden">
         <div className="bg-gradient-to-r from-emerald-950/5 via-amber-50/50 to-emerald-950/5 px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0">
               <Landmark className="w-5 h-5" />
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-[#0f2922]">
+            <h3 className="text-sm sm:text-base font-bold text-[#0B3D2E]">
               সরকারি হজ ওয়েবসাইট ও লাইভ নোটিশ
             </h3>
           </div>
@@ -468,7 +468,7 @@ export const AdminNoticeManager: React.FC = () => {
                 type="checkbox"
                 checked={govtEnabled}
                 onChange={(e) => setGovtEnabled(e.target.checked)}
-                className="w-4 h-4 rounded border-stone-300 text-[#0f2922]"
+                className="w-4 h-4 rounded border-stone-300 text-[#0B3D2E]"
               />
               <span>হোমপেজে নোটিশ বোর্ডের পাশে &quot;সরকারি হজ ওয়েবসাইটের নোটিশ&quot; বক্স দেখান</span>
             </label>
@@ -556,7 +556,7 @@ export const AdminNoticeManager: React.FC = () => {
                   type="button"
                   disabled={isRefreshingGovtNotices}
                   onClick={handleSaveGovtPortalConfig}
-                  className="px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#1a4438] text-[#DCB473] text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#1a4438] text-[#C9A24B] text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer disabled:opacity-60"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>সংরক্ষণ ও লাইভ নোটিশ আপডেট করুন</span>
@@ -638,13 +638,13 @@ export const AdminNoticeManager: React.FC = () => {
 
       {/* Saudi Arabia Hajj Direct & Transit Flight Ticket Website Links Setup Card */}
       <div className="bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden">
-        <div className="bg-gradient-to-r from-[#0f2922]/5 via-sky-50/70 to-emerald-50/40 px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-gradient-to-r from-[#0B3D2E]/5 via-sky-50/70 to-emerald-50/40 px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0">
               <Plane className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-[#0f2922]">
+              <h3 className="text-sm sm:text-base font-bold text-[#0B3D2E]">
                 সৌদি আরব হজ বিমান টিকিট (ডাইরেক্ট ও ট্রানজিট) ওয়েবসাইট লিংক সেটাপ
               </h3>
               <p className="text-[11px] text-stone-600">
@@ -670,7 +670,7 @@ export const AdminNoticeManager: React.FC = () => {
                 type="checkbox"
                 checked={flightEnabled}
                 onChange={(e) => setFlightEnabled(e.target.checked)}
-                className="w-4 h-4 rounded border-stone-300 text-[#0f2922]"
+                className="w-4 h-4 rounded border-stone-300 text-[#0B3D2E]"
               />
               <span>হোমপেজ নোটিশ বোর্ডের নিচে সৌদি হজ ডাইরেক্ট ও ট্রানজিট বিমান টিকিট লিংক প্যানেল দেখান</span>
             </label>
@@ -678,7 +678,7 @@ export const AdminNoticeManager: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveFlightHeaderConfig}
-                className="px-3.5 py-1.5 rounded-xl bg-[#0f2922] hover:bg-[#1a4438] text-[#DCB473] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-[#0B3D2E] hover:bg-[#1a4438] text-[#C9A24B] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>প্যানেল সেটিংস সংরক্ষণ করুন</span>
@@ -833,7 +833,7 @@ export const AdminNoticeManager: React.FC = () => {
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#1a4438] text-[#DCB473] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
+                className="px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#1a4438] text-[#C9A24B] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>বিমান টিকিটের ওয়েবসাইট লিংক যুক্ত করুন</span>
@@ -851,7 +851,7 @@ export const AdminNoticeManager: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="নোটিশের শিরোনাম বা বিবরণ দিয়ে খুঁজুন..."
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-xs text-stone-900 focus:ring-2 focus:ring-[#0f2922] outline-hidden placeholder:text-stone-400"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-xs text-stone-900 focus:ring-2 focus:ring-[#0B3D2E] outline-hidden placeholder:text-stone-400"
           />
           {searchQuery && (
             <button
@@ -1086,9 +1086,9 @@ export const AdminNoticeManager: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-stone-200"
           >
-            <div className="p-5 bg-[#0f2922] text-white flex items-center justify-between">
+            <div className="p-5 bg-[#0B3D2E] text-white flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-[#DCB473] uppercase font-bold tracking-wider">নোটিশ প্রিভিউ</span>
+                <span className="text-[10px] text-[#C9A24B] uppercase font-bold tracking-wider">নোটিশ প্রিভিউ</span>
                 <h3 className="text-base sm:text-lg font-bold line-clamp-1">{readingNotice.title}</h3>
               </div>
               <button
@@ -1154,7 +1154,7 @@ export const AdminNoticeManager: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-stone-200"
           >
-            <div className="p-5 bg-gradient-to-r from-[#0f2922] to-[#1a4438] text-white flex items-center justify-between">
+            <div className="p-5 bg-gradient-to-r from-[#0B3D2E] to-[#1a4438] text-white flex items-center justify-between">
               <div>
                 <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-amber-400" />
@@ -1183,7 +1183,7 @@ export const AdminNoticeManager: React.FC = () => {
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="যেমন: ২০২৬ সালের হজ্ব প্রাক-নিবন্ধন সংক্রান্ত বিজ্ঞপ্তি"
-                  className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs text-stone-900 focus:ring-2 focus:ring-[#0f2922]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs text-stone-900 focus:ring-2 focus:ring-[#0B3D2E]"
                 />
               </div>
 
@@ -1223,7 +1223,7 @@ export const AdminNoticeManager: React.FC = () => {
                     type="checkbox"
                     checked={hasPhoto}
                     onChange={(e) => setHasPhoto(e.target.checked)}
-                    className="w-4 h-4 text-[#0f2922] rounded border-stone-300"
+                    className="w-4 h-4 text-[#0B3D2E] rounded border-stone-300"
                   />
                 </div>
 
@@ -1313,7 +1313,7 @@ export const AdminNoticeManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0f2922] hover:bg-[#1a4438] text-white rounded-xl text-xs font-bold shadow-md"
+                  className="px-5 py-2 bg-[#0B3D2E] hover:bg-[#1a4438] text-white rounded-xl text-xs font-bold shadow-md"
                 >
                   {editingNotice ? 'আপডেট করুন' : 'প্রকাশ করুন'}
                 </button>

@@ -338,15 +338,15 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
                       onClick={() => openLightbox(index)}
                       className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer pointer-events-none"
                     >
-                      <div className="w-11 h-11 rounded-full bg-white/90 text-[#0f2922] flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
-                        <ZoomIn className="w-5 h-5 text-[#0f2922]" />
+                      <div className="w-11 h-11 rounded-full bg-white/90 text-[#0B3D2E] flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                        <ZoomIn className="w-5 h-5 text-[#0B3D2E]" />
                       </div>
                     </div>
                   </div>
 
                   <div className="p-4 flex-1 flex flex-col justify-between bg-white">
                     <div>
-                      <h3 className="text-sm font-bold text-stone-800 line-clamp-1 group-hover:text-[#0f2922] transition-colors">
+                      <h3 className="text-sm font-bold text-stone-800 line-clamp-1 group-hover:text-[#0B3D2E] transition-colors">
                         {item.title}
                       </h3>
                       {item.description && (
@@ -359,7 +359,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
                     <div className="mt-3 pt-2 border-t flex items-center justify-between">
                       <button
                         onClick={() => openLightbox(index)}
-                        className="text-[11px] font-semibold text-[#b88e44] inline-flex items-center gap-1 cursor-pointer hover:underline"
+                        className="text-[11px] font-semibold text-[#C9A24B] inline-flex items-center gap-1 cursor-pointer hover:underline"
                       >
                         <Eye className="w-3 h-3" />
                         <span>বড় করে দেখুন</span>
@@ -428,7 +428,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ setCurrentPage }) => {
                   {filteredItems[activeImageIndex].description}
                 </p>
               )}
-              <span className="text-[11px] text-[#DCB473] mt-2 block font-mono">
+              <span className="text-[11px] text-[#C9A24B] mt-2 block font-mono">
                 ছবি {activeImageIndex + 1} / {filteredItems.length}
               </span>
             </div>

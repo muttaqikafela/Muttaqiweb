@@ -63,11 +63,11 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
             </div>
 
             <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#b88e44] uppercase tracking-wider">
-                <ShieldCheck className="w-4 h-4 text-[#DCB473]" />
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#C9A24B] uppercase tracking-wider">
+                <ShieldCheck className="w-4 h-4 text-[#C9A24B]" />
                 <span>আমাদের অঙ্গীকার</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0f2922]">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#0B3D2E]">
                 আমরা একটি মিশনে আছি
               </h2>
               <p className="text-stone-700 leading-relaxed text-sm sm:text-base">
@@ -93,11 +93,11 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
           {/* Block 2: Gateway to Exceptional Services */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-5 order-2 lg:order-1">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#b88e44] uppercase tracking-wider">
-                <HeartHandshake className="w-4 h-4 text-[#DCB473]" />
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#C9A24B] uppercase tracking-wider">
+                <HeartHandshake className="w-4 h-4 text-[#C9A24B]" />
                 <span>স্বাচ্ছন্দ্যময় অভিজ্ঞতা</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0f2922]">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#0B3D2E]">
                 সেরা সেবার জন্য আপনার প্রবেশদ্বার
               </h2>
               <p className="text-stone-700 leading-relaxed text-sm sm:text-base">

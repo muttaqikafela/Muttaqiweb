@@ -290,7 +290,7 @@ export const LampFloorUnit: React.FC<LampFloorUnitProps> = ({
           {/* Brass gradient for finial, collar, knob */}
           <linearGradient id="lampBrass" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={isOn ? '#FFF1C7' : '#8b7752'} />
-            <stop offset="50%" stopColor={isOn ? '#DCB473' : '#574a34'} />
+            <stop offset="50%" stopColor={isOn ? '#C9A24B' : '#574a34'} />
             <stop offset="100%" stopColor={isOn ? '#966F33' : '#2d261c'} />
           </linearGradient>
 

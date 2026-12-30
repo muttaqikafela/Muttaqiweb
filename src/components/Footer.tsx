@@ -27,13 +27,13 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
   };
 
   return (
-    <footer className="bg-[#072119] text-stone-200 pt-16 pb-8 border-t border-[#C9A24B]/25" style={{ fontFamily: 'var(--font-footer)' }}>
+    <footer className="bg-[#0B3D2E] text-stone-200 pt-16 pb-8 border-t border-[#C9A24B]/25" style={{ fontFamily: 'var(--font-footer)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
           {/* Brand & Mission */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#C9A24B] flex items-center justify-center text-[#072119] shrink-0">
+              <div className="w-10 h-10 rounded-full bg-[#C9A24B] flex items-center justify-center text-[#0B3D2E] shrink-0">
                 <Compass className="w-5 h-5" />
               </div>
               <span className="text-lg font-bold text-white leading-snug">
@@ -51,23 +51,23 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
                 <li>
                   <a
                     href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
-                    className="flex items-start gap-2.5 hover:text-[#DCB473] transition-colors"
+                    className="flex items-start gap-2.5 hover:text-[#C9A24B] transition-colors"
                   >
-                    <Phone className="w-4 h-4 text-[#DCB473] mt-0.5 shrink-0" />
+                    <Phone className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
                     <span>{f.phone || [companyInfo.phone1Display, companyInfo.phone2Display].filter(Boolean).join(' / ')}</span>
                   </a>
                 </li>
                 <li>
                   <a
                     href={`mailto:${companyInfo.email}`}
-                    className="flex items-start gap-2.5 hover:text-[#DCB473] transition-colors"
+                    className="flex items-start gap-2.5 hover:text-[#C9A24B] transition-colors"
                   >
-                    <Mail className="w-4 h-4 text-[#DCB473] mt-0.5 shrink-0" />
+                    <Mail className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
                     <span>{f.email || companyInfo.email}</span>
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5 text-stone-300">
-                  <MapPin className="w-4 h-4 text-[#DCB473] mt-0.5 shrink-0" />
+                  <MapPin className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
                   <span>{f.address || companyInfo.address}</span>
                 </li>
               </ul>
@@ -83,48 +83,48 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
               <li>
                 <button
                   onClick={() => handleNavClick('home')}
-                  className="hover:text-[#DCB473] transition-colors flex items-center gap-2 cursor-pointer"
+                  className="hover:text-[#C9A24B] transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#DCB473]">›</span> হোম পেইজ
+                  <span className="text-[#C9A24B]">›</span> হোম পেইজ
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleNavClick('services')}
-                  className="hover:text-[#DCB473] transition-colors flex items-center gap-2 cursor-pointer"
+                  className="hover:text-[#C9A24B] transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#DCB473]">›</span> আমাদের সেবাসমূহ
+                  <span className="text-[#C9A24B]">›</span> আমাদের সেবাসমূহ
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleNavClick('gallery')}
-                  className="hover:text-[#DCB473] transition-colors flex items-center gap-2 cursor-pointer"
+                  className="hover:text-[#C9A24B] transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#DCB473]">›</span> ফটো গ্যালারি
+                  <span className="text-[#C9A24B]">›</span> ফটো গ্যালারি
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleNavClick('about')}
-                  className="hover:text-[#DCB473] transition-colors flex items-center gap-2 cursor-pointer"
+                  className="hover:text-[#C9A24B] transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#DCB473]">›</span> আমাদের সম্পর্কে ও পরিচালনা পর্ষদ
+                  <span className="text-[#C9A24B]">›</span> আমাদের সম্পর্কে ও পরিচালনা পর্ষদ
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleNavClick('contact')}
-                  className="hover:text-[#DCB473] transition-colors flex items-center gap-2 cursor-pointer"
+                  className="hover:text-[#C9A24B] transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#DCB473]">›</span> যোগাযোগ ও ঠিকানা
+                  <span className="text-[#C9A24B]">›</span> যোগাযোগ ও ঠিকানা
                 </button>
               </li>
               {isAdminLoggedIn ? (
                 <li>
                   <button
                     onClick={() => handleNavClick('admin')}
-                    className="text-[#DCB473] font-bold hover:underline flex items-center gap-2 cursor-pointer pt-1"
+                    className="text-[#C9A24B] font-bold hover:underline flex items-center gap-2 cursor-pointer pt-1"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>এডমিন কন্ট্রোল সেন্টার</span>
@@ -134,9 +134,9 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
                 <li>
                   <button
                     onClick={onOpenLogin}
-                    className="text-stone-400 hover:text-[#DCB473] flex items-center gap-2 cursor-pointer pt-1 text-xs"
+                    className="text-stone-400 hover:text-[#C9A24B] flex items-center gap-2 cursor-pointer pt-1 text-xs"
                   >
-                    <Lock className="w-3 h-3 text-[#DCB473]" />
+                    <Lock className="w-3 h-3 text-[#C9A24B]" />
                     <span>এডমিন লগইন</span>
                   </button>
                 </li>
@@ -155,7 +155,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
                   href={f.facebook || companyInfo.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 hover:text-[#DCB473] transition-colors"
+                  className="flex items-center gap-2.5 hover:text-[#C9A24B] transition-colors"
                 >
                   <FacebookIcon className="w-4 h-4 text-blue-400" />
                   <span>ফেসবুক পেজ (মুত্তাকী কাফেলা)</span>
@@ -166,7 +166,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
                   href={f.youtube || companyInfo.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 hover:text-[#DCB473] transition-colors"
+                  className="flex items-center gap-2.5 hover:text-[#C9A24B] transition-colors"
                 >
                   <YoutubeIcon className="w-4 h-4 text-red-400" />
                   <span>ইউটিউব চ্যানেল (@muttaqi.kafela)</span>
@@ -186,7 +186,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
             </ul>
 
             <div className="mt-6 p-4 rounded-xl bg-white/5 border border-white/10 text-xs">
-              <span className="text-[#DCB473] font-semibold block mb-1">অফিস সময়সূচী:</span>
+              <span className="text-[#C9A24B] font-semibold block mb-1">অফিস সময়সূচী:</span>
               <p className="text-stone-300">{f.officeHours}</p>
               <p className="text-stone-400">শুক্রবার: জুম্মার পর থেকে সন্ধ্যা পর্যন্ত</p>
             </div>
@@ -210,7 +210,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
               <span className="text-xs text-stone-400">শীর্ষে ফিরে যান</span>
               <button
                 onClick={scrollToTop}
-                className="w-8 h-8 rounded-full bg-[#DCB473] text-[#0f2922] flex items-center justify-center hover:bg-[#c99f5e] transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#C9A24B] text-[#0B3D2E] flex items-center justify-center hover:bg-[#c99f5e] transition-colors cursor-pointer"
                 aria-label="Scroll to top"
               >
                 <ArrowUp className="w-4 h-4" />
@@ -228,15 +228,15 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
                   <img
                     src={developerCredit.photoUrl}
                     alt={developerCredit.name || 'Developer'}
-                    className="w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-full border border-[#DCB473]/50 shadow-xs shrink-0"
+                    className="w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-full border border-[#C9A24B]/50 shadow-xs shrink-0"
                   />
                 ) : (
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#DCB473]/20 text-[#DCB473] flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#C9A24B]/20 text-[#C9A24B] flex items-center justify-center font-bold text-xs shrink-0">
                     {(developerCredit.name || 'D').charAt(0).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#DCB473] font-bold leading-tight">
+                  <p className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#C9A24B] font-bold leading-tight">
                     ওয়েবসাইট ডেভেলপার
                   </p>
                   <p className="text-white font-bold text-[11px] sm:text-sm truncate leading-snug">
@@ -246,7 +246,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
                     {developerCredit.phone && <span className="whitespace-nowrap">{developerCredit.phone}</span>}
                     {developerCredit.phone && developerCredit.email && <span className="hidden sm:inline">•</span>}
                     {developerCredit.email && (
-                      <a href={`mailto:${developerCredit.email}`} className="hover:text-[#DCB473] truncate max-w-full">
+                      <a href={`mailto:${developerCredit.email}`} className="hover:text-[#C9A24B] truncate max-w-full">
                         {developerCredit.email}
                       </a>
                     )}

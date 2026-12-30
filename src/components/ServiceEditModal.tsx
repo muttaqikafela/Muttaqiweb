@@ -83,7 +83,7 @@ export const ServiceEditModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] my-8">
+      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] my-8">
         <button
           onClick={closeServiceModal}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
@@ -93,10 +93,10 @@ export const ServiceEditModal: React.FC = () => {
         </button>
 
         <div className="border-b pb-4 mb-6">
-          <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
             এডমিন কন্ট্রোল
           </span>
-          <h3 className="text-xl font-bold text-[#0f2922]">
+          <h3 className="text-xl font-bold text-[#0B3D2E]">
             {isEditing ? `"${form.title}" সেবা সম্পাদন করুন` : 'নতুন সেবা যুক্ত করুন'}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -116,7 +116,7 @@ export const ServiceEditModal: React.FC = () => {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="উদাঃ পবিত্র হজ্ব ও ওমরাহ সেবা"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
 
@@ -129,7 +129,7 @@ export const ServiceEditModal: React.FC = () => {
                 value={form.subtitle || ''}
                 onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
                 placeholder="উদাঃ নির্ভরযোগ্য কাফেলা ও মোয়াল্লিম সেবা"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
           </div>
@@ -142,7 +142,7 @@ export const ServiceEditModal: React.FC = () => {
               <select
                 value={form.iconName}
                 onChange={(e) => setForm({ ...form, iconName: e.target.value })}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               >
                 <option value="Kaaba">কাবা শরীফ (Kaaba)</option>
                 <option value="Plane">বিমান (Plane)</option>
@@ -164,7 +164,7 @@ export const ServiceEditModal: React.FC = () => {
                 value={form.badge || ''}
                 onChange={(e) => setForm({ ...form, badge: e.target.value })}
                 placeholder="উদাঃ প্রাক-নিবন্ধন চলছে"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
 
@@ -175,7 +175,7 @@ export const ServiceEditModal: React.FC = () => {
               <select
                 value={form.isApproved !== false ? 'true' : 'false'}
                 onChange={(e) => setForm({ ...form, isApproved: e.target.value === 'true' })}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               >
                 <option value="true">✓ অনুমোদিত ও লাইভ</option>
                 <option value="false">⏳ ড্রাফট / লুকানো</option>
@@ -193,7 +193,7 @@ export const ServiceEditModal: React.FC = () => {
               value={form.shortDesc}
               onChange={(e) => setForm({ ...form, shortDesc: e.target.value })}
               placeholder="সংক্ষেপে সেবার মূল বিষয়..."
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
@@ -207,7 +207,7 @@ export const ServiceEditModal: React.FC = () => {
               value={form.fullDesc}
               onChange={(e) => setForm({ ...form, fullDesc: e.target.value })}
               placeholder="সেবাটির পূর্ণাঙ্গ তথ্যাবলী..."
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
@@ -220,7 +220,7 @@ export const ServiceEditModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleAddFeature}
-                className="text-xs text-[#0f2922] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs text-[#0B3D2E] font-bold hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>আরেকটি লাইন যোগ করুন</span>
@@ -236,7 +236,7 @@ export const ServiceEditModal: React.FC = () => {
                     value={feat}
                     onChange={(e) => handleFeatureChange(idx, e.target.value)}
                     placeholder={`বৈশিষ্ট্য বা অফার ${idx + 1}`}
-                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-1 focus:ring-[#DCB473]"
+                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-1 focus:ring-[#C9A24B]"
                   />
                   {form.features.length > 1 && (
                     <button
@@ -263,7 +263,7 @@ export const ServiceEditModal: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="px-6 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{isEditing ? 'পরিবর্তন সংরক্ষণ করুন' : 'নতুন সেবা যোগ করুন'}</span>

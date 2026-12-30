@@ -185,7 +185,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0B3D2E] text-[#E5C97B] text-xs font-semibold tracking-wide mb-3 border border-[#C9A24B]/30">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0B3D2E] text-[#C9A24B] text-xs font-semibold tracking-wide mb-3 border border-[#C9A24B]/30">
             <Calculator className="w-4 h-4 text-[#C9A24B]" />
             <span>লাইভ প্যাকেজ, হোটেল ও বিমান খরচ ক্যালকুলেটর</span>
           </div>
@@ -222,7 +222,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                       pilgrimageType === 'umrah'
-                        ? 'bg-[#06231a] text-[#DCB473] shadow-xs'
+                        ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                         : 'text-stone-600 hover:text-stone-900'
                     }`}
                   >
@@ -235,7 +235,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                       pilgrimageType === 'hajj'
-                        ? 'bg-[#06231a] text-[#DCB473] shadow-xs'
+                        ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                         : 'text-stone-600 hover:text-stone-900'
                     }`}
                   >
@@ -246,7 +246,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                     onClick={() => setPilgrimageType('all')}
                     className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                       pilgrimageType === 'all'
-                        ? 'bg-[#06231a] text-[#DCB473] shadow-xs'
+                        ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                         : 'text-stone-600 hover:text-stone-900'
                     }`}
                   >
@@ -265,7 +265,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                       onClick={() => setSelectedPackageId(pkg.id)}
                       className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
                         isSelected
-                          ? 'border-[#06231a] bg-emerald-50/50 shadow-xs'
+                          ? 'border-[#0B3D2E] bg-emerald-50/50 shadow-xs'
                           : 'border-stone-200 hover:border-stone-300 bg-white'
                       }`}
                     >
@@ -274,17 +274,17 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                           <span
                             className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? 'border-[#06231a] bg-[#06231a]'
+                                ? 'border-[#0B3D2E] bg-[#0B3D2E]'
                                 : 'border-stone-400'
                             }`}
                           >
-                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]" />}
+                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]" />}
                           </span>
                           <span className="font-bold text-sm sm:text-base text-stone-900">
                             {pkg.title}
                           </span>
                           {pkg.durationDays && (
-                            <span className="text-[10px] font-bold bg-[#06231a] text-[#DCB473] px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-bold bg-[#0B3D2E] text-[#C9A24B] px-2 py-0.5 rounded-full">
                               {pkg.durationDays} দিন
                             </span>
                           )}
@@ -295,7 +295,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="font-mono font-extrabold text-base sm:text-lg text-[#06231a] block">
+                        <span className="font-mono font-extrabold text-base sm:text-lg text-[#0B3D2E] block">
                           ৳{Number(pkg.price).toLocaleString('bn-BD')}
                         </span>
                         <span className="text-[10px] text-stone-500">মূল প্যাকেজ খরচ</span>
@@ -313,8 +313,8 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                   ২
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-[#06231a] flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-[#b88e44]" />
+                  <h3 className="font-bold text-base text-[#0B3D2E] flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-[#C9A24B]" />
                     <span>হোটেল ও রুম ক্যাটাগরি প্যাকেজ</span>
                   </h3>
                   <p className="text-xs text-stone-500">
@@ -332,7 +332,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                       onClick={() => setSelectedHotelId(hotel.id)}
                       className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
                         isSelected
-                          ? 'border-[#06231a] bg-amber-50/40 shadow-xs'
+                          ? 'border-[#0B3D2E] bg-amber-50/40 shadow-xs'
                           : 'border-stone-200 hover:border-stone-300 bg-white'
                       }`}
                     >
@@ -344,14 +344,14 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                           <span
                             className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? 'border-[#06231a] bg-[#06231a]'
+                                ? 'border-[#0B3D2E] bg-[#0B3D2E]'
                                 : 'border-stone-400'
                             }`}
                           >
-                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]" />}
+                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]" />}
                           </span>
                         </div>
-                        <span className="inline-block text-[11px] font-bold text-[#8d6928] bg-[#DCB473]/15 px-2 py-0.5 rounded-md mb-1.5">
+                        <span className="inline-block text-[11px] font-bold text-[#8d6928] bg-[#C9A24B]/15 px-2 py-0.5 rounded-md mb-1.5">
                           {hotel.distance}
                         </span>
                         <p className="text-[11px] text-stone-500 leading-snug">
@@ -380,7 +380,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                   ৩
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-[#06231a] flex items-center gap-2">
+                  <h3 className="font-bold text-base text-[#0B3D2E] flex items-center gap-2">
                     <Plane className="w-4 h-4 text-blue-600" />
                     <span>বিমান ও এয়ার টিকিট প্যাকেজ</span>
                   </h3>
@@ -399,7 +399,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                       onClick={() => setSelectedPlaneId(plane.id)}
                       className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
                         isSelected
-                          ? 'border-[#06231a] bg-blue-50/40 shadow-xs'
+                          ? 'border-[#0B3D2E] bg-blue-50/40 shadow-xs'
                           : 'border-stone-200 hover:border-stone-300 bg-white'
                       }`}
                     >
@@ -411,11 +411,11 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                           <span
                             className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? 'border-[#06231a] bg-[#06231a]'
+                                ? 'border-[#0B3D2E] bg-[#0B3D2E]'
                                 : 'border-stone-400'
                             }`}
                           >
-                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]" />}
+                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]" />}
                           </span>
                         </div>
                         <span className="inline-block text-[11px] font-bold text-blue-800 bg-blue-100/70 px-2 py-0.5 rounded-md mb-1.5">
@@ -449,7 +449,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                   ৪
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-[#06231a] flex items-center gap-2">
+                  <h3 className="font-bold text-base text-[#0B3D2E] flex items-center gap-2">
                     <Users className="w-4 h-4 text-purple-600" />
                     <span>যাত্রীর সংখ্যা ও অন্যান্য সুবিধা</span>
                   </h3>
@@ -475,7 +475,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                       onClick={() => setTravelersCount(cnt)}
                       className={`w-9 h-9 rounded-xl font-bold text-sm transition-all cursor-pointer ${
                         travelersCount === cnt
-                          ? 'bg-[#06231a] text-[#DCB473] shadow-md'
+                          ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-md'
                           : 'bg-white border border-stone-300 text-stone-700 hover:bg-stone-100'
                       }`}
                     >
@@ -495,7 +495,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                     type="checkbox"
                     checked={includeFood}
                     onChange={(e) => setIncludeFood(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[#06231a]"
+                    className="w-4 h-4 rounded accent-[#0B3D2E]"
                   />
                   <div>
                     <span className="font-bold block">৩ বেলা দেশীয় পুষ্টিকর খাবার</span>
@@ -508,7 +508,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                     type="checkbox"
                     checked={includeZiyarah}
                     onChange={(e) => setIncludeZiyarah(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[#06231a]"
+                    className="w-4 h-4 rounded accent-[#0B3D2E]"
                   />
                   <div>
                     <span className="font-bold block">মক্কা ও মদিনার সকল পবিত্র জিয়ারত</span>
@@ -522,7 +522,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                       type="checkbox"
                       checked={includeQurbani}
                       onChange={(e) => setIncludeQurbani(e.target.checked)}
-                      className="w-4 h-4 rounded accent-[#06231a]"
+                      className="w-4 h-4 rounded accent-[#0B3D2E]"
                     />
                     <div>
                       <span className="font-bold block">শরিয়াহ সম্মত কোরবানি / দমে শোকর ব্যবস্থা</span>
@@ -536,14 +536,14 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
 
           {/* RIGHT 5 COLUMNS: Live Cost Breakdown & Action Card */}
           <div className="lg:col-span-5 sticky top-20 space-y-5">
-            <div className="bg-gradient-to-b from-[#06231a] via-[#092d22] to-[#06231a] text-white rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-[#DCB473]/50 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-[#DCB473]/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="bg-gradient-to-b from-[#0B3D2E] via-[#092d22] to-[#0B3D2E] text-white rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-[#C9A24B]/50 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-[#C9A24B]/10 rounded-full blur-3xl pointer-events-none" />
 
               <div className="relative z-10 space-y-5">
                 {/* Header Tag */}
                 <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                  <span className="text-xs font-bold text-[#DCB473] uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#DCB473]" />
+                  <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C9A24B]" />
                     <span>লাইভ হিসাব বিবরণী</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-stone-200 text-[11px] font-bold border border-white/20">
@@ -559,7 +559,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                   </div>
                   <div className="flex justify-between items-start gap-2">
                     <span className="text-stone-400">হোটেল সুবিধা:</span>
-                    <strong className="text-[#DCB473] text-right font-medium">{selectedHotel.name}</strong>
+                    <strong className="text-[#C9A24B] text-right font-medium">{selectedHotel.name}</strong>
                   </div>
                   <div className="flex justify-between items-start gap-2">
                     <span className="text-stone-400">বিমান ফ্লাইট:</span>
@@ -613,14 +613,14 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                       </span>
                       <span className="text-[10px] text-emerald-400">ভিসা + হোটেল + বিমান + গাইডসহ</span>
                     </div>
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#DCB473] font-mono">
+                    <span className="text-2xl sm:text-3xl font-extrabold text-[#C9A24B] font-mono">
                       ৳{totalPerPerson.toLocaleString('bn-BD')}
                     </span>
                   </div>
 
                   {/* Grand Total if multiple travelers */}
                   {travelersCount > 1 && (
-                    <div className="p-3 rounded-xl bg-white/10 border border-[#DCB473]/30 flex items-center justify-between mt-2">
+                    <div className="p-3 rounded-xl bg-white/10 border border-[#C9A24B]/30 flex items-center justify-between mt-2">
                       <div>
                         <span className="text-xs text-stone-300 block">
                           সর্বমোট চুক্তি মূল্য ({travelersCount} জন):
@@ -639,7 +639,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                   <button
                     type="button"
                     onClick={handleApplyClick}
-                    className="w-full py-3.5 px-4 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-bold rounded-xl text-sm transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-4 bg-[#C9A24B] hover:bg-[#B58E38] text-[#0B3D2E] font-bold rounded-xl text-sm transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>এই খরচে প্রাথমিক আবেদন ও কাফেলা বুকিং</span>
                     <ChevronRight className="w-4 h-4 stroke-[2.5]" />
@@ -666,7 +666,7 @@ export const PackageCalculator: React.FC<PackageCalculatorProps> = ({
                     href={toTelHref(companyInfo.phone1, '01768232501')}
                     className="w-full py-2.5 px-4 bg-white/10 hover:bg-white/15 text-stone-200 hover:text-white font-semibold rounded-2xl text-xs flex items-center justify-center gap-2 transition-colors border border-white/15"
                   >
-                    <Phone className="w-3.5 h-3.5 text-[#DCB473]" />
+                    <Phone className="w-3.5 h-3.5 text-[#C9A24B]" />
                     <span>সরাসরি কথা বলুন: {companyInfo.phone1Display || companyInfo.phone1 || '০১৭৬৮-২৩২৫০১'}</span>
                   </a>
                 </div>

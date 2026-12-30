@@ -172,10 +172,10 @@ export const HajjFlightTicketsSection: React.FC = () => {
     >
       <div className="bg-white rounded-2xl border border-[#E3E7E2] shadow-[0_2px_12px_rgba(9,42,32,0.05)] overflow-hidden">
         {/* Emerald-Gold Coordinated Header */}
-        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0F4C3A] to-[#0B3D2E] text-white px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-[#C9A24B]/60">
+        <div className="bg-gradient-to-r from-[#0B3D2E] via-[#0B3D2E] to-[#0B3D2E] text-white px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-[#C9A24B]/60">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 flex items-center justify-center shrink-0">
-              <Plane className="w-5 h-5 text-[#E5C97B]" />
+              <Plane className="w-5 h-5 text-[#C9A24B]" />
             </div>
             <div className="min-w-0">
               <h3 className="text-lg sm:text-2xl font-bold text-white leading-snug">
@@ -191,7 +191,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
               onClick={() => setFlightFilter('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 flightFilter === 'all'
-                  ? 'bg-[#C9A24B] text-[#072119] shadow-sm'
+                  ? 'bg-[#C9A24B] text-[#0B3D2E] shadow-sm'
                   : 'text-emerald-50 hover:bg-white/10'
               }`}
             >
@@ -202,7 +202,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
               onClick={() => setFlightFilter('direct')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 flightFilter === 'direct'
-                  ? 'bg-[#C9A24B] text-[#072119] shadow-sm'
+                  ? 'bg-[#C9A24B] text-[#0B3D2E] shadow-sm'
                   : 'text-emerald-50 hover:bg-white/10'
               }`}
             >
@@ -213,7 +213,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
               onClick={() => setFlightFilter('transit')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 flightFilter === 'transit'
-                  ? 'bg-[#C9A24B] text-[#072119] shadow-sm'
+                  ? 'bg-[#C9A24B] text-[#0B3D2E] shadow-sm'
                   : 'text-emerald-50 hover:bg-white/10'
               }`}
             >
@@ -262,7 +262,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
                       type="button"
                       onClick={showPreviousFlightNotice}
                       aria-label="আগের ফ্লাইট নোটিশ"
-                      className="w-7 h-7 rounded-lg bg-white border border-[#E5DABF] text-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-[#E5C97B] flex items-center justify-center transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white border border-[#E5DABF] text-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-[#C9A24B] flex items-center justify-center transition cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
@@ -273,7 +273,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
                       type="button"
                       onClick={showNextFlightNotice}
                       aria-label="পরের ফ্লাইট নোটিশ"
-                      className="w-7 h-7 rounded-lg bg-white border border-[#E5DABF] text-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-[#E5C97B] flex items-center justify-center transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white border border-[#E5DABF] text-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-[#C9A24B] flex items-center justify-center transition cursor-pointer"
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
@@ -385,7 +385,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
                     type="button"
                     onClick={showPreviousFlightSlide}
                     aria-label="আগের বিমান টিকিট স্লাইড"
-                    className="absolute -left-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9A24B]/70 bg-[#0B3D2E] text-[#E5C97B] shadow-md transition hover:bg-[#0F4C3A] cursor-pointer"
+                    className="absolute -left-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9A24B]/70 bg-[#0B3D2E] text-[#C9A24B] shadow-md transition hover:bg-[#0B3D2E] cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -393,7 +393,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
                     type="button"
                     onClick={showNextFlightSlide}
                     aria-label="পরের বিমান টিকিট স্লাইড"
-                    className="absolute -right-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9A24B]/70 bg-[#0B3D2E] text-[#E5C97B] shadow-md transition hover:bg-[#0F4C3A] cursor-pointer"
+                    className="absolute -right-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9A24B]/70 bg-[#0B3D2E] text-[#C9A24B] shadow-md transition hover:bg-[#0B3D2E] cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -431,7 +431,7 @@ export const HajjFlightTicketsSection: React.FC = () => {
             {(companyInfo?.phone1 || siteSettings.footer.phone) && (
               <a
                 href={toTelHref(companyInfo?.phone1, siteSettings.footer.phone)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#0F4C3A] text-[#E5C97B] font-bold shrink-0 transition shadow-2xs whitespace-nowrap tabular-nums"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] font-bold shrink-0 transition shadow-2xs whitespace-nowrap tabular-nums"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
                 <span>কল করুন: {companyInfo?.phone1Display || companyInfo?.phone1 || siteSettings.footer.phone}</span>

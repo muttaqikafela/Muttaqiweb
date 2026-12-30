@@ -153,16 +153,16 @@ export const AdminPasswordRecoveryPanel: React.FC<AdminPasswordRecoveryPanelProp
   }
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#DCB473]/70 shadow-sm space-y-5">
+    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#C9A24B]/70 shadow-sm space-y-5">
       {/* Header + Gmail Connection Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-stone-200">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0">
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-bold text-[#0f2922]">
+              <h3 className="text-lg font-bold text-[#0B3D2E]">
                 পাসওয়ার্ড রিকভারি ইমেইল অনুরোধ (Gmail ডিসপ্যাচ)
               </h3>
               <span
@@ -254,7 +254,7 @@ export const AdminPasswordRecoveryPanel: React.FC<AdminPasswordRecoveryPanelProp
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-sm text-stone-900">{req.accountName}</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0f2922] text-[#DCB473]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B]">
                     {req.roleLabel}
                   </span>
                   {req.status === 'pending' ? (
@@ -298,7 +298,7 @@ export const AdminPasswordRecoveryPanel: React.FC<AdminPasswordRecoveryPanelProp
                     }
                     setConfirmSendItem(req);
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#173f34] text-[#DCB473] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#173f34] text-[#C9A24B] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>
@@ -326,13 +326,13 @@ export const AdminPasswordRecoveryPanel: React.FC<AdminPasswordRecoveryPanelProp
       {/* Mandatory Explicit Confirmation Dialog for Sending Gmail */}
       {confirmSendItem && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#DCB473] space-y-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#C9A24B] space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
                 <Mail className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-base text-[#0f2922]">ইমেইল পাঠানোর নিশ্চিতকরণ</h4>
+                <h4 className="font-bold text-base text-[#0B3D2E]">ইমেইল পাঠানোর নিশ্চিতকরণ</h4>
                 <p className="text-xs text-stone-500">Gmail-এর মাধ্যমে সরাসরি ইনবক্সে ডেলিভারি</p>
               </div>
             </div>
@@ -340,9 +340,9 @@ export const AdminPasswordRecoveryPanel: React.FC<AdminPasswordRecoveryPanelProp
             <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-700 space-y-1.5 leading-relaxed">
               <p>
                 আপনি কি আপনার যুক্ত Gmail (
-                <strong className="font-mono text-[#0f2922]">{gmailUser?.email}</strong>) থেকে{' '}
+                <strong className="font-mono text-[#0B3D2E]">{gmailUser?.email}</strong>) থেকে{' '}
                 <strong>{confirmSendItem.accountName}</strong>-এর নিবন্ধিত ইমেইল (
-                <strong className="font-mono text-[#0f2922]">{confirmSendItem.email}</strong>)-এ
+                <strong className="font-mono text-[#0B3D2E]">{confirmSendItem.email}</strong>)-এ
                 তাঁর পূর্বের পাসওয়ার্ডের বার্তা পাঠাতে চান?
               </p>
               <p className="text-[11px] text-stone-500">
@@ -361,7 +361,7 @@ export const AdminPasswordRecoveryPanel: React.FC<AdminPasswordRecoveryPanelProp
               <button
                 type="button"
                 onClick={handleConfirmSendEmail}
-                className="px-4 py-2 rounded-xl bg-[#0f2922] hover:bg-[#173f34] text-[#DCB473] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#173f34] text-[#C9A24B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>হ্যাঁ, ইমেইলে পাঠান</span>

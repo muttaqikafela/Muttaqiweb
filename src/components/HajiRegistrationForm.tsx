@@ -542,10 +542,10 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 shadow-sm">
           <CheckCircle2 className="w-10 h-10" />
         </div>
-        <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+        <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
           আলহামদুলিল্লাহ
         </span>
-        <h4 className="text-2xl font-bold text-[#0f2922] mb-2">
+        <h4 className="text-2xl font-bold text-[#0B3D2E] mb-2">
           হাজী নিবন্ধন সফলভাবে সম্পন্ন হয়েছে!
         </h4>
         <p className="text-xs text-stone-600 max-w-md mx-auto mb-5 leading-relaxed">
@@ -696,7 +696,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
           <button
             type="button"
             onClick={onBackToLogin}
-            className="px-6 py-2.5 text-xs font-bold text-[#0f2922] bg-[#DCB473] hover:bg-[#c99f5e] rounded-xl transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-1.5"
+            className="px-6 py-2.5 text-xs font-bold text-[#0B3D2E] bg-[#C9A24B] hover:bg-[#c99f5e] rounded-xl transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-1.5"
           >
             <KeyRound className="w-4 h-4" />
             <span>এখনই হাজী পোর্টালে লগইন করুন</span>
@@ -767,7 +767,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         <button
           type="button"
           onClick={onBackToLogin}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#0f2922] transition-colors cursor-pointer py-1.5 px-3 rounded-lg hover:bg-stone-100"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#0B3D2E] transition-colors cursor-pointer py-1.5 px-3 rounded-lg hover:bg-stone-100"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>লগইনে ফিরে যান</span>
@@ -777,22 +777,22 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
           <button
             type="button"
             onClick={applySampleFiles}
-            className="text-[11px] font-semibold text-[#b88e44] hover:text-[#8f6d2e] underline cursor-pointer"
+            className="text-[11px] font-semibold text-[#C9A24B] hover:text-[#8f6d2e] underline cursor-pointer"
             title="পরীক্ষার সুবিধার্থে অটো স্যাম্পল ফাইল ও ডকুমেন্টস সংযুক্ত করুন"
           >
             নমুনা ডকুমেন্টস যোগ করুন
           </button>
-          <span className="text-[11px] font-bold text-[#0f2922] bg-[#DCB473]/20 border border-[#DCB473]/50 px-2.5 py-0.5 rounded-full">
+          <span className="text-[11px] font-bold text-[#0B3D2E] bg-[#C9A24B]/20 border border-[#C9A24B]/50 px-2.5 py-0.5 rounded-full">
             Registration as "A Haji"
           </span>
         </div>
       </div>
 
       <div className="text-center mb-5">
-        <div className="w-12 h-12 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center mx-auto mb-2 shadow-sm">
+        <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center mx-auto mb-2 shadow-sm">
           <Compass className="w-6 h-6" />
         </div>
-        <h3 className="text-xl sm:text-2xl font-bold text-[#0f2922]">
+        <h3 className="text-xl sm:text-2xl font-bold text-[#0B3D2E]">
           হাজী হিসেবে নিবন্ধন ফরম (Registration as "A Haji")
         </h3>
         <p className="text-xs text-stone-500 mt-1 max-w-lg mx-auto">
@@ -803,14 +803,14 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
       <form onSubmit={handleSubmit} className="space-y-6 max-h-[68vh] overflow-y-auto pr-1.5">
 
         {/* SMART PASSPORT UPLOAD & AUTO-FILL CARD */}
-        <div className="bg-gradient-to-br from-[#0f2922]/5 via-amber-50/60 to-emerald-50/70 p-4 sm:p-5 rounded-2xl border-2 border-[#DCB473]/80 space-y-3 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#DCB473]/30">
-            <div className="flex items-center gap-2 text-[#0f2922]">
-              <div className="w-8 h-8 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
+        <div className="bg-gradient-to-br from-[#0B3D2E]/5 via-amber-50/60 to-emerald-50/70 p-4 sm:p-5 rounded-2xl border-2 border-[#C9A24B]/80 space-y-3 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#C9A24B]/30">
+            <div className="flex items-center gap-2 text-[#0B3D2E]">
+              <div className="w-8 h-8 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0">
                 <ScanText className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-bold text-[#0f2922]">
+                <h4 className="text-xs sm:text-sm font-bold text-[#0B3D2E]">
                   পাসপোর্ট আপলোড ও অটো-ফিল (Passport Smart Auto-Fill)
                 </h4>
                 <p className="text-[11px] text-stone-600">
@@ -830,7 +830,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <label className="flex-1 border-2 border-dashed border-[#0f2922]/30 hover:border-[#0f2922] bg-white/90 hover:bg-white rounded-xl p-3.5 flex items-center justify-center gap-3 cursor-pointer transition-all">
+            <label className="flex-1 border-2 border-dashed border-[#0B3D2E]/30 hover:border-[#0B3D2E] bg-white/90 hover:bg-white rounded-xl p-3.5 flex items-center justify-center gap-3 cursor-pointer transition-all">
               {isExtractingPassport ? (
                 <>
                   <Loader2 className="w-5 h-5 text-emerald-700 animate-spin shrink-0" />
@@ -840,9 +840,9 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 </>
               ) : (
                 <>
-                  <Upload className="w-5 h-5 text-[#b88e44] shrink-0" />
+                  <Upload className="w-5 h-5 text-[#C9A24B] shrink-0" />
                   <div className="text-left">
-                    <span className="text-xs font-bold text-[#0f2922] block">
+                    <span className="text-xs font-bold text-[#0B3D2E] block">
                       {formData.passportDocUrl
                         ? 'আরেকটি পাতা বা নতুন পাসপোর্ট কপি আপলোড করুন'
                         : 'এখানে ক্লিক করে পাসপোর্টের ছবি / PDF আপলোড করুন'}
@@ -926,8 +926,8 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
         {/* SECTION 1: PERSONAL INFORMATION */}
         <div className="bg-stone-50/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-3.5">
-          <div className="flex items-center gap-2 pb-2 border-b border-stone-200 text-[#0f2922]">
-            <User className="w-4 h-4 text-[#DCB473]" />
+          <div className="flex items-center gap-2 pb-2 border-b border-stone-200 text-[#0B3D2E]">
+            <User className="w-4 h-4 text-[#C9A24B]" />
             <h4 className="text-xs font-bold uppercase tracking-wider">
               ১. আবেদনকারী হাজীর ব্যক্তিগত তথ্য (Personal Details)
             </h4>
@@ -947,7 +947,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.nameBn}
                   onChange={(e) => setFormData({ ...formData, nameBn: e.target.value })}
                   placeholder="যেমন: আলহাজ্ব মো: আব্দুল্লাহ"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white"
                 />
               </div>
             </div>
@@ -962,7 +962,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 value={formData.nameEn}
                 onChange={(e) => setFormData({ ...formData, nameEn: e.target.value.toUpperCase() })}
                 placeholder="e.g. MOHAMMAD ABDULLAH"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono uppercase"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono uppercase"
               />
             </div>
           </div>
@@ -980,7 +980,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   required
                   value={formData.dateOfBirth}
                   onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
                 />
               </div>
             </div>
@@ -997,7 +997,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="০১৭১১-XXXXXX"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
                 />
               </div>
             </div>
@@ -1017,7 +1017,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.nidNo}
                   onChange={(e) => setFormData({ ...formData, nidNo: e.target.value })}
                   placeholder="১০ অথবা ১৭ ডিজিটের এনআইডি নং"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
                 />
               </div>
             </div>
@@ -1034,7 +1034,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.passportNo}
                   onChange={(e) => setFormData({ ...formData, passportNo: e.target.value.toUpperCase() })}
                   placeholder="A01234567"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono uppercase"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono uppercase"
                 />
               </div>
             </div>
@@ -1043,8 +1043,8 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
         {/* SECTION 2: PARENTS & GUARDIAN */}
         <div className="bg-stone-50/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-3.5">
-          <div className="flex items-center gap-2 pb-2 border-b border-stone-200 text-[#0f2922]">
-            <Users className="w-4 h-4 text-[#DCB473]" />
+          <div className="flex items-center gap-2 pb-2 border-b border-stone-200 text-[#0B3D2E]">
+            <Users className="w-4 h-4 text-[#C9A24B]" />
             <h4 className="text-xs font-bold uppercase tracking-wider">
               ২. পিতা, মাতা ও অভিভাবকের তথ্য (Parents & Guardian Information)
             </h4>
@@ -1062,7 +1062,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 value={formData.fatherNameEn}
                 onChange={(e) => setFormData({ ...formData, fatherNameEn: e.target.value.toUpperCase() })}
                 placeholder="FATHER'S NAME IN ENGLISH"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono uppercase"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono uppercase"
               />
             </div>
 
@@ -1076,7 +1076,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 value={formData.motherNameEn}
                 onChange={(e) => setFormData({ ...formData, motherNameEn: e.target.value.toUpperCase() })}
                 placeholder="MOTHER'S NAME IN ENGLISH"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono uppercase"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono uppercase"
               />
             </div>
           </div>
@@ -1092,7 +1092,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 value={formData.guardianName}
                 onChange={(e) => setFormData({ ...formData, guardianName: e.target.value.toUpperCase() })}
                 placeholder="যেমন: MD TOZIMMAL HOSSAIN"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono uppercase"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono uppercase"
               />
             </div>
 
@@ -1105,7 +1105,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 value={formData.guardianRelation}
                 onChange={(e) => setFormData({ ...formData, guardianRelation: e.target.value.toUpperCase() })}
                 placeholder="যেমন: SON / WIFE / HUSBAND"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono uppercase"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono uppercase"
               />
             </div>
           </div>
@@ -1124,7 +1124,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.guardianPhone}
                   onChange={(e) => setFormData({ ...formData, guardianPhone: e.target.value })}
                   placeholder="জরুরি যোগাযোগের অভিভাবক মোবাইল নং"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
                 />
               </div>
             </div>
@@ -1140,7 +1140,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="haji@example.com"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white"
                 />
               </div>
             </div>
@@ -1149,8 +1149,8 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
         {/* SECTION 3: PRESENT & PERMANENT ADDRESS */}
         <div className="bg-stone-50/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-3.5">
-          <div className="flex items-center gap-2 pb-2 border-b border-stone-200 text-[#0f2922]">
-            <Home className="w-4 h-4 text-[#DCB473]" />
+          <div className="flex items-center gap-2 pb-2 border-b border-stone-200 text-[#0B3D2E]">
+            <Home className="w-4 h-4 text-[#C9A24B]" />
             <h4 className="text-xs font-bold uppercase tracking-wider">
               ৩. ঠিকানা সংক্রান্ত তথ্য (Present & Permanent Address)
             </h4>
@@ -1177,7 +1177,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                     }));
                   }}
                   placeholder="বাড়ি/হোল্ডিং, গ্রাম/মহল্লা, থানা ও জেলা"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white"
                 />
               </div>
             </div>
@@ -1199,19 +1199,19 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   }));
                 }}
                 placeholder="যেমন: ৫৮৮০"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
               />
             </div>
           </div>
 
           {/* Same as present checkbox */}
           <div className="pt-1">
-            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#0f2922]">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#0B3D2E]">
               <input
                 type="checkbox"
                 checked={formData.sameAsPresent}
                 onChange={handleSameAddressChange}
-                className="w-4 h-4 rounded text-[#0f2922] focus:ring-[#DCB473] border-stone-300 cursor-pointer"
+                className="w-4 h-4 rounded text-[#0B3D2E] focus:ring-[#C9A24B] border-stone-300 cursor-pointer"
               />
               <span>স্থায়ী ঠিকানা বর্তমান ঠিকানার অনুরূপ (Same as Present Address)</span>
             </label>
@@ -1232,7 +1232,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                     value={formData.permanentAddress}
                     onChange={(e) => setFormData({ ...formData, permanentAddress: e.target.value })}
                     placeholder="স্থায়ী গ্রামের নাম, ডাকঘর, থানা ও জেলা"
-                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white"
                   />
                 </div>
               </div>
@@ -1247,7 +1247,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.permanentPostCode}
                   onChange={(e) => setFormData({ ...formData, permanentPostCode: e.target.value })}
                   placeholder="যেমন: ৫৮৮০"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
                 />
               </div>
             </div>
@@ -1256,9 +1256,9 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
         {/* SECTION 4: PACKAGE & TOTAL HAJ PARTNERS */}
         <div className="bg-stone-50/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-3.5">
-          <div className="flex items-center justify-between pb-2 border-b border-stone-200 text-[#0f2922]">
+          <div className="flex items-center justify-between pb-2 border-b border-stone-200 text-[#0B3D2E]">
             <div className="flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-[#DCB473]" />
+              <Calculator className="w-4 h-4 text-[#C9A24B]" />
               <h4 className="text-xs font-bold uppercase tracking-wider">
                 ৪. প্যাকেজ, রুম, বিমান ও আনুসঙ্গিক খরচ নির্বাচন (Package & Cost Options)
               </h4>
@@ -1281,7 +1281,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 required
                 value={formData.serviceName}
                 onChange={(e) => setFormData({ ...formData, serviceName: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-medium text-stone-900"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-medium text-stone-900"
               >
                 <option value="">-- প্যাকেজ নির্বাচন করুন --</option>
                 {pricingConfig.packages.map((pkg) => (
@@ -1316,7 +1316,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               <select
                 value={formData.roomPreference}
                 onChange={(e) => setFormData({ ...formData, roomPreference: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-medium text-stone-900"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-medium text-stone-900"
               >
                 {pricingConfig.rooms.map((room) => (
                   <option key={room.id} value={room.title}>
@@ -1347,7 +1347,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               required
               value={formData.selectedGroup}
               onChange={(e) => setFormData({ ...formData, selectedGroup: e.target.value })}
-              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-semibold text-stone-900 shadow-2xs"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-semibold text-stone-900 shadow-2xs"
             >
               <option value="">-- কাফেলা গ্রুপ নির্বাচন করুন --</option>
               {groupsOccupancy.map((g) => (
@@ -1387,7 +1387,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               <select
                 value={formData.airfareOption}
                 onChange={(e) => setFormData({ ...formData, airfareOption: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-medium text-stone-900"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-medium text-stone-900"
               >
                 {pricingConfig.airfares.map((air) => (
                   <option key={air.id} value={air.title}>
@@ -1405,7 +1405,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold text-stone-800 flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#b88e44]" />
+                  <Users className="w-3.5 h-3.5 text-[#C9A24B]" />
                   ৪. মোট হজ্ব পার্টনার (সহযাত্রী সংখ্যা) *
                 </label>
                 <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
@@ -1415,7 +1415,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               <select
                 value={formData.totalHajPartner}
                 onChange={(e) => setFormData({ ...formData, totalHajPartner: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-medium text-stone-900"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-medium text-stone-900"
               >
                 <option value="০ জন (একক হাজী / একা ভ্রমণ)">০ জন (একক হাজী / একা ভ্রমণ)</option>
                 <option value="১ জন সহযাত্রী পার্টনার">১ জন সহযাত্রী পার্টনার (মোট ২ জন)</option>
@@ -1435,7 +1435,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
           <div className="pt-2">
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
-                <Receipt className="w-3.5 h-3.5 text-[#b88e44]" />
+                <Receipt className="w-3.5 h-3.5 text-[#C9A24B]" />
                 ৫. আনুসঙ্গিক সেবা ও ফি পছন্দ (Incidental Expenses)
               </label>
               <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -1497,7 +1497,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               <div className="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-4 space-y-2">
                 <label className="block text-xs font-bold text-amber-950 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <Users className="w-4 h-4 text-[#b88e44]" />
+                    <Users className="w-4 h-4 text-[#C9A24B]" />
                     সহযাত্রীদের নাম ও সংক্ষিপ্ত পরিচিতি (Partner Names & Info):
                   </span>
                   <span className="text-[10px] text-amber-800 font-bold bg-amber-200/80 px-2 py-0.5 rounded-full">
@@ -1509,7 +1509,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.partnerDetails}
                   onChange={(e) => setFormData({ ...formData, partnerDetails: e.target.value })}
                   placeholder="যেমন: ১. স্ত্রী মোছাঃ কুলসুম বেগম (পাসপোর্ট/NID নং...), ২. সন্তান আহমেদ"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white text-stone-800"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white text-stone-800"
                 />
               </div>
             </div>
@@ -1518,10 +1518,10 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
           {/* ======================================================== */}
           {/* REAL-TIME LIVE TOTAL COST CALCULATOR CARD                */}
           {/* ======================================================== */}
-          <div className="mt-3 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0c241d] to-[#081813] text-white border-2 border-[#DCB473]/70 shadow-lg space-y-3.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DCB473]/30">
+          <div className="mt-3 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0c241d] to-[#081813] text-white border-2 border-[#C9A24B]/70 shadow-lg space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#C9A24B]/30">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#DCB473] text-[#0f2922] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-[#C9A24B] text-[#0B3D2E] flex items-center justify-center font-bold">
                   <Calculator className="w-4 h-4" />
                 </div>
                 <div>
@@ -1535,7 +1535,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               </div>
 
               <div className="text-right">
-                <span className="text-[11px] text-[#DCB473] font-semibold bg-[#DCB473]/20 px-2.5 py-1 rounded-full border border-[#DCB473]/40">
+                <span className="text-[11px] text-[#C9A24B] font-semibold bg-[#C9A24B]/20 px-2.5 py-1 rounded-full border border-[#C9A24B]/40">
                   যাত্রী সংখ্যা: {travelersCount} জন ({travelersCount > 1 ? `আপনি + ${partnerCount} জন` : 'একক'})
                 </span>
               </div>
@@ -1545,7 +1545,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
             <div className="space-y-2 text-xs">
               <div className="flex items-center justify-between py-1 border-b border-white/10">
                 <span className="text-stone-300 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]"></span>
                   {selectedPackage?.title || 'নির্বাচিত হজ্ব/ওমরাহ প্যাকেজ'}:
                 </span>
                 <span className="font-mono font-bold text-white tabular-nums">
@@ -1556,10 +1556,10 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               {formData.selectedGroup && (
                 <div className="flex items-center justify-between py-1 border-b border-white/10">
                   <span className="text-stone-300 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]"></span>
                     কাফেলা গ্রুপ:
                   </span>
-                  <span className="font-semibold text-[#DCB473] text-right truncate max-w-[240px]">
+                  <span className="font-semibold text-[#C9A24B] text-right truncate max-w-[240px]">
                     {formData.selectedGroup}
                   </span>
                 </div>
@@ -1567,7 +1567,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
               <div className="flex items-center justify-between py-1 border-b border-white/10">
                 <span className="text-stone-300 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]"></span>
                   হোটেল রুম চার্জ ({selectedRoom?.title}):
                 </span>
                 <span className="font-mono font-bold text-white tabular-nums">
@@ -1577,7 +1577,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
               <div className="flex items-center justify-between py-1 border-b border-white/10">
                 <span className="text-stone-300 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]"></span>
                   বিমান ভাড়া টিকিট ({selectedAirfare?.title}):
                 </span>
                 <span className="font-mono font-bold text-white tabular-nums">
@@ -1587,7 +1587,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
               <div className="flex items-center justify-between py-1 border-b border-white/10">
                 <span className="text-stone-300 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#DCB473]"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B]"></span>
                   আনুসঙ্গিক সেবা ও ফি ({selectedIncidentals.length} টি নির্বাচিত):
                 </span>
                 <span className="font-mono font-bold text-white tabular-nums">
@@ -1597,16 +1597,16 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
               <div className="flex items-center justify-between py-1.5 bg-white/5 px-2.5 rounded-lg font-semibold text-stone-200">
                 <span>জনপ্রতি প্রাক্কলিত উপ-মোট (Subtotal per person):</span>
-                <span className="font-mono font-bold text-[#DCB473] tabular-nums">
+                <span className="font-mono font-bold text-[#C9A24B] tabular-nums">
                   ৳ {perPersonTotal.toLocaleString('bn-BD')}
                 </span>
               </div>
             </div>
 
             {/* Final Subtotal & Multiplier Box */}
-            <div className="p-3 bg-gradient-to-r from-[#DCB473]/20 via-[#DCB473]/10 to-transparent rounded-xl border border-[#DCB473]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3 bg-gradient-to-r from-[#C9A24B]/20 via-[#C9A24B]/10 to-transparent rounded-xl border border-[#C9A24B]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-[11px] text-[#DCB473] font-bold block uppercase tracking-wider">
+                <span className="text-[11px] text-[#C9A24B] font-bold block uppercase tracking-wider">
                   সর্বমোট প্রাক্কলিত খরচ (Grand Total)
                 </span>
                 <div className="text-xs text-stone-300">
@@ -1615,7 +1615,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               </div>
 
               <div className="text-right">
-                <div className="text-xl sm:text-2xl font-extrabold text-[#DCB473] font-mono tabular-nums">
+                <div className="text-xl sm:text-2xl font-extrabold text-[#C9A24B] font-mono tabular-nums">
                   ৳ {calculatedSubtotal.toLocaleString('bn-BD')}
                 </div>
                 <div className="text-[10px] text-stone-300">
@@ -1649,7 +1649,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
             {/* Admin Discount Notice */}
             <div className="flex items-center gap-2 text-[11px] text-stone-300 bg-white/5 p-2 rounded-lg">
-              <BadgePercent className="w-4 h-4 text-[#DCB473] shrink-0" />
+              <BadgePercent className="w-4 h-4 text-[#C9A24B] shrink-0" />
               <span>
                 <strong>এডমিন বিশেষ ছাড়:</strong> ফরম জমা হওয়ার পর কাফেলা এডমিন আপনার আবেদন পর্যালোচনা করে বিশেষ পার্সেন্ট (%) ছাড় বা মূল্য কমিয়ে দেওয়ার সুবিধা দিতে পারেন।
               </span>
@@ -1673,14 +1673,14 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
             </div>
           </div>
         ) : (
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-[#DCB473]/70 shadow-xs space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-[#C9A24B]/70 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-stone-200">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
                 <Wallet className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0f2922]">
+                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B3D2E]">
                   ৫. টাকা জমার তথ্য ও রসিদ আপলোড (Payment & Due Balance)
                 </h4>
                 <p className="text-[11px] text-stone-500">
@@ -1711,7 +1711,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
               <span className="text-[11px] text-stone-500 font-semibold block">
                 ১. সর্বমোট প্রদেয় খরচ (Grand Total)
               </span>
-              <div className="text-lg font-bold font-mono text-[#0f2922] mt-0.5">
+              <div className="text-lg font-bold font-mono text-[#0B3D2E] mt-0.5">
                 ৳ {calculatedSubtotal.toLocaleString('bn-BD')}
               </div>
               <span className="text-[10px] text-stone-400">
@@ -1759,7 +1759,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
             {/* Payment Date */}
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#b88e44]" />
+                <Calendar className="w-3.5 h-3.5 text-[#C9A24B]" />
                 <span>টাকা জমার তারিখ (Deposit Date) *</span>
               </label>
               <input
@@ -1767,7 +1767,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 required
                 value={formData.paymentDate}
                 onChange={(e) => setFormData({ ...formData, paymentDate: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-medium text-stone-900"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-medium text-stone-900"
               />
             </div>
 
@@ -1775,7 +1775,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-[#b88e44]" />
+                  <CreditCard className="w-3.5 h-3.5 text-[#C9A24B]" />
                   <span>টাকা জমার পরিমাণ (৳) *</span>
                 </span>
                 <span className="text-[10px] text-stone-400">টাকার অংক</span>
@@ -1789,7 +1789,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   value={formData.paidAmount}
                   onChange={(e) => setFormData({ ...formData, paidAmount: e.target.value })}
                   placeholder="যেমন: ৫০,০০০ বা ১,০০,০০০"
-                  className="w-full pl-7 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-mono font-bold text-stone-900"
+                  className="w-full pl-7 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-mono font-bold text-stone-900"
                 />
               </div>
 
@@ -1836,13 +1836,13 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
             {/* Payment Method */}
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1 flex items-center gap-1.5">
-                <Receipt className="w-3.5 h-3.5 text-[#b88e44]" />
+                <Receipt className="w-3.5 h-3.5 text-[#C9A24B]" />
                 <span>টাকা জমার মাধ্যম (Method)</span>
               </label>
               <select
                 value={formData.paymentMethod}
                 onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#DCB473] font-medium text-stone-900"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#C9A24B] font-medium text-stone-900"
               >
                 <option value="ব্যাংক ডিপোজিট / অনলাইন ট্রান্সফার">ব্যাংক ডিপোজিট / অনলাইন ট্রান্সফার</option>
                 <option value="নগদ / সরাসরি অফিসে জমা">নগদ / সরাসরি অফিসে জমা</option>
@@ -1900,8 +1900,8 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                 </div>
               </div>
             ) : (
-              <label className="border-2 border-dashed border-[#DCB473]/70 hover:border-emerald-500 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-emerald-50/30 transition-all text-center group">
-                <div className="w-10 h-10 rounded-full bg-[#DCB473]/10 group-hover:bg-emerald-100 flex items-center justify-center text-[#b88e44] group-hover:text-emerald-700 mb-1.5 transition-colors">
+              <label className="border-2 border-dashed border-[#C9A24B]/70 hover:border-emerald-500 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-emerald-50/30 transition-all text-center group">
+                <div className="w-10 h-10 rounded-full bg-[#C9A24B]/10 group-hover:bg-emerald-100 flex items-center justify-center text-[#C9A24B] group-hover:text-emerald-700 mb-1.5 transition-colors">
                   <Upload className="w-5 h-5" />
                 </div>
                 <span className="text-xs font-bold text-stone-800 group-hover:text-emerald-900">
@@ -1924,9 +1924,9 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
         {/* SECTION 6: DOCUMENT & PHOTO UPLOADS */}
         <div className="bg-stone-50/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-stone-200 text-[#0f2922]">
+          <div className="flex items-center justify-between pb-2 border-b border-stone-200 text-[#0B3D2E]">
             <div className="flex items-center gap-2">
-              <Upload className="w-4 h-4 text-[#DCB473]" />
+              <Upload className="w-4 h-4 text-[#C9A24B]" />
               <h4 className="text-xs font-bold uppercase tracking-wider">
                 ৬. ছবি ও অন্যান্য ডকুমেন্ট আপলোড (Document & Photo Uploads)
               </h4>
@@ -1974,7 +1974,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   </div>
                 </div>
               ) : (
-                <label className="border-2 border-dashed border-stone-300 hover:border-[#DCB473] rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer hover:bg-stone-50 transition-colors text-center">
+                <label className="border-2 border-dashed border-stone-300 hover:border-[#C9A24B] rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer hover:bg-stone-50 transition-colors text-center">
                   <Upload className="w-5 h-5 text-stone-400 mb-1" />
                   <span className="text-xs font-semibold text-stone-700">ছবি বাছাই করুন</span>
                   <span className="text-[10px] text-stone-400">পাসপোর্ট সাইজ ছবি</span>
@@ -2024,7 +2024,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                   </div>
                 </div>
               ) : (
-                <label className="border-2 border-dashed border-stone-300 hover:border-[#DCB473] rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer hover:bg-stone-50 transition-colors text-center">
+                <label className="border-2 border-dashed border-stone-300 hover:border-[#C9A24B] rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer hover:bg-stone-50 transition-colors text-center">
                   <Upload className="w-5 h-5 text-stone-400 mb-1" />
                   <span className="text-xs font-semibold text-stone-700">স্বাক্ষর বাছাই করুন</span>
                   <span className="text-[10px] text-stone-400">সাদা কাগজে স্পষ্ট স্বাক্ষর</span>
@@ -2043,7 +2043,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
 
         {/* SECTION 7: HAJI LOGIN CREDENTIALS (USER ID & PASSWORD) */}
         <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/60 to-emerald-50/90 p-4 sm:p-5 rounded-2xl border-2 border-emerald-300 space-y-3.5 shadow-xs">
-          <div className="flex items-center justify-between pb-2 border-b border-emerald-200 text-[#0f2922]">
+          <div className="flex items-center justify-between pb-2 border-b border-emerald-200 text-[#0B3D2E]">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-emerald-700" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-950">
@@ -2083,7 +2083,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
                     const autoId = `HAJI-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
                     setFormData((prev) => ({ ...prev, hajiUserId: autoId }));
                   }}
-                  className="text-[10px] font-semibold text-[#b88e44] hover:text-[#8f6d2e] bg-white px-2 py-0.5 rounded-md border border-[#DCB473] hover:bg-amber-50 transition-colors cursor-pointer"
+                  className="text-[10px] font-semibold text-[#C9A24B] hover:text-[#8f6d2e] bg-white px-2 py-0.5 rounded-md border border-[#C9A24B] hover:bg-amber-50 transition-colors cursor-pointer"
                 >
                   অটো আইডি
                 </button>
@@ -2189,7 +2189,7 @@ export const HajiRegistrationForm: React.FC<HajiRegistrationFormProps> = ({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3.5 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-2xl transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 text-sm"
+          className="w-full py-3.5 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-2xl transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 text-sm"
         >
           {isSubmitting ? (
             <span>নিবন্ধন গ্রহণ ও আপলোড প্রক্রিয়াকরণ হচ্ছে...</span>

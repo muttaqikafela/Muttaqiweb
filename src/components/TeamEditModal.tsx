@@ -150,7 +150,7 @@ export const TeamEditModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#DCB473] my-8">
+      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] my-8">
         <button
           onClick={closeTeamModal}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
@@ -160,10 +160,10 @@ export const TeamEditModal: React.FC = () => {
         </button>
 
         <div className="border-b pb-4 mb-5">
-          <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
             পরিচালনা পর্ষদ নিয়ন্ত্রণ
           </span>
-          <h3 className="text-xl font-bold text-[#0f2922]">
+          <h3 className="text-xl font-bold text-[#0B3D2E]">
             {isEditing ? 'পরিচালকের তথ্য, বার্তা ও ছবি সম্পাদন' : 'নতুন পরিচালক / সদস্য যোগ করুন'}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -188,7 +188,7 @@ export const TeamEditModal: React.FC = () => {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="উদাঃ আলহাজ্ব মোঃ রাজু মিয়া"
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
@@ -204,7 +204,7 @@ export const TeamEditModal: React.FC = () => {
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
                 placeholder="উদাঃ প্রতিষ্ঠাতা ও চেয়ারম্যান / ব্যবস্থাপনা পরিচালক"
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               />
             </div>
 
@@ -215,7 +215,7 @@ export const TeamEditModal: React.FC = () => {
               <select
                 value={form.isApproved !== false ? 'true' : 'false'}
                 onChange={(e) => setForm({ ...form, isApproved: e.target.value === 'true' })}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+                className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 bg-white font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
               >
                 <option value="true">✓ অনুমোদিত ও ওয়েবসাইটে দৃশ্যমান</option>
                 <option value="false">⏳ ড্রাফট / লুকানো</option>
@@ -233,7 +233,7 @@ export const TeamEditModal: React.FC = () => {
               value={form.phone || ''}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               placeholder="উদাঃ 01768232501"
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473]"
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
             />
           </div>
 
@@ -247,7 +247,7 @@ export const TeamEditModal: React.FC = () => {
               value={form.message || ''}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               placeholder="পরিচালকের বাণী বা শুভেচ্ছা বার্তা লিখুন..."
-              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] leading-relaxed resize-y"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] leading-relaxed resize-y"
             />
             <p className="text-[11px] text-stone-500 mt-1">
               হোমপেজ বা পরিচালনা পর্ষদ থেকে এই পরিচালকের প্রোফাইলে ক্লিক করলে এই বার্তাটি সম্পূর্ণ আকারে দেখাবে।
@@ -267,7 +267,7 @@ export const TeamEditModal: React.FC = () => {
                   <img
                     src={form.image}
                     alt={form.name || 'Preview'}
-                    className="w-16 h-16 rounded-2xl object-cover border-2 border-[#DCB473] shadow-md"
+                    className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C9A24B] shadow-md"
                   />
                   <button
                     type="button"
@@ -296,7 +296,7 @@ export const TeamEditModal: React.FC = () => {
                   type="button"
                   disabled={isUploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+                  className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>{isUploading ? 'প্রসেসিং হচ্ছে...' : 'মোবাইল / কম্পিউটার থেকে ছবি আপলোড'}</span>
@@ -320,7 +320,7 @@ export const TeamEditModal: React.FC = () => {
                   setForm({ ...form, image: e.target.value });
                 }}
                 placeholder="https://images.unsplash.com/... বা অন্য কোনো ছবির লিংক"
-                className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white font-mono text-[11px] focus:outline-none focus:ring-1 focus:ring-[#DCB473]"
+                className="w-full px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white font-mono text-[11px] focus:outline-none focus:ring-1 focus:ring-[#C9A24B]"
               />
             </div>
 
@@ -337,7 +337,7 @@ export const TeamEditModal: React.FC = () => {
                       setCustomUrl(url);
                     }}
                     className={`w-10 h-10 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      form.image === url ? 'border-[#0f2922] scale-105 shadow-md' : 'border-stone-200 opacity-60 hover:opacity-100'
+                      form.image === url ? 'border-[#0B3D2E] scale-105 shadow-md' : 'border-stone-200 opacity-60 hover:opacity-100'
                     }`}
                   >
                     <img src={url} alt="" className="w-full h-full object-cover" />
@@ -357,7 +357,7 @@ export const TeamEditModal: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-md cursor-pointer"
+              className="px-6 py-2.5 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-md cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{isEditing ? 'তথ্য সংরক্ষণ করুন' : 'পরিচালক যুক্ত করুন'}</span>

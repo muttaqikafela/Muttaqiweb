@@ -275,11 +275,11 @@ export const AdminRecycleBin: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#0f2922] via-[#14352c] to-[#0b1f1a] text-white p-6 rounded-2xl border border-[#DCB473]/30 shadow-sm">
+      <div className="bg-gradient-to-r from-[#0B3D2E] via-[#14352c] to-[#0b1f1a] text-white p-6 rounded-2xl border border-[#C9A24B]/30 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#DCB473] bg-[#DCB473]/15 px-2.5 py-1 rounded-md border border-[#DCB473]/35">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#C9A24B] bg-[#C9A24B]/15 px-2.5 py-1 rounded-md border border-[#C9A24B]/35">
                 <ArchiveRestore className="w-3.5 h-3.5" />
                 রিসাইকেল বিন ও স্থায়ী অডিট লগ
               </span>
@@ -340,7 +340,7 @@ export const AdminRecycleBin: React.FC = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer ${
               activeSubTab === 'recycle'
-                ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
             }`}
           >
@@ -349,7 +349,7 @@ export const AdminRecycleBin: React.FC = () => {
             <span
               className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
                 activeSubTab === 'recycle'
-                  ? 'bg-[#DCB473]/25 text-[#DCB473]'
+                  ? 'bg-[#C9A24B]/25 text-[#C9A24B]'
                   : 'bg-white text-stone-700'
               }`}
             >
@@ -365,7 +365,7 @@ export const AdminRecycleBin: React.FC = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer ${
               activeSubTab === 'edit-logs'
-                ? 'bg-[#0f2922] text-[#DCB473] shadow-xs'
+                ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
             }`}
           >
@@ -374,7 +374,7 @@ export const AdminRecycleBin: React.FC = () => {
             <span
               className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
                 activeSubTab === 'edit-logs'
-                  ? 'bg-[#DCB473]/25 text-[#DCB473]'
+                  ? 'bg-[#C9A24B]/25 text-[#C9A24B]'
                   : 'bg-white text-stone-700'
               }`}
             >
@@ -665,7 +665,7 @@ export const AdminRecycleBin: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden"
             >
-              <div className="px-5 py-4 bg-[#0f2922] text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="px-5 py-4 bg-[#0B3D2E] text-white flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2.5">
                   <Code2 className="w-5 h-5 text-purple-300" />
                   <div>
@@ -821,7 +821,7 @@ export const AdminRecycleBin: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden"
             >
-              <div className="px-5 py-4 bg-[#0f2922] text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="px-5 py-4 bg-[#0B3D2E] text-white flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2.5">
                   <Code2 className="w-5 h-5 text-purple-300" />
                   <div>

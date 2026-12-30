@@ -21,7 +21,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-[#DCB473]/30 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-[#C9A24B]/30 max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
@@ -31,10 +31,10 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
         </button>
 
         <div className="mb-4">
-          <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
             {service.subtitle || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি'}
           </span>
-          <h3 className="text-2xl font-bold text-[#0f2922]">
+          <h3 className="text-2xl font-bold text-[#0B3D2E]">
             {service.title}
           </h3>
         </div>
@@ -63,7 +63,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               onClose();
               onInquire(service.id);
             }}
-            className="w-full sm:flex-1 py-2.5 px-4 bg-[#DCB473] hover:bg-[#c99f5e] text-[#0f2922] font-bold rounded-xl transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:flex-1 py-2.5 px-4 bg-[#C9A24B] hover:bg-[#c99f5e] text-[#0B3D2E] font-bold rounded-xl transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>প্যাকেজ বুকিং / পরামর্শ চান</span>
             <ArrowRight className="w-4 h-4" />
@@ -71,9 +71,9 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
 
           <a
             href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
-            className="w-full sm:w-auto py-2.5 px-4 bg-[#0f2922] hover:bg-[#1a4237] text-white font-medium rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
+            className="w-full sm:w-auto py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#1a4237] text-white font-medium rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
           >
-            <Phone className="w-4 h-4 text-[#DCB473]" />
+            <Phone className="w-4 h-4 text-[#C9A24B]" />
             <span>সরাসরি কল</span>
           </a>
         </div>

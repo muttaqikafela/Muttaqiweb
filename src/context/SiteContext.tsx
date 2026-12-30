@@ -449,12 +449,23 @@ function normalizeSiteSettings(raw: Partial<SiteSettings> | null | undefined): S
       ...rawFooter,
       quickLinks: validQuickLinks
     },
-    theme: {
-      ...DEFAULT_SITE_SETTINGS.theme,
-      ...rawTheme,
-      ...(rawTheme.background === '#FAF8F5' ? { background: DEFAULT_THEME.background } : {}),
-      ...(rawTheme.text === '#1c1917' ? { text: DEFAULT_THEME.text } : {})
-    },
+    theme: (() => {
+      const merged = {
+        ...DEFAULT_SITE_SETTINGS.theme,
+        ...rawTheme
+      };
+      const eq = (a?: string, ...opts: string[]) =>
+        Boolean(a && opts.some((o) => o.toLowerCase() === a.trim().toLowerCase()));
+      return {
+        primary: eq(merged.primary, '#3EA554') ? DEFAULT_THEME.primary : merged.primary,
+        accent: eq(merged.accent, '#D7AB6A') ? DEFAULT_THEME.accent : merged.accent,
+        headerBg: eq(merged.headerBg, '#3A3C3B') ? DEFAULT_THEME.headerBg : merged.headerBg,
+        footerBg: eq(merged.footerBg, '#3A3C3B') ? DEFAULT_THEME.footerBg : merged.footerBg,
+        buttonBg: eq(merged.buttonBg, '#3EA554') ? DEFAULT_THEME.buttonBg : merged.buttonBg,
+        background: eq(merged.background, '#FDFEF8', '#FAF8F5') ? DEFAULT_THEME.background : merged.background,
+        text: eq(merged.text, '#3A3C3B', '#1c1917') ? DEFAULT_THEME.text : merged.text
+      };
+    })(),
     typography: (() => {
       const migrateFont = (val?: string) => {
         if (!val || typeof val !== 'string') return DEFAULT_TYPOGRAPHY.bodyFont;

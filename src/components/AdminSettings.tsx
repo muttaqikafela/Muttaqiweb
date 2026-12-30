@@ -187,7 +187,7 @@ export const AdminSettings: React.FC = () => {
     <form onSubmit={handleSave} className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-8">
       <div className="flex flex-wrap justify-between items-center gap-3 border-b pb-4">
         <div>
-          <h2 className="text-xl font-bold text-[#0f2922]">সাধারণ সেটিংস</h2>
+          <h2 className="text-xl font-bold text-[#0B3D2E]">সাধারণ সেটিংস</h2>
           <p className="text-xs text-stone-500">সব সেটিংস একসাথে সংরক্ষণ করুন — সংরক্ষণের সাথে সাথে পাবলিক সাইটে প্রযোজ্য হবে।</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -210,13 +210,13 @@ export const AdminSettings: React.FC = () => {
 
       {/* ADMIN LOGIN CREDENTIALS MANAGEMENT (Super Admin & Developer Only) */}
       {canEditSuperAdminCreds && (
-        <section className="bg-gradient-to-r from-[#0f2922]/5 to-[#164438]/10 border-2 border-[#DCB473]/50 rounded-2xl p-5 sm:p-6 space-y-4">
+        <section className="bg-gradient-to-r from-[#0B3D2E]/5 to-[#0B3D2E]/10 border-2 border-[#C9A24B]/50 rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2.5 pb-2 border-b border-stone-200">
-            <div className="w-8 h-8 rounded-xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center font-bold">
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#0f2922]">এডমিন ইউজার আইডি ও পাসওয়ার্ড পরিবর্তন</h3>
+              <h3 className="text-base font-bold text-[#0B3D2E]">এডমিন ইউজার আইডি ও পাসওয়ার্ড পরিবর্তন</h3>
               <p className="text-xs text-stone-500">
                 আপনি আপনার এডমিন লগইন ইমেইল/ইউজার আইডি ও পাসওয়ার্ড যেকোনো সময় পরিবর্তন করতে পারবেন
               </p>
@@ -234,7 +234,7 @@ export const AdminSettings: React.FC = () => {
                 className={inputCls}
               />
               <p className="text-[11px] text-stone-500 mt-1">
-                বর্তমান আইডি: <strong className="font-mono text-[#0f2922]">{adminCredentials.email}</strong>
+                বর্তমান আইডি: <strong className="font-mono text-[#0B3D2E]">{adminCredentials.email}</strong>
               </p>
             </div>
 
@@ -274,7 +274,7 @@ export const AdminSettings: React.FC = () => {
             <button
               type="button"
               onClick={handleSaveAdminCredentials}
-              className="px-5 py-2.5 bg-[#0f2922] hover:bg-[#163c32] text-[#DCB473] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+              className="px-5 py-2.5 bg-[#0B3D2E] hover:bg-[#163c32] text-[#C9A24B] font-bold rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4" />
               <span>এডমিন আইডি ও পাসওয়ার্ড সংরক্ষণ করুন</span>
@@ -508,8 +508,8 @@ export const AdminSettings: React.FC = () => {
       <section className="space-y-5 pt-4 border-t border-stone-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="font-bold text-base text-[#0f2922] flex items-center gap-2">
-              <Type className="w-5 h-5 text-[#DCB473]" />
+            <h3 className="font-bold text-base text-[#0B3D2E] flex items-center gap-2">
+              <Type className="w-5 h-5 text-[#C9A24B]" />
               <span>৬. হেডার, বডি ও ফুটারের লেখার ফন্ট ম্যানুয়ালি নির্বাচন</span>
             </h3>
             <p className="text-xs text-stone-500 mt-0.5">
@@ -520,7 +520,7 @@ export const AdminSettings: React.FC = () => {
             <button
               type="button"
               onClick={() => setForm({ ...form, typography: DEFAULT_TYPOGRAPHY })}
-              className="text-xs font-bold text-[#b88e44] hover:underline self-start sm:self-auto cursor-pointer"
+              className="text-xs font-bold text-[#C9A24B] hover:underline self-start sm:self-auto cursor-pointer"
             >
               ফন্ট ডিফল্টে ফিরিয়ে আনুন
             </button>
@@ -586,7 +586,7 @@ export const AdminSettings: React.FC = () => {
               className="p-3 rounded-xl bg-white border border-stone-200 text-xs"
               style={{ fontFamily: form.typography?.bodyFont || DEFAULT_TYPOGRAPHY.bodyFont }}
             >
-              <p className="font-semibold text-[#1F2925]">পবিত্র হজ্ব ও ওমরাহ সেবায় বিশ্বস্ত কাফেলা</p>
+              <p className="font-semibold text-[#0B3D2E]">পবিত্র হজ্ব ও ওমরাহ সেবায় বিশ্বস্ত কাফেলা</p>
               <p className="text-[#4F5D57] text-xs mt-0.5 leading-relaxed">
                 অভিজ্ঞ আলেম ও মোয়াল্লিমদের সার্বক্ষণিক দিকনির্দেশনায় পবিত্র সফর সম্পন্ন করুন।
               </p>
@@ -616,7 +616,7 @@ export const AdminSettings: React.FC = () => {
               <option value="system-ui, -apple-system, sans-serif">সিস্টেম ডিফল্ট (System UI)</option>
             </select>
             <div
-              className="p-3 rounded-xl bg-[#072119] text-white border border-white/10 text-xs"
+              className="p-3 rounded-xl bg-[#0B3D2E] text-white border border-white/10 text-xs"
               style={{ fontFamily: form.typography?.footerFont || DEFAULT_TYPOGRAPHY.footerFont }}
             >
               <p className="font-semibold text-[#C9A24B]">আল্লাহর ঘরের মেহমানদের সেবাই আমাদের ইবাদত</p>
@@ -630,8 +630,8 @@ export const AdminSettings: React.FC = () => {
       {/* Section 7: Government Hajj Website Link Setup */}
       <section className="space-y-4 pt-4 border-t border-stone-200">
         <div>
-          <h3 className="font-bold text-base text-[#0f2922] flex items-center gap-2">
-            <Landmark className="w-5 h-5 text-[#DCB473]" />
+          <h3 className="font-bold text-base text-[#0B3D2E] flex items-center gap-2">
+            <Landmark className="w-5 h-5 text-[#C9A24B]" />
             <span>৭. সরকারি হজ ওয়েবসাইট লিংক (হোমপেজ নোটিশ বোর্ডের পাশে লাইভ প্যানেল)</span>
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -653,7 +653,7 @@ export const AdminSettings: React.FC = () => {
                 }
               })
             }
-            className="w-4 h-4 rounded border-stone-300 text-[#0f2922]"
+            className="w-4 h-4 rounded border-stone-300 text-[#0B3D2E]"
           />
           <span>হোমপেজের নোটিশ বোর্ডের পাশে সরকারি হজ ওয়েবসাইটের নোটিশ প্রদর্শন করুন</span>
         </label>
@@ -719,8 +719,8 @@ export const AdminSettings: React.FC = () => {
       {/* Section 8: Saudi Arabia Hajj Direct & Transit Flight Tickets Panel */}
       <section className="space-y-4 pt-4 border-t border-stone-200">
         <div>
-          <h3 className="font-bold text-base text-[#0f2922] flex items-center gap-2">
-            <Plane className="w-5 h-5 text-[#DCB473]" />
+          <h3 className="font-bold text-base text-[#0B3D2E] flex items-center gap-2">
+            <Plane className="w-5 h-5 text-[#C9A24B]" />
             <span>৮. সৌদি আরব হজ বিমান টিকিট লিংক (ডাইরেক্ট ও ট্রানজিট ফ্লাইট)</span>
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -742,7 +742,7 @@ export const AdminSettings: React.FC = () => {
                 }
               })
             }
-            className="w-4 h-4 rounded border-stone-300 text-[#0f2922]"
+            className="w-4 h-4 rounded border-stone-300 text-[#0B3D2E]"
           />
           <span>হোমপেজ নোটিশ বোর্ডের নিচে ডাইরেক্ট ও ট্রানজিট বিমান টিকিটের লিংক প্যানেল প্রদর্শন করুন</span>
         </label>
@@ -789,7 +789,7 @@ export const AdminSettings: React.FC = () => {
       <section className="space-y-4 pt-4 border-t border-stone-200">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-bold text-base text-[#0f2922] flex items-center gap-2">
+            <h3 className="font-bold text-base text-[#0B3D2E] flex items-center gap-2">
               <MessageCircle className="w-5 h-5 text-[#1FA855]" />
               <span>৯. হোয়াটসঅ্যাপ নাম্বার ও লাইভ চ্যাট সেটিংস</span>
             </h3>
@@ -822,7 +822,7 @@ export const AdminSettings: React.FC = () => {
             />
             <p className="text-[11px] text-stone-500 mt-1">
               লিংক প্রিভিউ:{' '}
-              <strong className="font-mono text-[#0f2922]">
+              <strong className="font-mono text-[#0B3D2E]">
                 {toWhatsAppUrlFromInput(whatsappNumberInput) || 'নম্বর দেওয়া হয়নি'}
               </strong>
             </p>
@@ -853,7 +853,7 @@ export const AdminSettings: React.FC = () => {
                   setTimeout(() => setCopiedWebhook(false), 2000);
                   showToast('Webhook URL কপি হয়েছে');
                 }}
-                className="px-3 py-2.5 rounded-xl bg-[#0f2922] hover:bg-[#163c32] text-[#DCB473] text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                className="px-3 py-2.5 rounded-xl bg-[#0B3D2E] hover:bg-[#163c32] text-[#C9A24B] text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 {copiedWebhook ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedWebhook ? 'কপিড' : 'কপি'}</span>
@@ -873,7 +873,7 @@ export const AdminSettings: React.FC = () => {
           <button type="button" onClick={() => { resetSiteSettings(); setForm(DEFAULT_SITE_SETTINGS); }} className="text-xs text-stone-500 hover:text-rose-600 font-bold">
             সব সেটিংস ডিফল্টে রিসেট করুন
           </button>
-          <button type="submit" className="px-6 py-2.5 bg-[#0f2922] text-white font-bold rounded-xl text-sm">
+          <button type="submit" className="px-6 py-2.5 bg-[#0B3D2E] text-white font-bold rounded-xl text-sm">
             সব সেটিংস সংরক্ষণ করুন
           </button>
         </div>

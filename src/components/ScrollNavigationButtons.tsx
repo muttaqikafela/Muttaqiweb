@@ -77,15 +77,15 @@ export const ScrollNavigationButtons: React.FC<ScrollNavigationButtonsProps> = (
         title="পৃষ্ঠার একদম উপরে যান (Scroll to Top)"
         className={`group relative w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-md transition-all duration-200 flex items-center justify-center hover:-translate-y-0.5 active:scale-90 cursor-pointer shadow-xl hover:shadow-2xl ${
           canScrollUp
-            ? 'bg-[#0f2922]/60 hover:bg-[#DCB473] text-white hover:text-[#0f2922] border border-white/30 hover:border-[#DCB473]'
-            : 'bg-[#0f2922]/40 hover:bg-[#DCB473] text-white/80 hover:text-[#0f2922] border border-white/20 hover:border-[#DCB473]'
+            ? 'bg-[#0B3D2E]/60 hover:bg-[#C9A24B] text-white hover:text-[#0B3D2E] border border-white/30 hover:border-[#C9A24B]'
+            : 'bg-[#0B3D2E]/40 hover:bg-[#C9A24B] text-white/80 hover:text-[#0B3D2E] border border-white/20 hover:border-[#C9A24B]'
         }`}
       >
         <ChevronUp className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:-translate-y-0.5 stroke-[2.5]" />
         <span className="sr-only">উপরে যান</span>
 
         {/* Tooltip */}
-        <span className="absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-[#0f2922]/90 backdrop-blur-md text-[#DCB473] text-[11px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-md border border-[#DCB473]/30 hidden sm:block">
+        <span className="absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-[#0B3D2E]/90 backdrop-blur-md text-[#C9A24B] text-[11px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-md border border-[#C9A24B]/30 hidden sm:block">
           উপরে যান
         </span>
       </button>
@@ -97,15 +97,15 @@ export const ScrollNavigationButtons: React.FC<ScrollNavigationButtonsProps> = (
         title="পৃষ্ঠার নিচে স্ক্রোল করুন (Scroll Down)"
         className={`group relative w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-md transition-all duration-200 flex items-center justify-center hover:translate-y-0.5 active:scale-90 cursor-pointer shadow-xl hover:shadow-2xl ${
           canScrollDown
-            ? 'bg-[#0f2922]/60 hover:bg-[#DCB473] text-white hover:text-[#0f2922] border border-white/30 hover:border-[#DCB473]'
-            : 'bg-[#0f2922]/40 hover:bg-[#DCB473] text-white/80 hover:text-[#0f2922] border border-white/20 hover:border-[#DCB473]'
+            ? 'bg-[#0B3D2E]/60 hover:bg-[#C9A24B] text-white hover:text-[#0B3D2E] border border-white/30 hover:border-[#C9A24B]'
+            : 'bg-[#0B3D2E]/40 hover:bg-[#C9A24B] text-white/80 hover:text-[#0B3D2E] border border-white/20 hover:border-[#C9A24B]'
         }`}
       >
         <ChevronDown className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:translate-y-0.5 stroke-[2.5]" />
         <span className="sr-only">নিচে যান</span>
 
         {/* Tooltip */}
-        <span className="absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-[#0f2922]/90 backdrop-blur-md text-[#DCB473] text-[11px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-md border border-[#DCB473]/30 hidden sm:block">
+        <span className="absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-[#0B3D2E]/90 backdrop-blur-md text-[#C9A24B] text-[11px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-md border border-[#C9A24B]/30 hidden sm:block">
           নিচে যান
         </span>
       </button>

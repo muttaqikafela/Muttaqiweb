@@ -244,11 +244,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-[#0B3D2E] bg-[#EEF4F0] hover:bg-[#E1ECE5] border-[#CFE0D5]'
                 }`}
               >
-                <Globe className={`w-4 h-4 shrink-0 ${isPortalMenuOpen ? 'text-[#E5C97B]' : 'text-[#8B6B23]'}`} />
+                <Globe className={`w-4 h-4 shrink-0 ${isPortalMenuOpen ? 'text-[#C9A24B]' : 'text-[#8B6B23]'}`} />
                 <span>ভিসা চেক</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
-                    isPortalMenuOpen ? 'rotate-180 text-[#E5C97B]' : 'text-[#4F5D57]'
+                    isPortalMenuOpen ? 'rotate-180 text-[#C9A24B]' : 'text-[#4F5D57]'
                   }`}
                 />
               </button>
@@ -262,7 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onClick={() => handleOpenPortalTab('visa')}
                       className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
                         portalActiveTab === 'visa'
-                          ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-xs'
+                          ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                           : 'text-[#31403A] hover:bg-white'
                       }`}
                     >
@@ -274,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onClick={() => handleOpenPortalTab('passport')}
                       className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
                         portalActiveTab === 'passport'
-                          ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-xs'
+                          ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                           : 'text-[#31403A] hover:bg-white'
                       }`}
                     >
@@ -286,7 +286,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onClick={() => handleOpenPortalTab('flight')}
                       className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
                         portalActiveTab === 'flight'
-                          ? 'bg-[#0B3D2E] text-[#E5C97B] shadow-xs'
+                          ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
                           : 'text-[#31403A] hover:bg-white'
                       }`}
                     >
@@ -403,7 +403,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-white hover:bg-[#F8F9F7] border border-stone-100 hover:border-[#CFE0D5] transition-colors"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-7 h-7 rounded-lg bg-[#0B3D2E] text-[#E5C97B] flex items-center justify-center shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0">
                                 <Plane className="w-3.5 h-3.5" />
                               </div>
                               <div className="min-w-0">
@@ -470,7 +470,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     siteSettings.footer?.whatsapp || companyInfo.whatsapp,
                     companyInfo.phone1 || companyInfo.phone1Display
                   )}
-                  className="hidden md:inline-flex h-[32px] items-center gap-[5px] px-[10px] text-[13px] font-medium text-white bg-[#0B3D2E] hover:bg-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap shrink-0 leading-none"
+                  className="hidden md:inline-flex h-[32px] items-center gap-[5px] px-[10px] text-[13px] font-medium text-white bg-[#0B3D2E] hover:bg-[#0B3D2E] rounded-lg transition-colors whitespace-nowrap shrink-0 leading-none"
                   title="সরাসরি কল করুন"
                 >
                   <Phone className="w-[13px] h-[13px] text-[#C9A24B] shrink-0" />
@@ -485,17 +485,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenProfile}
-                  className="px-2 sm:px-3 py-1.5 text-xs font-bold text-[#0f2922] bg-emerald-50 hover:bg-emerald-100 border border-emerald-400 rounded-full shadow-xs flex items-center gap-1.5 transition-all cursor-pointer relative"
+                  className="px-2 sm:px-3 py-1.5 text-xs font-bold text-[#0B3D2E] bg-emerald-50 hover:bg-emerald-100 border border-emerald-400 rounded-full shadow-xs flex items-center gap-1.5 transition-all cursor-pointer relative"
                   title="আমার প্রোফাইল ও জমার হিস্টোরি দেখুন"
                 >
                   {activeHajiSession.photoUrl ? (
                     <img
                       src={activeHajiSession.photoUrl}
                       alt={activeHajiSession.nameBn || activeHajiSession.name}
-                      className="w-5 h-5 rounded-full object-cover border border-[#DCB473] shrink-0"
+                      className="w-5 h-5 rounded-full object-cover border border-[#C9A24B] shrink-0"
                     />
                   ) : (
-                    <span className="w-5 h-5 rounded-full bg-[#0f2922] text-[#DCB473] flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0">
                       <User className="w-3 h-3" />
                     </span>
                   )}
@@ -524,7 +524,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => handleNavClick('admin')}
-                  className="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0f2922] bg-[#DCB473] hover:bg-[#c99f5e] rounded-full shadow-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                  className="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0B3D2E] bg-[#C9A24B] hover:bg-[#c99f5e] rounded-full shadow-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
                   title="এডমিন ড্যাশবোর্ড"
                 >
                   <UserCheck className="w-3.5 h-3.5 shrink-0" />
@@ -585,7 +585,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => handleNavClick(link.id)}
                     className={`relative z-10 w-full text-left px-4 py-3 rounded-lg text-base font-semibold transition-colors duration-200 cursor-pointer ${
                       isActive
-                        ? 'text-[#E5C97B]'
+                        ? 'text-[#C9A24B]'
                         : 'text-[#2D3A34] hover:text-[#0B3D2E]'
                     }`}
                   >
@@ -634,7 +634,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className={`py-1.5 px-1 rounded-md text-[11px] font-bold cursor-pointer ${
                         portalActiveTab === 'visa'
-                          ? 'bg-[#0B3D2E] text-[#E5C97B]'
+                          ? 'bg-[#0B3D2E] text-[#C9A24B]'
                           : 'text-[#31403A]'
                       }`}
                     >
@@ -648,7 +648,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className={`py-1.5 px-1 rounded-md text-[11px] font-bold cursor-pointer ${
                         portalActiveTab === 'passport'
-                          ? 'bg-[#0B3D2E] text-[#E5C97B]'
+                          ? 'bg-[#0B3D2E] text-[#C9A24B]'
                           : 'text-[#31403A]'
                       }`}
                     >
@@ -662,7 +662,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className={`py-1.5 px-1 rounded-md text-[11px] font-bold cursor-pointer ${
                         portalActiveTab === 'flight'
-                          ? 'bg-[#0B3D2E] text-[#E5C97B]'
+                          ? 'bg-[#0B3D2E] text-[#C9A24B]'
                           : 'text-[#31403A]'
                       }`}
                     >
@@ -757,7 +757,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isAdminLoggedIn && currentPage !== 'admin' && (
               <button
                 onClick={() => handleNavClick('admin')}
-                className="w-full text-left px-4 py-3 rounded-lg text-base font-semibold bg-[#0B3D2E] text-[#E5C97B] flex items-center justify-between"
+                className="w-full text-left px-4 py-3 rounded-lg text-base font-semibold bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-between"
               >
                 <span>এডমিন ড্যাশবোর্ড</span>
                 <ShieldCheck className="w-4 h-4" />
@@ -794,7 +794,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex gap-2">
                 <button
                   onClick={() => handleNavClick('admin')}
-                  className="flex-1 py-2.5 px-4 bg-[#0B3D2E] text-[#E5C97B] font-semibold rounded-lg text-center text-sm"
+                  className="flex-1 py-2.5 px-4 bg-[#0B3D2E] text-[#C9A24B] font-semibold rounded-lg text-center text-sm"
                 >
                   এডমিন প্যানেল
                 </button>
@@ -826,7 +826,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileMenuOpen(false);
                 onOpenInquiry();
               }}
-              className="w-full py-2.5 px-4 bg-[#C9A24B] hover:bg-[#B58E38] text-[#072119] font-semibold rounded-lg text-center shadow-xs"
+              className="w-full py-2.5 px-4 bg-[#C9A24B] hover:bg-[#B58E38] text-[#0B3D2E] font-semibold rounded-lg text-center shadow-xs"
             >
               প্যাকেজ অনুসন্ধান করুন
             </button>
@@ -850,7 +850,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     siteSettings.footer?.whatsapp || companyInfo.whatsapp,
                     companyInfo.phone1 || companyInfo.phone1Display
                   )}
-                  className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-medium rounded-lg text-center flex items-center justify-center gap-2 text-sm"
+                  className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-white font-medium rounded-lg text-center flex items-center justify-center gap-2 text-sm"
                 >
                   <Phone className="w-4 h-4 text-[#C9A24B]" />
                   <span>

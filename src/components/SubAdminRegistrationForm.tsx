@@ -79,10 +79,10 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
         <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 shadow-sm">
           <CheckCircle2 className="w-10 h-10" />
         </div>
-        <span className="text-xs font-bold text-[#b88e44] uppercase tracking-wider block mb-1">
+        <span className="text-xs font-bold text-[#C9A24B] uppercase tracking-wider block mb-1">
           আলহামদুলিল্লাহ
         </span>
-        <h4 className="text-2xl font-bold text-[#0f2922] mb-2">
+        <h4 className="text-2xl font-bold text-[#0B3D2E] mb-2">
           সাব-এডমিন নিবন্ধন সফল হয়েছে!
         </h4>
         <p className="text-xs text-stone-600 max-w-md mx-auto mb-5 leading-relaxed">
@@ -92,7 +92,7 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
         <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 max-w-sm mx-auto mb-6 text-left space-y-2 text-xs">
           <div className="flex justify-between items-center pb-2 border-b border-stone-200">
             <span className="text-stone-500 font-medium">রোল (Role):</span>
-            <span className="font-bold text-[#0f2922] bg-[#DCB473]/20 px-2 py-0.5 rounded">
+            <span className="font-bold text-[#0B3D2E] bg-[#C9A24B]/20 px-2 py-0.5 rounded">
               Sub Admin (সাব-এডমিন)
             </span>
           </div>
@@ -110,7 +110,7 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
           <button
             type="button"
             onClick={onSuccessRedirectToLogin || onBackToLogin}
-            className="px-6 py-2.5 text-xs font-bold text-[#0f2922] bg-[#DCB473] hover:bg-[#c99f5e] rounded-xl transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-1.5"
+            className="px-6 py-2.5 text-xs font-bold text-[#0B3D2E] bg-[#C9A24B] hover:bg-[#c99f5e] rounded-xl transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-1.5"
           >
             <KeyRound className="w-4 h-4" />
             <span>এখনই লগইন করুন</span>
@@ -127,22 +127,22 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
         <button
           type="button"
           onClick={onBackToLogin}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#0f2922] transition-colors cursor-pointer py-1.5 px-3 rounded-lg hover:bg-stone-100"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#0B3D2E] transition-colors cursor-pointer py-1.5 px-3 rounded-lg hover:bg-stone-100"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>লগইনে ফিরে যান</span>
         </button>
 
-        <span className="text-[11px] font-bold text-[#0f2922] bg-[#DCB473]/20 border border-[#DCB473]/50 px-2.5 py-0.5 rounded-full">
+        <span className="text-[11px] font-bold text-[#0B3D2E] bg-[#C9A24B]/20 border border-[#C9A24B]/50 px-2.5 py-0.5 rounded-full">
           Registration as "Sub Admin"
         </span>
       </div>
 
       <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-[#0f2922] text-[#DCB473] flex items-center justify-center mx-auto mb-2 shadow-sm">
+        <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center mx-auto mb-2 shadow-sm">
           <ShieldCheck className="w-6 h-6" />
         </div>
-        <h3 className="text-xl sm:text-2xl font-bold text-[#0f2922]">
+        <h3 className="text-xl sm:text-2xl font-bold text-[#0B3D2E]">
           সাব-এডমিন নিবন্ধন ফরম (Sub Admin Registration)
         </h3>
         <p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
@@ -171,7 +171,7 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
               value={englishName}
               onChange={(e) => setEnglishName(e.target.value)}
               placeholder="e.g. Md. Tariqul Islam"
-              className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-medium"
+              className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-medium"
             />
           </div>
         </div>
@@ -190,7 +190,7 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="subadmin@muttaqi.com"
-              className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white"
+              className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white"
             />
           </div>
         </div>
@@ -209,7 +209,7 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+              className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
             />
             <button
               type="button"
@@ -234,7 +234,7 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="017XXXXXXXX"
-              className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#DCB473] bg-white font-mono"
+              className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-white font-mono"
             />
           </div>
         </div>
@@ -242,7 +242,7 @@ export const SubAdminRegistrationForm: React.FC<SubAdminRegistrationFormProps> =
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 bg-[#0f2922] hover:bg-[#184236] text-[#DCB473] font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
+          className="w-full py-3 bg-[#0B3D2E] hover:bg-[#184236] text-[#C9A24B] font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
         >
           {isSubmitting ? (
             <span>নিবন্ধন সম্পন্ন করা হচ্ছে...</span>
