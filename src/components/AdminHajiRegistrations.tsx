@@ -1426,51 +1426,41 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {availableDrillGroups.map((grp) => {
               const hasPilgrims = grp.count > 0;
               return (
-                <div
+                <button
+                  type="button"
                   key={grp.groupName}
                   onClick={() => setDrillGroup(grp.groupName)}
-                  className={`group p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`group w-full text-left px-5 py-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
                     hasPilgrims
                       ? 'bg-gradient-to-br from-emerald-50/70 via-white to-purple-50/30 border-emerald-400 hover:border-[#0f2922] shadow-xs hover:shadow-md'
                       : 'bg-stone-50/80 border-stone-200 hover:border-stone-300'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono text-xs font-bold text-[#0f2922] bg-white px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs">
-                        {grp.groupName}
-                      </span>
-                      <span
-                        className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                          hasPilgrims
-                            ? 'bg-emerald-600 text-white font-mono'
-                            : 'bg-stone-200 text-stone-600'
-                        }`}
-                      >
-                        {grp.count} জন হাজী নিবন্ধিত
-                      </span>
-                    </div>
-
-                    <h4 className="text-base font-black text-stone-900 group-hover:text-emerald-800">
+                  <div className="min-w-0">
+                    <h4 className="text-base font-black text-stone-900 group-hover:text-emerald-800 truncate">
                       {grp.groupName}
                     </h4>
-                    <p className="text-xs text-stone-600 mt-1">
-                      মোয়াল্লেম / গাইড: <b>{grp.leader}</b>
-                    </p>
-                    <p className="text-[11px] text-stone-500 mt-0.5">
-                      সফর সূচি: {grp.departureDate} · আসন ক্ষমতা: {grp.maxCapacity} জন
-                    </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs font-extrabold text-[#0f2922]">
-                    <span>হাজীদের পূর্ণ তালিকা ও হিসাব দেখুন</span>
-                    <span className="group-hover:translate-x-1 transition-transform">➔</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={`text-xs font-bold px-2.5 py-1 rounded-full tabular-nums ${
+                        hasPilgrims
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-stone-200 text-stone-600'
+                      }`}
+                    >
+                      {grp.count} জন
+                    </span>
+                    <span className="text-sm font-bold text-[#0f2922] group-hover:translate-x-1 transition-transform">
+                      →
+                    </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
