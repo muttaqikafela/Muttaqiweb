@@ -1012,35 +1012,28 @@
   }
 }
 
-/* Cloth curtain drop-down unfold animation for Hajj package cards */
-@keyframes clothCurtainDrop {
+/* Rolled-scroll & colored ribbon lock animation for Hajj/Umrah package cards */
+@keyframes scrollFabricUnroll {
   0% {
-    opacity: 0;
-    transform: perspective(1000px) rotateX(-24deg) scaleY(0.14) translateY(-10px);
-    filter: brightness(0.92);
+    opacity: 0.2;
+    transform: perspective(900px) rotateX(-18deg) translateY(-10px);
+    filter: brightness(0.94);
   }
-  40% {
+  45% {
     opacity: 1;
-    transform: perspective(1000px) rotateX(9deg) scaleY(0.97) translateY(0);
-    filter: brightness(0.97);
-  }
-  66% {
-    transform: perspective(1000px) rotateX(-4.5deg) scaleY(1.012) translateY(0);
-    filter: brightness(1);
-  }
-  84% {
-    transform: perspective(1000px) rotateX(2deg) scaleY(0.996) translateY(0);
+    transform: perspective(900px) rotateX(3deg) translateY(0);
+    filter: brightness(0.99);
   }
   100% {
     opacity: 1;
-    transform: perspective(1000px) rotateX(0deg) scaleY(1) translateY(0);
+    transform: perspective(900px) rotateX(0deg) translateY(0);
     filter: brightness(1);
   }
 }
 
-@keyframes clothCurtainSheen {
+@keyframes scrollSheenSweep {
   0% {
-    opacity: 0.6;
+    opacity: 0.55;
     transform: translateY(-100%);
   }
   100% {
@@ -1049,10 +1042,19 @@
   }
 }
 
+@keyframes ribbonBowIdle {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.03);
+  }
+}
+
 .package-curtain-shell {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 1050ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .package-curtain-shell.is-open {
@@ -1062,7 +1064,7 @@
 .package-curtain-inner {
   overflow: hidden;
   visibility: hidden;
-  transition: visibility 0s linear 680ms;
+  transition: visibility 0s linear 1050ms;
 }
 
 .package-curtain-shell.is-open .package-curtain-inner {
@@ -1074,16 +1076,17 @@
   position: relative;
   transform-origin: top center;
   opacity: 0;
-  transform: perspective(1000px) rotateX(-16deg) scaleY(0.92);
+  transform: perspective(900px) rotateX(-14deg) translateY(-8px);
+  background: linear-gradient(180deg, #fffdf8 0%, #ffffff 14%, #ffffff 90%, #faf4e6 100%);
   transition:
-    opacity 280ms ease,
-    transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+    opacity 360ms ease,
+    transform 680ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .package-curtain-shell.is-open .package-curtain-fabric {
   opacity: 1;
-  transform: perspective(1000px) rotateX(0deg) scaleY(1);
-  animation: clothCurtainDrop 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: perspective(900px) rotateX(0deg) translateY(0);
+  animation: scrollFabricUnroll 1050ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .package-curtain-shell.is-open .package-curtain-fabric::after {
@@ -1093,12 +1096,178 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(11, 61, 46, 0.14) 0%,
-    rgba(255, 255, 255, 0.35) 32%,
-    rgba(201, 162, 75, 0.1) 62%,
+    rgba(139, 107, 35, 0.12) 0%,
+    rgba(255, 255, 255, 0.42) 30%,
+    rgba(15, 41, 34, 0.08) 65%,
     transparent 100%
   );
-  animation: clothCurtainSheen 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: scrollSheenSweep 1120ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 3D Rolled cylinder bar (shown locked when closed, slides to bottom when open) */
+.package-scroll-toggle {
+  position: relative;
+  overflow: visible;
+}
+
+.package-scroll-cylinder {
+  position: relative;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    #f6eedb 0%,
+    #fffdf7 28%,
+    #eadbb8 68%,
+    #c9a966 100%
+  );
+  border: 1px solid rgba(139, 107, 35, 0.45);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 5px rgba(107, 79, 20, 0.28),
+    0 5px 12px -4px rgba(11, 61, 46, 0.28);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease;
+}
+
+.package-scroll-cylinder::before,
+.package-scroll-cylinder::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 82%;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: radial-gradient(circle at 40% 40%, #fffaf0 18%, #d1b16e 56%, #8b6b23 100%);
+  border: 1px solid rgba(107, 79, 20, 0.45);
+  box-shadow: inset 0 0 0 2px rgba(255, 252, 240, 0.45);
+  pointer-events: none;
+}
+
+.package-scroll-cylinder::before {
+  left: -4px;
+}
+
+.package-scroll-cylinder::after {
+  right: -4px;
+}
+
+.package-scroll-toggle:hover .package-scroll-cylinder {
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 5px rgba(107, 79, 20, 0.32),
+    0 8px 16px -4px rgba(159, 18, 57, 0.32);
+}
+
+/* Colored silk ribbon wrapping the rolled scroll */
+.package-ribbon-band {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 108px;
+  transform: translateX(-50%) scaleX(1);
+  transform-origin: center;
+  border-radius: 6px;
+  background: linear-gradient(
+    180deg,
+    #e11d48 0%,
+    #be123c 28%,
+    #9f1239 68%,
+    #881337 100%
+  );
+  border-left: 2px solid #f2d080;
+  border-right: 2px solid #f2d080;
+  box-shadow:
+    0 3px 8px rgba(136, 19, 55, 0.38),
+    inset 0 2px 3px rgba(255, 255, 255, 0.25);
+  transition:
+    transform 460ms cubic-bezier(0.34, 1.35, 0.64, 1),
+    opacity 320ms ease,
+    width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.package-ribbon-wing {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 16px;
+  background: linear-gradient(135deg, #f43f5e 0%, #be123c 65%, #881337 100%);
+  border: 1px solid rgba(242, 208, 128, 0.85);
+  box-shadow: 0 2px 6px rgba(136, 19, 55, 0.35);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease;
+  pointer-events: none;
+}
+
+.package-ribbon-wing.left {
+  right: calc(50% + 48px);
+  border-radius: 9999px 4px 4px 9999px;
+  transform: translateY(-50%) rotate(-10deg);
+}
+
+.package-ribbon-wing.right {
+  left: calc(50% + 48px);
+  border-radius: 4px 9999px 9999px 4px;
+  transform: translateY(-50%) rotate(10deg);
+}
+
+.package-ribbon-tail {
+  position: absolute;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(180deg, #be123c 0%, #881337 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 68%, 0 100%);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+  pointer-events: none;
+}
+
+.package-ribbon-tail.left {
+  left: calc(50% - 22px);
+  transform: rotate(16deg);
+}
+
+.package-ribbon-tail.right {
+  right: calc(50% - 22px);
+  transform: rotate(-16deg);
+}
+
+.package-ribbon-label {
+  animation: ribbonBowIdle 2.6s ease-in-out infinite;
+}
+
+/* Unlocked / Untied ribbon state when scroll rolls down */
+.package-scroll-toggle.is-open .package-ribbon-band {
+  opacity: 0;
+  transform: translateX(-50%) scaleX(1.75) scaleY(0.3);
+}
+
+.package-scroll-toggle.is-open .package-ribbon-wing.left {
+  opacity: 0;
+  transform: translate(-34px, -50%) rotate(-42deg) scale(0.5);
+}
+
+.package-scroll-toggle.is-open .package-ribbon-wing.right {
+  opacity: 0;
+  transform: translate(34px, -50%) rotate(42deg) scale(0.5);
+}
+
+.package-scroll-toggle.is-open .package-ribbon-tail.left {
+  opacity: 0;
+  transform: translate(-18px, 14px) rotate(48deg) scale(0.4);
+}
+
+.package-scroll-toggle.is-open .package-ribbon-tail.right {
+  opacity: 0;
+  transform: translate(18px, 14px) rotate(-48deg) scale(0.4);
+}
+
+.package-scroll-toggle.is-open .package-ribbon-label {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1111,5 +1280,13 @@
   }
   .package-curtain-shell.is-open .package-curtain-fabric::after {
     display: none;
+  }
+  .package-ribbon-label {
+    animation: none;
+  }
+  .package-ribbon-band,
+  .package-ribbon-wing,
+  .package-ribbon-tail {
+    transition-duration: 120ms;
   }
 }

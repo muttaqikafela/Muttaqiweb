@@ -514,19 +514,50 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </div>
                     </div>
 
-                    {/* "মোর" / "সংক্ষিপ্ত" Toggle Button */}
+                    {/* Rolled-Scroll & Colored Ribbon Lock Toggle Button */}
                     <button
                       type="button"
                       onClick={() => togglePackageCurtain(pkg.id)}
                       aria-expanded={isCurtainOpen}
-                      className="mt-3 w-full py-2 px-3 rounded-xl bg-amber-50/80 hover:bg-amber-100 text-[#0B3D2E] border border-[#C9A24B]/50 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      aria-label={isCurtainOpen ? 'প্যাকেজ রোল করে বন্ধ করুন' : 'রিবন খুলে পূর্ণ বিবরণ দেখুন'}
+                      className={`package-scroll-toggle mt-3.5 w-full cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] focus-visible:ring-offset-2 rounded-full ${
+                        isCurtainOpen ? 'is-open' : ''
+                      }`}
                     >
-                      <span>{isCurtainOpen ? 'সংক্ষিপ্ত করুন' : 'মোর'}</span>
-                      {isCurtainOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#8B6B23]" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-[#8B6B23]" />
-                      )}
+                      <div className="package-scroll-cylinder w-full h-10 flex items-center justify-center px-4">
+                        {/* Subtle rolled paper ridge lines */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-4 top-1.5 h-px bg-white/70 rounded-full pointer-events-none"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-4 bottom-1.5 h-px bg-[#8B6B23]/25 rounded-full pointer-events-none"
+                        />
+
+                        {/* Colored Ribbon Wings & Tails (untie and sweep out on click) */}
+                        <span aria-hidden="true" className="package-ribbon-wing left" />
+                        <span aria-hidden="true" className="package-ribbon-wing right" />
+                        <span aria-hidden="true" className="package-ribbon-tail left" />
+                        <span aria-hidden="true" className="package-ribbon-tail right" />
+
+                        {/* Center Colored Silk Ribbon Lock Band */}
+                        <span aria-hidden="true" className="package-ribbon-band" />
+
+                        {/* Label */}
+                        {isCurtainOpen ? (
+                          <span className="relative z-10 text-xs font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
+                            <span>রোল করে বন্ধ করুন</span>
+                            <ChevronUp className="w-4 h-4 text-[#8B6B23]" />
+                          </span>
+                        ) : (
+                          <span className="package-ribbon-label relative z-10 text-xs font-extrabold text-[#FFF7E6] flex items-center gap-1.5 drop-shadow-2xs">
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#F2D080]" />
+                            <span>মোর</span>
+                            <ChevronDown className="w-3.5 h-3.5 text-[#F2D080]" />
+                          </span>
+                        )}
+                      </div>
                     </button>
                   </div>
                 );
