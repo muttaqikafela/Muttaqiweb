@@ -1473,7 +1473,16 @@ async function pushSingleFileToGithub(
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '15mb' }));
+  app.use(
+    express.json({
+      limit: '15mb',
+      verify: (req: Request & { rawBody?: Buffer }, _res, buf) => {
+        if (req.url?.startsWith('/api/whatsapp/webhook')) {
+          req.rawBody = Buffer.from(buf);
+        }
+      }
+    })
+  );
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true, timestamp: new Date().toISOString() });
@@ -2606,6 +2615,316 @@ async function startServer() {
         sourceUrl: targetUrl.toString(),
         error: message,
         notices: []
+      });
+    }
+  });
+
+  // =========================================================================
+  // Meta WhatsApp Business Cloud API (Two-way Live Chat Bridge)
+  // Credentials remain strictly in server process.env (never exposed to UI).
+  // =========================================================================
+  interface WaChatMessage {
+    id: string;
+    sender: 'visitor' | 'agent';
+    text: string;
+    timestamp: string;
+    via: 'cloud_api' | 'site';
+  }
+
+  const WA_SESSION_RE = /^[a-zA-Z0-9_-]{12,64}$/;
+  const WA_MAX_SESSIONS = 300;
+  const WA_MAX_MSGS_PER_SESSION = 60;
+  const waThreads = new Map<string, WaChatMessage[]>();
+  const waPhoneToLastSession = new Map<string, string>();
+  const waRateLimit = new Map<string, { count: number; resetAt: number }>();
+
+  const getWhatsAppConfig = () => {
+    const accessToken = (process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
+    const phoneNumberId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
+    const adminNumberRaw = (process.env.WHATSAPP_ADMIN_NUMBER || '').trim();
+    const verifyToken = (process.env.WHATSAPP_VERIFY_TOKEN || '').trim();
+    const appSecret = (process.env.WHATSAPP_APP_SECRET || '').trim();
+    const apiVersion = (process.env.WHATSAPP_GRAPH_API_VERSION || 'v21.0').trim().replace(/[^a-zA-Z0-9.]/g, '') || 'v21.0';
+    let adminDigits = adminNumberRaw.replace(/[^0-9]/g, '');
+    if (adminDigits.startsWith('01') && adminDigits.length === 11) {
+      adminDigits = `88${adminDigits}`;
+    }
+    const configured = Boolean(accessToken && phoneNumberId && adminDigits.length >= 10);
+    return {
+      accessToken,
+      phoneNumberId,
+      adminDigits,
+      verifyToken,
+      appSecret,
+      apiVersion,
+      configured
+    };
+  };
+
+  const pushWaMessage = (sessionId: string, msg: WaChatMessage) => {
+    if (!waThreads.has(sessionId) && waThreads.size >= WA_MAX_SESSIONS) {
+      const oldestKey = waThreads.keys().next().value;
+      if (oldestKey) waThreads.delete(oldestKey);
+    }
+    const list = waThreads.get(sessionId) || [];
+    if (list.some((m) => m.id === msg.id)) return;
+    list.push(msg);
+    if (list.length > WA_MAX_MSGS_PER_SESSION) {
+      list.splice(0, list.length - WA_MAX_MSGS_PER_SESSION);
+    }
+    waThreads.set(sessionId, list);
+  };
+
+  const safeCompareStrings = (a: string, b: string): boolean => {
+    const bufA = Buffer.from(a);
+    const bufB = Buffer.from(b);
+    if (bufA.length !== bufB.length) return false;
+    return crypto.timingSafeEqual(bufA, bufB);
+  };
+
+  const checkWaRateLimit = (ip: string): boolean => {
+    const now = Date.now();
+    const entry = waRateLimit.get(ip);
+    if (!entry || entry.resetAt <= now) {
+      waRateLimit.set(ip, { count: 1, resetAt: now + 60_000 });
+      if (waRateLimit.size > 1000) {
+        for (const [k, v] of waRateLimit) {
+          if (v.resetAt <= now) waRateLimit.delete(k);
+        }
+      }
+      return true;
+    }
+    if (entry.count >= 20) return false;
+    entry.count += 1;
+    return true;
+  };
+
+  app.get('/api/whatsapp/status', (_req: Request, res: Response) => {
+    const cfg = getWhatsAppConfig();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      configured: cfg.configured,
+      webhookConfigured: Boolean(cfg.verifyToken),
+      mode: cfg.configured ? 'cloud_api' : 'direct_link',
+      webhookPath: '/api/whatsapp/webhook'
+    });
+  });
+
+  app.get('/api/whatsapp/webhook', (req: Request, res: Response) => {
+    const cfg = getWhatsAppConfig();
+    const mode = typeof req.query['hub.mode'] === 'string' ? req.query['hub.mode'] : '';
+    const token = typeof req.query['hub.verify_token'] === 'string' ? req.query['hub.verify_token'] : '';
+    const challenge = typeof req.query['hub.challenge'] === 'string' ? req.query['hub.challenge'] : '';
+
+    if (!cfg.verifyToken) {
+      res.status(503).send('WhatsApp verify token not configured');
+      return;
+    }
+    if (mode === 'subscribe' && token && safeCompareStrings(token, cfg.verifyToken)) {
+      res.status(200).type('text/plain').send(challenge);
+      return;
+    }
+    res.status(403).send('Forbidden');
+  });
+
+  app.post('/api/whatsapp/webhook', (req: Request & { rawBody?: Buffer }, res: Response) => {
+    const cfg = getWhatsAppConfig();
+    if (!cfg.configured && !cfg.verifyToken) {
+      res.status(503).json({ ok: false, error: 'WhatsApp webhook not configured' });
+      return;
+    }
+
+    if (!cfg.appSecret) {
+      res.status(503).json({ ok: false, error: 'Webhook signature secret not configured' });
+      return;
+    }
+
+    const sigHeader = typeof req.headers['x-hub-signature-256'] === 'string'
+      ? req.headers['x-hub-signature-256']
+      : '';
+    if (!req.rawBody || !sigHeader.startsWith('sha256=')) {
+      res.status(401).json({ ok: false, error: 'Missing webhook signature' });
+      return;
+    }
+    const expectedSig =
+      'sha256=' +
+      crypto.createHmac('sha256', cfg.appSecret).update(req.rawBody).digest('hex');
+    if (!safeCompareStrings(sigHeader, expectedSig)) {
+      res.status(401).json({ ok: false, error: 'Invalid webhook signature' });
+      return;
+    }
+
+    try {
+      const body = req.body as {
+        entry?: Array<{
+          changes?: Array<{
+            value?: {
+              messages?: Array<{
+                id?: string;
+                from?: string;
+                type?: string;
+                timestamp?: string;
+                text?: { body?: string };
+              }>;
+            };
+          }>;
+        }>;
+      };
+
+      const entries = Array.isArray(body?.entry) ? body.entry : [];
+      for (const entry of entries) {
+        const changes = Array.isArray(entry?.changes) ? entry.changes : [];
+        for (const change of changes) {
+          const messages = Array.isArray(change?.value?.messages) ? change.value.messages : [];
+          for (const m of messages) {
+            if (m?.type !== 'text' || !m?.text?.body) continue;
+            const rawText = String(m.text.body).trim().slice(0, 1500);
+            if (!rawText) continue;
+            const fromDigits = String(m.from || '').replace(/[^0-9]/g, '');
+            const tagMatch = rawText.match(/\[#([a-zA-Z0-9_-]{12,64})\]/);
+            const targetSession =
+              (tagMatch && tagMatch[1]) ||
+              waPhoneToLastSession.get(fromDigits) ||
+              waPhoneToLastSession.get('__latest__');
+            if (!targetSession || !WA_SESSION_RE.test(targetSession)) continue;
+
+            const cleanedText = rawText.replace(/\[#[a-zA-Z0-9_-]{12,64}\]\s*/, '').trim();
+            if (!cleanedText) continue;
+
+            pushWaMessage(targetSession, {
+              id: typeof m.id === 'string' && m.id ? m.id : `wa-in-${Date.now()}`,
+              sender: 'agent',
+              text: cleanedText,
+              timestamp: new Date().toISOString(),
+              via: 'cloud_api'
+            });
+          }
+        }
+      }
+
+      res.status(200).json({ ok: true });
+    } catch {
+      res.status(400).json({ ok: false, error: 'Malformed webhook payload' });
+    }
+  });
+
+  app.get('/api/whatsapp/messages', (req: Request, res: Response) => {
+    const sessionId = typeof req.query.sessionId === 'string' ? req.query.sessionId.trim() : '';
+    if (!WA_SESSION_RE.test(sessionId)) {
+      res.status(400).json({ ok: false, error: 'Invalid sessionId' });
+      return;
+    }
+    const cfg = getWhatsAppConfig();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      configured: cfg.configured,
+      messages: waThreads.get(sessionId) || []
+    });
+  });
+
+  app.post('/api/whatsapp/send', async (req: Request, res: Response) => {
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    if (!checkWaRateLimit(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Too many messages. Please wait a moment.' });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      sessionId?: unknown;
+      text?: unknown;
+      visitorName?: unknown;
+      visitorPhone?: unknown;
+    };
+
+    const sessionId = typeof body.sessionId === 'string' ? body.sessionId.trim() : '';
+    const text = typeof body.text === 'string' ? body.text.trim().slice(0, 1500) : '';
+    const visitorName = typeof body.visitorName === 'string' ? body.visitorName.trim().slice(0, 80) : '';
+    const visitorPhone = typeof body.visitorPhone === 'string' ? body.visitorPhone.trim().slice(0, 30) : '';
+
+    if (!WA_SESSION_RE.test(sessionId)) {
+      res.status(400).json({ ok: false, error: 'Invalid sessionId' });
+      return;
+    }
+    if (!text) {
+      res.status(400).json({ ok: false, error: 'Message text is required' });
+      return;
+    }
+
+    const cfg = getWhatsAppConfig();
+    const visitorMsg: WaChatMessage = {
+      id: `v-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      sender: 'visitor',
+      text,
+      timestamp: new Date().toISOString(),
+      via: cfg.configured ? 'cloud_api' : 'site'
+    };
+    pushWaMessage(sessionId, visitorMsg);
+    waPhoneToLastSession.set('__latest__', sessionId);
+    if (cfg.adminDigits) {
+      waPhoneToLastSession.set(cfg.adminDigits, sessionId);
+    }
+
+    if (!cfg.configured) {
+      res.json({
+        ok: true,
+        mode: 'direct_link',
+        delivered: false,
+        message: visitorMsg
+      });
+      return;
+    }
+
+    const headerParts = ['[ওয়েবসাইট লাইভ চ্যাট]'];
+    if (visitorName) headerParts.push(`নাম: ${visitorName}`);
+    if (visitorPhone) headerParts.push(`মোবাইল: ${visitorPhone}`);
+    headerParts.push(`সেশন: [#${sessionId}]`);
+    const outboundBody = `${headerParts.join('\n')}\n\n${text}\n\n(রিপ্লাই করতে [#${sessionId}] সহ লিখুন অথবা সরাসরি উত্তর দিন)`;
+
+    try {
+      const endpoint = `https://graph.facebook.com/${cfg.apiVersion}/${encodeURIComponent(cfg.phoneNumberId)}/messages`;
+      const waRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${cfg.accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: cfg.adminDigits,
+          type: 'text',
+          text: { body: outboundBody }
+        }),
+        signal: AbortSignal.timeout(10_000)
+      });
+
+      if (!waRes.ok) {
+        console.error('WhatsApp Cloud API send failed with status', waRes.status);
+        res.status(502).json({
+          ok: false,
+          mode: 'cloud_api',
+          delivered: false,
+          error: 'Could not deliver message to WhatsApp API'
+        });
+        return;
+      }
+
+      res.json({
+        ok: true,
+        mode: 'cloud_api',
+        delivered: true,
+        message: visitorMsg
+      });
+    } catch (err) {
+      console.error('WhatsApp Cloud API request error:', err instanceof Error ? err.message : 'unknown');
+      res.status(502).json({
+        ok: false,
+        mode: 'cloud_api',
+        delivered: false,
+        error: 'WhatsApp API connection failed'
       });
     }
   });

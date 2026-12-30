@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { normalizePhoneForDial } from '../utils/phone';
+import { normalizePhoneForDial, toWhatsAppDigits } from '../utils/phone';
 import { useSite, DEFAULT_SITE_SETTINGS, DEFAULT_TYPOGRAPHY, type SiteSettings } from '../context/SiteContext';
 import { useAdmin } from '../context/AdminContext';
 import {
@@ -9,7 +9,10 @@ import {
   ShieldCheck,
   Type,
   Landmark,
-  Plane
+  Plane,
+  MessageCircle,
+  Copy,
+  Check
 } from 'lucide-react';
 import {
   DEFAULT_GOVT_HAJJ_NOTICE_CONFIG,
@@ -44,6 +47,70 @@ export const AdminSettings: React.FC = () => {
   const [adminPassInput, setAdminPassInput] = useState('');
   const [adminPassConfirm, setAdminPassConfirm] = useState('');
   const [showAdminPass, setShowAdminPass] = useState(false);
+
+  // WhatsApp Number & Live Chat API status (read-only status; no secrets in UI)
+  const extractInitialWaNumber = (rawUrl?: string, fallback?: string): string => {
+    const digits = toWhatsAppDigits(rawUrl || fallback, '');
+    return digits || '';
+  };
+  const [whatsappNumberInput, setWhatsappNumberInput] = useState(() =>
+    extractInitialWaNumber(siteSettings.footer?.whatsapp, companyInfo.whatsapp || companyInfo.phone1)
+  );
+  const [waApiStatus, setWaApiStatus] = useState<{
+    checked: boolean;
+    configured: boolean;
+    webhookPath: string;
+  }>({ checked: false, configured: false, webhookPath: '/api/whatsapp/webhook' });
+  const [copiedWebhook, setCopiedWebhook] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/whatsapp/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setWaApiStatus({
+          checked: true,
+          configured: Boolean(data.configured),
+          webhookPath: typeof data.webhookPath === 'string' ? data.webhookPath : '/api/whatsapp/webhook'
+        });
+      })
+      .catch(() => {
+        if (active) setWaApiStatus((prev) => ({ ...prev, checked: true }));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toWhatsAppUrlFromInput = (raw: string): string => {
+    const digits = toWhatsAppDigits(raw, '');
+    if (!digits) return '';
+    const normalized = digits.startsWith('01') && digits.length === 11 ? `88${digits}` : digits;
+    return `https://wa.me/${normalized}`;
+  };
+
+  const handleWhatsappNumberChange = (raw: string) => {
+    setWhatsappNumberInput(raw);
+    const waUrl = toWhatsAppUrlFromInput(raw);
+    companyDirtyRef.current = true;
+    setForm((prev) => ({
+      ...prev,
+      footer: { ...prev.footer, whatsapp: waUrl }
+    }));
+    setCompanyForm((prev) => ({
+      ...prev,
+      whatsapp: waUrl
+    }));
+  };
+
+  useEffect(() => {
+    if (!companyDirtyRef.current) {
+      setWhatsappNumberInput(
+        extractInitialWaNumber(siteSettings.footer?.whatsapp, companyInfo.whatsapp || companyInfo.phone1)
+      );
+    }
+  }, [siteSettings.footer?.whatsapp, companyInfo.whatsapp, companyInfo.phone1]);
 
   const fileToDataUrl = (file: File, cb: (url: string) => void) => {
     const r = new FileReader();
@@ -714,6 +781,87 @@ export const AdminSettings: React.FC = () => {
               }
               className={inputCls}
             />
+          </div>
+        </div>
+      </section>
+
+      {/* Section 9: WhatsApp Number & Live Chat Settings */}
+      <section className="space-y-4 pt-4 border-t border-stone-200">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-bold text-base text-[#0f2922] flex items-center gap-2">
+              <MessageCircle className="w-5 h-5 text-[#1FA855]" />
+              <span>৯. হোয়াটসঅ্যাপ নাম্বার ও লাইভ চ্যাট সেটিংস</span>
+            </h3>
+            <p className="text-xs text-stone-500 mt-0.5">
+              এখানে দেওয়া হোয়াটসঅ্যাপ নম্বরটি হোমপেজ লাইভ চ্যাট, হেডার, ফুটার ও সব হোয়াটসঅ্যাপ বাটনে সাথে সাথে আপডেট হবে।
+            </p>
+          </div>
+          {waApiStatus.checked && (
+            <span
+              className={`px-3 py-1 rounded-full text-[11px] font-bold border ${
+                waApiStatus.configured
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-amber-50 text-amber-800 border-amber-200'
+              }`}
+            >
+              {waApiStatus.configured ? 'WhatsApp Cloud API সক্রিয়' : 'ডাইরেক্ট লিংক মোড'}
+            </span>
+          )}
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4 bg-emerald-50/40 p-4 rounded-2xl border border-emerald-200/80">
+          <div>
+            <label className={labelCls}>হোয়াটসঅ্যাপ নম্বর (দেশের কোডসহ বা 01XXXXXXXXX)</label>
+            <input
+              type="text"
+              value={whatsappNumberInput}
+              onChange={(e) => handleWhatsappNumberChange(e.target.value)}
+              placeholder="যেমন: 8801768232501 বা 01768-232501"
+              className={`${inputCls} bg-white font-mono`}
+            />
+            <p className="text-[11px] text-stone-500 mt-1">
+              লিংক প্রিভিউ:{' '}
+              <strong className="font-mono text-[#0f2922]">
+                {toWhatsAppUrlFromInput(whatsappNumberInput) || 'নম্বর দেওয়া হয়নি'}
+              </strong>
+            </p>
+          </div>
+
+          <div>
+            <label className={labelCls}>Webhook URL (Meta WhatsApp Cloud API)</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                readOnly
+                value={
+                  typeof window !== 'undefined'
+                    ? `${window.location.origin}${waApiStatus.webhookPath}`
+                    : waApiStatus.webhookPath
+                }
+                className={`${inputCls} bg-white/80 font-mono text-xs text-stone-700`}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const full =
+                    typeof window !== 'undefined'
+                      ? `${window.location.origin}${waApiStatus.webhookPath}`
+                      : waApiStatus.webhookPath;
+                  navigator.clipboard?.writeText(full).catch(() => {});
+                  setCopiedWebhook(true);
+                  setTimeout(() => setCopiedWebhook(false), 2000);
+                  showToast('Webhook URL কপি হয়েছে');
+                }}
+                className="px-3 py-2.5 rounded-xl bg-[#0f2922] hover:bg-[#163c32] text-[#DCB473] text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                {copiedWebhook ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                <span>{copiedWebhook ? 'কপিড' : 'কপি'}</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-stone-500 mt-1">
+              টু-ওয়ে লাইভ চ্যাটের API টোকেন ও সিক্রেট নিরাপত্তার জন্য সার্ভার এনভায়রনমেন্টে (Settings / Secrets) সেট করুন।
+            </p>
           </div>
         </div>
       </section>

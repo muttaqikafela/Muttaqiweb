@@ -24,6 +24,27 @@ interface ChatMessage {
 
 const MESSAGES_STORAGE_KEY = 'muttaqi_live_chat_messages_v1';
 const VISITOR_STORAGE_KEY = 'muttaqi_live_chat_visitor_v1';
+const SESSION_STORAGE_KEY = 'muttaqi_live_chat_session_v1';
+
+const getOrCreateSessionId = (): string => {
+  try {
+    const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (saved && /^[a-zA-Z0-9_-]{12,64}$/.test(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  const randomPart =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '')
+      : `${Date.now()}${Math.random().toString(36).slice(2, 12)}`;
+  const id = `mc_${randomPart}`.slice(0, 32);
+  try {
+    localStorage.setItem(SESSION_STORAGE_KEY, id);
+  } catch {
+    // ignore storage errors
+  }
+  return id;
+};
 
 const QUICK_TOPICS = [
   'হজ্জ প্যাকেজ সম্পর্কে জানতে চাই',
@@ -60,6 +81,8 @@ export const LiveChatWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [showContactBar, setShowContactBar] = useState(false);
+  const [cloudApiActive, setCloudApiActive] = useState(false);
+  const [sessionId] = useState<string>(() => getOrCreateSessionId());
   const [visitorName, setVisitorName] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(VISITOR_STORAGE_KEY) || '{}');
@@ -135,6 +158,69 @@ export const LiveChatWidget: React.FC = () => {
     return () => clearTimeout(t);
   }, [isOpen, messages.length]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    fetch('/api/whatsapp/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setCloudApiActive(Boolean(data.configured));
+      })
+      .catch(() => {
+        if (active) setCloudApiActive(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !cloudApiActive) return;
+    let active = true;
+    const poll = () => {
+      fetch(`/api/whatsapp/messages?sessionId=${encodeURIComponent(sessionId)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data || !Array.isArray(data.messages)) return;
+          const serverReplies: ChatMessage[] = data.messages
+            .filter((m: { sender?: string; text?: string }) => m.sender === 'agent' && m.text)
+            .map((m: { id: string; text: string; timestamp?: string }) => ({
+              id: m.id,
+              sender: 'agent' as const,
+              text: m.text,
+              time: m.timestamp
+                ? (() => {
+                    try {
+                      return new Date(m.timestamp).toLocaleTimeString('bn-BD', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      });
+                    } catch {
+                      return getNowTime();
+                    }
+                  })()
+                : getNowTime()
+            }));
+          if (serverReplies.length === 0) return;
+          setMessages((prev) => {
+            const existingIds = new Set(prev.map((m) => m.id));
+            const newOnes = serverReplies.filter((m) => !existingIds.has(m.id));
+            return newOnes.length > 0 ? [...prev, ...newOnes] : prev;
+          });
+        })
+        .catch(() => {
+          // ignore transient polling failure
+        });
+    };
+    poll();
+    const timer = setInterval(poll, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [isOpen, cloudApiActive, sessionId]);
+
   const makeWhatsAppHref = (text?: string): string => {
     const cleanText = (text || '').trim();
     const header = visitorName.trim() ? `নাম: ${visitorName.trim()}\n` : '';
@@ -166,7 +252,9 @@ export const LiveChatWidget: React.FC = () => {
     const replyMsg: ChatMessage = {
       id: `a-${Date.now() + 1}`,
       sender: 'agent',
-      text: 'জাযাকাল্লাহু খাইর! আপনার বার্তাটি আমাদের ইনবক্সে সংরক্ষিত হয়েছে। তাৎক্ষণিক লাইভ রিপ্লাই পেতে নিচের বাটনে ক্লিক করে সরাসরি হোয়াটসঅ্যাপে পাঠিয়ে দিন।',
+      text: cloudApiActive
+        ? 'জাযাকাল্লাহু খাইর! আপনার বার্তাটি আমাদের হোয়াটসঅ্যাপ ও ইনবক্সে পাঠানো হয়েছে। উত্তর এখানেই দেখতে পাবেন, অথবা নিচের বাটনে সরাসরি হোয়াটসঅ্যাপেও কথা বলতে পারেন।'
+        : 'জাযাকাল্লাহু খাইর! আপনার বার্তাটি আমাদের ইনবক্সে সংরক্ষিত হয়েছে। তাৎক্ষণিক লাইভ রিপ্লাই পেতে নিচের বাটনে ক্লিক করে সরাসরি হোয়াটসঅ্যাপে পাঠিয়ে দিন।',
       time: now,
       whatsappText: text
     };
@@ -182,6 +270,19 @@ export const LiveChatWidget: React.FC = () => {
       registrationType: 'general',
       travelers: '১ জন',
       message: text
+    });
+
+    fetch('/api/whatsapp/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId,
+        text,
+        visitorName: visitorName.trim(),
+        visitorPhone: visitorPhone.trim()
+      })
+    }).catch(() => {
+      // direct WhatsApp link remains available as fallback
     });
   };
 
