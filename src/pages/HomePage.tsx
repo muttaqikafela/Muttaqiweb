@@ -10,7 +10,6 @@ import { HomeImageSlider } from '../components/HomeImageSlider';
 import { PrayerTimes } from '../components/PrayerTimes';
 import { AdRenderer } from '../components/AdRenderer';
 import { PrimaryHajiRegistrationModal } from '../components/PrimaryHajiRegistrationModal';
-import { LiveChatWidget } from '../components/LiveChatWidget';
 import { normalizeWhatsAppDigits, toCallHrefFromWhatsApp, toTelHref } from '../utils/phone';
 import {
   ArrowRight,
@@ -1034,7 +1033,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           );
         })()
       )}
-      <LiveChatWidget />
     </div>
   );
 };

@@ -2628,13 +2628,22 @@ async function startServer() {
     sender: 'visitor' | 'agent';
     text: string;
     timestamp: string;
-    via: 'cloud_api' | 'site';
+    via: 'cloud_api' | 'site' | 'admin_panel';
+  }
+
+  interface WaThreadMeta {
+    sessionId: string;
+    visitorName: string;
+    visitorPhone: string;
+    updatedAt: string;
+    unreadCount: number;
   }
 
   const WA_SESSION_RE = /^[a-zA-Z0-9_-]{12,64}$/;
   const WA_MAX_SESSIONS = 300;
   const WA_MAX_MSGS_PER_SESSION = 60;
   const waThreads = new Map<string, WaChatMessage[]>();
+  const waThreadMeta = new Map<string, WaThreadMeta>();
   const waPhoneToLastSession = new Map<string, string>();
   const waRateLimit = new Map<string, { count: number; resetAt: number }>();
 
@@ -2661,10 +2670,17 @@ async function startServer() {
     };
   };
 
-  const pushWaMessage = (sessionId: string, msg: WaChatMessage) => {
+  const pushWaMessage = (
+    sessionId: string,
+    msg: WaChatMessage,
+    metaPatch?: { visitorName?: string; visitorPhone?: string; incrementUnread?: boolean }
+  ) => {
     if (!waThreads.has(sessionId) && waThreads.size >= WA_MAX_SESSIONS) {
       const oldestKey = waThreads.keys().next().value;
-      if (oldestKey) waThreads.delete(oldestKey);
+      if (oldestKey) {
+        waThreads.delete(oldestKey);
+        waThreadMeta.delete(oldestKey);
+      }
     }
     const list = waThreads.get(sessionId) || [];
     if (list.some((m) => m.id === msg.id)) return;
@@ -2673,6 +2689,23 @@ async function startServer() {
       list.splice(0, list.length - WA_MAX_MSGS_PER_SESSION);
     }
     waThreads.set(sessionId, list);
+
+    const prevMeta = waThreadMeta.get(sessionId) || {
+      sessionId,
+      visitorName: '',
+      visitorPhone: '',
+      updatedAt: msg.timestamp,
+      unreadCount: 0
+    };
+    waThreadMeta.set(sessionId, {
+      sessionId,
+      visitorName: metaPatch?.visitorName || prevMeta.visitorName,
+      visitorPhone: metaPatch?.visitorPhone || prevMeta.visitorPhone,
+      updatedAt: msg.timestamp,
+      unreadCount: metaPatch?.incrementUnread
+        ? prevMeta.unreadCount + 1
+        : prevMeta.unreadCount
+    });
   };
 
   const safeCompareStrings = (a: string, b: string): boolean => {
@@ -2682,7 +2715,7 @@ async function startServer() {
     return crypto.timingSafeEqual(bufA, bufB);
   };
 
-  const checkWaRateLimit = (ip: string): boolean => {
+  const checkWaRateLimit = (ip: string, maxPerMin = 25): boolean => {
     const now = Date.now();
     const entry = waRateLimit.get(ip);
     if (!entry || entry.resetAt <= now) {
@@ -2694,7 +2727,7 @@ async function startServer() {
       }
       return true;
     }
-    if (entry.count >= 20) return false;
+    if (entry.count >= maxPerMin) return false;
     entry.count += 1;
     return true;
   };
@@ -2824,11 +2857,119 @@ async function startServer() {
     });
   });
 
+  app.get('/api/whatsapp/threads', (_req: Request, res: Response) => {
+    const threads = Array.from(waThreadMeta.values())
+      .map((meta) => ({
+        ...meta,
+        messages: waThreads.get(meta.sessionId) || []
+      }))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, threads });
+  });
+
+  app.post('/api/whatsapp/threads/:sessionId/read', (req: Request, res: Response) => {
+    const sessionId = typeof req.params.sessionId === 'string' ? req.params.sessionId.trim() : '';
+    if (!WA_SESSION_RE.test(sessionId)) {
+      res.status(400).json({ ok: false, error: 'Invalid sessionId' });
+      return;
+    }
+    const meta = waThreadMeta.get(sessionId);
+    if (meta) {
+      waThreadMeta.set(sessionId, { ...meta, unreadCount: 0 });
+    }
+    res.json({ ok: true });
+  });
+
+  app.post('/api/whatsapp/reply', async (req: Request, res: Response) => {
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    if (!checkWaRateLimit(`reply:${clientIp}`, 40)) {
+      res.status(429).json({ ok: false, error: 'Too many replies. Please wait a moment.' });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      sessionId?: unknown;
+      text?: unknown;
+      visitorName?: unknown;
+      visitorPhone?: unknown;
+    };
+
+    const sessionId = typeof body.sessionId === 'string' ? body.sessionId.trim() : '';
+    const text = typeof body.text === 'string' ? body.text.trim().slice(0, 1500) : '';
+    const visitorName = typeof body.visitorName === 'string' ? body.visitorName.trim().slice(0, 80) : '';
+    const visitorPhone = typeof body.visitorPhone === 'string' ? body.visitorPhone.trim().slice(0, 30) : '';
+
+    if (!WA_SESSION_RE.test(sessionId)) {
+      res.status(400).json({ ok: false, error: 'Invalid sessionId' });
+      return;
+    }
+    if (!text) {
+      res.status(400).json({ ok: false, error: 'Reply text is required' });
+      return;
+    }
+
+    const replyMsg: WaChatMessage = {
+      id: `adm-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      sender: 'agent',
+      text,
+      timestamp: new Date().toISOString(),
+      via: 'admin_panel'
+    };
+
+    pushWaMessage(sessionId, replyMsg, {
+      visitorName: visitorName || undefined,
+      visitorPhone: visitorPhone || undefined,
+      incrementUnread: false
+    });
+    const meta = waThreadMeta.get(sessionId);
+    if (meta) {
+      waThreadMeta.set(sessionId, { ...meta, unreadCount: 0 });
+    }
+
+    // Optionally forward reply to visitor's WhatsApp if Cloud API is configured & visitor gave a phone number
+    let whatsappDelivered = false;
+    const cfg = getWhatsAppConfig();
+    const targetRaw = (visitorPhone || meta?.visitorPhone || '').replace(/[^0-9]/g, '');
+    const targetDigits =
+      targetRaw.startsWith('01') && targetRaw.length === 11 ? `88${targetRaw}` : targetRaw;
+    if (cfg.configured && targetDigits.length >= 11 && targetDigits.length <= 15) {
+      try {
+        const endpoint = `https://graph.facebook.com/${cfg.apiVersion}/${encodeURIComponent(cfg.phoneNumberId)}/messages`;
+        const waRes = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${cfg.accessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            to: targetDigits,
+            type: 'text',
+            text: { body: text }
+          }),
+          signal: AbortSignal.timeout(10_000)
+        });
+        whatsappDelivered = waRes.ok;
+      } catch {
+        whatsappDelivered = false;
+      }
+    }
+
+    res.json({
+      ok: true,
+      message: replyMsg,
+      whatsappDelivered
+    });
+  });
+
   app.post('/api/whatsapp/send', async (req: Request, res: Response) => {
     const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
       .split(',')[0]
       .trim();
-    if (!checkWaRateLimit(clientIp)) {
+    if (!checkWaRateLimit(clientIp, 20)) {
       res.status(429).json({ ok: false, error: 'Too many messages. Please wait a moment.' });
       return;
     }
@@ -2862,7 +3003,11 @@ async function startServer() {
       timestamp: new Date().toISOString(),
       via: cfg.configured ? 'cloud_api' : 'site'
     };
-    pushWaMessage(sessionId, visitorMsg);
+    pushWaMessage(sessionId, visitorMsg, {
+      visitorName,
+      visitorPhone,
+      incrementUnread: true
+    });
     waPhoneToLastSession.set('__latest__', sessionId);
     if (cfg.adminDigits) {
       waPhoneToLastSession.set(cfg.adminDigits, sessionId);

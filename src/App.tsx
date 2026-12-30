@@ -22,6 +22,7 @@ import { ReviewEditModal } from './components/ReviewEditModal';
 import { InquiryEditModal } from './components/InquiryEditModal';
 import { HajiPortalModal } from './components/HajiPortalModal';
 import { ScrollNavigationButtons } from './components/ScrollNavigationButtons';
+import { LiveChatWidget } from './components/LiveChatWidget';
 import { CheckCircle, AlertTriangle, RotateCcw, Home, User, Receipt, ArrowLeft } from 'lucide-react';
 
 interface ErrorBoundaryState {
@@ -377,8 +378,15 @@ function AppContent() {
 
       {/* Global Transparent Float-up Scroll Navigation Buttons */}
       <ScrollNavigationButtons
-        bottomOffsetClass={currentPage === 'home' ? 'bottom-[5.25rem] sm:bottom-[5.75rem]' : 'bottom-6 sm:bottom-8'}
+        bottomOffsetClass={
+          currentPage === 'home' || isAdminLoggedIn
+            ? 'bottom-[5.25rem] sm:bottom-[5.75rem]'
+            : 'bottom-6 sm:bottom-8'
+        }
       />
+
+      {/* Live Chat Widget (Homepage for visitors + Admin Chat Inbox when signed in) */}
+      {(currentPage === 'home' || isAdminLoggedIn) && <LiveChatWidget />}
     </div>
   );
 }
