@@ -563,26 +563,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
     updateStats(statsForm);
   };
 
+  useEffect(() => {
+    if (!isAdminLoggedIn && !isDeveloper) {
+      if (window.location.hash !== '#home') {
+        window.location.hash = 'home';
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [isAdminLoggedIn, isDeveloper]);
+
   if (!isAdminLoggedIn && !isDeveloper) {
-    return (
-      <div className="min-h-screen bg-stone-100 flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-3xl max-w-md w-full shadow-xl text-center border border-stone-200">
-          <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Settings className="w-8 h-8" />
-          </div>
-          <h2 className="text-2xl font-bold text-stone-900 mb-2">প্রবেশাধিকার সংরক্ষিত</h2>
-          <p className="text-sm text-stone-600 mb-6">
-            এই ড্যাশবোর্ডটি অ্যাক্সেস করার জন্য আপনাকে এডমিন হিসেবে লগইন করতে হবে।
-          </p>
-          <button
-            onClick={() => setCurrentPage('home')}
-            className="w-full py-2.5 bg-[#0f2922] text-[#DCB473] font-semibold rounded-xl"
-          >
-            হোম পেইজে ফিরে যান
-          </button>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (

@@ -136,6 +136,29 @@ function AppContent() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  // Direct silent redirect to homepage on any logout (admin or haji)
+  useEffect(() => {
+    const handleSilentLogoutRedirect = () => {
+      setLoginModalOpen(false);
+      setHajiProfileOpen(false);
+      setSelectedService(null);
+      setInquiryModalOpen(false);
+      setPageHistory([]);
+      setCurrentPage('home');
+      if (window.location.hash !== '#home') {
+        window.location.hash = 'home';
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    window.addEventListener('muttaqi_admin_logout', handleSilentLogoutRedirect);
+    window.addEventListener('muttaqi_haji_logout', handleSilentLogoutRedirect);
+    return () => {
+      window.removeEventListener('muttaqi_admin_logout', handleSilentLogoutRedirect);
+      window.removeEventListener('muttaqi_haji_logout', handleSilentLogoutRedirect);
+    };
+  }, []);
+
   const handlePageChange = (page: PageId) => {
     if (page !== currentPage) {
       setPageHistory((prev) => [...prev.slice(-19), currentPage]);

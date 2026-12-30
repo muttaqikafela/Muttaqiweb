@@ -3622,7 +3622,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       window.dispatchEvent(new CustomEvent('muttaqi_admin_logout'));
     } catch {}
-    showToast('এডমিন লগআউট সম্পন্ন হয়েছে।');
+    setToastMessage(null);
   };
 
   const hajiLogin = async (userIdOrMobile: string, pass?: string): Promise<HajiLoginResult> => {
@@ -3761,7 +3761,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       window.dispatchEvent(new CustomEvent('muttaqi_haji_logout'));
     } catch {}
-    showToast('হাজী পোর্টাল লগআউট সম্পন্ন হয়েছে।');
+    setToastMessage(null);
   };
 
   const updateCompanyInfo = (info: Partial<CompanyInfo>) => {

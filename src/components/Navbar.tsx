@@ -42,7 +42,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const { isAdminLoggedIn, logout, companyInfo, activeHajiSession, hajiLogout, hajiFinanceRecords } = useAdmin();
   const { siteSettings, developerLogout } = useSite();
-  const handleLogout = () => { developerLogout(); logout(); };
+  const handleLogout = () => {
+    developerLogout();
+    logout();
+    setMobileMenuOpen(false);
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPortalMenuOpen, setIsPortalMenuOpen] = useState(false);
   const [isMobilePortalOpen, setIsMobilePortalOpen] = useState(false);
