@@ -551,10 +551,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <ChevronUp className="w-4 h-4 text-[#8B6B23]" />
                           </span>
                         ) : (
-                          <span className="package-ribbon-label relative z-10 text-xs font-extrabold text-[#FFF7E6] flex items-center gap-1.5 drop-shadow-2xs">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#F2D080]" />
+                          <span className="package-ribbon-label relative z-10 text-xs font-extrabold text-[#06231A] flex items-center gap-1.5">
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#0B3D2E]" />
                             <span>মোর</span>
-                            <ChevronDown className="w-3.5 h-3.5 text-[#F2D080]" />
+                            <ChevronDown className="w-3.5 h-3.5 text-[#0B3D2E]" />
                           </span>
                         )}
                       </div>

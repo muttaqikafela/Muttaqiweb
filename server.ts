@@ -2449,7 +2449,7 @@ async function startServer() {
         'Analyze this uploaded passport image or PDF (commonly a Bangladeshi e-Passport with TWO pages: a Personal Data & Emergency Contact page on top/right and a Bio Data page on bottom/left, sometimes photographed with slight tilt or colored background patterns).',
         'Ignore any colored annotation boxes, borders, or security guilloche wave patterns. Extract ONLY text clearly printed on the document. If a field is blank or unreadable, return "" (do NOT guess or invent values).',
         'Field extraction rules:',
-        '1. nameEn: Full name of the passport holder in English uppercase (read directly from "Name:" on the Personal Data page and cross-check with "Given Name" + "Surname" on the Bio Data page, e.g., "MST NASIMA BIBI" or "MD ABDUS SALAM"; NEVER include MRZ "<" filler or stray C/K/L characters misread from "<").',
+        '1. nameEn: Full name of the passport holder in English uppercase, Given Name first followed by Surname (read directly from "Name:" on the Personal Data page and cross-check with "Given Name" + "Surname" on the Bio Data page, e.g., "MST NASIMA BIBI", "MD ABDUS SALAM", or "MD JAHIDUR SARDAR"; NEVER return Surname first and NEVER include MRZ "<" filler or stray C/K/L/S characters misread from "<").',
         '2. dateOfBirth: Date of birth formatted strictly as YYYY-MM-DD (e.g., "1971-08-23").',
         '3. nidNo: National ID / NID / Personal No. (usually 10, 13, or 17 digits under Personal No. or NID No.). Remove spaces.',
         '4. passportNo: Passport number in uppercase without spaces (e.g., "A24822873").',

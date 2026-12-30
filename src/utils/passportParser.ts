@@ -148,6 +148,24 @@ function cleanPersonNameTokens(rawName: string): string {
   return expandedTokens.join(' ').trim();
 }
 
+function isLikelyMrzTrailingFiller(pt: string, mt: string): boolean {
+  if (pt.length < 3 || mt.length <= pt.length || !mt.startsWith(pt)) return false;
+  const suffix = mt.slice(pt.length);
+  if (suffix.length > 2) return false;
+  if (/^[CKL]+$/.test(suffix)) return true;
+  // MRZ "<" misread as trailing "S" after a consonant-ending name word (e.g. "SARDAR" vs "SARDARS", "JAHIDUR" vs "JAHIDURS").
+  // Keeps genuine vowel+S names intact when printed OCR clipped the final "S" (e.g. "ABDU" vs "ABDUS", "BISWA" vs "BISWAS") and protects "SHAMS".
+  if (
+    /^S+$/.test(suffix) &&
+    pt.length >= 4 &&
+    /[BCDFGHJKLMNPQRSTVWXYZ]$/.test(pt) &&
+    mt !== 'SHAMS'
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function alignNameTokenPair(pt: string, mt: string): string {
   if (pt === mt) return pt;
   // MRZ "<" misread as leading C/K/L/S on MRZ token (e.g. "CABDUS" vs "ABDUS", "KALTAF" vs "ALTAF")
@@ -157,8 +175,8 @@ function alignNameTokenPair(pt: string, mt: string): string {
   if (pt.length >= 5 && /^[CKLS][A-Z]+$/.test(pt) && pt.slice(1) === mt) {
     return mt;
   }
-  // MRZ "<" misread as trailing C/K/L attached to short word (e.g. "ALIK" vs "ALI")
-  if (pt.length >= 3 && mt.length === pt.length + 1 && mt.startsWith(pt) && /[CK]$/.test(mt)) {
+  // MRZ "<" misread as trailing C/K/L/S attached to a printed name word (e.g. "ALIK" vs "ALI", "SARDARS" vs "SARDAR", "JAHIDURS" vs "JAHIDUR")
+  if (isLikelyMrzTrailingFiller(pt, mt)) {
     return pt;
   }
   // Printed OCR clipped 1-2 trailing chars while MRZ kept full word (e.g. "AL" vs "ALI", "BIB" vs "BIBI")
@@ -183,6 +201,16 @@ function alignNameTokenPair(pt: string, mt: string): string {
   return mt;
 }
 
+function tokensCompatibleIgnoringMrzNoise(pt: string, mt: string): boolean {
+  if (pt === mt) return true;
+  if (mt.length >= 5 && /^[CKLS][A-Z]+$/.test(mt) && mt.slice(1) === pt) return true;
+  if (pt.length >= 5 && /^[CKLS][A-Z]+$/.test(pt) && pt.slice(1) === mt) return true;
+  if (isLikelyMrzTrailingFiller(pt, mt)) return true;
+  if (pt.length >= 2 && mt.startsWith(pt) && mt.length - pt.length <= 2) return true;
+  if (mt.length >= 2 && pt.startsWith(mt) && pt.length - mt.length <= 2) return true;
+  return false;
+}
+
 // Reconcile printed name with reliable OCR-B MRZ name
 function reconcilePrintedAndMrzName(printedName: string, mrzName: string): string {
   const pClean = cleanPersonNameTokens(printedName);
@@ -203,8 +231,22 @@ function reconcilePrintedAndMrzName(printedName: string, mrzName: string): strin
   const pTokens = pClean.split(/\s+/).filter(Boolean);
   const mTokens = mClean.split(/\s+/).filter(Boolean);
 
-  // Token-by-token alignment when both sources have the same number of words (fixes "MD ALTAF AL" + "MD KALTAF ALI" -> "MD ALTAF ALI" and "MD ABDUS SALAM" + "MD CABDUS SALAM" -> "MD ABDUS SALAM")
+  // Order-independent 1-to-1 alignment when MRZ has the same words in Surname-first order (e.g. "MD JAHIDUR SARDAR" + "SARDARS MD JAHIDURS" -> "MD JAHIDUR SARDAR")
   if (pTokens.length >= 2 && pTokens.length === mTokens.length) {
+    const usedMrzIdx = new Set<number>();
+    const matchedInPrintedOrder: string[] = [];
+    for (const pt of pTokens) {
+      const mIdx = mTokens.findIndex(
+        (mt, idx) => !usedMrzIdx.has(idx) && tokensCompatibleIgnoringMrzNoise(pt, mt)
+      );
+      if (mIdx >= 0) {
+        usedMrzIdx.add(mIdx);
+        matchedInPrintedOrder.push(alignNameTokenPair(pt, mTokens[mIdx]));
+      }
+    }
+    if (matchedInPrintedOrder.length === pTokens.length) {
+      return matchedInPrintedOrder.join(' ').trim();
+    }
     const aligned = pTokens.map((pt, idx) => alignNameTokenPair(pt, mTokens[idx]));
     return aligned.join(' ').trim();
   }
@@ -238,6 +280,16 @@ function reconcilePrintedAndMrzName(printedName: string, mrzName: string): strin
     return pClean;
   }
 
+  // When MRZ merged two adjacent words with a single misread "<" filler (e.g. "MD JAHIDURSSARDAR"), keep clean printed spacing
+  if (pTokens.length >= 2 && mTokens.length < pTokens.length) {
+    const flexPattern = pTokens
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('[CKLS]{0,2}');
+    if (new RegExp(`^[CKLS]{0,1}${flexPattern}[CKLS]{0,2}$`).test(mCompact)) {
+      return pClean;
+    }
+  }
+
   // When MRZ has complete Given Name + Surname (>= 2 tokens, e.g. "MD ALTAF ALI"), reject corrupted extra words while stripping "<" misreads
   if (mTokens.length >= 2) {
     const expanded: string[] = [];
@@ -256,12 +308,7 @@ function reconcilePrintedAndMrzName(printedName: string, mrzName: string): strin
         }
       }
       if (!splitMatch) {
-        const directTokenMatch = pTokens.find(
-          (pt) =>
-            pt === mt ||
-            (mt.length >= 5 && /^[CKLS]{1,2}[A-Z]+$/.test(mt) && mt.endsWith(pt) && mt.length - pt.length <= 2) ||
-            (pt.length >= 2 && mt.startsWith(pt) && mt.length - pt.length <= 2)
-        );
+        const directTokenMatch = pTokens.find((pt) => tokensCompatibleIgnoringMrzNoise(pt, mt));
         if (directTokenMatch) {
           splitMatch = alignNameTokenPair(directTokenMatch, mt);
         }
@@ -400,11 +447,12 @@ function parseMrzFromText(text: string): MrzParsed {
     if (m1) {
       // Truncate if MRZ Line 2 got concatenated on the same line
       const line1Only = m1[1].replace(new RegExp(`[A-Z]{1,2}\\d{7,8}${bgdPat}.*$`), '');
-      // Strip trailing MRZ filler ("<<LLLLLL" / "LLLLLL" / "<<<") without matching 4-char "<K<K" name separators
-      const namePayload = line1Only.replace(/(?:<{2,}[LCKE<]{2,}|[LCKE<]{6,}|<{3,})[A-Z0-9<]*$/, '');
-      // Handle << as well as OCR misreads like <K<K, <K<, K<, CK, LK before common prefixes
+      // Strip trailing MRZ filler ("<<LLLLLL" / "LLLLLL" / "<<<") without matching "<<" before Given Name or eating trailing L/C/K/E (e.g. KAMAL<<<)
+      const namePayload = line1Only.replace(/(?:<{2,}[LCKE<]{2,}|[LCKE]{6,}|<{3,})[A-Z0-9<]*$/, '');
+      // Handle << as well as OCR misreads like <K<K, <S<, <K<, K<, CK, LK before common prefixes.
+      // Require '<' lookahead after [LCKS] so real name initials after '<' (e.g. MD<SHAMS, MD<SALAM, MD<KAMAL) are never eaten.
       const parts = namePayload
-        .split(/(?:<{2,}|(?:<[LCK])+<?|L{3,}|(?:[LCK]{1,2}<|<[LCK]|[LCK]{2})(?=(?:MD|MST|MOHD|ALHAJ|HAJI|SK)[A-Z<]))/)
+        .split(/(?:<{2,}|(?:<[LCKS](?=<))+<?|L{3,}|(?:[LCK]{1,2}<|<[LCK]|[LCK]{2})(?=(?:MD|MST|MOHD|ALHAJ|HAJI|SK)[A-Z<]))/)
         .filter(Boolean);
       if (parts.length >= 2) {
         const surname = cleanMrzNameSegment(parts[0]);
@@ -415,7 +463,19 @@ function parseMrzFromText(text: string): MrzParsed {
           result.nameEn = (given || surname).trim();
         }
       } else if (parts.length === 1) {
-        result.nameEn = cleanMrzNameSegment(parts[0]);
+        const single = cleanMrzNameSegment(parts[0]);
+        const singleTokens = single.split(/\s+/).filter(Boolean);
+        // If "<<" was misread (e.g. "SARDARS<MD<JAHIDURS"), rotate surname before MD/MST/MOHD/ALHAJ/HAJI to the end
+        const titlePos = singleTokens.findIndex(
+          (t, idx) => idx > 0 && /^(?:MD|MST|MOHD|ALHAJ|HAJI)$/.test(t)
+        );
+        if (titlePos > 0) {
+          result.nameEn = [...singleTokens.slice(titlePos), ...singleTokens.slice(0, titlePos)]
+            .join(' ')
+            .trim();
+        } else {
+          result.nameEn = single;
+        }
       }
       break;
     }
@@ -966,7 +1026,7 @@ export function parseBangladeshiPassportOcrText(
     printedName = nameCandidates[0] || '';
   }
 
-  // Fallback: if MRZ name exists (even with a stray "<" -> C/K/L/S) and ANY printed line contains the clean words (e.g. "MD ABDUS SALAM")
+  // Fallback: if MRZ name exists (even with a stray "<" -> C/K/L/S) and ANY printed line contains the clean words (e.g. "MD ABDUS SALAM", "MD JAHIDUR SARDAR")
   if (!printedName && mrz.nameEn) {
     const mrzTokens = cleanPersonNameTokens(mrz.nameEn).split(/\s+/).filter(Boolean);
     const mrzCompact = mrzTokens.join('');
@@ -984,7 +1044,21 @@ export function parseBangladeshiPassportOcrText(
           for (let end = start + 2; end <= tokens.length; end++) {
             const slice = tokens.slice(start, end);
             const joined = slice.join('');
-            if (joined === mrzCompact || joined === mrzStrippedCompact) {
+            const matchesExactOrPrefix = joined === mrzCompact || joined === mrzStrippedCompact;
+            const matchesUnorderedMrz =
+              slice.length === mrzTokens.length &&
+              (() => {
+                const used = new Set<number>();
+                return slice.every((pt) => {
+                  const idx = mrzTokens.findIndex(
+                    (mt, mIdx) => !used.has(mIdx) && tokensCompatibleIgnoringMrzNoise(pt, mt)
+                  );
+                  if (idx < 0) return false;
+                  used.add(idx);
+                  return true;
+                });
+              })();
+            if (matchesExactOrPrefix || matchesUnorderedMrz) {
               printedName = slice.join(' ');
               break;
             }
