@@ -1012,3 +1012,104 @@
   }
 }
 
+/* Cloth curtain drop-down unfold animation for Hajj package cards */
+@keyframes clothCurtainDrop {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(-24deg) scaleY(0.14) translateY(-10px);
+    filter: brightness(0.92);
+  }
+  40% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(9deg) scaleY(0.97) translateY(0);
+    filter: brightness(0.97);
+  }
+  66% {
+    transform: perspective(1000px) rotateX(-4.5deg) scaleY(1.012) translateY(0);
+    filter: brightness(1);
+  }
+  84% {
+    transform: perspective(1000px) rotateX(2deg) scaleY(0.996) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(0deg) scaleY(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes clothCurtainSheen {
+  0% {
+    opacity: 0.6;
+    transform: translateY(-100%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+.package-curtain-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.package-curtain-shell.is-open {
+  grid-template-rows: 1fr;
+}
+
+.package-curtain-inner {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 680ms;
+}
+
+.package-curtain-shell.is-open .package-curtain-inner {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+.package-curtain-fabric {
+  position: relative;
+  transform-origin: top center;
+  opacity: 0;
+  transform: perspective(1000px) rotateX(-16deg) scaleY(0.92);
+  transition:
+    opacity 280ms ease,
+    transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.package-curtain-shell.is-open .package-curtain-fabric {
+  opacity: 1;
+  transform: perspective(1000px) rotateX(0deg) scaleY(1);
+  animation: clothCurtainDrop 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.package-curtain-shell.is-open .package-curtain-fabric::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 61, 46, 0.14) 0%,
+    rgba(255, 255, 255, 0.35) 32%,
+    rgba(201, 162, 75, 0.1) 62%,
+    transparent 100%
+  );
+  animation: clothCurtainSheen 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .package-curtain-shell {
+    transition-duration: 180ms;
+  }
+  .package-curtain-shell.is-open .package-curtain-fabric {
+    animation: none;
+    transform: none;
+  }
+  .package-curtain-shell.is-open .package-curtain-fabric::after {
+    display: none;
+  }
+}
