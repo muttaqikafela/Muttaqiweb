@@ -376,7 +376,9 @@ function AppContent() {
       )}
 
       {/* Global Transparent Float-up Scroll Navigation Buttons */}
-      <ScrollNavigationButtons />
+      <ScrollNavigationButtons
+        bottomOffsetClass={currentPage === 'home' ? 'bottom-[5.25rem] sm:bottom-[5.75rem]' : 'bottom-6 sm:bottom-8'}
+      />
     </div>
   );
 }

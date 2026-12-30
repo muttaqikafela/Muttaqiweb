@@ -12,7 +12,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { WhatsAppIcon } from './BrandIcons';
-import { toTelHref, toWhatsAppDigits } from '../utils/phone';
+import { toCallHrefFromWhatsApp, toWhatsAppDigits } from '../utils/phone';
 
 interface ChatMessage {
   id: string;
@@ -125,8 +125,12 @@ export const LiveChatWidget: React.FC = () => {
   );
 
   const telHref = useMemo(
-    () => toTelHref(siteSettings.footer?.phone || companyInfo.phone1, '01768232501'),
-    [siteSettings.footer?.phone, companyInfo.phone1]
+    () =>
+      toCallHrefFromWhatsApp(
+        siteSettings.footer?.whatsapp || companyInfo.whatsapp,
+        siteSettings.footer?.phone || companyInfo.phone1
+      ),
+    [siteSettings.footer?.whatsapp, siteSettings.footer?.phone, companyInfo.whatsapp, companyInfo.phone1]
   );
 
   const siteTitle = siteSettings.siteNameBn || companyInfo.name || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি';
@@ -300,7 +304,7 @@ export const LiveChatWidget: React.FC = () => {
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed left-4 sm:left-6 bottom-5 sm:bottom-7 z-[65] flex flex-col items-start gap-3">
+    <div className="fixed right-4 sm:right-6 bottom-5 sm:bottom-7 z-[65] flex flex-col items-end gap-3">
       {/* Chat Window */}
       {isOpen && (
         <div

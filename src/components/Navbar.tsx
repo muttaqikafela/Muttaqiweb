@@ -4,7 +4,7 @@ import { useAdmin } from '../context/AdminContext';
 import { useSite, DEFAULT_HAJJ_FLIGHT_TICKETS_CONFIG } from '../context/SiteContext';
 import { useLiquidIndicator } from '../utils/liquidMotion';
 import { ALL_VISA_PORTALS, PASSPORT_PORTALS } from './VisaCheckPortal';
-import { toTelHref, toWhatsAppDigits } from '../utils/phone';
+import { normalizeWhatsAppDigits, toCallHrefFromWhatsApp, toWhatsAppDisplayPhone } from '../utils/phone';
 import {
   Phone,
   Menu,
@@ -443,30 +443,37 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Header Action Buttons (WhatsApp, Call, Login, Mobile Menu) */}
           <div className="flex items-center gap-[6px] shrink-0">
-            {/* 1. WhatsApp Button (হোয়াটস অ্যাপ বাটন) */}
-            <a
-              href={
-                companyInfo.whatsapp ||
-                `https://wa.me/${toWhatsAppDigits(companyInfo.phone1)}`
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-[32px] w-[32px] items-center justify-center p-0 text-white bg-[#1FA855] hover:bg-[#198E47] rounded-full transition-colors cursor-pointer shrink-0"
-              title="হোয়াটসঅ্যাপে চ্যাট করুন"
-              aria-label="হোয়াটসঅ্যাপে চ্যাট করুন"
-            >
-              <WhatsAppIcon className="w-[16px] h-[16px] text-white shrink-0" />
-            </a>
+            {/* Hide WhatsApp & Call icons when logged into Admin Panel; visible again on logout/homepage */}
+            {!isAdminLoggedIn && (
+              <>
+                {/* 1. WhatsApp Button (হোয়াটস অ্যাপ বাটন) */}
+                <a
+                  href={`https://wa.me/${normalizeWhatsAppDigits(
+                    siteSettings.footer?.whatsapp || companyInfo.whatsapp || companyInfo.phone1
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-[32px] w-[32px] items-center justify-center p-0 text-white bg-[#1FA855] hover:bg-[#198E47] rounded-full transition-colors cursor-pointer shrink-0"
+                  title="হোয়াটসঅ্যাপে চ্যাট করুন"
+                  aria-label="হোয়াটসঅ্যাপে চ্যাট করুন"
+                >
+                  <WhatsAppIcon className="w-[16px] h-[16px] text-white shrink-0" />
+                </a>
 
-            {/* 2. Call Button (কল করুন) */}
-            <a
-              href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
-              className="hidden md:inline-flex h-[32px] items-center gap-[5px] px-[10px] text-[13px] font-medium text-white bg-[#0B3D2E] hover:bg-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap shrink-0 leading-none"
-              title="সরাসরি কল করুন"
-            >
-              <Phone className="w-[13px] h-[13px] text-[#C9A24B] shrink-0" />
-              <span>কল করুন</span>
-            </a>
+                {/* 2. Call Button (কল করুন — uses exact WhatsApp number) */}
+                <a
+                  href={toCallHrefFromWhatsApp(
+                    siteSettings.footer?.whatsapp || companyInfo.whatsapp,
+                    companyInfo.phone1 || companyInfo.phone1Display
+                  )}
+                  className="hidden md:inline-flex h-[32px] items-center gap-[5px] px-[10px] text-[13px] font-medium text-white bg-[#0B3D2E] hover:bg-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap shrink-0 leading-none"
+                  title="সরাসরি কল করুন"
+                >
+                  <Phone className="w-[13px] h-[13px] text-[#C9A24B] shrink-0" />
+                  <span>কল করুন</span>
+                </a>
+              </>
+            )}
 
             {/* 3. Login / Profile Button (হাজী প্রোফাইল ও এডমিন লগইন) */}
             {activeHajiSession ? (
@@ -820,26 +827,38 @@ export const Navbar: React.FC<NavbarProps> = ({
               প্যাকেজ অনুসন্ধান করুন
             </button>
 
-            <a
-              href={
-                companyInfo.whatsapp ||
-                `https://wa.me/${toWhatsAppDigits(companyInfo.phone1)}`
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 bg-[#1FA855] hover:bg-[#199147] text-white font-semibold rounded-lg text-center flex items-center justify-center gap-2 text-sm shadow-xs transition-colors"
-            >
-              <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>হোয়াটসঅ্যাপে চ্যাট করুন</span>
-            </a>
+            {!isAdminLoggedIn && (
+              <>
+                <a
+                  href={`https://wa.me/${normalizeWhatsAppDigits(
+                    siteSettings.footer?.whatsapp || companyInfo.whatsapp || companyInfo.phone1
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-4 bg-[#1FA855] hover:bg-[#199147] text-white font-semibold rounded-lg text-center flex items-center justify-center gap-2 text-sm shadow-xs transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                  <span>হোয়াটসঅ্যাপে চ্যাট করুন</span>
+                </a>
 
-            <a
-              href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
-              className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-medium rounded-lg text-center flex items-center justify-center gap-2 text-sm"
-            >
-              <Phone className="w-4 h-4 text-[#C9A24B]" />
-              <span>সরাসরি কল: {companyInfo.phone1Display}</span>
-            </a>
+                <a
+                  href={toCallHrefFromWhatsApp(
+                    siteSettings.footer?.whatsapp || companyInfo.whatsapp,
+                    companyInfo.phone1 || companyInfo.phone1Display
+                  )}
+                  className="w-full py-2.5 px-4 bg-[#0B3D2E] hover:bg-[#0F4C3A] text-white font-medium rounded-lg text-center flex items-center justify-center gap-2 text-sm"
+                >
+                  <Phone className="w-4 h-4 text-[#C9A24B]" />
+                  <span>
+                    সরাসরি কল:{' '}
+                    {toWhatsAppDisplayPhone(
+                      siteSettings.footer?.whatsapp || companyInfo.whatsapp,
+                      companyInfo.phone1Display
+                    )}
+                  </span>
+                </a>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 
-export const ScrollNavigationButtons: React.FC = () => {
+interface ScrollNavigationButtonsProps {
+  bottomOffsetClass?: string;
+}
+
+export const ScrollNavigationButtons: React.FC<ScrollNavigationButtonsProps> = ({
+  bottomOffsetClass = 'bottom-6 sm:bottom-8'
+}) => {
   const [isVisible, setIsVisible] = useState(false);
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(true);
@@ -58,7 +64,7 @@ export const ScrollNavigationButtons: React.FC = () => {
   return (
     <div
       aria-label="পৃষ্ঠায় উপরে ও নিচে স্ক্রোল করুন"
-      className={`fixed right-4 sm:right-6 bottom-6 sm:bottom-8 z-[60] flex flex-col items-center gap-2 transition-all duration-300 ease-out pointer-events-auto ${
+      className={`fixed right-4 sm:right-6 ${bottomOffsetClass} z-[60] flex flex-col items-center gap-2 transition-all duration-300 ease-out pointer-events-auto ${
         isVisible
           ? 'translate-y-0 opacity-100 scale-100'
           : 'translate-y-8 opacity-0 pointer-events-none scale-90'

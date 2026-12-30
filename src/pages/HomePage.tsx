@@ -11,7 +11,7 @@ import { PrayerTimes } from '../components/PrayerTimes';
 import { AdRenderer } from '../components/AdRenderer';
 import { PrimaryHajiRegistrationModal } from '../components/PrimaryHajiRegistrationModal';
 import { LiveChatWidget } from '../components/LiveChatWidget';
-import { toTelHref, toWhatsAppDigits } from '../utils/phone';
+import { normalizeWhatsAppDigits, toCallHrefFromWhatsApp, toTelHref } from '../utils/phone';
 import {
   ArrowRight,
   CheckCircle2,
@@ -1005,12 +1005,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </button>
 
                   <a
-                    href={
-                      companyInfo.whatsapp ||
-                      `https://wa.me/${toWhatsAppDigits(companyInfo.phone1)}?text=${encodeURIComponent(
-                        `আসসালামু আলাইকুম, আমি মুত্তাকী কাফেলার "${activePkg.title}" এর জন্য [হোটেল: ${hotel.name}], [বিমান: ${plane.name}], [যাত্রী: ${travelers} জন] পছন্দ করেছি। আনুমানিক মোট খরচ ৳${totalPrice.toLocaleString('bn-BD')}। আমি এই প্যাকেজে বিস্তারিত ও বুকিং করতে আগ্রহী।`
-                      )}`
-                    }
+                    href={`https://wa.me/${normalizeWhatsAppDigits(
+                      siteSettings.footer?.whatsapp || companyInfo.whatsapp || companyInfo.phone1
+                    )}?text=${encodeURIComponent(
+                      `আসসালামু আলাইকুম, আমি মুত্তাকী কাফেলার "${activePkg.title}" এর জন্য [হোটেল: ${hotel.name}], [বিমান: ${plane.name}], [যাত্রী: ${travelers} জন] পছন্দ করেছি। আনুমানিক মোট খরচ ৳${totalPrice.toLocaleString('bn-BD')}। আমি এই প্যাকেজে বিস্তারিত ও বুকিং করতে আগ্রহী।`
+                    )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="py-3 px-4 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
@@ -1020,7 +1019,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </a>
 
                   <a
-                    href={toTelHref(companyInfo.phone1, '01768232501')}
+                    href={toCallHrefFromWhatsApp(
+                      siteSettings.footer?.whatsapp || companyInfo.whatsapp,
+                      companyInfo.phone1
+                    )}
                     className="py-3 px-4 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Phone className="w-4 h-4 text-emerald-700" />
