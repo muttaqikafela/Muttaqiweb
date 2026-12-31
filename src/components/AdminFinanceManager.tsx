@@ -3013,30 +3013,28 @@ export const AdminFinanceManager: React.FC = () => {
             </div>
           )}
 
-          {/* STEP 3: রেজিস্ট্রেশনকৃত কাফেলা গ্রুপ নির্বাচন */}
+          {/* STEP 3: গ্রুপ নির্বাচন (Simple & Clean) */}
           {finViewMode === 'drill' && finDrillYear !== null && finDrillGroup === null && (
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
-                <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E]">
-                  {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} ({finDrillYear}) — গ্রুপ নির্বাচন
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-xs space-y-4 animate-in fade-in duration-150">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
+                <h3 className="text-base sm:text-lg font-black text-[#0B3D2E] truncate">
+                  {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্'} ({finDrillYear})
                 </h3>
 
-                <div className="flex items-center gap-2 self-start sm:self-auto">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFinDrillYear(null);
-                      setFinDrillGroup(null);
-                    }}
-                    className="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>← সাল পরিবর্তন</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFinDrillYear(null);
+                    setFinDrillGroup(null);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>সাল</span>
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {availableFinGroups.map((grp) => {
                   const hasPilgrims = grp.count > 0;
                   const grpPendingCount = grp.records.reduce(
@@ -3044,71 +3042,61 @@ export const AdminFinanceManager: React.FC = () => {
                     0
                   );
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={grp.groupName}
                       onClick={() => setFinDrillGroup(grp.groupName)}
-                      className={`group p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`group w-full text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-3 ${
                         grpPendingCount > 0
-                          ? 'bg-gradient-to-br from-amber-50/70 via-white to-emerald-50/30 border-amber-400 hover:border-[#0B3D2E] shadow-xs hover:shadow-md'
+                          ? 'bg-amber-50/40 border-amber-300 hover:border-[#0B3D2E]'
                           : hasPilgrims
-                          ? 'bg-gradient-to-br from-emerald-50/70 via-white to-purple-50/30 border-emerald-400 hover:border-[#0B3D2E] shadow-xs hover:shadow-md'
-                          : 'bg-stone-50/80 border-stone-200 hover:border-stone-300'
+                          ? 'bg-white border-emerald-200 hover:border-[#0B3D2E] hover:shadow-sm'
+                          : 'bg-stone-50/70 border-stone-200 hover:border-stone-400'
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-1.5 mb-2 flex-wrap">
-                          <span className="font-mono text-xs font-bold text-[#0B3D2E] bg-white px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs">
-                            {grp.groupName}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {grpPendingCount > 0 && (
-                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white">
-                                {grpPendingCount} পেন্ডিং
-                              </span>
-                            )}
-                            <span
-                              className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                                hasPilgrims
-                                  ? 'bg-emerald-600 text-white font-mono'
-                                  : 'bg-stone-200 text-stone-600'
-                              }`}
-                            >
-                              {grp.count} জন হাজী
-                            </span>
-                          </div>
-                        </div>
-
-                        <h4 className="text-base font-black text-stone-900 group-hover:text-emerald-800">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-sm sm:text-base font-black text-[#0B3D2E] truncate">
                           {grp.groupName}
                         </h4>
-                        <p className="text-xs text-stone-600 mt-1">
-                          মোয়াল্লেম / গাইড: <b>{grp.leader}</b>
-                        </p>
-                        <p className="text-[11px] text-stone-500 mt-0.5">
-                          সফর: {grp.departureDate} · আসন: {grp.maxCapacity} জন
-                        </p>
-
-                        <div className="mt-3 pt-2.5 border-t border-stone-200/60 text-xs space-y-1">
-                          <div className="flex justify-between text-stone-700">
-                            <span>১. নির্ধারিত টাকা:</span>
-                            <b className="font-black text-stone-900">{formatBDT(grp.totalContract)}</b>
-                          </div>
-                          <div className="flex justify-between text-emerald-800">
-                            <span>২. পরিশোধিত টাকা:</span>
-                            <b className="font-black text-emerald-700">{formatBDT(grp.totalDeposited)}</b>
-                          </div>
-                          <div className="flex justify-between text-rose-800">
-                            <span>৩. ডিউ টাকা:</span>
-                            <b className="font-black text-rose-700">{formatBDT(grp.totalDue)}</b>
-                          </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {grpPendingCount > 0 && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">
+                              {grpPendingCount}
+                            </span>
+                          )}
+                          <span
+                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
+                              hasPilgrims
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-stone-200 text-stone-600'
+                            }`}
+                          >
+                            {grp.count} জন
+                          </span>
                         </div>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs font-extrabold text-[#0B3D2E]">
-                        <span>গ্রুপের লেজার ও হাজীদের হিসাব</span>
-                        <span className="group-hover:translate-x-1 transition-transform">➔</span>
+                      <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums">
+                        <div className="bg-stone-50 rounded-lg px-2 py-1.5">
+                          <span className="block text-[10px] text-stone-500">ধার্য</span>
+                          <b className="font-black text-stone-900 block truncate">
+                            {formatBDT(grp.totalContract)}
+                          </b>
+                        </div>
+                        <div className="bg-emerald-50/80 rounded-lg px-2 py-1.5">
+                          <span className="block text-[10px] text-emerald-700">জমা</span>
+                          <b className="font-black text-emerald-700 block truncate">
+                            {formatBDT(grp.totalDeposited)}
+                          </b>
+                        </div>
+                        <div className="bg-rose-50/80 rounded-lg px-2 py-1.5">
+                          <span className="block text-[10px] text-rose-700">বকেয়া</span>
+                          <b className="font-black text-rose-700 block truncate">
+                            {formatBDT(grp.totalDue)}
+                          </b>
+                        </div>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
