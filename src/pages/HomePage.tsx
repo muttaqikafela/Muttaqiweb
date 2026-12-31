@@ -239,7 +239,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <Hero setCurrentPage={setCurrentPage} onOpenInquiry={onOpenInquiry} />
 
       {/* 2. Live Pricing Packages Showcase (হজ ও ওমরাহ কাফেলা প্যাকেজ) — overlapping Hero slideshow bottom edge */}
-      <section className="motion-reveal relative z-20 -mt-20 sm:-mt-28 lg:-mt-32 pb-16 sm:pb-20 border-b border-stone-200">
+      <section className="motion-reveal relative z-20 -mt-20 sm:-mt-28 lg:-mt-32 pb-5 sm:pb-7 border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Compact Category Filter Tabs floating subtly above the 3 overlapping cards */}
           <div className="flex justify-center mb-4 sm:mb-5">
@@ -582,7 +582,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               })}
           </div>
 
-          <div className="mt-10 text-center">
+          <div className="mt-5 sm:mt-6 text-center">
             <Button
               variant="outline"
               size="lg"
@@ -599,17 +599,20 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 3. Dynamic Gallery Picture Slider with website logo as full background */}
-      <section className="motion-reveal relative py-5 sm:py-7 bg-white border-b border-stone-200 overflow-hidden">
+      {/* 3. Dynamic Gallery Picture Slider with clear full-view website logo background */}
+      <section className="motion-reveal relative py-2 sm:py-3 bg-white border-b border-stone-200 overflow-hidden">
         {siteSettings.logoUrl && (
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
+            className="pointer-events-none select-none absolute inset-0 z-0 flex items-center justify-center p-1 sm:p-2 overflow-hidden"
           >
             <img
               src={siteSettings.logoUrl}
               alt=""
-              className="w-full h-full object-cover object-center"
+              draggable={false}
+              decoding="sync"
+              className="max-w-full max-h-full w-auto h-auto object-contain object-center opacity-100"
+              style={{ imageRendering: 'auto', filter: 'contrast(1.06) saturate(1.08)' }}
             />
           </div>
         )}

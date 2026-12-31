@@ -350,17 +350,6 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
           height: metrics.stage
         }}
       >
-        {/* Subtle tight golden glow behind circle (keeps outside watermark clean & clear) */}
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl opacity-30"
-          style={{
-            width: metrics.center + 56,
-            height: metrics.center + 56,
-            background:
-              'radial-gradient(circle, rgba(201,162,75,0.4) 0%, rgba(11,61,46,0.12) 58%, rgba(255,255,255,0) 78%)'
-          }}
-        />
-
         {/* Outer orbital guide track ring */}
         <div
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C9A24B]/50"
@@ -540,7 +529,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
       {/* Active Slide Title */}
       <div
         key={`cap-${transitionId}`}
-        className="mt-4 max-w-xl text-center px-3 min-h-[32px] orbit-caption-in"
+        className="mt-2.5 max-w-xl text-center px-3 min-h-[28px] orbit-caption-in"
       >
         <h4 className="inline-block px-4 py-1 rounded-full bg-white/88 backdrop-blur-xs border border-[#C9A24B]/35 shadow-xs text-sm sm:text-base font-black text-[#0B3D2E] leading-snug line-clamp-1">
           {activeSlide.title}
@@ -548,7 +537,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
       </div>
 
       {/* Compact Navigation Bar: <  • • • •  >  + Share + Full Gallery */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {total > 1 && (
           <div className="flex items-center gap-2.5 sm:gap-3.5">
             <button
