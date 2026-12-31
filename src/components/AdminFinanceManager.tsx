@@ -71,6 +71,7 @@ import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
 import { prepareReceiptFile } from '../utils/receiptHelpers';
 import { SupabaseService } from '../services/supabaseService';
 import { EditLogBadge } from './EditLogBadge';
+import { ManualPilgrimExpenseModal } from './ManualPilgrimExpenseModal';
 
 const PILGRIM_EXPENSE_CATEGORY_LABELS: Record<PilgrimExpenseCategory, string> = {
   air_ticket: 'বিমান টিকেট',
@@ -4650,160 +4651,17 @@ export const AdminFinanceManager: React.FC = () => {
         </div>
       )}
 
-      {isManualPilgrimExpenseModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div role="dialog" aria-modal="true" aria-labelledby="manual-pilgrim-expense-title" className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
-              <div>
-                <h4 id="manual-pilgrim-expense-title" className="font-extrabold text-stone-900 text-base">হাজীর খরচ ম্যানুয়ালি যোগ</h4>
-                <p className="text-xs text-stone-500 mt-1">
-                  {pilgrimExpenseType === 'hajj'
-                    ? 'মূল হজ হাজীর খরচের খাত'
-                    : pilgrimExpenseType === 'umrah'
-                    ? 'ওমরাহ্ হজ হাজীর খরচের খাত'
-                    : 'সকল হজ ও ওমরাহ্ হাজীর খরচের খাত'}
-                </p>
-              </div>
-              <button type="button" onClick={() => setIsManualPilgrimExpenseModalOpen(false)} disabled={isAnyManualReceiptUploading} aria-label="বন্ধ করুন" className="text-stone-400 hover:text-stone-700 text-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">✕</button>
-            </div>
-
-            <form onSubmit={handleSaveManualPilgrimExpense} className="space-y-3.5">
-              <div>
-                <label htmlFor="manual-expense-pilgrim" className="block text-xs font-bold text-stone-700 mb-1">হাজী নির্বাচন করুন *</label>
-                <select id="manual-expense-pilgrim" required value={manualExpenseRecordId} onChange={(e) => setManualExpenseRecordId(e.target.value)} className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50">
-                  <option value="">হাজীর নাম / রেজিস্ট্রেশন নম্বর নির্বাচন করুন</option>
-                  {manualExpenseCandidates.map((record) => (
-                    <option key={record.id} value={record.id}>{record.hajiNameBn || record.hajiName} · {getUnifiedHajiId(record)} · {record.yearSeason}</option>
-                  ))}
-                </select>
-                <p className="mt-1 text-[11px] text-stone-500">বর্তমান রিপোর্টের সেশন অনুযায়ী হাজীর তালিকা দেখানো হচ্ছে।</p>
-              </div>
-
-              {!isEmployee && canSubAdminEdit('finance') && <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2" aria-label="খরচের খাত পরিচালনা">
-                <p className="text-xs font-extrabold text-amber-950">খরচের খাত যোগ / বাদ দিন</p>
-                <div className="flex gap-2">
-                  <input value={newPilgrimExpenseCategory} onChange={(e) => setNewPilgrimExpenseCategory(e.target.value)} maxLength={60} placeholder="নতুন খাতের নাম লিখুন" className="min-w-0 flex-1 rounded-lg border border-amber-200 bg-white px-2.5 py-2 text-xs" />
-                  <button type="button" onClick={() => {
-                    const name = newPilgrimExpenseCategory.trim();
-                    const existingNames = [...PILGRIM_EXPENSE_CATEGORIES.map((category) => PILGRIM_EXPENSE_CATEGORY_LABELS[category]), ...customPilgrimExpenseCategories].map((item) => item.toLocaleLowerCase());
-                    if (!name) { showToast('খাতের নাম লিখুন।'); return; }
-                    if (existingNames.includes(name.toLocaleLowerCase())) { showToast('এই খাতটি আগে থেকেই রয়েছে।'); return; }
-                    if (customPilgrimExpenseCategories.length >= 30) { showToast('সর্বোচ্চ ৩০টি নিজস্ব খাত যোগ করা যাবে।'); return; }
-                    savePilgrimExpenseCategorySettings([...customPilgrimExpenseCategories, name], hiddenPilgrimExpenseCategories);
-                    setNewPilgrimExpenseCategory('');
-                  }} className="shrink-0 rounded-lg bg-[#0B3D2E] px-3 py-2 text-xs font-bold text-[#C9A24B]">যোগ</button>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {customPilgrimExpenseCategories.map((name) => (
-                    <span key={name} className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2 py-1 text-[10px] text-stone-700">{name}<button type="button" aria-label={`${name} খাত মুছুন`} onClick={() => savePilgrimExpenseCategorySettings(customPilgrimExpenseCategories.filter((item) => item !== name), hiddenPilgrimExpenseCategories)} className="font-black text-rose-700">×</button></span>
-                  ))}
-                  {PILGRIM_EXPENSE_CATEGORIES.filter((category) => !hiddenPilgrimExpenseCategories.includes(category)).map((category) => (
-                    <span key={category} className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2 py-1 text-[10px] text-stone-600">{PILGRIM_EXPENSE_CATEGORY_LABELS[category]}<button type="button" aria-label={`${PILGRIM_EXPENSE_CATEGORY_LABELS[category]} খাত তালিকা থেকে বাদ দিন`} onClick={() => savePilgrimExpenseCategorySettings(customPilgrimExpenseCategories, [...hiddenPilgrimExpenseCategories, category])} className="font-black text-rose-700">×</button></span>
-                  ))}
-                  {hiddenPilgrimExpenseCategories.map((category) => (
-                    <button key={category} type="button" onClick={() => savePilgrimExpenseCategorySettings(customPilgrimExpenseCategories, hiddenPilgrimExpenseCategories.filter((item) => item !== category))} className="rounded-full border border-stone-200 bg-white px-2 py-1 text-[10px] text-emerald-800">+ {PILGRIM_EXPENSE_CATEGORY_LABELS[category]} ফিরিয়ে আনুন</button>
-                  ))}
-                </div>
-              </section>}
-
-              <div className="space-y-2">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <p className="text-xs text-stone-600">যে যে খাতে খরচ হয়েছে, প্রতিটির পাশে টাকার পরিমাণ লিখুন। ফাঁকা বা ০ টাকা দেওয়া খাত সংরক্ষণ হবে না।</p>
-                  <button type="button" onClick={handleAddCustomManualExpenseLine} disabled={manualCustomCategoryCount >= 10} className="shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-dashed border-rose-300 bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-800 hover:bg-rose-100 disabled:opacity-50 disabled:cursor-not-allowed"><Plus className="h-3.5 w-3.5" />নিজস্ব নতুন খাত যোগ</button>
-                </div>
-                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                  {PILGRIM_EXPENSE_CATEGORIES.filter((category) => !hiddenPilgrimExpenseCategories.includes(category)).map((category) => {
-                    const inputId = `manual-expense-amount-${category}`;
-                    const line = manualExpenseLines[category];
-                    return (
-                      <div key={category} className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 space-y-2">
-                        <div className="grid grid-cols-[minmax(0,1fr)_140px] sm:grid-cols-[minmax(0,1fr)_180px] items-center gap-3">
-                          <label htmlFor={inputId} className="text-xs font-semibold text-stone-800">{PILGRIM_EXPENSE_CATEGORY_LABELS[category]}</label>
-                          <div className="relative">
-                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-500">৳</span>
-                            <input
-                              id={inputId}
-                              aria-label={`${PILGRIM_EXPENSE_CATEGORY_LABELS[category]} খরচের পরিমাণ`}
-                              type="number"
-                              min="0"
-                              step="1"
-                              value={line.amount || ''}
-                              onChange={(e) => updateManualExpenseLine(category, { amount: Number(e.target.value) || 0 })}
-                              placeholder="০"
-                              className="w-full pl-7 pr-2.5 py-2 text-sm font-bold rounded-lg border border-stone-300 bg-white text-right focus:outline-none focus:ring-1 focus:ring-[#0B3D2E]"
-                            />
-                          </div>
-                        </div>
-                        {line.amount > 0 && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-stone-200 pt-2">
-                            <div>
-                              <label htmlFor={`manual-expense-voucher-${category}`} className="block text-[11px] font-semibold text-stone-600 mb-1">ভাউচার নং (ঐচ্ছিক)</label>
-                              <input
-                                id={`manual-expense-voucher-${category}`}
-                                type="text"
-                                maxLength={60}
-                                value={line.voucherNo}
-                                onChange={(e) => updateManualExpenseLine(category, { voucherNo: e.target.value })}
-                                placeholder="যেমন: VCH-102"
-                                className="w-full px-2.5 py-2 text-xs rounded-lg border border-stone-300 bg-white"
-                              />
-                            </div>
-                            <div>
-                              <label htmlFor={`manual-expense-receipt-${category}`} className="block text-[11px] font-semibold text-stone-600 mb-1">মানি রিসিট (ঐচ্ছিক)</label>
-                              <input
-                                id={`manual-expense-receipt-${category}`}
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp,application/pdf"
-                                disabled={line.isReceiptUploading}
-                                onChange={(e) => {
-                                  const file = e.currentTarget.files?.[0] || null;
-                                  e.currentTarget.value = '';
-                                  void handleManualExpenseReceiptUpload(category, file);
-                                }}
-                                className="w-full text-[11px] file:mr-2 file:px-2 file:py-1.5 file:rounded-md file:border-0 file:bg-white file:text-stone-700 file:font-semibold"
-                              />
-                              {line.isReceiptUploading ? (
-                                <p className="mt-1 text-[10px] text-amber-700">রসিদ প্রস্তুত হচ্ছে...</p>
-                              ) : line.receiptDataUrl ? (
-                                <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
-                                  <a href={line.receiptDataUrl} download={line.receiptFileName || 'money-receipt'} className="truncate text-emerald-800 underline">{line.receiptFileName || 'রসিদ ডাউনলোড করুন'}</a>
-                                  <button type="button" onClick={() => handleRemoveManualExpenseReceipt(category)} className="shrink-0 text-rose-700 underline">বাদ দিন</button>
-                                </div>
-                              ) : (
-                                <p className="mt-1 text-[10px] text-stone-500">JPG/PNG/WEBP: ৮ MB পর্যন্ত, সংকুচিত হবে; PDF: ৭০০ KB পর্যন্ত। সব রসিদ মিলিয়ে ২ MB সীমা।</p>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {Object.entries(manualExpenseLines).filter(([lineKey]) => lineKey.startsWith('custom:') || lineKey.startsWith('saved:')).map(([lineKey, line]) => renderManualExpenseLine(lineKey, line, lineKey.startsWith('custom:')))}
-                </div>
-                <div className="flex items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800">
-                  <span>এই ফর্মের মোট</span>
-                  <span>{formatBDT(Object.values(manualExpenseLines).reduce((sum, line) => sum + Math.max(0, Number(line.amount) || 0), 0))}</span>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="manual-expense-date" className="block text-xs font-bold text-stone-700 mb-1">তারিখ *</label>
-                <input id="manual-expense-date" required type="date" value={manualExpenseDate} onChange={(e) => setManualExpenseDate(e.target.value)} className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50" />
-              </div>
-
-              <div>
-                <label htmlFor="manual-expense-note" className="block text-xs font-bold text-stone-700 mb-1">সব যোগ করা খরচের নোট (ঐচ্ছিক)</label>
-                <input id="manual-expense-note" type="text" maxLength={300} value={manualExpenseNote} onChange={(e) => setManualExpenseNote(e.target.value)} placeholder="খরচ সম্পর্কে অতিরিক্ত তথ্য" className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300" />
-              </div>
-
-              <div className="pt-2 flex gap-2">
-                <button type="button" onClick={() => setIsManualPilgrimExpenseModalOpen(false)} disabled={isAnyManualReceiptUploading} className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">বাতিল</button>
-                <button type="submit" disabled={isAnyManualReceiptUploading} className="flex-1 py-2.5 bg-rose-700 hover:bg-rose-800 text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">{isAnyManualReceiptUploading ? 'রসিদ প্রস্তুত হচ্ছে...' : 'খরচগুলো সংরক্ষণ করুন'}</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <ManualPilgrimExpenseModal
+        isOpen={isManualPilgrimExpenseModalOpen}
+        onClose={() => setIsManualPilgrimExpenseModalOpen(false)}
+        pilgrimExpenseType={pilgrimExpenseType}
+        candidates={manualExpenseCandidates}
+        getDisplayId={getUnifiedHajiId}
+        onCategoriesChange={(custom, hidden) => {
+          setCustomPilgrimExpenseCategories(custom);
+          setHiddenPilgrimExpenseCategories(hidden);
+        }}
+      />
 
       {/* ======================================================== */}
       {/* MODAL 3: নতুন হাজী হিসাব যোগ (Add New Pilgrim Record)     */}
