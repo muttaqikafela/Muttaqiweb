@@ -81,29 +81,24 @@ const getImageIdentity = (image: string) => {
   }
 };
 
-// Large, full-width responsive circular geometry (directly on homepage canvas, no dark card box)
-const getOrbitMetrics = (width: number, itemCount: number) => {
-  if (width >= 1024) {
-    return {
-      stage: 600,
-      center: 392,
-      radius: 256,
-      thumb: itemCount > 8 ? 58 : 68
-    };
-  }
-  if (width >= 640) {
-    return {
-      stage: 520,
-      center: 336,
-      radius: 222,
-      thumb: itemCount > 8 ? 50 : 60
-    };
-  }
-  const safeStage = Math.min(368, Math.max(308, width - 16));
-  const thumb = itemCount > 8 ? 38 : 44;
-  const radius = Math.floor(safeStage / 2 - thumb / 2 - 8);
-  const center = Math.floor(radius * 1.56);
-  return { stage: safeStage, center, radius, thumb };
+// Fluid screen-adjusted circular geometry: maximizes circle size while fitting inside any viewport
+const getOrbitMetrics = (width: number, height: number, itemCount: number) => {
+  const isMobile = width < 640;
+  const isTablet = width >= 640 && width < 1024;
+  const maxWidthStage = isMobile ? width - 8 : isTablet ? width - 32 : Math.min(width - 48, 860);
+  const maxHeightStage = isMobile ? height * 0.86 : isTablet ? height * 0.76 : height * 0.8;
+  const stage = Math.round(Math.max(300, Math.min(maxWidthStage, maxHeightStage, 780)));
+
+  const thumbRatio = itemCount > 8 ? 0.105 : 0.118;
+  const thumb = Math.round(Math.max(34, Math.min(82, stage * thumbRatio)));
+  const activeExtra = Math.round(Math.max(6, Math.min(14, thumb * 0.18)));
+  const maxThumbHalf = (thumb + activeExtra) / 2;
+  const edgePad = isMobile ? 2 : 6;
+  const radius = Math.floor(stage / 2 - maxThumbHalf - edgePad);
+  const thumbGap = isMobile ? 8 : Math.round(Math.max(10, stage * 0.022));
+  const center = Math.floor((radius - maxThumbHalf - thumbGap) * 2);
+
+  return { stage, center, radius, thumb, activeExtra };
 };
 
 const MAX_ORBIT_THUMBS = 10;
@@ -129,8 +124,10 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
   const [transitionId, setTransitionId] = useState(0);
   const [orbitSteps, setOrbitSteps] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [viewportWidth, setViewportWidth] = useState<number>(
-    typeof window !== 'undefined' ? window.innerWidth : 1024
+  const [viewport, setViewport] = useState<{ width: number; height: number }>(() =>
+    typeof window !== 'undefined'
+      ? { width: window.innerWidth, height: window.innerHeight }
+      : { width: 1280, height: 800 }
   );
 
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -138,9 +135,15 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
   const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth);
+    const onResize = () =>
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    onResize();
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
   }, []);
 
   // Preload all gallery slide images so center transitions are always instant & never blank
@@ -255,7 +258,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
     }
   };
 
-  const metrics = getOrbitMetrics(viewportWidth, orbitCount);
+  const metrics = getOrbitMetrics(viewport.width, viewport.height, orbitCount);
   const activeSlide = slides[currentIndex] || FALLBACK_SLIDES[0];
   const outgoingSlide = prevIndex !== null ? slides[prevIndex] : null;
 
@@ -350,7 +353,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
         >
           {ringSlots.map((slot) => {
             const isActive = slot.slideIdx === currentIndex;
-            const thumbSize = isActive ? metrics.thumb + 10 : metrics.thumb;
+            const thumbSize = isActive ? metrics.thumb + metrics.activeExtra : metrics.thumb;
             const counterRotation = -slot.slotAngle - ringRotationDeg;
 
             return (
