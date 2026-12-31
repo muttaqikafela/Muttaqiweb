@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Search, Trash2, User, Users, X } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
 import { SupabaseService } from '../services/supabaseService';
+import { resolveEffectiveLinkedCompanions } from '../utils/companionHelpers';
 import { extractItemType } from '../utils/drillDownHelpers';
 import type {
   HajiFinanceRecord,
@@ -163,6 +164,12 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
   } = useAdmin();
 
   const [selectedRecordId, setSelectedRecordId] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [expenseMode, setExpenseMode] = useState<'individual' | 'group'>('individual');
+  const [groupSplitMode, setGroupSplitMode] = useState<'same' | 'split'>('same');
+  const [checkedMemberIds, setCheckedMemberIds] = useState<string[]>([]);
+  const [extraMemberInquiryIds, setExtraMemberInquiryIds] = useState<string[]>([]);
+  const [addMemberSelectId, setAddMemberSelectId] = useState('');
   const [manualExpenseLines, setManualExpenseLines] = useState<Record<string, ManualExpenseLineDraft>>(
     createEmptyManualExpenseLines
   );
@@ -177,10 +184,10 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
   const [hiddenCategories, setHiddenCategories] = useState<PilgrimExpenseCategory[]>([]);
   const [newCategoryName, setNewCategoryName] = useState('');
 
-  const findLinkedFinance = (haji: InquiryItem): HajiFinanceRecord | undefined => {
-    const normalizePhone = (val?: string) => (val || '').replace(/\D+/g, '').trim();
-    const normalizeName = (val?: string) => (val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const normalizePhone = (val?: string) => (val || '').replace(/\D+/g, '').trim();
+  const normalizeName = (val?: string) => (val || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
+  const findLinkedFinance = (haji: InquiryItem): HajiFinanceRecord | undefined => {
     const byInquiryId = hajiFinanceRecords.find((rec) => rec.inquiryId && rec.inquiryId === haji.id);
     if (byInquiryId) return byInquiryId;
 
@@ -218,6 +225,37 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
       const recName = normalizeName(rec.hajiNameBn || rec.hajiName);
       if (!targetName || !recName) return true;
       return recName === targetName || recName.includes(targetName) || targetName.includes(recName);
+    });
+  };
+
+  const findLinkedInquiry = (record?: HajiFinanceRecord): InquiryItem | undefined => {
+    if (!record) return undefined;
+    if (record.inquiryId) {
+      const byId = inquiries.find((i) => i.id === record.inquiryId);
+      if (byId) return byId;
+    }
+    if (record.registrationRef) {
+      const byRef = inquiries.find(
+        (i) => i.registrationRef && i.registrationRef === record.registrationRef
+      );
+      if (byRef) return byRef;
+    }
+    if (record.hajiUserId) {
+      const byUserId = inquiries.find((i) => i.hajiUserId && i.hajiUserId === record.hajiUserId);
+      if (byUserId) return byUserId;
+    }
+    const byDirect = inquiries.find((i) => record.id === i.id || record.id === `fin-inq-${i.id}`);
+    if (byDirect) return byDirect;
+
+    const recPhone = normalizePhone(record.phone);
+    if (!recPhone) return undefined;
+    const recName = normalizeName(record.hajiNameBn || record.hajiName);
+    return inquiries.find((inq) => {
+      const inqPhone = normalizePhone(inq.phone);
+      if (!inqPhone || inqPhone !== recPhone) return false;
+      const inqName = normalizeName(inq.nameBn || inq.name);
+      if (!recName || !inqName) return true;
+      return recName === inqName || recName.includes(inqName) || inqName.includes(recName);
     });
   };
 
@@ -263,6 +301,11 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
     setManualExpenseDate(new Date().toISOString().split('T')[0]);
     setManualExpenseNote('');
     setNewCategoryName('');
+    setSearchQuery('');
+    setExpenseMode('individual');
+    setGroupSplitMode('same');
+    setExtraMemberInquiryIds([]);
+    setAddMemberSelectId('');
 
     if (preselectedInquiry) {
       const linked = findLinkedFinance(preselectedInquiry);
@@ -376,9 +419,252 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
       const inq = inquiries.find((i) => i.id === inqId) || preselectedInquiry;
       return inq ? findLinkedFinance(inq) : undefined;
     }
-    return effectiveCandidates.find((r) => r.id === selectedRecordId) ||
-      hajiFinanceRecords.find((r) => r.id === selectedRecordId);
+    return (
+      effectiveCandidates.find((r) => r.id === selectedRecordId) ||
+      hajiFinanceRecords.find((r) => r.id === selectedRecordId)
+    );
   }, [selectedRecordId, effectiveCandidates, hajiFinanceRecords, inquiries, preselectedInquiry]);
+
+  const activeInquiry = useMemo(() => {
+    if (!selectedRecordId) return undefined;
+    if (selectedRecordId.startsWith('inq:')) {
+      const inqId = selectedRecordId.slice(4);
+      return inquiries.find((i) => i.id === inqId) || preselectedInquiry || undefined;
+    }
+    return findLinkedInquiry(activeTargetRecord);
+  }, [selectedRecordId, activeTargetRecord, inquiries, preselectedInquiry]);
+
+  type SelectableHajiOption = {
+    value: string;
+    name: string;
+    displayId: string;
+    groupLabel: string;
+    phone: string;
+    passport: string;
+    companionCount: number;
+    searchBlob: string;
+  };
+
+  const allSelectableOptions = useMemo<SelectableHajiOption[]>(() => {
+    const items: SelectableHajiOption[] = [];
+    const seenValues = new Set<string>();
+    const seenInquiryIds = new Set<string>();
+
+    const pushFromInquiry = (inq: InquiryItem, value: string, groupLabel?: string) => {
+      if (seenValues.has(value)) return;
+      seenValues.add(value);
+      seenInquiryIds.add(inq.id);
+      const name = inq.nameBn || inq.name || 'হাজী';
+      const displayId = inq.hajiUserId || inq.registrationRef || inq.id;
+      const phone = inq.phone || '';
+      const passport = inq.passportNo || inq.passportOrNid || '';
+      const label = groupLabel || inq.selectedGroup || '';
+      const companionCount = resolveEffectiveLinkedCompanions(inq, inquiries).length;
+      items.push({
+        value,
+        name,
+        displayId,
+        groupLabel: label,
+        phone,
+        passport,
+        companionCount,
+        searchBlob: `${name} ${inq.name || ''} ${displayId} ${inq.hajiUserId || ''} ${inq.registrationRef || ''} ${phone} ${passport} ${label} ${inq.selectedGroup || ''}`.toLowerCase()
+      });
+    };
+
+    if (preselectedInquiry && !findLinkedFinance(preselectedInquiry)) {
+      pushFromInquiry(preselectedInquiry, `inq:${preselectedInquiry.id}`);
+    }
+
+    effectiveCandidates.forEach((record) => {
+      if (seenValues.has(record.id)) return;
+      seenValues.add(record.id);
+      const linkedInq = findLinkedInquiry(record);
+      if (linkedInq) seenInquiryIds.add(linkedInq.id);
+      const name = record.hajiNameBn || record.hajiName || 'হাজী';
+      const displayId = getDisplayId(record);
+      const phone = record.phone || linkedInq?.phone || '';
+      const passport = record.passportNo || linkedInq?.passportNo || linkedInq?.passportOrNid || '';
+      const groupLabel = linkedInq?.selectedGroup || record.yearSeason || '';
+      const companionCount = linkedInq
+        ? resolveEffectiveLinkedCompanions(linkedInq, inquiries).length
+        : 0;
+      items.push({
+        value: record.id,
+        name,
+        displayId,
+        groupLabel,
+        phone,
+        passport,
+        companionCount,
+        searchBlob: `${name} ${record.hajiName || ''} ${displayId} ${record.hajiUserId || ''} ${record.registrationRef || ''} ${phone} ${passport} ${record.yearSeason || ''} ${groupLabel}`.toLowerCase()
+      });
+    });
+
+    // When opened from হাজী লিস্ট or হাজী নিবন্ধন, also allow searching any other registered inquiry
+    if (preselectedInquiry) {
+      inquiries.forEach((inq) => {
+        if (seenInquiryIds.has(inq.id)) return;
+        const isPilgrim =
+          inq.registrationType === 'haji' ||
+          inq.registrationType === 'umrah' ||
+          inq.serviceId === 'haji-full-registration';
+        if (!isPilgrim) return;
+        const linkedFin = findLinkedFinance(inq);
+        pushFromInquiry(inq, linkedFin ? linkedFin.id : `inq:${inq.id}`);
+      });
+    }
+
+    return items;
+  }, [effectiveCandidates, preselectedInquiry, inquiries, hajiFinanceRecords, getDisplayId]);
+
+  const filteredSelectableOptions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return allSelectableOptions;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return allSelectableOptions.filter((opt) =>
+      tokens.every((token) => opt.searchBlob.includes(token))
+    );
+  }, [allSelectableOptions, searchQuery]);
+
+  type GroupMemberItem = {
+    key: string;
+    role: 'main' | 'companion' | 'extra';
+    name: string;
+    displayId: string;
+    groupLabel?: string;
+    inquiry?: InquiryItem;
+    financeRecord?: HajiFinanceRecord;
+    existingExpenseTotal: number;
+  };
+
+  const linkedCompanions = useMemo(
+    () => (activeInquiry ? resolveEffectiveLinkedCompanions(activeInquiry, inquiries) : []),
+    [activeInquiry, inquiries]
+  );
+
+  const groupMembers = useMemo<GroupMemberItem[]>(() => {
+    if (!selectedRecordId) return [];
+    const members: GroupMemberItem[] = [];
+    const addedKeys = new Set<string>();
+
+    const mainKey = activeInquiry ? `inq:${activeInquiry.id}` : `rec:${activeTargetRecord?.id || selectedRecordId}`;
+    const mainExpenses = activeTargetRecord ? stripUntouchedDefaultExpenses(activeTargetRecord.expenses) : [];
+    const mainTotal = mainExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    members.push({
+      key: mainKey,
+      role: 'main',
+      name: activeInquiry?.nameBn || activeInquiry?.name || activeTargetRecord?.hajiNameBn || activeTargetRecord?.hajiName || 'মূল হাজী',
+      displayId:
+        activeInquiry?.hajiUserId ||
+        activeInquiry?.registrationRef ||
+        (activeTargetRecord ? getDisplayId(activeTargetRecord) : selectedRecordId),
+      groupLabel: activeInquiry?.selectedGroup || activeTargetRecord?.yearSeason,
+      inquiry: activeInquiry,
+      financeRecord: activeTargetRecord,
+      existingExpenseTotal: mainTotal
+    });
+    addedKeys.add(mainKey);
+
+    linkedCompanions.forEach((comp) => {
+      const compKey = `inq:${comp.id}`;
+      if (addedKeys.has(compKey)) return;
+      const compInq = inquiries.find((i) => i.id === comp.id);
+      const compFin = compInq ? findLinkedFinance(compInq) : undefined;
+      const compExpenses = compFin ? stripUntouchedDefaultExpenses(compFin.expenses) : [];
+      const compTotal = compExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      members.push({
+        key: compKey,
+        role: 'companion',
+        name: compInq?.nameBn || compInq?.name || comp.name,
+        displayId: compInq?.hajiUserId || compInq?.registrationRef || comp.hajiUserId,
+        groupLabel: compInq?.selectedGroup || comp.group,
+        inquiry: compInq,
+        financeRecord: compFin,
+        existingExpenseTotal: compTotal
+      });
+      addedKeys.add(compKey);
+    });
+
+    extraMemberInquiryIds.forEach((inqId) => {
+      const extraKey = `inq:${inqId}`;
+      if (addedKeys.has(extraKey)) return;
+      const extraInq = inquiries.find((i) => i.id === inqId);
+      if (!extraInq) return;
+      const extraFin = findLinkedFinance(extraInq);
+      const extraExpenses = extraFin ? stripUntouchedDefaultExpenses(extraFin.expenses) : [];
+      const extraTotal = extraExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      members.push({
+        key: extraKey,
+        role: 'extra',
+        name: extraInq.nameBn || extraInq.name || 'হাজী',
+        displayId: extraInq.hajiUserId || extraInq.registrationRef || extraInq.id,
+        groupLabel: extraInq.selectedGroup || extraFin?.yearSeason,
+        inquiry: extraInq,
+        financeRecord: extraFin,
+        existingExpenseTotal: extraTotal
+      });
+      addedKeys.add(extraKey);
+    });
+
+    return members;
+  }, [
+    selectedRecordId,
+    activeInquiry,
+    activeTargetRecord,
+    linkedCompanions,
+    extraMemberInquiryIds,
+    inquiries,
+    hajiFinanceRecords,
+    getDisplayId
+  ]);
+
+  // Auto-reset group members & pre-check main Haji + all linked companions whenever selected Haji changes
+  useEffect(() => {
+    setExtraMemberInquiryIds([]);
+    setAddMemberSelectId('');
+    if (!selectedRecordId) {
+      setCheckedMemberIds([]);
+      return;
+    }
+    const initialKeys: string[] = [];
+    const mainKey = activeInquiry
+      ? `inq:${activeInquiry.id}`
+      : `rec:${activeTargetRecord?.id || selectedRecordId}`;
+    initialKeys.push(mainKey);
+    linkedCompanions.forEach((comp) => {
+      const compKey = `inq:${comp.id}`;
+      if (!initialKeys.includes(compKey)) initialKeys.push(compKey);
+    });
+    setCheckedMemberIds(initialKeys);
+  }, [selectedRecordId, activeInquiry?.id, linkedCompanions.map((c) => c.id).join(',')]);
+
+  const checkedGroupMembers = useMemo(
+    () => groupMembers.filter((m) => checkedMemberIds.includes(m.key)),
+    [groupMembers, checkedMemberIds]
+  );
+
+  const availableExtraInquiries = useMemo(() => {
+    const existingInqIds = new Set(
+      groupMembers.map((m) => m.inquiry?.id).filter((id): id is string => Boolean(id))
+    );
+    const mainGroup = activeInquiry?.selectedGroup?.trim().toLowerCase() || '';
+    return inquiries
+      .filter((inq) => {
+        if (existingInqIds.has(inq.id)) return false;
+        return (
+          inq.registrationType === 'haji' ||
+          inq.registrationType === 'umrah' ||
+          inq.serviceId === 'haji-full-registration'
+        );
+      })
+      .sort((a, b) => {
+        const aSame = mainGroup && (a.selectedGroup || '').trim().toLowerCase() === mainGroup ? 0 : 1;
+        const bSame = mainGroup && (b.selectedGroup || '').trim().toLowerCase() === mainGroup ? 0 : 1;
+        if (aSame !== bSame) return aSame - bSame;
+        return (a.nameBn || a.name || '').localeCompare(b.nameBn || b.name || '', 'bn');
+      });
+  }, [inquiries, groupMembers, activeInquiry?.selectedGroup]);
 
   const activeExistingExpenses = useMemo(
     () => (activeTargetRecord ? stripUntouchedDefaultExpenses(activeTargetRecord.expenses) : []),
@@ -387,6 +673,33 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
   const activeExistingTotal = useMemo(
     () => activeExistingExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     [activeExistingExpenses]
+  );
+
+  const groupExistingExpenseEntries = useMemo(() => {
+    if (expenseMode !== 'group') return [];
+    const entries: Array<{
+      expense: PilgrimExpenseItem;
+      memberName: string;
+      memberId: string;
+      financeRecord: HajiFinanceRecord;
+    }> = [];
+    groupMembers.forEach((m) => {
+      if (!m.financeRecord) return;
+      const list = stripUntouchedDefaultExpenses(m.financeRecord.expenses);
+      list.forEach((expense) => {
+        entries.push({
+          expense,
+          memberName: m.name,
+          memberId: m.displayId,
+          financeRecord: m.financeRecord!
+        });
+      });
+    });
+    return entries.sort((a, b) => (b.expense.date || '').localeCompare(a.expense.date || ''));
+  }, [expenseMode, groupMembers]);
+  const groupExistingTotal = useMemo(
+    () => groupExistingExpenseEntries.reduce((sum, e) => sum + (Number(e.expense.amount) || 0), 0),
+    [groupExistingExpenseEntries]
   );
 
   const canManageCategories =
@@ -449,6 +762,33 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
     setManualExpenseLines(next);
   };
 
+  const toggleGroupMember = (memberKey: string) => {
+    setCheckedMemberIds((prev) =>
+      prev.includes(memberKey) ? prev.filter((k) => k !== memberKey) : [...prev, memberKey]
+    );
+  };
+
+  const handleAddExtraMember = (inqId: string) => {
+    if (!inqId) return;
+    setExtraMemberInquiryIds((prev) => (prev.includes(inqId) ? prev : [...prev, inqId]));
+    const newKey = `inq:${inqId}`;
+    setCheckedMemberIds((prev) => (prev.includes(newKey) ? prev : [...prev, newKey]));
+    setAddMemberSelectId('');
+  };
+
+  const handleRemoveExtraMember = (inqId: string) => {
+    setExtraMemberInquiryIds((prev) => prev.filter((id) => id !== inqId));
+    setCheckedMemberIds((prev) => prev.filter((k) => k !== `inq:${inqId}`));
+  };
+
+  const splitIntegerAmount = (total: number, count: number): number[] => {
+    if (count <= 0) return [];
+    const rounded = Math.round(total);
+    const base = Math.floor(rounded / count);
+    const remainder = rounded - base * count;
+    return Array.from({ length: count }, (_, idx) => base + (idx < remainder ? 1 : 0));
+  };
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRecordId) {
@@ -456,19 +796,6 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
       return;
     }
 
-    let target: HajiFinanceRecord | undefined = activeTargetRecord;
-    if (!target && selectedRecordId.startsWith('inq:')) {
-      const inqId = selectedRecordId.slice(4);
-      const inq = inquiries.find((i) => i.id === inqId) || preselectedInquiry;
-      if (inq) {
-        target = importInquiryToFinance(inq.id, getInquiryType(inq)) || undefined;
-      }
-    }
-
-    if (!target) {
-      showToast('অনুগ্রহ করে সঠিক হাজী নির্বাচন করুন।');
-      return;
-    }
     if (isAnyManualReceiptUploading) {
       showToast('রসিদ ফাইল প্রস্তুত হওয়া পর্যন্ত অপেক্ষা করুন।');
       return;
@@ -489,55 +816,155 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
       return;
     }
 
-    const timestamp = Date.now();
-    const manualExpenses: PilgrimExpenseItem[] = Object.entries(manualExpenseLines).flatMap(
-      ([lineKey, line]) => {
-        const amount = Number(line.amount);
-        if (!Number.isFinite(amount) || amount <= 0) return [];
-        const customCategoryName = lineKey.startsWith('custom:')
-          ? line.customCategoryName.trim()
-          : lineKey.startsWith('saved:')
-            ? line.customCategoryName
-            : '';
-        return [
-          {
-            id: `exp-manual-${timestamp}-${Math.random().toString(36).slice(2, 7)}`,
-            category: line.category,
-            title: customCategoryName || PILGRIM_EXPENSE_CATEGORY_LABELS[line.category],
-            customCategoryName: customCategoryName || undefined,
-            amount,
-            date: manualExpenseDate,
-            note: manualExpenseNote.trim() || undefined,
-            voucherNo: line.voucherNo.trim() || undefined,
-            receiptDataUrl: line.receiptDataUrl || undefined,
-            receiptFileName: line.receiptFileName || undefined,
-            receiptMimeType: line.receiptMimeType || undefined
-          }
-        ];
-      }
-    );
+    const positiveEntries = Object.entries(manualExpenseLines).flatMap(([lineKey, line]) => {
+      const amount = Number(line.amount);
+      if (!Number.isFinite(amount) || amount <= 0) return [];
+      const customCategoryName = lineKey.startsWith('custom:')
+        ? line.customCategoryName.trim()
+        : lineKey.startsWith('saved:')
+          ? line.customCategoryName
+          : '';
+      return [
+        {
+          lineKey,
+          line,
+          amount,
+          customCategoryName,
+          title: customCategoryName || PILGRIM_EXPENSE_CATEGORY_LABELS[line.category]
+        }
+      ];
+    });
 
-    if (manualExpenses.length === 0) {
+    if (positiveEntries.length === 0) {
       showToast('কমপক্ষে একটি খরচের খাতে শূন্যের বেশি টাকার পরিমাণ দিন।');
       return;
     }
 
-    const existing = stripUntouchedDefaultExpenses(target.expenses);
-    updatePilgrimExpenses(target.id, [...existing, ...manualExpenses]);
+    const timestamp = Date.now();
+
+    // INDIVIDUAL MODE
+    if (expenseMode === 'individual') {
+      let target: HajiFinanceRecord | undefined = activeTargetRecord;
+      if (!target && selectedRecordId.startsWith('inq:')) {
+        const inqId = selectedRecordId.slice(4);
+        const inq = inquiries.find((i) => i.id === inqId) || preselectedInquiry;
+        if (inq) {
+          target = importInquiryToFinance(inq.id, getInquiryType(inq)) || undefined;
+        }
+      }
+
+      if (!target) {
+        showToast('অনুগ্রহ করে সঠিক হাজী নির্বাচন করুন।');
+        return;
+      }
+
+      const manualExpenses: PilgrimExpenseItem[] = positiveEntries.map(({ line, amount, customCategoryName, title }) => ({
+        id: `exp-manual-${timestamp}-${Math.random().toString(36).slice(2, 7)}`,
+        category: line.category,
+        title,
+        customCategoryName: customCategoryName || undefined,
+        amount,
+        date: manualExpenseDate,
+        note: manualExpenseNote.trim() || undefined,
+        voucherNo: line.voucherNo.trim() || undefined,
+        receiptDataUrl: line.receiptDataUrl || undefined,
+        receiptFileName: line.receiptFileName || undefined,
+        receiptMimeType: line.receiptMimeType || undefined
+      }));
+
+      const existing = stripUntouchedDefaultExpenses(target.expenses);
+      updatePilgrimExpenses(target.id, [...existing, ...manualExpenses]);
+      onClose();
+      return;
+    }
+
+    // GROUP / COMPANION MODE
+    if (checkedGroupMembers.length === 0) {
+      showToast('গ্রুপ খরচের জন্য কমপক্ষে একজন হাজী/সঙ্গী নির্বাচন করুন।');
+      return;
+    }
+
+    const memberCount = checkedGroupMembers.length;
+    const totalReceiptChars = positiveEntries.reduce(
+      (sum, entry) => sum + (entry.line.receiptDataUrl?.length || 0),
+      0
+    );
+    const duplicateReceiptsOnAll = totalReceiptChars === 0 || totalReceiptChars * memberCount <= 2_500_000;
+    const mainName = groupMembers[0]?.name || 'মূল হাজী';
+    const noteBase = manualExpenseNote.trim();
+    const splitLabel =
+      groupSplitMode === 'split'
+        ? `গ্রুপ সমান ভাগ: ${mainName} (${memberCount} জন)`
+        : `গ্রুপ খরচ: ${mainName} (${memberCount} জন)`;
+
+    let savedCount = 0;
+    checkedGroupMembers.forEach((member, memberIdx) => {
+      let target: HajiFinanceRecord | undefined = member.financeRecord;
+      if (!target && member.inquiry) {
+        target = importInquiryToFinance(member.inquiry.id, getInquiryType(member.inquiry)) || undefined;
+      }
+      if (!target) return;
+
+      const memberExpenses: PilgrimExpenseItem[] = positiveEntries.flatMap(
+        ({ line, amount, customCategoryName, title }) => {
+          const memberAmount =
+            groupSplitMode === 'split'
+              ? splitIntegerAmount(amount, memberCount)[memberIdx]
+              : amount;
+          if (!Number.isFinite(memberAmount) || memberAmount <= 0) return [];
+          const attachReceipt = duplicateReceiptsOnAll || memberIdx === 0;
+          const receiptNote =
+            !attachReceipt && line.receiptDataUrl
+              ? ` · রসিদ মূল কপি: ${checkedGroupMembers[0].name}`
+              : '';
+          const finalNote = `${noteBase ? `${noteBase} · ` : ''}${splitLabel}${receiptNote}`;
+          return [
+            {
+              id: `exp-manual-${timestamp}-${memberIdx}-${Math.random().toString(36).slice(2, 7)}`,
+              category: line.category,
+              title,
+              customCategoryName: customCategoryName || undefined,
+              amount: memberAmount,
+              date: manualExpenseDate,
+              note: finalNote,
+              voucherNo: line.voucherNo.trim() || undefined,
+              receiptDataUrl: attachReceipt ? line.receiptDataUrl || undefined : undefined,
+              receiptFileName: line.receiptFileName || undefined,
+              receiptMimeType: attachReceipt ? line.receiptMimeType || undefined : undefined
+            }
+          ];
+        }
+      );
+
+      if (memberExpenses.length === 0) return;
+      const existing = stripUntouchedDefaultExpenses(target.expenses);
+      updatePilgrimExpenses(target.id, [...existing, ...memberExpenses]);
+      savedCount += 1;
+    });
+
+    if (savedCount === 0) {
+      showToast('নির্বাচিত হাজী বা সঙ্গীদের কারও লেজার পাওয়া যায়নি।');
+      return;
+    }
+
+    showToast(`${savedCount} জনের প্রোফাইলে গ্রুপ খরচ সফলভাবে সংরক্ষিত হয়েছে!`);
     onClose();
   };
 
-  const handleDeleteExisting = (expense: PilgrimExpenseItem) => {
-    if (!activeTargetRecord) return;
+  const handleDeleteExisting = (
+    expense: PilgrimExpenseItem,
+    targetRecord: HajiFinanceRecord | undefined = activeTargetRecord
+  ) => {
+    if (!targetRecord) return;
     requestConfirm({
       title: 'খরচটি মুছে ফেলবেন?',
       message: `"${expense.title}" (${formatBDT(expense.amount)}) স্থায়ীভাবে মুছে ফেলতে চান?`,
       confirmText: 'হ্যাঁ, মুছে ফেলুন',
       onConfirm: () => {
-        const nextExpenses = stripUntouchedDefaultExpenses(activeTargetRecord.expenses).filter(
+        const nextExpenses = stripUntouchedDefaultExpenses(targetRecord.expenses).filter(
           (item) => item.id !== expense.id
         );
-        updatePilgrimExpenses(activeTargetRecord.id, nextExpenses);
+        updatePilgrimExpenses(targetRecord.id, nextExpenses);
       }
     });
   };
@@ -687,8 +1114,17 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
         ? 'ওমরাহ্ হজ হাজীর খরচের খাত'
         : 'সকল হজ ও ওমরাহ্ হাজীর খরচের খাত';
 
-  const hasUnlinkedPreselected =
-    preselectedInquiry && !findLinkedFinance(preselectedInquiry);
+  const checkedCount = checkedGroupMembers.length;
+  const grandTotalForSave =
+    expenseMode === 'group' && groupSplitMode === 'same'
+      ? formTotal * checkedCount
+      : formTotal;
+  const perMemberPreview =
+    checkedCount > 0
+      ? groupSplitMode === 'split'
+        ? Math.round(formTotal / checkedCount)
+        : formTotal
+      : 0;
 
   return createPortal(
     <div
@@ -701,7 +1137,7 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
         role="dialog"
         aria-modal="true"
         aria-labelledby="manual-pilgrim-expense-title"
-        className="bg-white rounded-3xl p-5 sm:p-6 max-w-lg w-full shadow-2xl border border-stone-200 max-h-[92vh] overflow-y-auto"
+        className="bg-white rounded-3xl p-5 sm:p-6 max-w-xl w-full shadow-2xl border border-stone-200 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
@@ -726,6 +1162,87 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
         </div>
 
         <form onSubmit={handleSave} className="space-y-3.5">
+          {/* Search bar at the top of the expense form */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="manual-expense-search"
+              className="block text-xs font-bold text-stone-700"
+            >
+              হাজী খুঁজুন (নাম, আইডি, পাসপোর্ট, মোবাইল বা গ্রুপ)
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="manual-expense-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="নাম, আইডি, পাসপোর্ট, মোবাইল বা গ্রুপ দিয়ে খুঁজুন..."
+                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-emerald-300 bg-emerald-50/40 text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E]/30 focus:bg-white"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="সার্চ মুছুন"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            {searchQuery.trim() !== '' && (
+              <div className="rounded-xl border border-emerald-200 bg-white shadow-sm overflow-hidden">
+                <div className="px-2.5 py-1 bg-emerald-50 border-b border-emerald-100 text-[10px] font-bold text-emerald-900 flex items-center justify-between">
+                  <span>সার্চ ফলাফল: {filteredSelectableOptions.length} জন</span>
+                  <span className="text-emerald-700 font-normal">ক্লিক করে নির্বাচন করুন</span>
+                </div>
+                {filteredSelectableOptions.length === 0 ? (
+                  <p className="px-3 py-2 text-[11px] text-stone-500">
+                    “{searchQuery}” অনুযায়ী কোনো হাজী পাওয়া যায়নি।
+                  </p>
+                ) : (
+                  <div className="max-h-36 overflow-y-auto divide-y divide-stone-100">
+                    {filteredSelectableOptions.slice(0, 25).map((opt) => {
+                      const isActive = opt.value === selectedRecordId;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setSelectedRecordId(opt.value);
+                            setSearchQuery('');
+                          }}
+                          className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
+                            isActive ? 'bg-emerald-50 text-[#0B3D2E]' : 'hover:bg-stone-50 text-stone-800'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="font-bold truncate flex items-center gap-1.5">
+                              {isActive && <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />}
+                              <span className="truncate">{opt.name}</span>
+                            </p>
+                            <p className="text-[10px] text-stone-500 truncate">
+                              {opt.displayId}
+                              {opt.groupLabel ? ` · ${opt.groupLabel}` : ''}
+                              {opt.phone ? ` · ${opt.phone}` : ''}
+                            </p>
+                          </div>
+                          {opt.companionCount > 0 && (
+                            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200 text-[10px] font-bold">
+                              <Users className="w-2.5 h-2.5" />
+                              +{opt.companionCount} সঙ্গী
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           <div>
             <label
               htmlFor="manual-expense-pilgrim"
@@ -741,22 +1258,227 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
               className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50"
             >
               <option value="">হাজীর নাম / রেজিস্ট্রেশন নম্বর নির্বাচন করুন</option>
-              {hasUnlinkedPreselected && preselectedInquiry && (
-                <option value={`inq:${preselectedInquiry.id}`}>
-                  {preselectedInquiry.nameBn || preselectedInquiry.name} ·{' '}
-                  {preselectedInquiry.hajiUserId || preselectedInquiry.registrationRef || preselectedInquiry.id}
-                </option>
-              )}
-              {effectiveCandidates.map((record) => (
-                <option key={record.id} value={record.id}>
-                  {record.hajiNameBn || record.hajiName} · {getDisplayId(record)} · {record.yearSeason}
+              {filteredSelectableOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.name} · {opt.displayId}
+                  {opt.groupLabel ? ` · ${opt.groupLabel}` : ''}
+                  {opt.companionCount > 0 ? ` (+${opt.companionCount} সঙ্গী)` : ''}
                 </option>
               ))}
             </select>
             <p className="mt-1 text-[11px] text-stone-500">
-              বর্তমান রিপোর্টের সেশন অনুযায়ী হাজীর তালিকা দেখানো হচ্ছে।
+              {preselectedInquiry
+                ? 'সার্চ বা তালিকা থেকে যেকোনো হাজী পরিবর্তন করা যাবে।'
+                : 'বর্তমান রিপোর্টের সেশন অনুযায়ী হাজীর তালিকা দেখানো হচ্ছে।'}
             </p>
           </div>
+
+          {/* Individual vs Group/Companion Mode Toggle */}
+          {selectedRecordId && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-100 border border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setExpenseMode('individual')}
+                  className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    expenseMode === 'individual'
+                      ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-sm'
+                      : 'text-stone-600 hover:bg-white/70'
+                  }`}
+                >
+                  <User className="w-3.5 h-3.5 shrink-0" />
+                  <span>একক প্রোফাইল</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExpenseMode('group')}
+                  className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    expenseMode === 'group'
+                      ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-sm'
+                      : 'text-stone-600 hover:bg-white/70'
+                  }`}
+                >
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  <span>গ্রুপ / সঙ্গীসহ</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none ${
+                      expenseMode === 'group'
+                        ? 'bg-[#C9A24B] text-[#0B3D2E]'
+                        : linkedCompanions.length > 0
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-stone-300 text-stone-700'
+                    }`}
+                  >
+                    {groupMembers.length}
+                  </span>
+                </button>
+              </div>
+
+              {expenseMode === 'group' && (
+                <section
+                  className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-3 space-y-2.5"
+                  aria-label="গ্রুপ ও সঙ্গী তালিকা"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <p className="text-xs font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-emerald-700" />
+                      কাফেলা গ্রুপ ও সঙ্গী তালিকা ({checkedCount}/{groupMembers.length} জন নির্বাচিত)
+                    </p>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setCheckedMemberIds(groupMembers.map((m) => m.key))}
+                        className="text-[10px] font-bold text-emerald-800 underline cursor-pointer"
+                      >
+                        সব নির্বাচন
+                      </button>
+                      <span className="text-stone-400 text-[10px]">·</span>
+                      <button
+                        type="button"
+                        onClick={() => setCheckedMemberIds(groupMembers[0] ? [groupMembers[0].key] : [])}
+                        className="text-[10px] font-bold text-stone-600 underline cursor-pointer"
+                      >
+                        শুধু মূল হাজী
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Distribution mode */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setGroupSplitMode('same')}
+                      className={`py-1.5 px-2.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                        groupSplitMode === 'same'
+                          ? 'bg-white border-emerald-600 text-[#0B3D2E] shadow-xs'
+                          : 'bg-emerald-100/50 border-emerald-200 text-stone-600 hover:bg-white/70'
+                      }`}
+                    >
+                      প্রত্যেকের জন্য একই খরচ
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGroupSplitMode('split')}
+                      className={`py-1.5 px-2.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                        groupSplitMode === 'split'
+                          ? 'bg-white border-emerald-600 text-[#0B3D2E] shadow-xs'
+                          : 'bg-emerald-100/50 border-emerald-200 text-stone-600 hover:bg-white/70'
+                      }`}
+                    >
+                      মোট খরচ সমান ভাগ করুন
+                    </button>
+                  </div>
+
+                  {/* Member checklist */}
+                  <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                    {groupMembers.map((member) => {
+                      const isChecked = checkedMemberIds.includes(member.key);
+                      const checkedIdx = checkedGroupMembers.findIndex((m) => m.key === member.key);
+                      const memberAddedAmount =
+                        !isChecked || formTotal <= 0
+                          ? 0
+                          : groupSplitMode === 'split'
+                            ? splitIntegerAmount(formTotal, checkedCount)[checkedIdx] || 0
+                            : formTotal;
+                      return (
+                        <div
+                          key={member.key}
+                          className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors ${
+                            isChecked
+                              ? 'bg-white border-emerald-400'
+                              : 'bg-white/50 border-stone-200 opacity-75'
+                          }`}
+                        >
+                          <label className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleGroupMember(member.key)}
+                              className="w-4 h-4 rounded accent-[#0B3D2E] shrink-0 cursor-pointer"
+                            />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-stone-900 truncate">{member.name}</span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${
+                                    member.role === 'main'
+                                      ? 'bg-[#0B3D2E] text-[#C9A24B]'
+                                      : member.role === 'companion'
+                                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                        : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                  }`}
+                                >
+                                  {member.role === 'main'
+                                    ? 'মূল'
+                                    : member.role === 'companion'
+                                      ? 'সঙ্গী'
+                                      : 'অতিরিক্ত'}
+                                </span>
+                              </div>
+                              <p className="text-[10px] text-stone-500 truncate">
+                                আইডি: {member.displayId}
+                                {member.groupLabel ? ` · ${member.groupLabel}` : ''}
+                                {member.existingExpenseTotal > 0
+                                  ? ` · আগে খরচ: ${formatBDT(member.existingExpenseTotal)}`
+                                  : ''}
+                              </p>
+                            </div>
+                          </label>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {isChecked && memberAddedAmount > 0 && (
+                              <span className="text-[10px] font-mono font-bold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">
+                                + {formatBDT(memberAddedAmount)}
+                              </span>
+                            )}
+                            {member.role === 'extra' && member.inquiry && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveExtraMember(member.inquiry!.id)}
+                                title="তালিকা থেকে বাদ দিন"
+                                className="p-0.5 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {linkedCompanions.length === 0 && extraMemberInquiryIds.length === 0 && (
+                      <p className="text-[11px] text-emerald-900/80 italic px-1">
+                        এই হাজীর প্রোফাইলে কোনো সঙ্গী যুক্ত নেই। চাইলে নিচ থেকে অন্য হাজী যোগ করুন।
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Optionally include another Haji into this group expense */}
+                  <div className="flex items-center gap-1.5 pt-1 border-t border-emerald-200/80">
+                    <select
+                      value={addMemberSelectId}
+                      onChange={(e) => setAddMemberSelectId(e.target.value)}
+                      className="min-w-0 flex-1 px-2.5 py-1.5 text-[11px] rounded-lg border border-emerald-200 bg-white"
+                    >
+                      <option value="">+ একই গ্রুপ বা অন্য হাজী যোগ করুন (ঐচ্ছিক)</option>
+                      {availableExtraInquiries.map((inq) => (
+                        <option key={inq.id} value={inq.id}>
+                          {inq.nameBn || inq.name} · {inq.hajiUserId || inq.registrationRef || inq.id}
+                          {inq.selectedGroup ? ` · ${inq.selectedGroup}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!addMemberSelectId}
+                      onClick={() => handleAddExtraMember(addMemberSelectId)}
+                      className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#0B3D2E] text-[#C9A24B] text-[11px] font-bold disabled:opacity-40 cursor-pointer"
+                    >
+                      যোগ
+                    </button>
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
 
           {canManageCategories && (
             <section
@@ -894,9 +1616,22 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
                   renderExpenseLine(lineKey, line, lineKey.startsWith('custom:'))
                 )}
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800">
-              <span>এই ফর্মের মোট</span>
-              <span>{formatBDT(formTotal)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 rounded-xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800">
+              <span>
+                {expenseMode === 'group' && checkedCount > 0
+                  ? groupSplitMode === 'split'
+                    ? `মোট খরচ (${checkedCount} জনে সমান ভাগ)`
+                    : `মোট খরচ (${checkedCount} জন × ${formatBDT(formTotal)})`
+                  : 'এই ফর্মের মোট'}
+              </span>
+              <span className="text-right">
+                {formatBDT(grandTotalForSave)}
+                {expenseMode === 'group' && checkedCount > 0 && groupSplitMode === 'split' && formTotal > 0 && (
+                  <span className="block text-[10px] font-semibold text-rose-700">
+                    জনপ্রতি প্রায় {formatBDT(perMemberPreview)}
+                  </span>
+                )}
+              </span>
             </div>
           </div>
 
@@ -946,16 +1681,77 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
             </button>
             <button
               type="submit"
-              disabled={isAnyManualReceiptUploading}
+              disabled={
+                isAnyManualReceiptUploading ||
+                (expenseMode === 'group' && checkedCount === 0)
+              }
               className="flex-1 py-2.5 bg-rose-700 hover:bg-rose-800 text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isAnyManualReceiptUploading ? 'রসিদ প্রস্তুত হচ্ছে...' : 'খরচগুলো সংরক্ষণ করুন'}
+              {isAnyManualReceiptUploading
+                ? 'রসিদ প্রস্তুত হচ্ছে...'
+                : expenseMode === 'group' && checkedCount > 0
+                  ? `${checkedCount} জনের খরচ সংরক্ষণ করুন`
+                  : 'খরচগুলো সংরক্ষণ করুন'}
             </button>
           </div>
         </form>
 
-        {/* Existing saved expenses for the selected Haji (so users can still view/delete from all 3 sheets) */}
-        {preselectedInquiry && activeTargetRecord && activeExistingExpenses.length > 0 && (
+        {/* Existing saved expenses for the selected Haji or checked Group/Companions */}
+        {expenseMode === 'group' && groupExistingExpenseEntries.length > 0 && (
+          <div className="mt-4 pt-3 border-t border-stone-200 space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-stone-800">
+              <span>গ্রুপের আগে যুক্ত করা খরচ ({groupExistingExpenseEntries.length}টি)</span>
+              <span className="font-mono text-rose-700">{formatBDT(groupExistingTotal)}</span>
+            </div>
+            <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+              {groupExistingExpenseEntries.map(({ expense: item, memberName, financeRecord }) => (
+                <div
+                  key={`${financeRecord.id}-${item.id}`}
+                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-50 border border-stone-200 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-stone-800 truncate flex items-center gap-1.5">
+                      <span className="truncate">{item.title}</span>
+                      <span className="shrink-0 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[9px] font-bold">
+                        {memberName}
+                      </span>
+                    </p>
+                    <p className="text-[10px] text-stone-500">
+                      {item.date}
+                      {item.voucherNo ? ` · ${item.voucherNo}` : ''}
+                      {item.receiptDataUrl && (
+                        <a
+                          href={item.receiptDataUrl}
+                          download={item.receiptFileName || 'money-receipt'}
+                          className="ml-1.5 text-emerald-700 underline"
+                        >
+                          রসিদ
+                        </a>
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-mono font-bold text-rose-700">
+                      {formatBDT(item.amount)}
+                    </span>
+                    {canManageCategories && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExisting(item, financeRecord)}
+                        className="p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                        title="খরচটি মুছে ফেলুন"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {expenseMode === 'individual' && activeTargetRecord && activeExistingExpenses.length > 0 && (
           <div className="mt-4 pt-3 border-t border-stone-200 space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-stone-800">
               <span>আগে যুক্ত করা খরচ ({activeExistingExpenses.length}টি)</span>
@@ -990,7 +1786,7 @@ export const ManualPilgrimExpenseModal: React.FC<ManualPilgrimExpenseModalProps>
                     {canManageCategories && (
                       <button
                         type="button"
-                        onClick={() => handleDeleteExisting(item)}
+                        onClick={() => handleDeleteExisting(item, activeTargetRecord)}
                         className="p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
                         title="খরচটি মুছে ফেলুন"
                       >
