@@ -3103,222 +3103,79 @@ export const AdminFinanceManager: React.FC = () => {
             </div>
           )}
 
-          {/* STEP 4: Group Header & 3 Calculation Cards + Pilgrims Ledger */}
+          {/* STEP 4: Group Summary (Very Simple) & Pilgrims Ledger */}
           {(finViewMode === 'flat' || (finDrillYear !== null && finDrillGroup !== null)) && (
             <div className="space-y-4">
-              {/* Group Header Banner if in Drill Mode */}
-              {finViewMode === 'drill' && finDrillGroup && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[11px] font-bold uppercase tracking-wide mb-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C9A24B]" />
-                      <span>ধাপ ৪: গ্রুপের আর্থিক সমীকরণ ও নিবন্ধিত হাজীদের লেজার</span>
-                    </div>
-                    <h3 className="text-base sm:text-lg font-black text-[#0B3D2E] flex items-center gap-2">
-                      <span>গ্রুপ: {finDrillGroup}</span>
-                      <span className="text-xs font-bold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-lg border border-stone-200">
-                        {activeTab === 'hajj' ? 'মূল হজ' : 'ওমরাহ্ হজ'} · {finDrillYear} সাল
-                      </span>
-                    </h3>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-start sm:self-auto">
-                    <button
-                      type="button"
-                      onClick={() => setFinDrillGroup(null)}
-                      className="px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>← গ্রুপ পরিবর্তন</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFinDrillYear(null);
-                        setFinDrillGroup(null);
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors cursor-pointer"
-                    >
-                      সাল পরিবর্তন
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* 3 Prominent Calculation Cards with Exact Requested Names */}
-              {/* সূত্র: রেজিস্ট্রেশনকৃত টাকার পরিমাণ - পরিশোধিত টাকার পরিমাণ = ডিউ টাকার পরিমাণ */}
-              <div className="bg-gradient-to-br from-white via-[#F8F9F7] to-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-[#C9A24B]/60 relative overflow-hidden space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[11px] font-bold tracking-wide uppercase shadow-xs mb-1">
-                      {activeTab === 'hajj' ? <Compass className="w-3.5 h-3.5 text-[#C9A24B]" /> : <Users className="w-3.5 h-3.5 text-[#C9A24B]" />}
-                      <span>
-                        {finViewMode === 'drill' && finDrillGroup
-                          ? `${finDrillGroup} গ্রুপের লেজার সমীকরণ`
-                          : (activeTab === 'hajj' ? 'মূল হজ নিবন্ধন ও বকেয়া লেজার সমীকরণ' : 'ওমরাহ্ নিবন্ধন ও বকেয়া লেজার সমীকরণ')}
-                      </span>
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-black text-[#0B3D2E]">
+              {/* Simple 3-Card Financial Summary */}
+              <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-[#C9A24B]/50 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h3 className="text-base sm:text-lg font-black text-[#0B3D2E] truncate">
                       {finViewMode === 'drill' && finDrillGroup
-                        ? `${finDrillGroup} — আর্থিক হিসাব`
-                        : (activeTab === 'hajj' ? 'মূল হজ হিসাব' : 'ওমরাহ্ হজ হিসাব')}
+                        ? finDrillGroup
+                        : (activeTab === 'hajj' ? 'মূল হজ হিসাব' : 'ওমরাহ্ হিসাব')}
                     </h3>
-                  </div>
-
-                  <div className="inline-flex items-center gap-2 bg-[#0B3D2E]/5 px-3.5 py-2 rounded-2xl border border-[#0B3D2E]/10 text-xs font-bold text-[#0B3D2E] self-start sm:self-auto">
-                    <span>যাত্রী সংখ্যা:</span>
-                    <span className="bg-[#0B3D2E] text-[#C9A24B] px-2.5 py-0.5 rounded-lg font-mono">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[11px] font-bold tabular-nums shrink-0">
                       {displayedLedgerRecords.length} জন
                     </span>
                   </div>
+
+                  {finViewMode === 'drill' && finDrillGroup && (
+                    <button
+                      type="button"
+                      onClick={() => setFinDrillGroup(null)}
+                      className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>গ্রুপ</span>
+                    </button>
+                  )}
                 </div>
 
-                {/* 3 Prominent Calculation Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-                  {/* ১. রেজিস্ট্রেশনকৃত টাকার পরিমাণ */}
-                  <div className="bg-white p-5 rounded-2xl border-2 border-[#0B3D2E]/20 shadow-xs relative flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B3D2E] uppercase tracking-wide">
-                          <span className="w-5 h-5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[11px] flex items-center justify-center font-bold">১</span>
-                          <span>রেজিস্ট্রেশনকৃত টাকার পরিমাণ</span>
-                        </span>
-                        <span className="text-[10px] bg-stone-100 text-stone-600 font-semibold px-2 py-0.5 rounded-full">
-                          ধার্যকৃত মোট টাকা
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-stone-500 mb-2">
-                        {finViewMode === 'drill' && finDrillGroup
-                          ? `${finDrillGroup} গ্রুপে হাজী রেজিস্ট্রেশনের সময় ধার্যকৃত টাকা`
-                          : (activeTab === 'hajj' ? 'মূল হজ সকল হাজির রেজিস্ট্রেশনের সময় ধার্যকৃত টাকা' : 'ওমরাহ্ সকল হাজির রেজিস্ট্রেশনের সময় ধার্যকৃত টাকা')}
-                      </p>
-                      <div className="text-2xl sm:text-3xl font-black text-[#0B3D2E] tracking-tight">
-                        {formatBDT(
-                          finViewMode === 'drill' && currentFinGroupSummary
-                            ? currentFinGroupSummary.totalContract
-                            : (activeTab === 'hajj' ? summary.hajjTotalContract : summary.umrahTotalContract)
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-                      <span>যাত্রী সংখ্যা: {displayedLedgerRecords.length} জন</span>
-                      <span className="font-bold text-stone-700">প্যাকেজ চুক্তি অনুযায়ী</span>
-                    </div>
+                {/* 3 Simple Calculation Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {/* ১. রেজিস্ট্রেশনকৃত */}
+                  <div className="bg-stone-50/70 p-4 rounded-2xl border border-[#0B3D2E]/20">
+                    <p className="text-xs font-bold text-[#0B3D2E] mb-1">
+                      রেজিস্ট্রেশনকৃত টাকা
+                    </p>
+                    <p className="text-xl sm:text-2xl font-black text-[#0B3D2E] tabular-nums tracking-tight">
+                      {formatBDT(
+                        finViewMode === 'drill' && currentFinGroupSummary
+                          ? currentFinGroupSummary.totalContract
+                          : (activeTab === 'hajj' ? summary.hajjTotalContract : summary.umrahTotalContract)
+                      )}
+                    </p>
                   </div>
 
-                  {/* ২. পরিশোধিত টাকার পরিমাণ */}
-                  <div className="bg-emerald-50/50 p-5 rounded-2xl border-2 border-emerald-300 shadow-xs relative flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-900 uppercase tracking-wide">
-                          <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-[11px] flex items-center justify-center font-bold">২</span>
-                          <span>পরিশোধিত টাকার পরিমাণ</span>
-                        </span>
-                        <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                          মোট আদায়কৃত
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-stone-500 mb-2">
-                        যাত্রীদের থেকে এ পর্যন্ত ক্যাশ ও ব্যাংকে জমাকৃত মোট টাকা
-                      </p>
-                      <div className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight">
-                        {formatBDT(
-                          finViewMode === 'drill' && currentFinGroupSummary
-                            ? currentFinGroupSummary.totalDeposited
-                            : (activeTab === 'hajj' ? summary.hajjTotalDeposited : summary.umrahTotalDeposited)
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-emerald-200/60 flex items-center justify-between text-[11px] text-stone-600">
-                      <span>আদায় সম্পন্ন:</span>
-                      <span className="font-bold text-emerald-800">
-                        {(() => {
-                          const contract = finViewMode === 'drill' && currentFinGroupSummary
-                            ? currentFinGroupSummary.totalContract
-                            : (activeTab === 'hajj' ? summary.hajjTotalContract : summary.umrahTotalContract);
-                          const deposited = finViewMode === 'drill' && currentFinGroupSummary
-                            ? currentFinGroupSummary.totalDeposited
-                            : (activeTab === 'hajj' ? summary.hajjTotalDeposited : summary.umrahTotalDeposited);
-                          return contract > 0 ? `${Math.round((deposited / contract) * 100)}% পরিশোধিত` : '০%';
-                        })()}
-                      </span>
-                    </div>
+                  {/* ২. পরিশোধিত */}
+                  <div className="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200">
+                    <p className="text-xs font-bold text-emerald-800 mb-1">
+                      পরিশোধিত টাকা
+                    </p>
+                    <p className="text-xl sm:text-2xl font-black text-emerald-700 tabular-nums tracking-tight">
+                      {formatBDT(
+                        finViewMode === 'drill' && currentFinGroupSummary
+                          ? currentFinGroupSummary.totalDeposited
+                          : (activeTab === 'hajj' ? summary.hajjTotalDeposited : summary.umrahTotalDeposited)
+                      )}
+                    </p>
                   </div>
 
-                  {/* ৩. ডিউ টাকার পরিমাণ */}
-                  <div className="bg-rose-50/60 p-5 rounded-2xl border-2 border-rose-300 shadow-xs relative flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-900 uppercase tracking-wide">
-                          <span className="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] flex items-center justify-center font-bold">৩</span>
-                          <span>ডিউ টাকার পরিমাণ</span>
-                        </span>
-                        <span className="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">
-                          মোট বকেয়া
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-stone-500 mb-2">
-                        রেজিস্ট্রেশনকৃত টাকা − পরিশোধিত টাকা = মোট ডিউ
-                      </p>
-                      <div className="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight">
-                        {formatBDT(
-                          finViewMode === 'drill' && currentFinGroupSummary
-                            ? currentFinGroupSummary.totalDue
-                            : (activeTab === 'hajj' ? summary.hajjTotalDue : summary.umrahTotalDue)
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-rose-200/60 flex items-center justify-between text-[11px] text-stone-600">
-                      <span>বকেয়া অনুপাত:</span>
-                      <span className="font-bold text-rose-700">
-                        {(() => {
-                          const contract = finViewMode === 'drill' && currentFinGroupSummary
-                            ? currentFinGroupSummary.totalContract
-                            : (activeTab === 'hajj' ? summary.hajjTotalContract : summary.umrahTotalContract);
-                          const due = finViewMode === 'drill' && currentFinGroupSummary
-                            ? currentFinGroupSummary.totalDue
-                            : (activeTab === 'hajj' ? summary.hajjTotalDue : summary.umrahTotalDue);
-                          return contract > 0 ? `${Math.round((due / contract) * 100)}% অবশিষ্ট` : '০%';
-                        })()}
-                      </span>
-                    </div>
+                  {/* ৩. ডিউ */}
+                  <div className="bg-rose-50/60 p-4 rounded-2xl border border-rose-200">
+                    <p className="text-xs font-bold text-rose-800 mb-1">
+                      ডিউ টাকা
+                    </p>
+                    <p className="text-xl sm:text-2xl font-black text-rose-600 tabular-nums tracking-tight">
+                      {formatBDT(
+                        finViewMode === 'drill' && currentFinGroupSummary
+                          ? currentFinGroupSummary.totalDue
+                          : (activeTab === 'hajj' ? summary.hajjTotalDue : summary.umrahTotalDue)
+                      )}
+                    </p>
                   </div>
                 </div>
-
-                {/* Formula Badge Footer */}
-                {(() => {
-                  const contract = finViewMode === 'drill' && currentFinGroupSummary
-                    ? currentFinGroupSummary.totalContract
-                    : (activeTab === 'hajj' ? summary.hajjTotalContract : summary.umrahTotalContract);
-                  const deposited = finViewMode === 'drill' && currentFinGroupSummary
-                    ? currentFinGroupSummary.totalDeposited
-                    : (activeTab === 'hajj' ? summary.hajjTotalDeposited : summary.umrahTotalDeposited);
-                  const due = finViewMode === 'drill' && currentFinGroupSummary
-                    ? currentFinGroupSummary.totalDue
-                    : (activeTab === 'hajj' ? summary.hajjTotalDue : summary.umrahTotalDue);
-
-                  return (
-                    <div className="p-3 bg-stone-100/90 rounded-2xl border border-stone-200/90 flex flex-wrap items-center justify-between gap-3 text-xs">
-                      <div className="flex flex-wrap items-center gap-2 text-stone-700 font-semibold">
-                        <span className="font-bold text-[#0B3D2E]">হিসাব সূত্র:</span>
-                        <span className="bg-white px-2.5 py-1 rounded-lg border border-stone-200 font-bold text-[#0B3D2E]">
-                          রেজিস্ট্রেশনকৃত টাকার পরিমাণ ({formatBDT(contract)})
-                        </span>
-                        <span className="text-stone-500 font-black">−</span>
-                        <span className="bg-white px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-700 font-bold">
-                          পরিশোধিত টাকার পরিমাণ ({formatBDT(deposited)})
-                        </span>
-                        <span className="text-stone-500 font-black">=</span>
-                        <span className="bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 font-black">
-                          ডিউ টাকার পরিমাণ ({formatBDT(due)})
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-stone-500 italic">
-                        {finViewMode === 'drill' && finDrillGroup ? `${finDrillGroup} গ্রুপ অনুযায়ী স্বয়ংক্রিয় সমন্বিত` : 'স্বয়ংক্রিয় সমন্বিত লেজার'}
-                      </span>
-                    </div>
-                  );
-                })()}
               </div>
 
               {/* Pilgrims Table / Cards */}
