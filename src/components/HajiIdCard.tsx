@@ -1227,7 +1227,7 @@ export const HajiIdCard: React.FC<HajiIdCardProps> = ({
 
   const modalContent = (
     <div
-      className={`haji-id-card-print-overlay fixed inset-0 z-[80] flex items-center justify-center bg-black/75 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto ${
+      className={`haji-id-card-print-overlay fixed inset-0 z-[140] flex items-center justify-center bg-black/75 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto ${
         printSize === 'standard' ? 'haji-id-card-print-standard' : 'haji-id-card-print-large'
       }`}
     >

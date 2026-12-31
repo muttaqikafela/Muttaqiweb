@@ -38,8 +38,23 @@ import { useSite } from '../context/SiteContext';
 import { extractItemType, extractItemGroup, resolveCurrentGroupName } from '../utils/drillDownHelpers';
 import { HajiIdCard } from './HajiIdCard';
 import { EditLogBadge } from './EditLogBadge';
+import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
 import { Badge, Button, Card, CardContent, Input } from '@/components/ui';
-import type { HajiFinanceRecord, InquiryItem } from '../types';
+import type { HajiFinanceRecord, InquiryItem, PilgrimExpenseCategory, PilgrimExpenseItem } from '../types';
+
+const PILGRIM_EXPENSE_CATEGORY_LABELS: Record<PilgrimExpenseCategory, string> = {
+  air_ticket: 'বিমান টিকেট',
+  visa_insurance: 'ভিসা ও ট্রাভেল ইন্স্যুরেন্স',
+  hotel_makkah: 'মক্কা হোটেল',
+  hotel_madinah: 'মদিনা হোটেল',
+  muallim_tent: 'মোয়াল্লেম ফি ও মিনা-আরাফাত তাবু',
+  food_catering: 'খাবার ও ক্যাটারিং',
+  transport: 'বাস ও ট্রান্সপোর্ট',
+  qurbani: 'কোরবানি / হাদিয়া',
+  ziyarah_guide: 'জিয়ারাহ ও গাইড',
+  supplies_kit: 'এহরাম, ট্রলি ব্যাগ ও কিট',
+  misc: 'অন্যান্য বিবিধ খরচ'
+};
 
 export type HajiListSortKey = 'date' | 'category' | 'group' | 'id' | 'name';
 
@@ -116,10 +131,13 @@ export const AdminHajiList: React.FC = () => {
     requestConfirm,
     showToast,
     saveHajiIdCard,
+    updatePilgrimExpenses,
+    importInquiryToFinance,
     canSubAdminAdd,
     canEditRecord,
     canDeleteRecord,
     isEmployee,
+    isSubAdmin,
     companyInfo
   } = useAdmin();
   const { siteSettings } = useSite();
@@ -137,6 +155,25 @@ export const AdminHajiList: React.FC = () => {
   const [printHaji, setPrintHaji] = useState<InquiryItem | null>(null);
   const [printMode, setPrintMode] = useState<'choose' | 'profile' | 'payment'>('choose');
   const [showPasswordMap, setShowPasswordMap] = useState<Record<string, boolean>>({});
+  const [expenseModalHaji, setExpenseModalHaji] = useState<InquiryItem | null>(null);
+  const [expCategory, setExpCategory] = useState<PilgrimExpenseCategory>('air_ticket');
+  const [expCustomCategory, setExpCustomCategory] = useState('');
+  const [expTitle, setExpTitle] = useState('');
+  const [expAmount, setExpAmount] = useState('');
+  const [expDate, setExpDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [expVoucher, setExpVoucher] = useState('');
+  const [expNote, setExpNote] = useState('');
+
+  const openHajiExpenseModal = (haji: InquiryItem) => {
+    setExpCategory('air_ticket');
+    setExpCustomCategory('');
+    setExpTitle('');
+    setExpAmount('');
+    setExpDate(new Date().toISOString().slice(0, 10));
+    setExpVoucher('');
+    setExpNote('');
+    setExpenseModalHaji(haji);
+  };
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -1097,19 +1134,30 @@ export const AdminHajiList: React.FC = () => {
         )}
       </Card>
 
-      {/* Profile View Modal */}
-      {activeProfileHaji && (() => {
+      {/* Profile View Modal (portaled to document.body so it always centers on screen with zero scroll) */}
+      {activeProfileHaji &&
+        typeof document !== 'undefined' &&
+        createPortal((() => {
         const fin = findFinanceForHaji(activeProfileHaji);
         const total = fin ? Number(fin.finalTotalAmount || 0) : Number(activeProfileHaji.finalTotalAmount || 0);
         const paid = fin ? Number(fin.totalDeposited || 0) : Number(activeProfileHaji.paidAmount || 0);
         const due = fin ? Number(fin.dueAmount || 0) : Math.max(0, total - paid);
+        const expTotal = fin
+          ? stripUntouchedDefaultExpenses(fin.expenses).reduce((s, x) => s + (Number(x.amount) || 0), 0)
+          : 0;
         const photo = getHajiPhoto(activeProfileHaji);
         const displayId = getItemDisplayId(activeProfileHaji) || '—';
         const isPassShown = !!showPasswordMap[activeProfileHaji.id];
         const isApproved = activeProfileHaji.status === 'approved';
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
-            <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-[#C9A24B] overflow-hidden max-h-[92vh] flex flex-col">
+          <div
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto"
+            onClick={() => setSelectedProfileHaji(null)}
+          >
+            <div
+              className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-stone-200 overflow-hidden max-h-[90vh] flex flex-col my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="bg-[#0d221c] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   {photo ? (
@@ -1213,36 +1261,43 @@ export const AdminHajiList: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-stone-200">
+              </div>
+
+              {/* Modal Footer Controls (matches হাজী নিবন্ধন; JPG download removed) */}
+              <div className="p-4 sm:p-5 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => openPrintSelector(activeProfileHaji)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold cursor-pointer"
+                    className="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>প্রিন্ট</span>
+                    <Printer className="w-4 h-4 text-[#C9A24B]" />
+                    <span>প্রিন্ট অপশন</span>
                   </button>
+
                   <button
                     type="button"
                     onClick={() => setIdCardHaji(activeProfileHaji)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#C9A24B]/25 hover:bg-[#C9A24B]/45 border border-[#C9A24B]/60 text-[#0B3D2E] font-bold cursor-pointer"
+                    className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#163d33] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs border border-[#C9A24B]/30"
                   >
-                    <IdCard className="w-3.5 h-3.5" />
-                    <span>আইডি কার্ড</span>
+                    <IdCard className="w-4 h-4" />
+                    <span>হাজী আইডি কার্ড তৈরি</span>
                   </button>
+
                   <button
                     type="button"
-                    disabled={quickJpgHaji !== null}
-                    onClick={() => setQuickJpgHaji(activeProfileHaji)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold cursor-pointer disabled:opacity-60"
+                    onClick={() => openHajiExpenseModal(activeProfileHaji)}
+                    className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
-                    {quickJpgHaji?.id === activeProfileHaji.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <ImageDown className="w-3.5 h-3.5" />
+                    <Receipt className="w-4 h-4 text-amber-700" />
+                    <span>হাজী বাবদ খরচ</span>
+                    {expTotal > 0 && (
+                      <span className="ml-0.5 px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-mono text-[10px]">
+                        {formatBDT(expTotal)}
+                      </span>
                     )}
-                    <span>{quickJpgHaji?.id === activeProfileHaji.id ? 'JPG তৈরি হচ্ছে...' : 'JPG'}</span>
                   </button>
+
                   {canEditRecord('haji-registrations', isApproved) && (
                     <button
                       type="button"
@@ -1251,18 +1306,341 @@ export const AdminHajiList: React.FC = () => {
                         setSelectedProfileHaji(null);
                         openInquiryModal(target);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0d221c] text-[#DCB473] font-bold cursor-pointer"
+                      className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Edit className="w-3.5 h-3.5" />
-                      <span>এডিট</span>
+                      <Edit className="w-4 h-4" />
+                      <span>তথ্য সম্পাদনা (Edit)</span>
                     </button>
                   )}
+
+                  <EditLogBadge
+                    targetId={activeProfileHaji.id}
+                    secondaryIds={[activeProfileHaji.registrationRef, `fin-inq-${activeProfileHaji.id}`]}
+                    targetTitle={activeProfileHaji.nameBn || activeProfileHaji.name}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  {canDeleteRecord('haji-registrations', isApproved) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = activeProfileHaji;
+                        setSelectedProfileHaji(null);
+                        handleDelete(target);
+                      }}
+                      className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>মুছুন</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProfileHaji(null)}
+                    className="px-5 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-xl text-xs cursor-pointer"
+                  >
+                    বন্ধ করুন
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         );
-      })()}
+      })(), document.body)}
+
+      {/* Pilgrim Expense Modal (portaled above Profile Modal) */}
+      {expenseModalHaji &&
+        typeof document !== 'undefined' &&
+        createPortal((() => {
+          const activeExpHaji = inquiries.find((i) => i.id === expenseModalHaji.id) || expenseModalHaji;
+          const expRec = findFinanceForHaji(activeExpHaji);
+          const expItems = expRec ? stripUntouchedDefaultExpenses(expRec.expenses) : [];
+          const expTotal = expItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+          const expDeposited = expRec ? Number(expRec.totalDeposited || 0) : Number(activeExpHaji.paidAmount || 0);
+          const expApproved = expRec ? expRec.isApproved !== false : activeExpHaji.status === 'approved';
+          const canModifyExp =
+            !isSubAdmin &&
+            (canEditRecord('finance', expApproved) || canEditRecord('haji-registrations', expApproved));
+
+          const onAddExpense = (e: React.FormEvent) => {
+            e.preventDefault();
+            if (!canModifyExp) {
+              showToast('এই হাজীর খরচ যোগ করার অনুমতি নেই।');
+              return;
+            }
+            const parsedAmount = Number(expAmount);
+            if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+              showToast('অনুগ্রহ করে সঠিক খরচের পরিমাণ লিখুন।');
+              return;
+            }
+            let record = findFinanceForHaji(activeExpHaji);
+            if (!record) {
+              record = importInquiryToFinance(activeExpHaji.id, getHajiRegType(activeExpHaji)) || undefined;
+            }
+            if (!record) {
+              showToast('এই হাজীর জন্য আয়-ব্যয় লেজার পাওয়া যায়নি।');
+              return;
+            }
+            const customName = expCategory === 'misc' ? expCustomCategory.trim() : '';
+            const resolvedTitle =
+              expTitle.trim() || customName || PILGRIM_EXPENSE_CATEGORY_LABELS[expCategory];
+            const newItem: PilgrimExpenseItem = {
+              id: `exp-${Date.now()}`,
+              category: expCategory,
+              title: resolvedTitle,
+              amount: parsedAmount,
+              date: expDate || new Date().toISOString().slice(0, 10),
+              voucherNo: expVoucher.trim() || undefined,
+              note: expNote.trim() || undefined,
+              customCategoryName: customName || undefined
+            };
+            const existing = stripUntouchedDefaultExpenses(record.expenses);
+            updatePilgrimExpenses(record.id, [...existing, newItem]);
+            setExpTitle('');
+            setExpAmount('');
+            setExpVoucher('');
+            setExpNote('');
+            setExpCustomCategory('');
+          };
+
+          const onDeleteExpense = (record: HajiFinanceRecord, expense: PilgrimExpenseItem) => {
+            requestConfirm({
+              title: 'খরচটি মুছে ফেলবেন?',
+              message: `"${expense.title}" (${formatBDT(expense.amount)}) স্থায়ীভাবে মুছে ফেলতে চান?`,
+              confirmText: 'হ্যাঁ, মুছে ফেলুন',
+              onConfirm: () => {
+                const nextExpenses = stripUntouchedDefaultExpenses(record.expenses).filter(
+                  (item) => item.id !== expense.id
+                );
+                updatePilgrimExpenses(record.id, nextExpenses);
+              }
+            });
+          };
+
+          return (
+            <div
+              className="fixed inset-0 z-[130] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto"
+              onClick={() => setExpenseModalHaji(null)}
+            >
+              <div
+                className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-stone-200 my-auto flex flex-col max-h-[90vh]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="p-4 sm:p-5 bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white flex items-center justify-between gap-3 shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/40 flex items-center justify-center text-[#C9A24B] shrink-0">
+                      <Receipt className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold truncate">হাজী বাবদ খরচ</h3>
+                      <p className="text-xs text-stone-300 truncate">
+                        {getItemDisplayName(activeExpHaji)}
+                        <span className="ml-2 font-mono text-[#C9A24B]">
+                          {getItemDisplayId(activeExpHaji)}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExpenseModalHaji(null)}
+                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
+                    aria-label="বন্ধ করুন"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+                  <div className="grid grid-cols-3 gap-2.5 text-center tabular-nums">
+                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3">
+                      <span className="block text-[10px] font-bold text-emerald-700">মোট জমা</span>
+                      <span className="font-mono font-extrabold text-sm text-emerald-900">
+                        {formatBDT(expDeposited)}
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3">
+                      <span className="block text-[10px] font-bold text-amber-800">মোট খরচ</span>
+                      <span className="font-mono font-extrabold text-sm text-amber-900">
+                        {formatBDT(expTotal)}
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-stone-50 border border-stone-200 p-3">
+                      <span className="block text-[10px] font-bold text-stone-600">স্থিতি</span>
+                      <span
+                        className={`font-mono font-extrabold text-sm ${
+                          expDeposited - expTotal >= 0 ? 'text-[#0B3D2E]' : 'text-rose-700'
+                        }`}
+                      >
+                        {formatBDT(expDeposited - expTotal)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {canModifyExp ? (
+                    <form
+                      onSubmit={onAddExpense}
+                      className="rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5 sm:p-4 space-y-3"
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-bold text-stone-600 mb-1">খরচের খাত</label>
+                          <select
+                            value={expCategory}
+                            onChange={(e) => setExpCategory(e.target.value as PilgrimExpenseCategory)}
+                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                          >
+                            {(Object.keys(PILGRIM_EXPENSE_CATEGORY_LABELS) as PilgrimExpenseCategory[]).map(
+                              (key) => (
+                                <option key={key} value={key}>
+                                  {PILGRIM_EXPENSE_CATEGORY_LABELS[key]}
+                                </option>
+                              )
+                            )}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-stone-600 mb-1">টাকার পরিমাণ *</label>
+                          <input
+                            type="number"
+                            min="1"
+                            step="any"
+                            required
+                            value={expAmount}
+                            onChange={(e) => setExpAmount(e.target.value)}
+                            placeholder="0"
+                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                          />
+                        </div>
+                        {expCategory === 'misc' && (
+                          <div className="sm:col-span-2">
+                            <label className="block text-[11px] font-bold text-stone-600 mb-1">খাতের নাম</label>
+                            <input
+                              type="text"
+                              value={expCustomCategory}
+                              onChange={(e) => setExpCustomCategory(e.target.value)}
+                              placeholder="অন্যান্য খরচের নাম লিখুন"
+                              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                            />
+                          </div>
+                        )}
+                        <div className="sm:col-span-2">
+                          <label className="block text-[11px] font-bold text-stone-600 mb-1">বিবরণ (ঐচ্ছিক)</label>
+                          <input
+                            type="text"
+                            value={expTitle}
+                            onChange={(e) => setExpTitle(e.target.value)}
+                            placeholder="খালি রাখলে খাতের নাম ব্যবহৃত হবে"
+                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-stone-600 mb-1">তারিখ</label>
+                          <input
+                            type="date"
+                            value={expDate}
+                            onChange={(e) => setExpDate(e.target.value)}
+                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-stone-600 mb-1">ভাউচার নং (ঐচ্ছিক)</label>
+                          <input
+                            type="text"
+                            value={expVoucher}
+                            onChange={(e) => setExpVoucher(e.target.value)}
+                            placeholder="যেমন: VCH-102"
+                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block text-[11px] font-bold text-stone-600 mb-1">নোট (ঐচ্ছিক)</label>
+                          <input
+                            type="text"
+                            value={expNote}
+                            onChange={(e) => setExpNote(e.target.value)}
+                            placeholder="সংক্ষিপ্ত মন্তব্য"
+                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          className="px-4 py-2 rounded-xl bg-[#0B3D2E] hover:bg-[#163d33] text-[#C9A24B] font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+                        >
+                          <Plus className="w-4 h-4" />
+                          <span>খরচ যোগ করুন</span>
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-amber-800 font-bold flex items-center gap-2">
+                      <Lock className="w-4 h-4 shrink-0" />
+                      <span>শুধু দেখার অনুমতি রয়েছে</span>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-bold text-stone-800 text-xs">
+                        যোগকৃত খরচের তালিকা ({expItems.length})
+                      </h4>
+                      <span className="font-mono font-bold text-xs text-amber-800">{formatBDT(expTotal)}</span>
+                    </div>
+                    {expItems.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50 py-7 text-center text-stone-400 font-medium">
+                        এখনো কোনো খরচ যোগ করা হয়নি
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-stone-100 rounded-2xl border border-stone-200 overflow-hidden bg-white">
+                        {expItems.map((exp) => (
+                          <div key={exp.id} className="p-3 flex items-start justify-between gap-3 hover:bg-stone-50/70">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                                  {exp.customCategoryName || PILGRIM_EXPENSE_CATEGORY_LABELS[exp.category]}
+                                </span>
+                                {exp.date && <span className="text-[10px] text-stone-400 font-mono">{exp.date}</span>}
+                                {exp.voucherNo && <span className="text-[10px] text-stone-500 font-mono">#{exp.voucherNo}</span>}
+                              </div>
+                              <p className="font-bold text-stone-800 mt-1 break-words">{exp.title}</p>
+                              {exp.note && <p className="text-[11px] text-stone-500 mt-0.5 break-words">{exp.note}</p>}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="font-mono font-extrabold text-amber-900">{formatBDT(exp.amount)}</span>
+                              {expRec && canModifyExp && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteExpense(expRec, exp)}
+                                  className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  title="মুছুন"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-3.5 sm:p-4 bg-stone-50 border-t border-stone-200 flex justify-end shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setExpenseModalHaji(null)}
+                    className="px-5 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-xl text-xs cursor-pointer"
+                  >
+                    বন্ধ করুন
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })(), document.body)}
 
       {/* ID Card Create/Edit Modal */}
       {activeIdCardHaji && (
@@ -1297,7 +1675,7 @@ export const AdminHajiList: React.FC = () => {
       {printHaji &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4">
+          <div className="haji-print-slip-overlay fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4">
             {printMode === 'choose' ? (
               <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] space-y-5">
                 <button

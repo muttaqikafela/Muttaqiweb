@@ -2255,8 +2255,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       ))}
 
       {/* FULL HAJI PROFILE MODAL (Opens upon clicking name or full profile) */}
-      {activeProfileHaji && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-150">
+      {activeProfileHaji &&
+        typeof document !== 'undefined' &&
+        createPortal(
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden border border-stone-200 my-auto flex flex-col max-h-[92vh]">
             {/* Modal Header */}
             <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white flex items-start justify-between gap-4 shrink-0">
@@ -2961,24 +2963,6 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <span>হাজী আইডি কার্ড তৈরি</span>
                 </button>
 
-                <button
-                  type="button"
-                  disabled={quickJpgHaji !== null}
-                  onClick={() => setQuickJpgHaji(activeProfileHaji)}
-                  className="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 text-emerald-900 border border-emerald-300 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
-                >
-                  {quickJpgHaji?.id === activeProfileHaji.id ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-emerald-700" />
-                  ) : (
-                    <ImageDown className="w-4 h-4 text-emerald-700" />
-                  )}
-                  <span>
-                    {quickJpgHaji?.id === activeProfileHaji.id
-                      ? 'JPG তৈরি হচ্ছে...'
-                      : 'আইডি কার্ড JPG ডাউনলোড'}
-                  </span>
-                </button>
-
                 {(() => {
                   const linkedExpRec = findLinkedFinance(activeProfileHaji);
                   const linkedExpTotal = linkedExpRec
@@ -3080,12 +3064,15 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {activeExpenseHaji && (
+      {activeExpenseHaji &&
+        typeof document !== 'undefined' &&
+        createPortal(
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-150"
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-150"
           onClick={() => setExpenseModalHaji(null)}
         >
           <div
@@ -3347,7 +3334,8 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {activeIdCardHaji && (
@@ -3387,8 +3375,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       )}
 
       {/* DOCUMENT PREVIEW MODAL */}
-      {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+      {previewDoc &&
+        typeof document !== 'undefined' &&
+        createPortal(
+        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative border border-stone-200 space-y-3">
             <button
               onClick={() => setPreviewDoc(null)}
@@ -3429,14 +3419,15 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* HAJI PRINT MODAL — STEP 1: CHOOSE (1. প্রোফাইল | 2. পেমেন্ট হিস্টোরি) + PREVIEWS */}
       {printHaji &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150">
+          <div className="haji-print-slip-overlay fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150">
             {printMode === 'choose' ? (
               <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] space-y-5">
                 <button
