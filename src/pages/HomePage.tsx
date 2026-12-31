@@ -600,7 +600,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 3. Dynamic Gallery Picture Slider */}
-      <section className="motion-reveal py-6 sm:py-10 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200 overflow-x-clip">
+      <section className="motion-reveal py-3 sm:py-4 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-1 sm:px-4 lg:px-6">
           <div id="home-gallery" className="relative w-full">
             <HomeImageSlider setCurrentPage={setCurrentPage} />

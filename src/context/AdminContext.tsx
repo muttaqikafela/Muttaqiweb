@@ -4996,12 +4996,78 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const updateKafelaGroup = (updated: KafelaGroup) => {
     const existing = kafelaGroups.find((g) => g.id === updated.id);
     if (denyApprovedEmployeeMutation((existing?.isApproved ?? updated.isApproved) !== false)) return;
-    const ready = isEmployeeSession() ? { ...updated, isApproved: false } : updated;
+    const ready: KafelaGroup = isEmployeeSession()
+      ? { ...updated, name: updated.name.trim(), isApproved: false }
+      : { ...updated, name: updated.name.trim() };
+
+    const oldName = existing?.name?.trim() || '';
+    const newName = ready.name.trim();
+    const didRename = Boolean(oldName && newName && oldName.toLowerCase() !== newName.toLowerCase());
+
     setKafelaGroups((prev) => {
-      const next = prev.map((g) => (g.id === ready.id ? ready : g));
+      const existsInPrev = prev.some((g) => g.id === ready.id);
+      const next = existsInPrev
+        ? prev.map((g) => (g.id === ready.id ? ready : g))
+        : [...prev, ready];
       safeSet('muttaqi_kafela_groups', JSON.stringify(next));
       return next;
     });
+
+    // Propagate group rename to assigned Hajis & Finance records so no phantom duplicate group appears
+    if (didRename) {
+      const oldLower = oldName.toLowerCase();
+      const renamedInquiries: InquiryItem[] = [];
+      setInquiries((prev) => {
+        const next = prev.map((inq) => {
+          if ((inq.selectedGroup || '').trim().toLowerCase() === oldLower) {
+            const updatedInq: InquiryItem = { ...inq, selectedGroup: newName };
+            renamedInquiries.push(updatedInq);
+            return updatedInq;
+          }
+          return inq;
+        });
+        if (renamedInquiries.length > 0) {
+          safeSet('muttaqi_inquiries', JSON.stringify(next));
+        }
+        return next;
+      });
+      renamedInquiries.forEach((inq) => {
+        SupabaseService.saveInquiry(inq).catch(() => {});
+      });
+
+      const renamedFinance: HajiFinanceRecord[] = [];
+      setHajiFinanceRecords((prev) => {
+        const next = prev.map((rec) => {
+          const pkgMatches = (rec.packageName || '').trim().toLowerCase() === oldLower;
+          const seasonHasOld = Boolean(rec.yearSeason && rec.yearSeason.toLowerCase().includes(oldLower));
+          if (pkgMatches || seasonHasOld) {
+            const nextRec: HajiFinanceRecord = {
+              ...rec,
+              ...(pkgMatches ? { packageName: newName } : {}),
+              ...(seasonHasOld && rec.yearSeason
+                ? {
+                    yearSeason: rec.yearSeason.replace(
+                      new RegExp(oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
+                      newName
+                    )
+                  }
+                : {})
+            };
+            renamedFinance.push(nextRec);
+            return nextRec;
+          }
+          return rec;
+        });
+        if (renamedFinance.length > 0) {
+          safeSet('muttaqi_haji_finance', JSON.stringify(next));
+        }
+        return next;
+      });
+      renamedFinance.forEach((rec) => {
+        SupabaseService.saveHajiFinanceRecord(rec).catch(() => {});
+      });
+    }
+
     if (existing) {
       recordEditLog({
         targetType: 'kafela_group',
@@ -5012,7 +5078,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         fallbackSummary: `"${ready.name}" গ্রুপের তথ্য এডিট করা হয়েছে`
       });
     }
-    SupabaseService.saveKafelaGroup(ready);
+    SupabaseService.saveKafelaGroup(ready, { isUpdate: true });
     showToast(`কাফেলা গ্রুপ "${ready.name}" সফলভাবে আপডেট হয়েছে!`);
   };
 

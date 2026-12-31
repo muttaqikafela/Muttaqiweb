@@ -97,6 +97,41 @@ export const extractItemGroup = (
   return 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ';
 };
 
+/**
+ * Strips year tokens and extra punctuation to match a renamed KafelaGroup
+ * (e.g. "রমজান ও হজ ২০২৬" -> "রমজান ও হজ").
+ */
+const stripGroupYear = (value: string): string =>
+  value
+    .replace(/\b(20\d{2}|19\d{2})\b/g, '')
+    .replace(/[২০][০-৯]{3}/g, '')
+    .replace(/[-–—_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+/**
+ * Maps an orphaned group label (from records created before a group rename)
+ * to the single current KafelaGroup sharing the same non-year base name.
+ */
+export const resolveCurrentGroupName = (
+  groupName: string,
+  kafelaGroups: KafelaGroup[] = []
+): string => {
+  const clean = (groupName || '').trim();
+  if (!clean || clean === 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ') return clean;
+  const cleanLower = clean.toLowerCase();
+  const exact = kafelaGroups.find((g) => (g.name || '').trim().toLowerCase() === cleanLower);
+  if (exact) return exact.name.trim();
+
+  const base = stripGroupYear(clean);
+  if (!base) return clean;
+  const candidates = kafelaGroups.filter(
+    (g) => g.name?.trim() && stripGroupYear(g.name) === base
+  );
+  return candidates.length === 1 ? candidates[0].name.trim() : clean;
+};
+
 export interface YearGroupSummary {
   year: string;
   count: number;

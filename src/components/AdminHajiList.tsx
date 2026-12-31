@@ -291,45 +291,38 @@ export const AdminHajiList: React.FC = () => {
 
   return (
     <div className="space-y-5 motion-tab-enter">
-      {/* Top Action Header */}
-      <div className="bg-[#0d221c] text-white rounded-2xl px-4 sm:px-5 py-4 border border-[#DCB473]/30 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#DCB473] text-[#0d221c] flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-black tracking-tight text-white">
-              Haji List
-            </h2>
-            <p className="text-xs text-stone-300">
-              মোট {filteredAndSorted.length} জন প্রদর্শিত (মূল হজ {counts.hajj} · ওমরাহ্ {counts.umrah} · Primary {counts.primary})
-            </p>
-          </div>
-        </div>
+      {/* Top Action Header: Add Haji Button + Search */}
+      <div className="bg-[#0d221c] text-white rounded-2xl px-4 sm:px-5 py-3.5 border border-[#DCB473]/30 shadow-sm flex flex-col sm:flex-row sm:items-center gap-2.5">
+        {canSubAdminAdd('haji-registrations') && (
+          <Button
+            type="button"
+            variant="gold"
+            onClick={() => openInquiryModal('new-haji')}
+            className="font-bold shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>নতুন হাজী যোগ করুন</span>
+          </Button>
+        )}
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {hasActiveFilters && (
-            <Button
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="নাম, আইডি, পাসপোর্ট, NID, মোবাইল, গ্রুপ বা ঠিকানা দিয়ে খুঁজুন..."
+            className="pl-10 pr-9 h-10 bg-white border-[#DCB473]/40 text-[#0d221c] placeholder:text-stone-400 focus-visible:border-[#DCB473] focus-visible:ring-[#DCB473]/30"
+          />
+          {searchTerm && (
+            <button
               type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleResetFilters}
-              className="border-[#DCB473]/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              onClick={() => setSearchTerm('')}
+              aria-label="সার্চ মুছুন"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-rose-600 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>রিসেট</span>
-            </Button>
-          )}
-          {canSubAdminAdd('haji-registrations') && (
-            <Button
-              type="button"
-              variant="gold"
-              onClick={() => openInquiryModal('new-haji')}
-              className="font-bold"
-            >
-              <Plus className="w-4 h-4" />
-              <span>নতুন হাজী যোগ করুন</span>
-            </Button>
+              <X className="w-4 h-4" />
+            </button>
           )}
         </div>
       </div>
@@ -393,32 +386,10 @@ export const AdminHajiList: React.FC = () => {
         </Card>
       </div>
 
-      {/* Search, Filter & Sort Toolbar */}
+      {/* Filter & Sort Toolbar */}
       <Card className="border-stone-200 bg-white py-0">
-        <CardContent className="p-4 space-y-3">
-          {/* Row 1: Search */}
-          <div className="relative">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <Input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="নাম, আইডি, পাসপোর্ট, NID, মোবাইল, গ্রুপ বা ঠিকানা দিয়ে খুঁজুন..."
-              className="pl-10 pr-9 h-10 bg-white border-stone-200 text-[#0d221c] focus-visible:border-[#0d221c] focus-visible:ring-[#0d221c]/20"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                aria-label="সার্চ মুছুন"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-rose-600 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {/* Row 2: Filters & Sort */}
+        <CardContent className="p-4">
+          {/* Filters & Sort */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {/* Category Filter */}
             <div className="space-y-1">
@@ -519,35 +490,6 @@ export const AdminHajiList: React.FC = () => {
                 </Button>
               </div>
             </div>
-          </div>
-
-          {/* Quick Sort Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-stone-100">
-            <span className="text-[11px] font-bold text-stone-500 mr-1">দ্রুত সর্ট:</span>
-            {(['date', 'category', 'group', 'id', 'name'] as HajiListSortKey[]).map((key) => {
-              const active = sortBy === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleHeaderSort(key)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#0d221c] text-[#DCB473]'
-                      : 'bg-stone-100 text-[#0d221c] hover:bg-stone-200'
-                  }`}
-                >
-                  <span className="capitalize">{key}</span>
-                  {active && (
-                    sortDir === 'asc' ? (
-                      <ArrowUp className="w-3 h-3" />
-                    ) : (
-                      <ArrowDown className="w-3 h-3" />
-                    )
-                  )}
-                </button>
-              );
-            })}
           </div>
         </CardContent>
       </Card>

@@ -64,7 +64,8 @@ import {
   extractItemType,
   normalizeBengaliYear,
   extractItemYear,
-  extractItemGroup
+  extractItemGroup,
+  resolveCurrentGroupName
 } from '../utils/drillDownHelpers';
 import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
 import { prepareReceiptFile } from '../utils/receiptHelpers';
@@ -581,12 +582,15 @@ export const AdminFinanceManager: React.FC = () => {
       if (rec.inquiryId) coveredInquiryIds.add(rec.inquiryId);
 
       const type: 'hajj' | 'umrah' = rec.hajiType === 'umrah' ? 'umrah' : 'hajj';
-      const groupName = extractItemGroup(linked || rec, inquiries, kafelaGroups);
+      const rawGroupName = extractItemGroup(linked || rec, inquiries, kafelaGroups);
+      const groupName = resolveCurrentGroupName(rawGroupName, kafelaGroups);
       const isRealGroup = Boolean(groupName && groupName !== 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ');
       const displayName = isRealGroup
         ? groupName
         : (rec.packageName || linked?.serviceName || (type === 'umrah' ? 'ওমরাহ্ প্যাকেজ' : 'মূল হজ প্যাকেজ')).trim();
-      const year = extractItemYear(rec) || extractItemYear(linked || rec);
+      const year = groupName !== rawGroupName
+        ? normalizeBengaliYear(groupName)
+        : extractItemYear(rec) || extractItemYear(linked || rec);
       const realExpense = stripUntouchedDefaultExpenses(rec.expenses).reduce(
         (sum, item) => sum + (Number(item.amount) || 0),
         0
@@ -604,12 +608,13 @@ export const AdminFinanceManager: React.FC = () => {
     inquiries.filter(isHajiOrUmrahItem).forEach((inq) => {
       if (coveredInquiryIds.has(inq.id)) return;
       const type = extractItemType(inq);
-      const groupName = extractItemGroup(inq, inquiries, kafelaGroups);
+      const rawGroupName = extractItemGroup(inq, inquiries, kafelaGroups);
+      const groupName = resolveCurrentGroupName(rawGroupName, kafelaGroups);
       const isRealGroup = Boolean(groupName && groupName !== 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ');
       const displayName = isRealGroup
         ? groupName
         : (inq.serviceName || (type === 'umrah' ? 'ওমরাহ্ প্যাকেজ' : 'মূল হজ প্যাকেজ')).trim();
-      const year = extractItemYear(inq);
+      const year = groupName !== rawGroupName ? normalizeBengaliYear(groupName) : extractItemYear(inq);
       const contract = Number(inq.finalTotalAmount || 0);
       const paid = Number(inq.paidAmount || 0);
       const due = inq.dueAmount !== undefined ? Number(inq.dueAmount || 0) : Math.max(0, contract - paid);
@@ -2904,25 +2909,25 @@ export const AdminFinanceManager: React.FC = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] tabular-nums">
                       <div className="bg-stone-50 rounded-lg px-2 py-1.5">
                         <span className="block text-[10px] text-stone-500">ধার্য</span>
-                        <b className="font-black text-stone-900 block truncate">
+                        <b className="font-black text-stone-900 block whitespace-nowrap text-[10.5px] sm:text-[11px]">
                           {formatBDT(pkg.totalContract)}
                         </b>
                       </div>
                       <div className="bg-emerald-50/80 rounded-lg px-2 py-1.5">
                         <span className="block text-[10px] text-emerald-700">জমা</span>
-                        <b className="font-black text-emerald-700 block truncate">
+                        <b className="font-black text-emerald-700 block whitespace-nowrap text-[10.5px] sm:text-[11px]">
                           {formatBDT(pkg.totalDeposited)}
                         </b>
                       </div>
                       <div className="bg-rose-50/80 rounded-lg px-2 py-1.5">
                         <span className="block text-[10px] text-rose-700">বকেয়া</span>
-                        <b className="font-black text-rose-700 block truncate">
+                        <b className="font-black text-rose-700 block whitespace-nowrap text-[10.5px] sm:text-[11px]">
                           {formatBDT(pkg.totalDue)}
                         </b>
                       </div>
                       <div className="bg-amber-50/80 rounded-lg px-2 py-1.5">
                         <span className="block text-[10px] text-amber-800">ব্যয়</span>
-                        <b className="font-black text-amber-800 block truncate">
+                        <b className="font-black text-amber-800 block whitespace-nowrap text-[10.5px] sm:text-[11px]">
                           {formatBDT(pkg.totalExpense)}
                         </b>
                       </div>

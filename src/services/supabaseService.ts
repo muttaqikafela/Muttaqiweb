@@ -2432,11 +2432,11 @@ export const SupabaseService = {
   },
 
   // ---------------- Kafela Groups (কাফেলা গ্রুপ) ----------------
-  async saveKafelaGroup(group: KafelaGroup): Promise<boolean> {
+  async saveKafelaGroup(group: KafelaGroup, options?: { isUpdate?: boolean }): Promise<boolean> {
     try {
       if (!isSupabaseConfigured) return false;
-      const payload = {
-        id: group.id,
+      const nowIso = new Date().toISOString();
+      const baseFields = {
         name: group.name,
         type: group.type || 'both',
         category: group.category || 'হজ্ব ও ওমরাহ',
@@ -2444,19 +2444,43 @@ export const SupabaseService = {
         max_capacity: group.maxCapacity || 50,
         departure_date: group.departureDate || null,
         departure_month: group.departureMonth || null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        updated_at: nowIso
       };
-      const { error } = await supabase.from('kafela_groups').upsert(payload, { onConflict: 'id' });
 
-      // Cache fallback
+      let saveError: unknown = null;
+      if (options?.isUpdate) {
+        const { data: updatedRows, error: updateErr } = await supabase
+          .from('kafela_groups')
+          .update(baseFields)
+          .eq('id', group.id)
+          .select('id');
+        if (updateErr) {
+          saveError = updateErr;
+        } else if (!updatedRows || updatedRows.length === 0) {
+          const { error: upsertErr } = await supabase
+            .from('kafela_groups')
+            .upsert({ id: group.id, ...baseFields, created_at: nowIso }, { onConflict: 'id' });
+          saveError = upsertErr;
+        }
+      } else {
+        const { error: upsertErr } = await supabase
+          .from('kafela_groups')
+          .upsert({ id: group.id, ...baseFields, created_at: nowIso }, { onConflict: 'id' });
+        saveError = upsertErr;
+      }
+
+      // Update cache in place so list ordering never shifts on edit
       try {
         const cached = (await this.getAppStorageItem<KafelaGroup[]>('muttaqi_kafela_groups_cache')) || [];
-        const filtered = cached.filter((g: KafelaGroup) => g.id !== group.id);
-        await this.saveAppStorageItem('muttaqi_kafela_groups_cache', [...filtered, group]);
+        const existingIdx = cached.findIndex((g: KafelaGroup) => g.id === group.id);
+        const nextCache =
+          existingIdx >= 0
+            ? cached.map((g: KafelaGroup, i: number) => (i === existingIdx ? group : g))
+            : [...cached, group];
+        await this.saveAppStorageItem('muttaqi_kafela_groups_cache', nextCache);
       } catch {}
 
-      return !error;
+      return !saveError;
     } catch {
       return false;
     }

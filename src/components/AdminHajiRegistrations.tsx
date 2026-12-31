@@ -846,6 +846,15 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       showToast('অনুগ্রহ করে গ্রুপের নাম প্রদান করুন!');
       return;
     }
+    const duplicate = kafelaGroups.find(
+      (g) =>
+        g.id !== editingGroup?.id &&
+        g.name.toLowerCase().trim() === cleanName.toLowerCase()
+    );
+    if (duplicate) {
+      showToast(`"${cleanName}" নামের গ্রুপ ইতিমধ্যে আছে।`);
+      return;
+    }
     const cap = Math.max(1, Number(groupFormData.maxCapacity) || 50);
 
     if (editingGroup) {
@@ -868,6 +877,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
         departureMonth: `কাফেলা গ্রুপ (${cleanName})`
       });
     }
+    setEditingGroup(null);
     setGroupModalOpen(false);
   };
 

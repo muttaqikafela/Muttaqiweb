@@ -81,21 +81,21 @@ const getImageIdentity = (image: string) => {
   }
 };
 
-// Fluid screen-adjusted circular geometry: maximizes circle size while fitting inside any viewport
+// Fluid screen-adjusted circular geometry: fills the showcase area cleanly on every screen size
 const getOrbitMetrics = (width: number, height: number, itemCount: number) => {
   const isMobile = width < 640;
   const isTablet = width >= 640 && width < 1024;
-  const maxWidthStage = isMobile ? width - 8 : isTablet ? width - 32 : Math.min(width - 48, 860);
-  const maxHeightStage = isMobile ? height * 0.86 : isTablet ? height * 0.76 : height * 0.8;
-  const stage = Math.round(Math.max(300, Math.min(maxWidthStage, maxHeightStage, 780)));
+  const maxWidthStage = isMobile ? width - 8 : isTablet ? width - 24 : Math.min(width - 40, 760);
+  const maxHeightStage = isMobile ? height * 0.92 : isTablet ? Math.max(540, height * 0.85) : Math.max(640, height * 0.88);
+  const stage = Math.round(Math.max(304, Math.min(maxWidthStage, maxHeightStage, 740)));
 
-  const thumbRatio = itemCount > 8 ? 0.105 : 0.118;
-  const thumb = Math.round(Math.max(34, Math.min(82, stage * thumbRatio)));
-  const activeExtra = Math.round(Math.max(6, Math.min(14, thumb * 0.18)));
+  const thumbRatio = itemCount > 8 ? 0.102 : 0.114;
+  const thumb = Math.round(Math.max(34, Math.min(78, stage * thumbRatio)));
+  const activeExtra = Math.round(Math.max(6, Math.min(12, thumb * 0.16)));
   const maxThumbHalf = (thumb + activeExtra) / 2;
-  const edgePad = isMobile ? 2 : 6;
+  const edgePad = isMobile ? 2 : 4;
   const radius = Math.floor(stage / 2 - maxThumbHalf - edgePad);
-  const thumbGap = isMobile ? 8 : Math.round(Math.max(10, stage * 0.022));
+  const thumbGap = isMobile ? 6 : 10;
   const center = Math.floor((radius - maxThumbHalf - thumbGap) * 2);
 
   return { stage, center, radius, thumb, activeExtra };

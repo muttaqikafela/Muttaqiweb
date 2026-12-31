@@ -168,36 +168,31 @@ export const AdminPricingManager: React.FC = () => {
 
   const tabMeta: Record<
     PricingTab,
-    { label: string; icon: React.ComponentType<{ className?: string }>; desc: string; count: number }
+    { label: string; icon: React.ComponentType<{ className?: string }>; count: number }
   > = {
     package: {
       label: 'হজ ও ওমরাহ্',
       icon: Layers,
-      desc: 'হজ্ব ও ওমরাহ সফরের মূল প্যাকেজের ভিত্তি মূল্য নির্ধারণ (BDT ৳)',
       count: pricingConfig.packages.length
     },
     room: {
       label: 'হোটেল রুম',
       icon: Building,
-      desc: 'মক্কা ও মদিনায় ২-বেড, ৩-বেড, ৪-বেড বা শেয়ারিং রুম পছন্দের মূল্য',
       count: pricingConfig.rooms.length
     },
     airfare: {
       label: 'বিমান ও টিকিট',
       icon: Plane,
-      desc: 'সরাসরি ফ্লাইট, ট্রানজিট ফ্লাইট অথবা বিজনেস ক্লাস টিকিটের খরচ',
       count: pricingConfig.airfares.length
     },
     incidental: {
       label: 'আনুষঙ্গিক খরচ',
       icon: Receipt,
-      desc: 'ভিসা ও ইনস্যুরেন্স, মোয়াল্লিম ফি, মিনা-আরাফাত ক্যাম্প ও কুরবানি খরচ',
       count: pricingConfig.incidentals.length
     },
     group: {
       label: 'গ্রুপ তৈরি',
       icon: Users,
-      desc: 'কাফেলা গ্রুপ তৈরি, এডিট ও আসন সংখ্যা নিয়ন্ত্রণ (৫০ জন/গ্রুপ)',
       count: kafelaGroups.length
     }
   };
@@ -328,10 +323,21 @@ export const AdminPricingManager: React.FC = () => {
       return;
     }
 
+    const cleanName = groupForm.name.trim();
+    const duplicate = kafelaGroups.find(
+      (g) =>
+        g.id !== editingGroup?.id &&
+        g.name.toLowerCase().trim() === cleanName.toLowerCase()
+    );
+    if (duplicate) {
+      showToast(`"${cleanName}" নামের গ্রুপ ইতিমধ্যে আছে।`);
+      return;
+    }
+
     if (editingGroup) {
       updateKafelaGroup({
         ...editingGroup,
-        name: groupForm.name.trim(),
+        name: cleanName,
         type: groupForm.type,
         category: groupForm.category.trim() || undefined,
         leader: groupForm.leader.trim(),
@@ -340,15 +346,8 @@ export const AdminPricingManager: React.FC = () => {
         departureMonth: groupForm.departureMonth.trim() || undefined
       });
     } else {
-      const duplicate = kafelaGroups.find(
-        (g) => g.name.toLowerCase().trim() === groupForm.name.toLowerCase().trim()
-      );
-      if (duplicate) {
-        showToast(`"${groupForm.name}" নামের গ্রুপ ইতিমধ্যে বিদ্যমান। ভিন্ন নাম ব্যবহার করুন।`);
-        return;
-      }
       addKafelaGroup({
-        name: groupForm.name.trim(),
+        name: cleanName,
         type: groupForm.type,
         category: groupForm.category.trim() || undefined,
         leader: groupForm.leader.trim(),
@@ -357,6 +356,7 @@ export const AdminPricingManager: React.FC = () => {
         departureMonth: groupForm.departureMonth.trim() || undefined
       });
     }
+    setEditingGroup(null);
     setIsGroupModalOpen(false);
   };
 
@@ -392,50 +392,57 @@ export const AdminPricingManager: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Action Controls & Category Summary Cards */}
-      <div className="bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white p-4 sm:p-6 rounded-3xl shadow-sm border border-[#C9A24B]/30">
-        <div className="flex flex-wrap items-center gap-2.5">
-          {canSubAdminAdd('pricing') && !isEmployee ? (
-            <>
-              {activeTab === 'group' ? (
-                <>
-                  <button
-                    onClick={handleResetGroups}
-                    className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-stone-200 font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer border border-white/10"
-                    title="ডিফল্ট কাফেলা গ্রুপে রিসেট"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 text-stone-300" />
-                    <span>ডিফল্ট গ্রুপ রিসেট</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={handleOpenNewModal}
-                    className="px-4 py-2.5 bg-[#C9A24B] hover:bg-[#c9a05e] text-[#0B3D2E] font-bold text-xs rounded-xl flex items-center gap-2 shadow-md transition-all cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>নতুন মূল্য নির্ধারণ করুন</span>
-                  </button>
-                  <button
-                    onClick={handleResetDefaults}
-                    className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-stone-200 font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer border border-white/10"
-                    title="ডিফল্ট মূল্যে রিসেট"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 text-stone-300" />
-                    <span>ডিফল্ট রিসেট</span>
-                  </button>
-                </>
-              )}
-            </>
-          ) : (
-            <span className="px-3.5 py-2 bg-white/15 text-[#C9A24B] font-bold text-xs rounded-xl border border-white/20">
-              রিড-অনলি মোড
-            </span>
-          )}
+      <div className="bg-gradient-to-r from-[#0b1f1a] via-[#12362c] to-[#0B3D2E] text-white p-4 sm:p-5 rounded-3xl shadow-sm border border-[#C9A24B]/30 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {canSubAdminAdd('pricing') && !isEmployee ? (
+              <>
+                <button
+                  onClick={handleOpenNewModal}
+                  className="px-4 py-2 bg-[#C9A24B] hover:bg-[#c9a05e] text-[#0B3D2E] font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{activeTab === 'group' ? 'নতুন গ্রুপ' : 'নতুন মূল্য'}</span>
+                </button>
+                <button
+                  onClick={activeTab === 'group' ? handleResetGroups : handleResetDefaults}
+                  className="px-3 py-2 bg-white/10 hover:bg-white/20 text-stone-200 font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer border border-white/10"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-stone-300" />
+                  <span>রিসেট</span>
+                </button>
+              </>
+            ) : (
+              <span className="px-3 py-1.5 bg-white/15 text-[#C9A24B] font-bold text-xs rounded-xl border border-white/20">
+                রিড-অনলি
+              </span>
+            )}
+          </div>
+
+          {/* Search Input */}
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-stone-300 absolute left-3 top-2.5 pointer-events-none" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder={activeTab === 'group' ? 'গ্রুপ খুঁজুন...' : 'খুঁজুন...'}
+              className="w-full pl-8 pr-7 py-1.5 text-xs rounded-xl border border-white/20 bg-white/10 text-white placeholder:text-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B]"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-2 text-stone-300 hover:text-white text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* 5 Tabs Quick Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4 pt-4 border-t border-white/10">
+        {/* 5 Clean Category Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-3 border-t border-white/10">
           {(Object.keys(tabMeta) as PricingTab[]).map((tab) => {
             const meta = tabMeta[tab];
             const Icon = meta.icon;
@@ -444,72 +451,22 @@ export const AdminPricingManager: React.FC = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`text-left p-3.5 rounded-2xl transition-all cursor-pointer border ${
+                className={`text-left px-3.5 py-3 rounded-2xl transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                   isSelected
                     ? 'bg-white/20 border-[#C9A24B] text-white shadow-sm ring-1 ring-[#C9A24B]/50'
-                    : 'bg-white/5 border-white/10 text-stone-300 hover:bg-white/10'
+                    : 'bg-white/5 border-white/10 text-stone-200 hover:bg-white/10'
                 }`}
               >
-                <div className="flex items-center justify-between mb-1.5">
-                  <Icon className={`w-4 h-4 ${isSelected ? 'text-[#C9A24B]' : 'text-stone-400'}`} />
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-black/20 text-[#C9A24B]">
-                    {meta.count} টি
-                  </span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#C9A24B]' : 'text-stone-300'}`} />
+                  <span className="text-xs font-bold truncate text-white">{meta.label}</span>
                 </div>
-                <div className="text-xs font-bold truncate text-white">{meta.label}</div>
-                <div className="text-[10px] text-stone-300 line-clamp-1 mt-0.5">{meta.desc}</div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. Controls & Search */}
-      <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* Category Tabs (All 5 options) */}
-        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-          {(Object.keys(tabMeta) as PricingTab[]).map((tab) => {
-            const meta = tabMeta[tab];
-            const isSelected = activeTab === tab;
-            return (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-xs'
-                    : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
-                }`}
-              >
-                <span>{meta.label}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  isSelected ? 'bg-[#C9A24B] text-[#0B3D2E]' : 'bg-stone-100 text-stone-500'
-                }`}>
+                <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/25 text-[#C9A24B] shrink-0">
                   {meta.count}
                 </span>
               </button>
             );
           })}
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={activeTab === 'group' ? 'গ্রুপ বা মোয়াল্লেম খুঁজুন...' : 'আইটেম বা বিবরণ খুঁজুন...'}
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#C9A24B] bg-stone-50/50"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-2 text-stone-400 hover:text-stone-600 text-xs"
-            >
-              ✕
-            </button>
-          )}
         </div>
       </div>
 
@@ -635,78 +592,50 @@ export const AdminPricingManager: React.FC = () => {
                 {filteredGroupsOccupancy.map(({ group, currentCount, maxCapacity, seatsLeft, isFull, progressPercent }, idx) => (
                   <div
                     key={group.id}
-                    className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-stone-50/70 transition-colors"
+                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/70 transition-colors"
                   >
-                    <div className="space-y-2 min-w-0 flex-1">
+                    <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-mono font-bold text-stone-400">
-                          #{idx + 1}
+                          {idx + 1}.
                         </span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-bold text-stone-900 bg-stone-100 px-2.5 py-1 rounded-lg border border-stone-200">
-                            {group.name}
-                          </span>
-                        </div>
-
+                        <span className="text-sm font-black text-[#0B3D2E]">
+                          {group.name}
+                        </span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                             group.type === 'hajj'
                               ? 'bg-amber-50 text-amber-800 border-amber-200'
                               : group.type === 'umrah'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-purple-50 text-purple-800 border-purple-200'
+                              : 'bg-stone-100 text-stone-700 border-stone-200'
                           }`}
                         >
-                          {group.type === 'hajj'
-                            ? 'মূল হজ্ব কাফেলা'
-                            : group.type === 'umrah'
-                            ? 'পবিত্র ওমরাহ্ কাফেলা'
-                            : 'হজ্ব ও ওমরাহ উভয়'}
+                          {group.type === 'hajj' ? 'হজ' : group.type === 'umrah' ? 'ওমরাহ্' : 'উভয়'}
                         </span>
-
-                        {isFull ? (
-                          <span className="text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">
-                            আসন পূর্ণ (৫০/৫০)
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
-                            {seatsLeft} টি আসন খালি
-                          </span>
-                        )}
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            isFull
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          }`}
+                        >
+                          {isFull ? 'পূর্ণ' : `${seatsLeft} খালি`}
+                        </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600">
-                        <span className="flex items-center gap-1 text-stone-800 font-medium">
-                          <Compass className="w-3.5 h-3.5 text-[#C9A24B]" />
-                          <span>পরিচালক / মোয়াল্লেম: <b>{group.leader}</b></span>
-                        </span>
-
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-stone-600">
+                        <span>{group.leader}</span>
                         {group.departureDate && (
-                          <span className="flex items-center gap-1 text-stone-600">
-                            <Calendar className="w-3.5 h-3.5 text-stone-400" />
-                            <span>সফর: {group.departureDate}</span>
-                          </span>
-                        )}
-
-                        {group.category && (
-                          <span className="flex items-center gap-1 text-stone-500">
-                            <Tag className="w-3.5 h-3.5 text-stone-400" />
-                            <span>{group.category}</span>
+                          <span className="inline-flex items-center gap-1 text-stone-500">
+                            <Calendar className="w-3 h-3 text-stone-400" />
+                            {group.departureDate}
                           </span>
                         )}
                       </div>
 
-                      {/* Visual Capacity Bar */}
-                      <div className="pt-1 max-w-md">
-                        <div className="flex items-center justify-between text-[11px] mb-1">
-                          <span className="text-stone-500">
-                            আসন ধারণক্ষমতা: <b className="text-stone-900">{currentCount}</b> / {maxCapacity} জন
-                          </span>
-                          <span className="font-mono text-stone-600 font-semibold">
-                            {progressPercent}%
-                          </span>
-                        </div>
-                        <div className="w-full bg-stone-100 rounded-full h-2 overflow-hidden border border-stone-200">
+                      <div className="flex items-center gap-2.5 max-w-sm">
+                        <div className="flex-1 bg-stone-100 rounded-full h-1.5 overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${
                               isFull
@@ -718,88 +647,58 @@ export const AdminPricingManager: React.FC = () => {
                             style={{ width: `${progressPercent}%` }}
                           />
                         </div>
+                        <span className="text-[11px] font-bold text-stone-600 tabular-nums shrink-0">
+                          {currentCount}/{maxCapacity}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-stone-100">
-                      <div className="text-right">
-                        <div className="text-xs font-bold text-stone-700">
-                          হাজী রেজিস্ট্রেশন
+                    {(() => {
+                      const groupIsApproved = group.isApproved !== false;
+                      const canEditGrp = canEditRecord('pricing', groupIsApproved) || canEditRecord('haji-registrations', groupIsApproved);
+                      const canDelGrp = canDeleteRecord('pricing', groupIsApproved) || canDeleteRecord('haji-registrations', groupIsApproved);
+                      return (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <EditLogBadge targetId={group.id} targetTitle={group.name} compact />
+                          {group.isApproved === false && (
+                            <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded border border-amber-300">
+                              পেন্ডিং
+                            </span>
+                          )}
+                          {(canApproveRecords || isSubAdmin) && group.isApproved === false && (
+                            <button
+                              onClick={() => updateKafelaGroup({ ...group, isApproved: true })}
+                              className="px-2 py-1 text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer"
+                            >
+                              অনুমোদন
+                            </button>
+                          )}
+                          {canEditGrp && (
+                            <button
+                              onClick={() => handleOpenEditGroup(group)}
+                              className="p-2 text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors cursor-pointer"
+                              title="সম্পাদনা"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {canDelGrp && (
+                            <button
+                              onClick={() => handleDeleteGroup(group)}
+                              className="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                              title="মুছে ফেলুন"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
-                        <div className="text-[11px] text-emerald-600 font-medium flex items-center gap-1 justify-end">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>ড্রপডাউনে দৃশ্যমান</span>
-                        </div>
-                      </div>
-
-                      {(() => {
-                        const groupIsApproved = group.isApproved !== false;
-                        const canEditGrp = canEditRecord('pricing', groupIsApproved) || canEditRecord('haji-registrations', groupIsApproved);
-                        const canDelGrp = canDeleteRecord('pricing', groupIsApproved) || canDeleteRecord('haji-registrations', groupIsApproved);
-                        return (
-                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                            <EditLogBadge targetId={group.id} targetTitle={group.name} compact />
-                            {group.isApproved === false && (
-                              <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded border border-amber-300">
-                                পেন্ডিং
-                              </span>
-                            )}
-                            {(canApproveRecords || isSubAdmin) && group.isApproved === false && (
-                              <button
-                                onClick={() => updateKafelaGroup({ ...group, isApproved: true })}
-                                className="px-2 py-1 text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer"
-                              >
-                                অনুমোদন
-                              </button>
-                            )}
-                            {canEditGrp && (
-                              <button
-                                onClick={() => handleOpenEditGroup(group)}
-                                className="p-2 text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors cursor-pointer"
-                                title="গ্রুপ সম্পাদনা"
-                              >
-                                <Edit2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                            {canDelGrp && (
-                              <button
-                                onClick={() => handleDeleteGroup(group)}
-                                className="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-                                title="গ্রুপ মুছে ফেলুন"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                            {!canEditGrp && !canDelGrp && (
-                              <span className="text-[11px] font-semibold text-stone-400 px-2 py-1 bg-stone-100 rounded-lg">
-                                {groupIsApproved && isEmployee ? 'অনুমোদিত (শুধু ভিউ)' : 'রিড-অনলি'}
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })()}
-                    </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>
             )}
           </div>
-
-          {(canSubAdminAdd('pricing') || canSubAdminAdd('haji-registrations')) && filteredGroupsOccupancy.length > 0 && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#C9A24B]/40 bg-[#fffaf0] p-4">
-              <div>
-                <p className="text-sm font-bold text-stone-900">আরেকটি গ্রুপ তৈরি করতে চান?</p>
-                <p className="mt-0.5 text-xs text-stone-600">উপরের বিদ্যমান গ্রুপগুলো পর্যালোচনা বা এডিট/ডিলিট করার পর নিচের বাটন দিয়ে নতুন গ্রুপ যোগ করুন।</p>
-              </div>
-              <button
-                onClick={handleOpenCreateGroup}
-                className="shrink-0 px-4 py-2.5 bg-[#C9A24B] hover:bg-[#c9a05e] text-[#0B3D2E] font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>নতুন গ্রুপ তৈরি করুন</span>
-              </button>
-            </div>
-          )}
         </div>
       ) : (
         /* 4. PRICING ITEMS LIST (Package, Room, Airfare, Incidental) */
@@ -924,19 +823,18 @@ export const AdminPricingManager: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B]">
             <button
-              onClick={() => setIsGroupModalOpen(false)}
-              className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
+              onClick={() => {
+                setIsGroupModalOpen(false);
+                setEditingGroup(null);
+              }}
+              className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="border-b pb-3 mb-4">
-              <span className="text-[10px] font-bold text-[#C9A24B] uppercase tracking-wider flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5" />
-                কাফেলা গ্রুপ ব্যবস্থাপনা
-              </span>
               <h3 className="text-lg font-bold text-[#0B3D2E]">
-                {editingGroup ? `গ্রুপ "${editingGroup.name}" সম্পাদনা` : 'নতুন কাফেলা গ্রুপ তৈরি করুন'}
+                {editingGroup ? `${editingGroup.name} — এডিট` : 'নতুন গ্রুপ'}
               </h3>
             </div>
 
@@ -1053,30 +951,23 @@ export const AdminPricingManager: React.FC = () => {
                 />
               </div>
 
-              <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 text-[11px] text-stone-600 space-y-1">
-                <span className="font-bold text-stone-800 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  স্বয়ংক্রিয় সিঙ্ক্রোনাইজেশন:
-                </span>
-                <p>
-                  এই গ্রুপটি সেভ হওয়ার সাথে সাথে হাজী নিবন্ধন ফরম (Section 3: কাফেলা গ্রুপ নির্বাচন) এবং এডমিন রেজিস্ট্রেশন লিস্টে লাইভ যুক্ত হয়ে যাবে।
-                </p>
-              </div>
-
               <div className="flex items-center justify-end gap-2 pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setIsGroupModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-xl"
+                  onClick={() => {
+                    setIsGroupModalOpen(false);
+                    setEditingGroup(null);
+                  }}
+                  className="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-xl cursor-pointer"
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] hover:bg-[#0B3D2E] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  className="px-5 py-2 bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   {editingGroup ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                  <span>{editingGroup ? 'পরিবর্তন সংরক্ষণ করুন' : 'গ্রুপ তৈরি করুন'}</span>
+                  <span>{editingGroup ? 'আপডেট করুন' : 'তৈরি করুন'}</span>
                 </button>
               </div>
             </form>
