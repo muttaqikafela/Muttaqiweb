@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   X,
   Plus,
   Eye,
+  EyeOff,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -19,10 +21,23 @@ import {
   RotateCcw,
   Wallet,
   AlertCircle,
-  Filter
+  Filter,
+  IdCard,
+  ImageDown,
+  Loader2,
+  Printer,
+  Edit,
+  Trash2,
+  Lock,
+  Receipt,
+  Copy,
+  KeyRound
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { extractItemType, extractItemGroup } from '../utils/drillDownHelpers';
+import { useSite } from '../context/SiteContext';
+import { extractItemType, extractItemGroup, resolveCurrentGroupName } from '../utils/drillDownHelpers';
+import { HajiIdCard } from './HajiIdCard';
+import { EditLogBadge } from './EditLogBadge';
 import { Badge, Button, Card, CardContent, Input } from '@/components/ui';
 import type { HajiFinanceRecord, InquiryItem } from '../types';
 
@@ -92,7 +107,22 @@ const SORT_LABELS: Record<HajiListSortKey, string> = {
 };
 
 export const AdminHajiList: React.FC = () => {
-  const { inquiries, hajiFinanceRecords, openInquiryModal, canSubAdminAdd } = useAdmin();
+  const {
+    inquiries,
+    kafelaGroups,
+    hajiFinanceRecords,
+    openInquiryModal,
+    deleteInquiry,
+    requestConfirm,
+    showToast,
+    saveHajiIdCard,
+    canSubAdminAdd,
+    canEditRecord,
+    canDeleteRecord,
+    isEmployee,
+    companyInfo
+  } = useAdmin();
+  const { siteSettings } = useSite();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'hajj' | 'umrah' | 'primary'>('all');
@@ -101,6 +131,90 @@ export const AdminHajiList: React.FC = () => {
   const [sortBy, setSortBy] = useState<HajiListSortKey>('date');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [selectedProfileHaji, setSelectedProfileHaji] = useState<InquiryItem | null>(null);
+  const [idCardHaji, setIdCardHaji] = useState<InquiryItem | null>(null);
+  const [quickJpgHaji, setQuickJpgHaji] = useState<InquiryItem | null>(null);
+  const [printHaji, setPrintHaji] = useState<InquiryItem | null>(null);
+  const [printMode, setPrintMode] = useState<'choose' | 'profile' | 'payment'>('choose');
+  const [showPasswordMap, setShowPasswordMap] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (printHaji) {
+      document.body.classList.add('has-haji-print-slip');
+    } else {
+      document.body.classList.remove('has-haji-print-slip');
+    }
+    return () => {
+      document.body.classList.remove('has-haji-print-slip');
+    };
+  }, [printHaji]);
+
+  const openPrintSelector = (haji: InquiryItem) => {
+    setPrintMode('choose');
+    setPrintHaji(haji);
+  };
+
+  const closePrintModal = () => {
+    setPrintHaji(null);
+    setPrintMode('choose');
+  };
+
+  const handleDelete = (haji: InquiryItem) => {
+    requestConfirm({
+      title: 'হাজী নিবন্ধন আবেদন বাতিল ও মুছে ফেলা',
+      message: `আপনি কি নিশ্চিতভাবে "${haji.nameBn || haji.name}" এর নিবন্ধন আবেদনটি সম্পূর্ণ মুছে ফেলতে চান? এটি পুনরুদ্ধার করা যাবে না।`,
+      confirmText: 'হ্যাঁ, মুছে ফেলুন',
+      onConfirm: () => {
+        deleteInquiry(haji.id);
+      }
+    });
+  };
+
+  const handleCopy = (text: string, label: string) => {
+    try {
+      navigator.clipboard.writeText(text);
+      showToast(`${label} ক্লিপবোর্ডে কপি করা হয়েছে!`);
+    } catch {
+      showToast(`${label}: ${text}`);
+    }
+  };
+
+  const getHajiRegType = (h: InquiryItem): 'hajj' | 'umrah' =>
+    extractItemType(h) === 'umrah' ? 'umrah' : 'hajj';
+
+  const getResolvedGroup = (h: InquiryItem): string =>
+    resolveCurrentGroupName(extractItemGroup(h, inquiries, kafelaGroups) || h.selectedGroup || '', kafelaGroups).trim();
+
+  const activeProfileHaji = useMemo(() => {
+    if (!selectedProfileHaji) return null;
+    return inquiries.find((i) => i.id === selectedProfileHaji.id) || selectedProfileHaji;
+  }, [selectedProfileHaji, inquiries]);
+
+  const activeIdCardHaji = useMemo(() => {
+    if (!idCardHaji) return null;
+    return inquiries.find((i) => i.id === idCardHaji.id) || idCardHaji;
+  }, [idCardHaji, inquiries]);
+
+  const activePrintHaji = useMemo(() => {
+    if (!printHaji) return null;
+    return inquiries.find((i) => i.id === printHaji.id) || printHaji;
+  }, [printHaji, inquiries]);
+
+  const printSlipSiteName =
+    siteSettings.siteNameBn || companyInfo.name || 'মুত্তাকী হজ্ব ও কন্সাল্টেন্সি';
+  const printSlipAddress =
+    (siteSettings.footer?.address &&
+    siteSettings.footer.address !== 'দুপচাঁচিয়া, বগুড়া, বাংলাদেশ'
+      ? siteSettings.footer.address
+      : '') ||
+    companyInfo.address ||
+    'এ-১৬, মদিনা শপিং কমপ্লেক্স, দুপচাঁচিয়া, বগুড়া, বাংলাদেশ।';
+  const printSlipPhone =
+    siteSettings.footer?.phone ||
+    [companyInfo.phone1Display, companyInfo.phone2Display].filter(Boolean).join(' / ') ||
+    companyInfo.phone1 ||
+    '০১৭৬৮-২৩২৫০১';
 
   const financeByKey = useMemo(() => {
     const map = new Map<string, HajiFinanceRecord>();
@@ -129,18 +243,18 @@ export const AdminHajiList: React.FC = () => {
   const availableGroups = useMemo(() => {
     const set = new Set<string>();
     allHajis.forEach((h) => {
-      const g = (extractItemGroup(h) || h.selectedGroup || '').trim();
-      if (g) set.add(g);
+      const g = getResolvedGroup(h);
+      if (g && g !== 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ') set.add(g);
     });
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'bn'));
-  }, [allHajis]);
+  }, [allHajis, inquiries, kafelaGroups]);
 
   const filteredAndSorted = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
 
     const filtered = allHajis.filter((h) => {
       const cat = getItemCategory(h);
-      const group = (extractItemGroup(h) || h.selectedGroup || '').trim();
+      const group = getResolvedGroup(h);
       const fin = findFinanceForHaji(h);
       const paid = fin ? Number(fin.totalDeposited || 0) : Number(h.paidAmount || 0);
       const total = fin ? Number(fin.finalTotalAmount || 0) : Number(h.finalTotalAmount || 0);
@@ -208,8 +322,8 @@ export const AdminHajiList: React.FC = () => {
           return ca.localeCompare(cb, 'bn') * dir;
         }
         case 'group': {
-          const ga = (extractItemGroup(a) || a.selectedGroup || 'zzz').trim();
-          const gb = (extractItemGroup(b) || b.selectedGroup || 'zzz').trim();
+          const ga = getResolvedGroup(a) || 'zzz';
+          const gb = getResolvedGroup(b) || 'zzz';
           return ga.localeCompare(gb, 'bn', { numeric: true }) * dir;
         }
         case 'id': {
@@ -226,7 +340,7 @@ export const AdminHajiList: React.FC = () => {
           return 0;
       }
     });
-  }, [allHajis, searchTerm, categoryFilter, groupFilter, paymentFilter, sortBy, sortDir, financeByKey]);
+  }, [allHajis, searchTerm, categoryFilter, groupFilter, paymentFilter, sortBy, sortDir, financeByKey, inquiries, kafelaGroups]);
 
   const counts = useMemo(() => {
     let hajj = 0;
@@ -572,13 +686,14 @@ export const AdminHajiList: React.FC = () => {
                     <th className="py-3 px-3 font-bold">মোবাইল ও পাসপোর্ট</th>
                     <th className="py-3 px-3 font-bold text-right">জমা</th>
                     <th className="py-3 px-3 font-bold text-right">বকেয়া</th>
-                    <th className="py-3 px-4 font-bold text-center">তথ্য</th>
+                    <th className="py-3 px-4 font-bold text-right">অ্যাকশন</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {filteredAndSorted.map((h) => {
                     const cat = getItemCategory(h);
-                    const group = (extractItemGroup(h) || h.selectedGroup || '—').trim();
+                    const group = getResolvedGroup(h) || '—';
+                    const isApproved = h.status === 'approved';
                     const fin = findFinanceForHaji(h);
                     const paid = fin ? Number(fin.totalDeposited || 0) : Number(h.paidAmount || 0);
                     const total = fin
@@ -655,30 +770,96 @@ export const AdminHajiList: React.FC = () => {
                           <td className="py-3 px-3 text-right font-bold text-rose-700 tabular-nums whitespace-nowrap">
                             {formatBDT(due)}
                           </td>
-                          <td className="py-3 px-4 text-center whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1.5">
+                          <td className="py-2.5 px-3 text-right align-middle">
+                            <div className="flex items-center justify-end gap-1 flex-wrap min-w-[175px]">
+                              <EditLogBadge
+                                targetId={h.id}
+                                secondaryIds={[h.registrationRef, `fin-inq-${h.id}`]}
+                                targetTitle={h.nameBn || h.name}
+                                compact
+                              />
                               <button
                                 type="button"
                                 onClick={() => setExpandedId(isExpanded ? null : h.id)}
-                                className="p-1.5 rounded-lg bg-stone-100 hover:bg-[#DCB473]/25 text-[#0d221c] transition-colors cursor-pointer"
-                                title="সম্পূর্ণ তথ্য দেখুন"
+                                className="p-1 text-stone-600 hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
+                                title="সংক্ষিপ্ত তথ্য দেখুন"
                                 aria-label="Toggle full details"
                               >
                                 {isExpanded ? (
-                                  <ChevronUp className="w-3.5 h-3.5" />
+                                  <ChevronUp className="w-[15px] h-[15px]" />
                                 ) : (
-                                  <ChevronDown className="w-3.5 h-3.5" />
+                                  <ChevronDown className="w-[15px] h-[15px]" />
                                 )}
                               </button>
                               <button
                                 type="button"
-                                onClick={() => openInquiryModal(h)}
-                                className="p-1.5 rounded-lg bg-[#0d221c] hover:bg-[#0f2922] text-[#DCB473] transition-colors cursor-pointer"
-                                title="প্রোফাইল খুলুন ও এডিট করুন"
+                                onClick={() => setSelectedProfileHaji(h)}
+                                className="p-1 text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                                title="সম্পূর্ণ প্রোফাইল দেখুন"
                                 aria-label="Open profile"
                               >
-                                <Eye className="w-3.5 h-3.5" />
+                                <Eye className="w-[16px] h-[16px]" />
                               </button>
+                              <button
+                                type="button"
+                                onClick={() => setIdCardHaji(h)}
+                                className="inline-flex items-center gap-1 px-1.5 py-1 text-[11.5px] font-bold text-[#0B3D2E] bg-[#C9A24B]/25 hover:bg-[#C9A24B]/45 border border-[#C9A24B]/60 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                                title="হাজী আইডি কার্ড তৈরি ও এডিট করুন"
+                              >
+                                <IdCard className="w-[13px] h-[13px] text-[#0B3D2E]" />
+                                <span>আইডি কার্ড</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={quickJpgHaji !== null}
+                                onClick={() => setQuickJpgHaji(h)}
+                                className="inline-flex items-center gap-0.5 px-1.5 py-1 text-[11.5px] font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 border border-emerald-300 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                                title="হাজী আইডি কার্ড JPG আকারে ডাউনলোড করুন"
+                              >
+                                {quickJpgHaji?.id === h.id ? (
+                                  <Loader2 className="w-[13px] h-[13px] animate-spin text-emerald-700" />
+                                ) : (
+                                  <ImageDown className="w-[13px] h-[13px] text-emerald-700" />
+                                )}
+                                <span>{quickJpgHaji?.id === h.id ? '...' : 'JPG'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openPrintSelector(h)}
+                                className="p-1 text-stone-600 hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
+                                title="প্রিন্ট (প্রোফাইল / পেমেন্ট হিস্টোরি)"
+                              >
+                                <Printer className="w-[16px] h-[16px]" />
+                              </button>
+                              {canEditRecord('haji-registrations', isApproved) && (
+                                <button
+                                  type="button"
+                                  onClick={() => openInquiryModal(h)}
+                                  className="p-1 text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                                  title="সম্পাদনা করুন"
+                                >
+                                  <Edit className="w-[16px] h-[16px]" />
+                                </button>
+                              )}
+                              {canDeleteRecord('haji-registrations', isApproved) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(h)}
+                                  className="p-1 text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                                  title="মুছে ফেলুন"
+                                >
+                                  <Trash2 className="w-[16px] h-[16px]" />
+                                </button>
+                              )}
+                              {isEmployee && isApproved && (
+                                <span
+                                  title="অ্যাডমিন অনুমোদিত — এডিট বা ডিলিট করা যাবে না"
+                                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 border border-stone-200 text-[10.5px] font-bold"
+                                >
+                                  <Lock className="w-3 h-3" />
+                                  লকড
+                                </span>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -750,7 +931,8 @@ export const AdminHajiList: React.FC = () => {
             <div className="md:hidden divide-y divide-stone-100">
               {filteredAndSorted.map((h) => {
                 const cat = getItemCategory(h);
-                const group = (extractItemGroup(h) || h.selectedGroup || '—').trim();
+                const group = getResolvedGroup(h) || '—';
+                const isApproved = h.status === 'approved';
                 const fin = findFinanceForHaji(h);
                 const paid = fin ? Number(fin.totalDeposited || 0) : Number(h.paidAmount || 0);
                 const total = fin
@@ -823,20 +1005,89 @@ export const AdminHajiList: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between pt-2 border-t border-stone-100 gap-2">
-                      <div className="flex items-center gap-3 text-xs tabular-nums">
+                    <div className="pt-2 border-t border-stone-100 space-y-2">
+                      <div className="flex items-center justify-between text-xs tabular-nums">
                         <span className="font-bold text-emerald-700">জমা: {formatBDT(paid)}</span>
                         <span className="font-bold text-rose-700">বকেয়া: {formatBDT(due)}</span>
                       </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => openInquiryModal(h)}
-                        className="bg-[#0d221c] hover:bg-[#0f2922] text-[#DCB473]"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>দেখুন</span>
-                      </Button>
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProfileHaji(h)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0d221c] text-[#DCB473] text-[11px] font-bold cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>প্রোফাইল</span>
+                        </button>
+
+                        <div className="flex items-center gap-1 flex-wrap justify-end">
+                          <EditLogBadge
+                            targetId={h.id}
+                            secondaryIds={[h.registrationRef, `fin-inq-${h.id}`]}
+                            targetTitle={h.nameBn || h.name}
+                            compact
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setIdCardHaji(h)}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-[#0B3D2E] bg-[#C9A24B]/25 hover:bg-[#C9A24B]/45 border border-[#C9A24B]/60 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                            title="হাজী আইডি কার্ড তৈরি ও এডিট করুন"
+                          >
+                            <IdCard className="w-3.5 h-3.5 text-[#0B3D2E]" />
+                            <span>আইডি কার্ড</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={quickJpgHaji !== null}
+                            onClick={() => setQuickJpgHaji(h)}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 border border-emerald-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                            title="হাজী আইডি কার্ড JPG আকারে ডাউনলোড করুন"
+                          >
+                            {quickJpgHaji?.id === h.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700" />
+                            ) : (
+                              <ImageDown className="w-3.5 h-3.5 text-emerald-700" />
+                            )}
+                            <span>{quickJpgHaji?.id === h.id ? '...' : 'JPG'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openPrintSelector(h)}
+                            className="p-1.5 text-stone-600 hover:bg-stone-100 rounded-lg cursor-pointer"
+                            title="প্রিন্ট (প্রোফাইল / পেমেন্ট হিস্টোরি)"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
+                          {canEditRecord('haji-registrations', isApproved) && (
+                            <button
+                              type="button"
+                              onClick={() => openInquiryModal(h)}
+                              className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
+                              title="সম্পাদনা করুন"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {canDeleteRecord('haji-registrations', isApproved) && (
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(h)}
+                              className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                              title="মুছে ফেলুন"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {isEmployee && isApproved && (
+                            <span
+                              title="অ্যাডমিন অনুমোদিত — এডিট বা ডিলিট করা যাবে না"
+                              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 border border-stone-200 text-[10px] font-bold"
+                            >
+                              <Lock className="w-3 h-3" />
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
@@ -845,6 +1096,377 @@ export const AdminHajiList: React.FC = () => {
           </>
         )}
       </Card>
+
+      {/* Profile View Modal */}
+      {activeProfileHaji && (() => {
+        const fin = findFinanceForHaji(activeProfileHaji);
+        const total = fin ? Number(fin.finalTotalAmount || 0) : Number(activeProfileHaji.finalTotalAmount || 0);
+        const paid = fin ? Number(fin.totalDeposited || 0) : Number(activeProfileHaji.paidAmount || 0);
+        const due = fin ? Number(fin.dueAmount || 0) : Math.max(0, total - paid);
+        const photo = getHajiPhoto(activeProfileHaji);
+        const displayId = getItemDisplayId(activeProfileHaji) || '—';
+        const isPassShown = !!showPasswordMap[activeProfileHaji.id];
+        const isApproved = activeProfileHaji.status === 'approved';
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+            <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-[#C9A24B] overflow-hidden max-h-[92vh] flex flex-col">
+              <div className="bg-[#0d221c] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt={getItemDisplayName(activeProfileHaji)}
+                      className="w-12 h-12 rounded-full object-cover border-2 border-[#DCB473] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-white/10 border border-[#DCB473]/50 flex items-center justify-center text-[#DCB473] shrink-0">
+                      <User className="w-5 h-5" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black truncate">{getItemDisplayName(activeProfileHaji)}</h3>
+                    <p className="text-xs text-[#DCB473] font-mono truncate">
+                      {displayId} · {getResolvedGroup(activeProfileHaji) || '—'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProfileHaji(null)}
+                  className="p-2 rounded-full hover:bg-white/10 text-stone-200 cursor-pointer"
+                  aria-label="বন্ধ করুন"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-5 overflow-y-auto space-y-4 text-xs">
+                <div className="grid grid-cols-3 gap-2.5 text-center tabular-nums">
+                  <div className="rounded-xl bg-stone-50 border border-stone-200 p-2.5">
+                    <span className="block text-[10px] text-stone-500 font-semibold">নির্ধারিত</span>
+                    <b className="text-sm font-black text-[#0d221c]">{formatBDT(total)}</b>
+                  </div>
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+                    <span className="block text-[10px] text-emerald-700 font-semibold">জমা</span>
+                    <b className="text-sm font-black text-emerald-700">{formatBDT(paid)}</b>
+                  </div>
+                  <div className="rounded-xl bg-rose-50 border border-rose-200 p-2.5">
+                    <span className="block text-[10px] text-rose-700 font-semibold">বকেয়া</span>
+                    <b className="text-sm font-black text-rose-700">{formatBDT(due)}</b>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 rounded-2xl p-4 border border-stone-200">
+                  <div>
+                    <span className="text-stone-500 block">মোবাইল</span>
+                    <b className="font-mono text-[#0d221c]">{activeProfileHaji.phone || '—'}</b>
+                  </div>
+                  <div>
+                    <span className="text-stone-500 block">পাসপোর্ট</span>
+                    <b className="font-mono text-[#0d221c]">{activeProfileHaji.passportNo || '—'}</b>
+                  </div>
+                  <div>
+                    <span className="text-stone-500 block">NID</span>
+                    <b className="font-mono text-[#0d221c]">{activeProfileHaji.nidNo || activeProfileHaji.passportOrNid || '—'}</b>
+                  </div>
+                  <div>
+                    <span className="text-stone-500 block">পিতা / মাতা</span>
+                    <b className="text-[#0d221c]">
+                      {activeProfileHaji.fatherNameBn || activeProfileHaji.fatherNameEn || '—'} /{' '}
+                      {activeProfileHaji.motherNameBn || activeProfileHaji.motherNameEn || '—'}
+                    </b>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="text-stone-500 block">ঠিকানা</span>
+                    <b className="text-[#0d221c]">
+                      {activeProfileHaji.presentAddress || activeProfileHaji.permanentAddress || '—'}
+                    </b>
+                  </div>
+                  {activeProfileHaji.hajiPassword && (
+                    <div className="sm:col-span-2 flex items-center justify-between gap-2 pt-2 border-t border-stone-200">
+                      <div className="flex items-center gap-2 font-mono">
+                        <KeyRound className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>পাসওয়ার্ড: {isPassShown ? activeProfileHaji.hajiPassword : '••••••••'}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowPasswordMap((prev) => ({
+                              ...prev,
+                              [activeProfileHaji.id]: !prev[activeProfileHaji.id]
+                            }))
+                          }
+                          className="p-1 text-stone-600 hover:bg-stone-200 rounded cursor-pointer"
+                        >
+                          {isPassShown ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(activeProfileHaji.hajiPassword || '', 'পাসওয়ার্ড')}
+                          className="p-1 text-stone-600 hover:bg-stone-200 rounded cursor-pointer"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-stone-200">
+                  <button
+                    type="button"
+                    onClick={() => openPrintSelector(activeProfileHaji)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>প্রিন্ট</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIdCardHaji(activeProfileHaji)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#C9A24B]/25 hover:bg-[#C9A24B]/45 border border-[#C9A24B]/60 text-[#0B3D2E] font-bold cursor-pointer"
+                  >
+                    <IdCard className="w-3.5 h-3.5" />
+                    <span>আইডি কার্ড</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={quickJpgHaji !== null}
+                    onClick={() => setQuickJpgHaji(activeProfileHaji)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {quickJpgHaji?.id === activeProfileHaji.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <ImageDown className="w-3.5 h-3.5" />
+                    )}
+                    <span>{quickJpgHaji?.id === activeProfileHaji.id ? 'JPG তৈরি হচ্ছে...' : 'JPG'}</span>
+                  </button>
+                  {canEditRecord('haji-registrations', isApproved) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = activeProfileHaji;
+                        setSelectedProfileHaji(null);
+                        openInquiryModal(target);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0d221c] text-[#DCB473] font-bold cursor-pointer"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                      <span>এডিট</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ID Card Create/Edit Modal */}
+      {activeIdCardHaji && (
+        <HajiIdCard
+          haji={activeIdCardHaji}
+          hajiType={getHajiRegType(activeIdCardHaji)}
+          onSave={saveHajiIdCard}
+          onClose={() => setIdCardHaji(null)}
+        />
+      )}
+
+      {/* Headless 1-click JPG Download */}
+      {quickJpgHaji && (
+        <HajiIdCard
+          haji={inquiries.find((i) => i.id === quickJpgHaji.id) || quickJpgHaji}
+          hajiType={getHajiRegType(quickJpgHaji)}
+          headlessExportJpg
+          onHeadlessExportDone={(success) => {
+            if (success) {
+              showToast(
+                `"${quickJpgHaji.nameBn || quickJpgHaji.name}"-এর আইডি কার্ড JPG আকারে ডাউনলোড হয়েছে!`
+              );
+            } else {
+              showToast('আইডি কার্ড JPG ডাউনলোড করতে সমস্যা হয়েছে — আইডি কার্ড খুলে আবার চেষ্টা করুন।');
+            }
+          }}
+          onClose={() => setQuickJpgHaji(null)}
+        />
+      )}
+
+      {/* Print Selector & Print Preview Modal */}
+      {printHaji &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="haji-print-slip-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4">
+            {printMode === 'choose' ? (
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] space-y-5">
+                <button
+                  type="button"
+                  onClick={closePrintModal}
+                  className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
+                  aria-label="বন্ধ করুন"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+                <div className="text-center space-y-1 pt-1">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center mx-auto mb-2 shadow-sm">
+                    <Printer className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#0B3D2E]">প্রিন্টের ধরন নির্বাচন করুন</h3>
+                  <p className="text-xs font-semibold text-stone-600 truncate">
+                    {printHaji.nameBn || printHaji.name}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPrintMode('profile')}
+                    className="w-full p-4 rounded-2xl border-2 border-stone-200 hover:border-[#0B3D2E] bg-stone-50/70 hover:bg-emerald-50/60 transition-all flex items-center gap-3.5 text-left cursor-pointer"
+                  >
+                    <div className="w-11 h-11 rounded-xl bg-[#0B3D2E] text-[#C9A24B] flex items-center justify-center shrink-0 font-extrabold text-base">
+                      ১
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
+                        <User className="w-4 h-4 text-emerald-700" />
+                        <span>১। প্রোফাইল</span>
+                      </div>
+                      <p className="text-[11px] text-stone-500 mt-0.5">নিবন্ধন আবেদন রশিদ ও প্রোফাইল স্লিপ</p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrintMode('payment')}
+                    className="w-full p-4 rounded-2xl border-2 border-[#C9A24B]/60 hover:border-[#C9A24B] bg-amber-50/50 hover:bg-amber-50 transition-all flex items-center gap-3.5 text-left cursor-pointer"
+                  >
+                    <div className="w-11 h-11 rounded-xl bg-[#C9A24B] text-[#0B3D2E] flex items-center justify-center shrink-0 font-extrabold text-base">
+                      ২
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
+                        <Receipt className="w-4 h-4 text-[#9a722c]" />
+                        <span>২। পেমেন্ট হিস্টোরি</span>
+                      </div>
+                      <p className="text-[11px] text-stone-600 mt-0.5">জমা ও বকেয়া রশিদ</p>
+                    </div>
+                  </button>
+                </div>
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={closePrintModal}
+                    className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl text-xs cursor-pointer"
+                  >
+                    বন্ধ করুন
+                  </button>
+                </div>
+              </div>
+            ) : (() => {
+              const target = activePrintHaji || printHaji;
+              const fin = findFinanceForHaji(target);
+              const total = fin ? Number(fin.finalTotalAmount || 0) : Number(target.finalTotalAmount || 0);
+              const paid = fin ? Number(fin.totalDeposited || 0) : Number(target.paidAmount || 0);
+              const due = fin ? Number(fin.dueAmount || 0) : Math.max(0, total - paid);
+              const payments = fin?.payments || [];
+              return (
+                <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-[#C9A24B] max-h-[92vh] overflow-y-auto space-y-4">
+                  <div className="flex items-center justify-between gap-2 print:hidden border-b border-stone-200 pb-3">
+                    <button
+                      type="button"
+                      onClick={() => setPrintMode('choose')}
+                      className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-700 cursor-pointer"
+                    >
+                      ← পিছনে
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="px-4 py-1.5 rounded-lg bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>প্রিন্ট করুন</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={closePrintModal}
+                        className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 text-xs">
+                    <div className="text-center border-b border-stone-300 pb-3">
+                      <h2 className="text-lg font-black text-[#0B3D2E]">{printSlipSiteName}</h2>
+                      <p className="text-[11px] text-stone-600">{printSlipAddress}</p>
+                      <p className="text-[11px] text-stone-600 font-mono">মোবাইল: {printSlipPhone}</p>
+                    </div>
+
+                    {printMode === 'profile' ? (
+                      <div className="grid grid-cols-2 gap-2.5 border border-stone-200 rounded-xl p-4">
+                        <div><span className="text-stone-500 block">নাম</span><b>{getItemDisplayName(target)}</b></div>
+                        <div><span className="text-stone-500 block">আইডি</span><b className="font-mono">{getItemDisplayId(target) || '—'}</b></div>
+                        <div><span className="text-stone-500 block">গ্রুপ</span><b>{getResolvedGroup(target) || '—'}</b></div>
+                        <div><span className="text-stone-500 block">মোবাইল</span><b className="font-mono">{target.phone || '—'}</b></div>
+                        <div><span className="text-stone-500 block">পাসপোর্ট</span><b className="font-mono">{target.passportNo || '—'}</b></div>
+                        <div><span className="text-stone-500 block">NID</span><b className="font-mono">{target.nidNo || target.passportOrNid || '—'}</b></div>
+                        <div><span className="text-stone-500 block">পিতা</span><b>{target.fatherNameBn || target.fatherNameEn || '—'}</b></div>
+                        <div><span className="text-stone-500 block">মাতা</span><b>{target.motherNameBn || target.motherNameEn || '—'}</b></div>
+                        <div className="col-span-2"><span className="text-stone-500 block">ঠিকানা</span><b>{target.presentAddress || target.permanentAddress || '—'}</b></div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
+                          <div className="p-2.5 rounded-lg bg-stone-50 border border-stone-200">
+                            <span className="block text-[10px] text-stone-500">নির্ধারিত</span>
+                            <b className="font-black text-[#0d221c]">{formatBDT(total)}</b>
+                          </div>
+                          <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                            <span className="block text-[10px] text-emerald-700">পরিশোধিত</span>
+                            <b className="font-black text-emerald-700">{formatBDT(paid)}</b>
+                          </div>
+                          <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200">
+                            <span className="block text-[10px] text-rose-700">বকেয়া</span>
+                            <b className="font-black text-rose-700">{formatBDT(due)}</b>
+                          </div>
+                        </div>
+                        {payments.length === 0 ? (
+                          <p className="text-center text-stone-500 py-4 border border-stone-200 rounded-xl">
+                            কোনো পেমেন্ট এন্ট্রি নেই
+                          </p>
+                        ) : (
+                          <table className="w-full border-collapse border border-stone-200 text-xs">
+                            <thead className="bg-stone-100">
+                              <tr>
+                                <th className="border border-stone-200 px-2 py-1.5 text-left">তারিখ</th>
+                                <th className="border border-stone-200 px-2 py-1.5 text-left">মাধ্যম</th>
+                                <th className="border border-stone-200 px-2 py-1.5 text-right">পরিমাণ</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {payments.map((p, idx) => (
+                                <tr key={p.id || idx}>
+                                  <td className="border border-stone-200 px-2 py-1.5">{formatDisplayDate(p.date || '')}</td>
+                                  <td className="border border-stone-200 px-2 py-1.5">{p.method || '—'}</td>
+                                  <td className="border border-stone-200 px-2 py-1.5 text-right font-bold tabular-nums">
+                                    {formatBDT(Number(p.amount || 0))}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

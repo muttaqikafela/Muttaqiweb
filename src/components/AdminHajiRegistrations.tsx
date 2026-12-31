@@ -67,7 +67,8 @@ import {
   extractItemType,
   extractItemYear,
   extractItemGroup,
-  normalizeBengaliYear
+  normalizeBengaliYear,
+  resolveCurrentGroupName
 } from '../utils/drillDownHelpers';
 
 interface AdminHajiRegistrationsProps {
@@ -611,7 +612,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
 
     const groupMap = new Map<string, InquiryItem[]>();
     list.forEach((h) => {
-      const grp = extractItemGroup(h, inquiries, kafelaGroups);
+      const grp = resolveCurrentGroupName(extractItemGroup(h, inquiries, kafelaGroups), kafelaGroups);
       if (!groupMap.has(grp)) groupMap.set(grp, []);
       groupMap.get(grp)!.push(h);
     });
@@ -660,7 +661,12 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       if (viewMode === 'drill') {
         if (drillType && getRegistrationType(haji) !== drillType) return false;
         if (drillYear && extractItemYear(haji) !== drillYear) return false;
-        if (drillGroup && extractItemGroup(haji, inquiries, kafelaGroups) !== drillGroup) return false;
+        if (
+          drillGroup &&
+          resolveCurrentGroupName(extractItemGroup(haji, inquiries, kafelaGroups), kafelaGroups) !==
+            drillGroup
+        )
+          return false;
       } else {
         if (registrationTypeFilter !== 'all' && getRegistrationType(haji) !== registrationTypeFilter) {
           return false;
@@ -749,7 +755,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
     const pilgrims = hajiList.filter((h) => {
       if (getRegistrationType(h) !== drillType) return false;
       if (extractItemYear(h) !== drillYear) return false;
-      return extractItemGroup(h, inquiries, kafelaGroups) === drillGroup;
+      return (
+        resolveCurrentGroupName(extractItemGroup(h, inquiries, kafelaGroups), kafelaGroups) ===
+        drillGroup
+      );
     });
 
     let totalContract = 0;
@@ -4456,7 +4465,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
               <div className="flex justify-end gap-2 pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setGroupModalOpen(false)}
+                  onClick={() => {
+                    setEditingGroup(null);
+                    setGroupModalOpen(false);
+                  }}
                   className="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-semibold cursor-pointer"
                 >
                   বাতিল

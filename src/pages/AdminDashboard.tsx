@@ -596,7 +596,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             },
             {
               id: 'haji-list' as TabType,
-              label: 'Haji List',
+              label: 'হাজী লিস্ট',
               count: hajiRegistrations.length,
               badgeText: `${hajiRegistrations.length}`,
               icon: ClipboardList,

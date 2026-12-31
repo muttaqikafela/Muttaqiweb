@@ -97,18 +97,27 @@ export const extractItemGroup = (
   return 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ';
 };
 
+const normalizeGroupKey = (value: string): string =>
+  (value || '')
+    .normalize('NFC')
+    .replace(/[\u200B-\u200F\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
 /**
  * Strips year tokens and extra punctuation to match a renamed KafelaGroup
  * (e.g. "রমজান ও হজ ২০২৬" -> "রমজান ও হজ").
  */
 const stripGroupYear = (value: string): string =>
-  value
+  normalizeGroupKey(value)
     .replace(/\b(20\d{2}|19\d{2})\b/g, '')
-    .replace(/[২০][০-৯]{3}/g, '')
+    .replace(/[১৯২০][০-৯]{3}/g, '')
+    .replace(/হজ্ব/g, 'হজ')
+    .replace(/ওমরাহ্/g, 'ওমরাহ')
     .replace(/[-–—_/]+/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
+    .trim();
 
 /**
  * Maps an orphaned group label (from records created before a group rename)
@@ -118,10 +127,10 @@ export const resolveCurrentGroupName = (
   groupName: string,
   kafelaGroups: KafelaGroup[] = []
 ): string => {
-  const clean = (groupName || '').trim();
+  const clean = (groupName || '').replace(/[\u200B-\u200F\uFEFF]/g, '').trim();
   if (!clean || clean === 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ') return clean;
-  const cleanLower = clean.toLowerCase();
-  const exact = kafelaGroups.find((g) => (g.name || '').trim().toLowerCase() === cleanLower);
+  const cleanLower = normalizeGroupKey(clean);
+  const exact = kafelaGroups.find((g) => normalizeGroupKey(g.name || '') === cleanLower);
   if (exact) return exact.name.trim();
 
   const base = stripGroupYear(clean);

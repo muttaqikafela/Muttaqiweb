@@ -5000,9 +5000,18 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ? { ...updated, name: updated.name.trim(), isApproved: false }
       : { ...updated, name: updated.name.trim() };
 
+    const normalizeName = (v?: string) =>
+      (v || '')
+        .normalize('NFC')
+        .replace(/[\u200B-\u200F\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
     const oldName = existing?.name?.trim() || '';
     const newName = ready.name.trim();
-    const didRename = Boolean(oldName && newName && oldName.toLowerCase() !== newName.toLowerCase());
+    const oldNorm = normalizeName(oldName);
+    const didRename = Boolean(oldNorm && newName && oldNorm !== normalizeName(newName));
 
     setKafelaGroups((prev) => {
       const existsInPrev = prev.some((g) => g.id === ready.id);
@@ -5015,11 +5024,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     // Propagate group rename to assigned Hajis & Finance records so no phantom duplicate group appears
     if (didRename) {
-      const oldLower = oldName.toLowerCase();
       const renamedInquiries: InquiryItem[] = [];
       setInquiries((prev) => {
         const next = prev.map((inq) => {
-          if ((inq.selectedGroup || '').trim().toLowerCase() === oldLower) {
+          if (normalizeName(inq.selectedGroup) === oldNorm) {
             const updatedInq: InquiryItem = { ...inq, selectedGroup: newName };
             renamedInquiries.push(updatedInq);
             return updatedInq;
@@ -5035,11 +5043,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         SupabaseService.saveInquiry(inq).catch(() => {});
       });
 
+      const escapedOld = oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const renamedFinance: HajiFinanceRecord[] = [];
       setHajiFinanceRecords((prev) => {
         const next = prev.map((rec) => {
-          const pkgMatches = (rec.packageName || '').trim().toLowerCase() === oldLower;
-          const seasonHasOld = Boolean(rec.yearSeason && rec.yearSeason.toLowerCase().includes(oldLower));
+          const pkgMatches = normalizeName(rec.packageName) === oldNorm;
+          const seasonHasOld = Boolean(
+            rec.yearSeason && normalizeName(rec.yearSeason).includes(oldNorm)
+          );
           if (pkgMatches || seasonHasOld) {
             const nextRec: HajiFinanceRecord = {
               ...rec,
@@ -5047,7 +5058,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               ...(seasonHasOld && rec.yearSeason
                 ? {
                     yearSeason: rec.yearSeason.replace(
-                      new RegExp(oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
+                      new RegExp(escapedOld, 'gi'),
                       newName
                     )
                   }
@@ -5059,7 +5070,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return rec;
         });
         if (renamedFinance.length > 0) {
-          safeSet('muttaqi_haji_finance', JSON.stringify(next));
+          safeSet('muttaqi_haji_finance_records', JSON.stringify(next));
         }
         return next;
       });

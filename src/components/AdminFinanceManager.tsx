@@ -796,7 +796,7 @@ export const AdminFinanceManager: React.FC = () => {
 
     const groupMap = new Map<string, HajiFinanceRecord[]>();
     list.forEach((rec) => {
-      const grp = extractItemGroup(rec, inquiries, kafelaGroups);
+      const grp = resolveCurrentGroupName(extractItemGroup(rec, inquiries, kafelaGroups), kafelaGroups);
       if (!groupMap.has(grp)) groupMap.set(grp, []);
       groupMap.get(grp)!.push(rec);
     });
@@ -845,7 +845,7 @@ export const AdminFinanceManager: React.FC = () => {
     if (finDrillYear && finDrillGroup) {
       return baseList.filter((rec) => {
         const yr = extractItemYear(rec);
-        const grp = extractItemGroup(rec, inquiries, kafelaGroups);
+        const grp = resolveCurrentGroupName(extractItemGroup(rec, inquiries, kafelaGroups), kafelaGroups);
         return yr === finDrillYear && grp === finDrillGroup;
       });
     }
