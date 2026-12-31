@@ -3,8 +3,6 @@ import {
   Compass,
   Users,
   Wallet,
-  TrendingUp,
-  TrendingDown,
   AlertCircle,
   Search,
   ArrowUpRight,
@@ -272,8 +270,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
       )}
 
-      {/* 3. Hero KPI Cards (4 big clean numbers) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 3. Hero KPI Cards (3 big clean numbers) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {canViewRegistrations && (
           <button
             type="button"
@@ -322,29 +320,6 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               </p>
               <p className="text-xs font-semibold text-stone-500 mt-1 tabular-nums">
                 ধার্য {formatBDT(summary.grandTotalContract)}
-              </p>
-            </div>
-
-            <div
-              className={`rounded-2xl p-5 border shadow-sm flex flex-col justify-between ${
-                summary.grandNetProfit >= 0
-                  ? 'bg-[#0d221c] border-[#DCB473]/50 text-white'
-                  : 'bg-rose-900 border-rose-500/50 text-white'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#DCB473]">নিট লাভ</span>
-                {summary.grandNetProfit >= 0 ? (
-                  <TrendingUp className="w-4 h-4 text-[#DCB473]" />
-                ) : (
-                  <TrendingDown className="w-4 h-4 text-rose-300" />
-                )}
-              </div>
-              <p className="text-2xl font-black mt-2 tabular-nums truncate">
-                {formatBDT(summary.grandNetProfit)}
-              </p>
-              <p className="text-xs font-semibold text-stone-300 mt-1 tabular-nums">
-                খরচ {formatBDT(summary.grandTotalExpenses)}
               </p>
             </div>
           </>

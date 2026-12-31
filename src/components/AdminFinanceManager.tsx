@@ -2640,7 +2640,7 @@ export const AdminFinanceManager: React.FC = () => {
                 সার্বিক আয়-ব্যয়
               </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                 {/* মোট আয় */}
                 <article className="bg-white rounded-3xl border border-stone-200/90 border-t-4 border-t-emerald-600 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
@@ -2691,38 +2691,6 @@ export const AdminFinanceManager: React.FC = () => {
                     <p className="flex justify-between gap-2">
                       <span>অফিস ও অন্যান্য ব্যয়</span>
                       <b className="text-stone-900 tabular-nums">{formatBDT(summary.totalOfficeExpense)}</b>
-                    </p>
-                  </div>
-                </article>
-
-                {/* নিট লাভ / লস */}
-                <article
-                  className={`rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4 border ${
-                    isProfit
-                      ? 'bg-gradient-to-br from-[#0B3D2E] to-[#174236] border-[#C9A24B]/50 text-white'
-                      : 'bg-rose-50 border-rose-300 text-rose-950'
-                  }`}
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className={`text-xs font-bold ${isProfit ? 'text-[#C9A24B]' : 'text-rose-800'}`}>
-                        নিট লাভ / লস
-                      </p>
-                      <TrendingUp className={`w-4 h-4 shrink-0 ${isProfit ? 'text-[#C9A24B]' : 'text-rose-600'}`} />
-                    </div>
-                    <p className={`text-2xl sm:text-3xl font-black tracking-tight tabular-nums ${isProfit ? 'text-white' : 'text-rose-700'}`}>
-                      {formatBDT(summary.grandNetProfit)}
-                    </p>
-                  </div>
-                  <div className={`space-y-2 border-t pt-3.5 text-xs ${isProfit ? 'border-white/15 text-stone-200' : 'border-rose-200 text-rose-900'}`}>
-                    <p className="flex justify-between gap-2 items-center">
-                      <span>প্রফিট মার্জিন</span>
-                      <b className={`text-sm font-black tabular-nums ${isProfit ? 'text-[#C9A24B]' : 'text-rose-700'}`}>
-                        {summary.overallProfitMargin}%
-                      </b>
-                    </p>
-                    <p className={`text-[11px] tabular-nums ${isProfit ? 'text-stone-300/90' : 'text-rose-800/80'}`}>
-                      আয় {formatBDT(summary.grandTotalIncome)} − ব্যয় {formatBDT(summary.grandTotalExpenses)}
                     </p>
                   </div>
                 </article>
