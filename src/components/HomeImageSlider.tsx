@@ -81,27 +81,38 @@ const getImageIdentity = (image: string) => {
   }
 };
 
-// Fluid screen-adjusted circular geometry: fills the showcase area cleanly on every screen size
-const getOrbitMetrics = (width: number, height: number, itemCount: number) => {
-  const isMobile = width < 640;
-  const isTablet = width >= 640 && width < 1024;
-  const maxWidthStage = isMobile ? width - 8 : isTablet ? width - 24 : Math.min(width - 40, 760);
-  const maxHeightStage = isMobile ? height * 0.92 : isTablet ? Math.max(540, height * 0.85) : Math.max(640, height * 0.88);
-  const stage = Math.round(Math.max(304, Math.min(maxWidthStage, maxHeightStage, 740)));
+// Truly screen-responsive circular geometry: fits circle + thumbnails + caption + controls inside one viewport
+const getOrbitMetrics = (
+  containerWidth: number,
+  viewportHeight: number,
+  viewportWidth: number,
+  itemCount: number
+) => {
+  const isMobile = viewportWidth < 640;
+  const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
 
-  const thumbRatio = itemCount > 8 ? 0.102 : 0.114;
-  const thumb = Math.round(Math.max(34, Math.min(78, stage * thumbRatio)));
-  const activeExtra = Math.round(Math.max(6, Math.min(12, thumb * 0.16)));
+  // Reserve room for fixed navbar (78px) + section padding + slide title + control bar
+  const reservedHeight = isMobile ? 165 : isTablet ? 190 : 210;
+  const availableHeight = Math.max(250, viewportHeight - reservedHeight);
+  const availableWidth = Math.max(250, containerWidth - (isMobile ? 12 : 48));
+  const maxStageCap = isMobile ? 390 : isTablet ? 520 : 580;
+
+  const stage = Math.round(Math.max(260, Math.min(availableWidth, availableHeight, maxStageCap)));
+
+  const thumbRatio = itemCount > 8 ? 0.105 : 0.118;
+  const thumb = Math.round(Math.max(30, Math.min(62, stage * thumbRatio)));
+  const activeExtra = Math.round(Math.max(5, Math.min(10, thumb * 0.16)));
   const maxThumbHalf = (thumb + activeExtra) / 2;
-  const edgePad = isMobile ? 2 : 4;
+  const edgePad = isMobile ? 4 : 6;
   const radius = Math.floor(stage / 2 - maxThumbHalf - edgePad);
-  const thumbGap = isMobile ? 6 : 10;
-  const center = Math.floor((radius - maxThumbHalf - thumbGap) * 2);
+  const thumbGap = isMobile ? 7 : 11;
+  const center = Math.max(140, Math.floor((radius - maxThumbHalf - thumbGap) * 2));
 
   return { stage, center, radius, thumb, activeExtra };
 };
 
 const MAX_ORBIT_THUMBS = 10;
+const AUTO_ROTATE_MS = 3200;
 
 export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage }) => {
   const { galleryItems, showToast } = useAdmin();
@@ -123,26 +134,48 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
   const [transitionId, setTransitionId] = useState(0);
   const [orbitSteps, setOrbitSteps] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [viewport, setViewport] = useState<{ width: number; height: number }>(() =>
+  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
+  const [viewport, setViewport] = useState<{ width: number; height: number; containerWidth: number }>(() =>
     typeof window !== 'undefined'
-      ? { width: window.innerWidth, height: window.innerHeight }
-      : { width: 1280, height: 800 }
+      ? {
+          width: window.innerWidth,
+          height: window.innerHeight,
+          containerWidth: window.innerWidth
+        }
+      : { width: 1280, height: 760, containerWidth: 1280 }
   );
 
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const touchStartXRef = useRef<number | null>(null);
+  const currentIndexRef = useRef(0);
+  const totalRef = useRef(slides.length);
+
+  currentIndexRef.current = currentIndex;
+  totalRef.current = slides.length;
 
   useEffect(() => {
-    const onResize = () =>
-      setViewport({ width: window.innerWidth, height: window.innerHeight });
-    onResize();
-    window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
+    const measure = () => {
+      const vw = window.innerWidth;
+      const vh = window.visualViewport?.height || window.innerHeight;
+      const cw = rootRef.current?.clientWidth || vw;
+      setViewport({ width: vw, height: vh, containerWidth: cw });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('orientationchange', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && rootRef.current) {
+      ro = new ResizeObserver(measure);
+      ro.observe(rootRef.current);
+    }
     return () => {
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('orientationchange', onResize);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+      ro?.disconnect();
     };
   }, []);
 
@@ -165,7 +198,6 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
   useEffect(() => {
     return () => {
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-      if (autoTimerRef.current) clearInterval(autoTimerRef.current);
     };
   }, []);
 
@@ -175,12 +207,14 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
 
   const goToIndex = useCallback(
     (targetIdx: number, explicitDir?: 'next' | 'prev') => {
-      if (total <= 1) return;
-      const normalized = ((targetIdx % total) + total) % total;
-      if (normalized === currentIndex) return;
+      const count = totalRef.current;
+      const curr = currentIndexRef.current;
+      if (count <= 1) return;
+      const normalized = ((targetIdx % count) + count) % count;
+      if (normalized === curr) return;
 
-      const forwardDist = (normalized - currentIndex + total) % total;
-      const backwardDist = (currentIndex - normalized + total) % total;
+      const forwardDist = (normalized - curr + count) % count;
+      const backwardDist = (curr - normalized + count) % count;
       const delta = explicitDir
         ? explicitDir === 'next'
           ? forwardDist || 1
@@ -191,7 +225,8 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
 
       const nextDir: 'next' | 'prev' = explicitDir || (delta >= 0 ? 'next' : 'prev');
 
-      setPrevIndex(currentIndex);
+      currentIndexRef.current = normalized;
+      setPrevIndex(curr);
       setCurrentIndex(normalized);
       setDirection(nextDir);
       setTransitionId((id) => id + 1);
@@ -200,28 +235,30 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = setTimeout(() => {
         setPrevIndex(null);
-      }, 820);
+      }, 900);
     },
-    [total, currentIndex]
+    []
   );
 
   const handleNext = useCallback(() => {
-    goToIndex(currentIndex + 1, 'next');
-  }, [currentIndex, goToIndex]);
+    goToIndex(currentIndexRef.current + 1, 'next');
+  }, [goToIndex]);
 
   const handlePrev = useCallback(() => {
-    goToIndex(currentIndex - 1, 'prev');
-  }, [currentIndex, goToIndex]);
+    goToIndex(currentIndexRef.current - 1, 'prev');
+  }, [goToIndex]);
 
+  // Continuous, reliable auto-rotation (never resets timer on slide changes, never pauses on empty background hover)
   useEffect(() => {
-    if (isPaused || total <= 1) return;
-    autoTimerRef.current = setInterval(() => {
-      handleNext();
-    }, 4200);
+    if (isHoveringInteractive || total <= 1) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      goToIndex(currentIndexRef.current + 1, 'next');
+    }, AUTO_ROTATE_MS);
     return () => {
-      if (autoTimerRef.current) clearInterval(autoTimerRef.current);
+      window.clearInterval(timer);
     };
-  }, [isPaused, total, handleNext]);
+  }, [isHoveringInteractive, total, goToIndex]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') {
@@ -235,14 +272,14 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0]?.clientX ?? null;
-    setIsPaused(true);
+    setIsHoveringInteractive(true);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     const startX = touchStartXRef.current;
     const endX = e.changedTouches[0]?.clientX ?? null;
     touchStartXRef.current = null;
-    setIsPaused(false);
+    setIsHoveringInteractive(false);
     if (startX === null || endX === null) return;
     const diff = startX - endX;
     if (Math.abs(diff) > 36) {
@@ -258,7 +295,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
     }
   };
 
-  const metrics = getOrbitMetrics(viewport.width, viewport.height, orbitCount);
+  const metrics = getOrbitMetrics(viewport.containerWidth, viewport.height, viewport.width, orbitCount);
   const activeSlide = slides[currentIndex] || FALLBACK_SLIDES[0];
   const outgoingSlide = prevIndex !== null ? slides[prevIndex] : null;
 
@@ -297,37 +334,36 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
 
   return (
     <div
+      ref={rootRef}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full flex flex-col items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] rounded-3xl"
+      className="relative z-10 w-full flex flex-col items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] rounded-3xl"
       aria-label="মুত্তাকী গ্যালারি অরবিটাল স্লাইডার"
     >
-      {/* Large Borderless Orbital Circular Stage directly on Homepage Background */}
+      {/* Responsive Orbital Circular Stage */}
       <div
-        className="relative select-none mx-auto"
+        className="relative select-none mx-auto max-w-full"
         style={{
           width: metrics.stage,
           height: metrics.stage
         }}
       >
-        {/* Soft golden ambient aura behind the circle */}
+        {/* Subtle tight golden glow behind circle (keeps outside watermark clean & clear) */}
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl opacity-45"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl opacity-30"
           style={{
-            width: metrics.center + 110,
-            height: metrics.center + 110,
+            width: metrics.center + 56,
+            height: metrics.center + 56,
             background:
-              'radial-gradient(circle, rgba(201,162,75,0.32) 0%, rgba(11,61,46,0.14) 55%, rgba(255,255,255,0) 78%)'
+              'radial-gradient(circle, rgba(201,162,75,0.4) 0%, rgba(11,61,46,0.12) 58%, rgba(255,255,255,0) 78%)'
           }}
         />
 
         {/* Outer orbital guide track ring */}
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C9A24B]/45"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C9A24B]/50"
           style={{
             width: metrics.radius * 2,
             height: metrics.radius * 2
@@ -336,7 +372,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
 
         {/* Secondary concentric subtle ring */}
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0B3D2E]/12"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0B3D2E]/15"
           style={{
             width: metrics.center + (metrics.radius * 2 - metrics.center) * 0.44,
             height: metrics.center + (metrics.radius * 2 - metrics.center) * 0.44
@@ -345,10 +381,10 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
 
         {/* Rotating Orbit Track with Upright Circular Thumbnails */}
         <div
-          className="absolute inset-0 z-20 pointer-events-none"
+          className="absolute inset-0 z-20 pointer-events-none will-change-transform"
           style={{
             transform: `rotate(${ringRotationDeg}deg)`,
-            transition: 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1)'
+            transition: 'transform 880ms cubic-bezier(0.22, 1, 0.36, 1)'
           }}
         >
           {ringSlots.map((slot) => {
@@ -361,9 +397,11 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
                 key={slot.slotKey}
                 type="button"
                 onClick={() => goToIndex(slot.slideIdx)}
+                onMouseEnter={() => setIsHoveringInteractive(true)}
+                onMouseLeave={() => setIsHoveringInteractive(false)}
                 aria-label={slot.slide.title}
                 title={slot.slide.title}
-                className="pointer-events-auto absolute left-1/2 top-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] cursor-pointer"
+                className="pointer-events-auto absolute left-1/2 top-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] cursor-pointer will-change-transform"
                 style={{
                   width: thumbSize,
                   height: thumbSize,
@@ -439,6 +477,8 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
           <button
             type="button"
             onClick={handleOpenGallery}
+            onMouseEnter={() => setIsHoveringInteractive(true)}
+            onMouseLeave={() => setIsHoveringInteractive(false)}
             title="সম্পূর্ণ গ্যালারি দেখতে ক্লিক করুন"
             className="relative rounded-full overflow-hidden border-[5px] sm:border-[6px] border-[#C9A24B] bg-[#0B3D2E]/10 shadow-[0_24px_55px_rgba(11,61,46,0.28),0_0_32px_rgba(201,162,75,0.22)] cursor-pointer group/center focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C9A24B]/60"
             style={{

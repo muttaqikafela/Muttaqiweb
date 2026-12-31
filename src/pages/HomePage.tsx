@@ -599,9 +599,21 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 3. Dynamic Gallery Picture Slider */}
-      <section className="motion-reveal py-3 sm:py-4 bg-gradient-to-b from-white via-[#fbf9f6] to-[#f4efe8] border-b border-stone-200 overflow-x-clip">
-        <div className="max-w-7xl mx-auto px-1 sm:px-4 lg:px-6">
+      {/* 3. Dynamic Gallery Picture Slider with single full-width website logo watermark */}
+      <section className="motion-reveal relative py-5 sm:py-7 bg-white border-b border-stone-200 overflow-hidden">
+        {siteSettings.logoUrl && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src={siteSettings.logoUrl}
+              alt=""
+              className="w-[155%] sm:w-[130%] lg:w-[112%] max-w-[1650px] min-h-[120%] object-contain opacity-[0.09] mix-blend-multiply"
+            />
+          </div>
+        )}
+        <div className="relative z-10 max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
           <div id="home-gallery" className="relative w-full">
             <HomeImageSlider setCurrentPage={setCurrentPage} />
           </div>
