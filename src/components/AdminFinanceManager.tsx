@@ -2954,32 +2954,6 @@ export const AdminFinanceManager: React.FC = () => {
       {(activeTab === 'hajj' || activeTab === 'umrah') && (
         <div className="space-y-4">
 
-          {/* Unsynced Active Pilgrims Banner */}
-          {unimportedForActiveLedger.length > 0 && !isSubAdmin && !isEmployee && (
-            <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs sm:text-sm font-extrabold text-amber-950">
-                    &ldquo;হাজী নিবন্ধন&rdquo; তালিকায় {unimportedForActiveLedger.length} জন নিবন্ধিত {activeTab === 'umrah' ? 'ওমরাহ্' : 'মূল হজ'} যাত্রী আছেন যাদের হিসাব এখনো এই লেজারে যুক্ত নেই।
-                  </p>
-                  <p className="text-[11px] text-amber-800 mt-0.5">
-                    {unimportedForActiveLedger.slice(0, 4).map((i) => i.nameBn || i.name).join(', ')}
-                    {unimportedForActiveLedger.length > 4 ? ` এবং আরও ${unimportedForActiveLedger.length - 4} জন` : ''}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => syncAllHajisToFinance()}
-                className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] text-xs font-extrabold rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>এখনই লেজারে যুক্ত করুন</span>
-              </button>
-            </div>
-          )}
-
           {/* STEP 2: রেজিস্ট্রেশনের সাল নির্বাচন */}
           {finViewMode === 'drill' && finDrillYear === null && (
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 animate-in fade-in duration-150">
