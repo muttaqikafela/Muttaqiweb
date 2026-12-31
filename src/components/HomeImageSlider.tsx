@@ -540,9 +540,9 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
       {/* Active Slide Title */}
       <div
         key={`cap-${transitionId}`}
-        className="mt-4 max-w-xl text-center px-3 min-h-[28px] orbit-caption-in"
+        className="mt-4 max-w-xl text-center px-3 min-h-[32px] orbit-caption-in"
       >
-        <h4 className="text-sm sm:text-lg font-black text-[#0B3D2E] leading-snug line-clamp-1">
+        <h4 className="inline-block px-4 py-1 rounded-full bg-white/88 backdrop-blur-xs border border-[#C9A24B]/35 shadow-xs text-sm sm:text-base font-black text-[#0B3D2E] leading-snug line-clamp-1">
           {activeSlide.title}
         </h4>
       </div>

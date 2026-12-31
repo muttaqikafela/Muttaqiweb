@@ -599,17 +599,17 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 3. Dynamic Gallery Picture Slider with single full-width website logo watermark */}
+      {/* 3. Dynamic Gallery Picture Slider with website logo as full background */}
       <section className="motion-reveal relative py-5 sm:py-7 bg-white border-b border-stone-200 overflow-hidden">
         {siteSettings.logoUrl && (
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+            className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
           >
             <img
               src={siteSettings.logoUrl}
               alt=""
-              className="w-[155%] sm:w-[130%] lg:w-[112%] max-w-[1650px] min-h-[120%] object-contain opacity-[0.09] mix-blend-multiply"
+              className="w-full h-full object-cover object-center"
             />
           </div>
         )}
