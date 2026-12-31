@@ -1,14 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useAdmin } from '../context/AdminContext';
 import { PageId, GalleryItem } from '../types';
 import { SocialShareButtons, getSharePageUrl } from './SocialShareButtons';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-  Maximize2,
-  Compass
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 
 interface HomeImageSliderProps {
   setCurrentPage?: (page: PageId) => void;
@@ -73,16 +67,6 @@ export const FALLBACK_SLIDES: GalleryItem[] = [
   }
 ];
 
-const getItemsPerView = () => {
-  if (typeof window === 'undefined') return 1;
-  // 5 slides on desktop screens
-  if (window.innerWidth >= 1280) return 5;
-  if (window.innerWidth >= 1024) return 4;
-  if (window.innerWidth >= 768) return 3;
-  if (window.innerWidth >= 640) return 2;
-  return 1;
-};
-
 const getImageIdentity = (image: string) => {
   const source = image.trim();
   try {
@@ -97,228 +81,495 @@ const getImageIdentity = (image: string) => {
   }
 };
 
+// Large, full-width responsive circular geometry (directly on homepage canvas, no dark card box)
+const getOrbitMetrics = (width: number, itemCount: number) => {
+  if (width >= 1024) {
+    return {
+      stage: 600,
+      center: 392,
+      radius: 256,
+      thumb: itemCount > 8 ? 58 : 68
+    };
+  }
+  if (width >= 640) {
+    return {
+      stage: 520,
+      center: 336,
+      radius: 222,
+      thumb: itemCount > 8 ? 50 : 60
+    };
+  }
+  const safeStage = Math.min(368, Math.max(308, width - 16));
+  const thumb = itemCount > 8 ? 38 : 44;
+  const radius = Math.floor(safeStage / 2 - thumb / 2 - 8);
+  const center = Math.floor(radius * 1.56);
+  return { stage: safeStage, center, radius, thumb };
+};
+
+const MAX_ORBIT_THUMBS = 10;
+
 export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage }) => {
   const { galleryItems, showToast } = useAdmin();
 
-  // Filter approved gallery items uploaded to the website
-  const seenImages = new Set<string>();
-  const approvedItems = galleryItems.filter((item) => {
-    if (item.isApproved === false || !(item.image || '').trim()) return false;
-    const imageIdentity = getImageIdentity(item.image);
-    if (seenImages.has(imageIdentity)) return false;
-    seenImages.add(imageIdentity);
-    return true;
-  });
-  const slides: GalleryItem[] = approvedItems.length > 0 ? approvedItems : FALLBACK_SLIDES;
+  const slides: GalleryItem[] = useMemo(() => {
+    const seenImages = new Set<string>();
+    const approvedItems = galleryItems.filter((item) => {
+      if (item.isApproved === false || !(item.image || '').trim()) return false;
+      const imageIdentity = getImageIdentity(item.image);
+      if (seenImages.has(imageIdentity)) return false;
+      seenImages.add(imageIdentity);
+      return true;
+    });
+    return approvedItems.length > 0 ? approvedItems : FALLBACK_SLIDES;
+  }, [galleryItems]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [itemsPerView, setItemsPerView] = useState(getItemsPerView);
+  const [prevIndex, setPrevIndex] = useState<number | null>(null);
+  const [direction, setDirection] = useState<'next' | 'prev'>('next');
+  const [transitionId, setTransitionId] = useState(0);
+  const [orbitSteps, setOrbitSteps] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    const handleResize = () => setItemsPerView(getItemsPerView());
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    setCurrentIndex((index) => (slides.length ? index % slides.length : 0));
-  }, [slides.length]);
-
-  // Auto-play slide timer
-  useEffect(() => {
-    if (isPaused || slides.length <= 1) return;
-
-    timerRef.current = setInterval(() => {
-      handleNext();
-    }, 4500);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [currentIndex, isPaused, slides.length]);
-
-  const handleNext = () => {
-    if (isTransitioning) return;
-    setIsTransitioning(true);
-    setCurrentIndex((prev) => (prev + 1) % slides.length);
-    setTimeout(() => setIsTransitioning(false), 500);
-  };
-
-  const handlePrev = () => {
-    if (isTransitioning) return;
-    setIsTransitioning(true);
-    setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
-    setTimeout(() => setIsTransitioning(false), 500);
-  };
-
-  const visibleSlidesCount = Math.min(itemsPerView, slides.length);
-  const visibleSlides = Array.from(
-    { length: visibleSlidesCount },
-    (_, offset) => slides[(currentIndex + offset) % slides.length]
+  const [viewportWidth, setViewportWidth] = useState<number>(
+    typeof window !== 'undefined' ? window.innerWidth : 1024
   );
 
-  const handleGoToHome = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).closest('.share-btn-group')) {
-      return;
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Preload all gallery slide images so center transitions are always instant & never blank
+  useEffect(() => {
+    slides.forEach((s) => {
+      const img = new Image();
+      img.src = s.image;
+    });
+  }, [slides]);
+
+  useEffect(() => {
+    if (currentIndex >= slides.length) {
+      setCurrentIndex(0);
+      setPrevIndex(null);
+      setOrbitSteps(0);
     }
-    if (setCurrentPage) {
-      setCurrentPage('home');
+  }, [slides.length, currentIndex]);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      if (autoTimerRef.current) clearInterval(autoTimerRef.current);
+    };
+  }, []);
+
+  const total = slides.length;
+  const orbitCount = Math.min(total, MAX_ORBIT_THUMBS);
+  const stepDeg = orbitCount > 0 ? 360 / orbitCount : 0;
+
+  const goToIndex = useCallback(
+    (targetIdx: number, explicitDir?: 'next' | 'prev') => {
+      if (total <= 1) return;
+      const normalized = ((targetIdx % total) + total) % total;
+      if (normalized === currentIndex) return;
+
+      const forwardDist = (normalized - currentIndex + total) % total;
+      const backwardDist = (currentIndex - normalized + total) % total;
+      const delta = explicitDir
+        ? explicitDir === 'next'
+          ? forwardDist || 1
+          : -(backwardDist || 1)
+        : forwardDist <= backwardDist
+        ? forwardDist
+        : -backwardDist;
+
+      const nextDir: 'next' | 'prev' = explicitDir || (delta >= 0 ? 'next' : 'prev');
+
+      setPrevIndex(currentIndex);
+      setCurrentIndex(normalized);
+      setDirection(nextDir);
+      setTransitionId((id) => id + 1);
+      setOrbitSteps((steps) => steps + delta);
+
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = setTimeout(() => {
+        setPrevIndex(null);
+      }, 820);
+    },
+    [total, currentIndex]
+  );
+
+  const handleNext = useCallback(() => {
+    goToIndex(currentIndex + 1, 'next');
+  }, [currentIndex, goToIndex]);
+
+  const handlePrev = useCallback(() => {
+    goToIndex(currentIndex - 1, 'prev');
+  }, [currentIndex, goToIndex]);
+
+  useEffect(() => {
+    if (isPaused || total <= 1) return;
+    autoTimerRef.current = setInterval(() => {
+      handleNext();
+    }, 4200);
+    return () => {
+      if (autoTimerRef.current) clearInterval(autoTimerRef.current);
+    };
+  }, [isPaused, total, handleNext]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      handleNext();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      handlePrev();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    setIsPaused(true);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const startX = touchStartXRef.current;
+    const endX = e.changedTouches[0]?.clientX ?? null;
+    touchStartXRef.current = null;
+    setIsPaused(false);
+    if (startX === null || endX === null) return;
+    const diff = startX - endX;
+    if (Math.abs(diff) > 36) {
+      if (diff > 0) handleNext();
+      else handlePrev();
+    }
+  };
+
+  const handleOpenGallery = () => {
+    if (setCurrentPage) {
+      setCurrentPage('gallery');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const metrics = getOrbitMetrics(viewportWidth, orbitCount);
+  const activeSlide = slides[currentIndex] || FALLBACK_SLIDES[0];
+  const outgoingSlide = prevIndex !== null ? slides[prevIndex] : null;
+
+  const ringSlots = useMemo(() => {
+    if (total <= MAX_ORBIT_THUMBS) {
+      return slides.map((slide, slideIdx) => ({
+        slotKey: slide.id,
+        slide,
+        slideIdx,
+        slotAngle: slideIdx * stepDeg
+      }));
+    }
+    const half = Math.floor(orbitCount / 2);
+    return Array.from({ length: orbitCount }, (_, s) => {
+      const offset = s - half;
+      const slideIdx = ((currentIndex + offset) % total + total) % total;
+      const slotPosition = ((currentIndex + offset) % orbitCount + orbitCount) % orbitCount;
+      return {
+        slotKey: `slot-${slotPosition}`,
+        slide: slides[slideIdx],
+        slideIdx,
+        slotAngle: slotPosition * stepDeg
+      };
+    });
+  }, [slides, total, orbitCount, currentIndex, stepDeg]);
+
+  const ringRotationDeg = -orbitSteps * stepDeg;
+
+  const dotIndices = useMemo(() => {
+    if (total <= 9) return Array.from({ length: total }, (_, i) => i);
+    const windowSize = 9;
+    let start = currentIndex - Math.floor(windowSize / 2);
+    start = Math.max(0, Math.min(total - windowSize, start));
+    return Array.from({ length: windowSize }, (_, i) => start + i);
+  }, [total, currentIndex]);
 
   return (
     <div
-      className="relative group w-full"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative w-full flex flex-col items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] rounded-3xl"
+      aria-label="মুত্তাকী গ্যালারি অরবিটাল স্লাইডার"
     >
-      {/* Main Slider Container with Soft White Background & Golden Islamic Frame */}
-      <div className="relative h-[380px] sm:h-[400px] md:h-[430px] rounded-3xl overflow-hidden shadow-xl border-2 sm:border-3 border-[#C9A24B]/50 bg-gradient-to-br from-white via-[#FCFBF9] to-[#F5EFE6]">
-
-        {/* Top Badges Bar */}
-        <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between pointer-events-none">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#C9A24B]/50 text-[#8d6928] text-xs font-bold shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#C9A24B]" />
-            <span>মুত্তাকী কাফেলা গ্যালারি অ্যালবাম (৫টি ছবি স্লাইডার)</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-stone-700 text-xs font-mono font-bold border border-stone-200 shadow-xs">
-              {currentIndex + 1} / {slides.length}
-            </span>
-
-            {setCurrentPage && (
-              <button
-                onClick={() => {
-                  setCurrentPage('gallery');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="p-1.5 rounded-full bg-white/95 hover:bg-[#C9A24B] text-stone-700 hover:text-white border border-stone-200 transition-colors pointer-events-auto cursor-pointer shadow-xs"
-                title="সম্পূর্ণ গ্যালারি দেখুন"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 5-Slide Display Grid Container */}
+      {/* Large Borderless Orbital Circular Stage directly on Homepage Background */}
+      <div
+        className="relative select-none mx-auto"
+        style={{
+          width: metrics.stage,
+          height: metrics.stage
+        }}
+      >
+        {/* Soft golden ambient aura behind the circle */}
         <div
-          className={`absolute inset-x-3 sm:inset-x-4 top-15 bottom-14 z-10 grid gap-2.5 sm:gap-3 ${
-            visibleSlidesCount >= 5
-              ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
-              : visibleSlidesCount === 4
-              ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
-              : visibleSlidesCount === 3
-              ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'
-              : visibleSlidesCount === 2
-              ? 'grid-cols-1 sm:grid-cols-2'
-              : 'grid-cols-1'
-          }`}
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl opacity-45"
+          style={{
+            width: metrics.center + 110,
+            height: metrics.center + 110,
+            background:
+              'radial-gradient(circle, rgba(201,162,75,0.32) 0%, rgba(11,61,46,0.14) 55%, rgba(255,255,255,0) 78%)'
+          }}
+        />
+
+        {/* Outer orbital guide track ring */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C9A24B]/45"
+          style={{
+            width: metrics.radius * 2,
+            height: metrics.radius * 2
+          }}
+        />
+
+        {/* Secondary concentric subtle ring */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0B3D2E]/12"
+          style={{
+            width: metrics.center + (metrics.radius * 2 - metrics.center) * 0.44,
+            height: metrics.center + (metrics.radius * 2 - metrics.center) * 0.44
+          }}
+        />
+
+        {/* Rotating Orbit Track with Upright Circular Thumbnails */}
+        <div
+          className="absolute inset-0 z-20 pointer-events-none"
+          style={{
+            transform: `rotate(${ringRotationDeg}deg)`,
+            transition: 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1)'
+          }}
         >
-          {visibleSlides.map((slide, idx) => (
-            <article
-              key={`${slide.id}-${currentIndex}-${idx}`}
-              onClick={handleGoToHome}
-              title="ওয়েবসাইটের হোমপেজ ভিজিট করতে ক্লিক করুন"
-              className="relative min-w-0 h-full overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group/card cursor-pointer"
-            >
-              {/* Photo */}
-              <img
-                src={slide.image}
-                alt={slide.title}
-                className="absolute inset-0 h-full w-full object-cover group-hover/card:scale-105 transition-transform duration-500"
-                loading={idx === 0 ? 'eager' : 'lazy'}
-              />
+          {ringSlots.map((slot) => {
+            const isActive = slot.slideIdx === currentIndex;
+            const thumbSize = isActive ? metrics.thumb + 10 : metrics.thumb;
+            const counterRotation = -slot.slotAngle - ringRotationDeg;
 
-              {/* Single Social Share Button */}
-              <div
-                className="absolute right-2 top-2 z-30"
-                onClick={(e) => e.stopPropagation()}
+            return (
+              <button
+                key={slot.slotKey}
+                type="button"
+                onClick={() => goToIndex(slot.slideIdx)}
+                aria-label={slot.slide.title}
+                title={slot.slide.title}
+                className="pointer-events-auto absolute left-1/2 top-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] cursor-pointer"
+                style={{
+                  width: thumbSize,
+                  height: thumbSize,
+                  marginLeft: -thumbSize / 2,
+                  marginTop: -thumbSize / 2,
+                  transform: `rotate(${slot.slotAngle}deg) translateY(-${metrics.radius}px) rotate(${counterRotation}deg)`,
+                  transition:
+                    'transform 820ms cubic-bezier(0.22, 1, 0.36, 1), width 420ms ease, height 420ms ease, margin 420ms ease'
+                }}
               >
-                <SocialShareButtons
-                  compact
-                  content={{
-                    title: slide.title,
-                    text: slide.description,
-                    url: getSharePageUrl('home-gallery'),
-                    imageUrl: slide.image
-                  }}
-                  onMessage={showToast}
-                />
-              </div>
-
-              {/* Soft overlay on the image for high-contrast legible text */}
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/30 to-transparent pointer-events-none" />
-
-              {/* Bottom Caption Overlay */}
-              <div className="absolute inset-x-2.5 bottom-2.5 text-white pointer-events-none">
-                <div className="mb-0.5 flex items-center gap-1 text-[10px] font-semibold text-[#C9A24B]">
-                  <Compass className="h-3 w-3 shrink-0" />
-                  <span className="truncate">পবিত্র সফর ও ঐতিহাসিক দৃশ্য</span>
-                </div>
-                <h3 className="line-clamp-2 text-xs sm:text-sm font-bold leading-snug drop-shadow-sm text-white">
-                  {slide.title}
-                </h3>
-                {slide.description && (
-                  <p className="mt-0.5 line-clamp-1 text-[10px] text-stone-200/90 leading-tight">
-                    {slide.description}
-                  </p>
-                )}
-              </div>
-            </article>
-          ))}
+                <span
+                  className={`block w-full h-full rounded-full overflow-hidden transition-all duration-500 bg-stone-200 ${
+                    isActive
+                      ? 'ring-3 ring-[#C9A24B] shadow-[0_0_24px_rgba(201,162,75,0.85),0_10px_22px_rgba(11,61,46,0.3)] scale-100 opacity-100'
+                      : 'ring-2 ring-white hover:ring-[#C9A24B] shadow-[0_6px_16px_rgba(11,61,46,0.22)] opacity-90 hover:opacity-100 scale-95 hover:scale-105'
+                  }`}
+                >
+                  <img
+                    src={slot.slide.image}
+                    alt={slot.slide.title}
+                    className="w-full h-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Carousel navigation arrows */}
-        {slides.length > 1 && (
-          <>
-            <button
-              onClick={handlePrev}
-              className="absolute left-1.5 sm:left-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-stone-300/90 bg-white/95 text-stone-800 shadow-md backdrop-blur-sm transition-all hover:bg-[#C9A24B] hover:text-stone-950 sm:h-10 sm:w-10 cursor-pointer"
-              aria-label="পূর্ববর্তী ছবি"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={handleNext}
-              className="absolute right-1.5 sm:right-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-stone-300/90 bg-white/95 text-stone-800 shadow-md backdrop-blur-sm transition-all hover:bg-[#C9A24B] hover:text-stone-950 sm:h-10 sm:w-10 cursor-pointer"
-              aria-label="পরবর্তী ছবি"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </>
-        )}
+        {/* Central Giant Circular Photo Viewport */}
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 rounded-full flex items-center justify-center"
+          style={{
+            width: metrics.center + 20,
+            height: metrics.center + 20
+          }}
+        >
+          {/* Ambient golden conic halo */}
+          <div
+            className="pointer-events-none absolute inset-0 rounded-full orbit-idle-halo"
+            style={{
+              background:
+                'conic-gradient(from 0deg, rgba(201,162,75,0.18), rgba(220,180,115,0.9), rgba(11,61,46,0.38), rgba(201,162,75,0.18))',
+              padding: '3px',
+              WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+              WebkitMaskComposite: 'xor',
+              maskComposite: 'exclude'
+            }}
+          />
 
-        {/* Slide indicators */}
-        <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/90 border border-stone-200/90 px-3 py-1.5 backdrop-blur-sm shadow-xs">
-          {slides.map((_, dotIdx) => (
-            <button
-              key={dotIdx}
-              onClick={() => setCurrentIndex(dotIdx)}
-              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                dotIdx === currentIndex ? 'w-6 bg-[#C9A24B]' : 'w-2 bg-stone-300 hover:bg-stone-400'
-              }`}
-              aria-label={`ছবি ${dotIdx + 1} দেখুন`}
+          {/* Luminous sweep ring triggered on every slide change */}
+          <div
+            key={`sweep-${transitionId}`}
+            className={`pointer-events-none absolute -inset-1 rounded-full ${
+              transitionId > 0
+                ? direction === 'next'
+                  ? 'orbit-bezel-sweep-next'
+                  : 'orbit-bezel-sweep-prev'
+                : 'opacity-0'
+            }`}
+            style={{
+              background:
+                'conic-gradient(from 0deg, transparent 0deg, rgba(220,180,115,1) 55deg, rgba(11,61,46,0.55) 115deg, transparent 175deg, transparent 360deg)',
+              padding: '4px',
+              WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+              WebkitMaskComposite: 'xor',
+              maskComposite: 'exclude'
+            }}
+          />
+
+          {/* Circular Main Image Button */}
+          <button
+            type="button"
+            onClick={handleOpenGallery}
+            title="সম্পূর্ণ গ্যালারি দেখতে ক্লিক করুন"
+            className="relative rounded-full overflow-hidden border-[5px] sm:border-[6px] border-[#C9A24B] bg-[#0B3D2E]/10 shadow-[0_24px_55px_rgba(11,61,46,0.28),0_0_32px_rgba(201,162,75,0.22)] cursor-pointer group/center focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C9A24B]/60"
+            style={{
+              width: metrics.center,
+              height: metrics.center
+            }}
+          >
+            {/* Always-visible base layer guarantees center circle is NEVER blank */}
+            <img
+              src={outgoingSlide?.image || activeSlide.image}
+              alt={activeSlide.title}
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+              loading="eager"
+              decoding="async"
             />
-          ))}
+
+            {/* Outgoing swirling image */}
+            {outgoingSlide && (
+              <img
+                key={`out-${transitionId}-${outgoingSlide.id}`}
+                src={outgoingSlide.image}
+                alt={outgoingSlide.title}
+                className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${
+                  direction === 'next' ? 'orbit-slide-out-next' : 'orbit-slide-out-prev'
+                }`}
+                loading="eager"
+                decoding="async"
+              />
+            )}
+
+            {/* Incoming swirling active image */}
+            <img
+              key={`in-${transitionId}-${activeSlide.id}`}
+              src={activeSlide.image}
+              alt={activeSlide.title}
+              className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/center:scale-105 ${
+                transitionId > 0
+                  ? direction === 'next'
+                    ? 'orbit-slide-in-next'
+                    : 'orbit-slide-in-prev'
+                  : ''
+              }`}
+              loading="eager"
+              decoding="async"
+            />
+
+            {/* Subtle glass rim highlight */}
+            <div
+              className="pointer-events-none absolute inset-0 rounded-full"
+              style={{
+                boxShadow:
+                  'inset 0 2px 18px rgba(255,255,255,0.28), inset 0 -18px 34px rgba(7,33,25,0.32)'
+              }}
+            />
+          </button>
         </div>
       </div>
 
-      {/* Floating Trust Badge - Positioned cleanly on bottom-right with soft white styling */}
-      <div className="absolute -bottom-5 -right-2 sm:-right-4 z-30 hidden sm:flex items-center gap-3 bg-white/95 text-stone-900 p-3 sm:p-3.5 rounded-2xl shadow-xl border-2 border-[#C9A24B]/60 backdrop-blur-md">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#C9A24B] text-[#0B3D2E] flex items-center justify-center font-extrabold text-lg shadow-inner">
-          ✓
-        </div>
-        <div>
-          <span className="block text-[10px] font-bold text-[#8d6928] uppercase tracking-wider">
-            সরকারি নিয়মানুযায়ী
-          </span>
-          <span className="text-xs sm:text-sm font-extrabold text-stone-900">বিশ্বস্ত কাফেলা</span>
+      {/* Active Slide Title */}
+      <div
+        key={`cap-${transitionId}`}
+        className="mt-4 max-w-xl text-center px-3 min-h-[28px] orbit-caption-in"
+      >
+        <h4 className="text-sm sm:text-lg font-black text-[#0B3D2E] leading-snug line-clamp-1">
+          {activeSlide.title}
+        </h4>
+      </div>
+
+      {/* Compact Navigation Bar: <  • • • •  >  + Share + Full Gallery */}
+      <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        {total > 1 && (
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="পূর্ববর্তী ছবি"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] shadow-sm transition-all hover:bg-[#0B3D2E] hover:text-[#DCB473] active:scale-95 cursor-pointer"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            <div className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/90 border border-[#C9A24B]/35 shadow-xs">
+              {dotIndices.map((dotIdx) => {
+                const active = dotIdx === currentIndex;
+                return (
+                  <button
+                    key={dotIdx}
+                    type="button"
+                    onClick={() => goToIndex(dotIdx)}
+                    aria-label={`ছবি ${dotIdx + 1} দেখুন`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      active
+                        ? 'w-6 bg-[#C9A24B] shadow-[0_0_8px_rgba(201,162,75,0.7)]'
+                        : 'w-2 bg-stone-300 hover:bg-stone-400'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="পরবর্তী ছবি"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] shadow-sm transition-all hover:bg-[#0B3D2E] hover:text-[#DCB473] active:scale-95 cursor-pointer"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+          <SocialShareButtons
+            compact
+            content={{
+              title: activeSlide.title,
+              text: activeSlide.description,
+              url: getSharePageUrl('home-gallery'),
+              imageUrl: activeSlide.image
+            }}
+            onMessage={showToast}
+          />
+
+          {setCurrentPage && (
+            <button
+              type="button"
+              onClick={handleOpenGallery}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] shadow-xs transition-colors hover:bg-[#C9A24B] hover:text-[#072119] hover:border-[#C9A24B] cursor-pointer"
+              title="সম্পূর্ণ গ্যালারি দেখুন"
+              aria-label="সম্পূর্ণ গ্যালারি দেখুন"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       </div>
     </div>

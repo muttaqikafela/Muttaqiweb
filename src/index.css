@@ -1365,3 +1365,146 @@
     transition-duration: 120ms;
   }
 }
+
+/* Orbital circular gallery carousel animations (GPU-safe, mobile-reliable) */
+@keyframes orbitSlideInNext {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) rotate(22deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes orbitSlideInPrev {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) rotate(-22deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes orbitSlideOutNext {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16) rotate(-22deg);
+  }
+}
+
+@keyframes orbitSlideOutPrev {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16) rotate(22deg);
+  }
+}
+
+@keyframes orbitBezelSweepNext {
+  0% {
+    opacity: 0.25;
+    transform: rotate(0deg) scale(0.97);
+  }
+  40% {
+    opacity: 1;
+    transform: rotate(150deg) scale(1.03);
+  }
+  100% {
+    opacity: 0.25;
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes orbitBezelSweepPrev {
+  0% {
+    opacity: 0.25;
+    transform: rotate(0deg) scale(0.97);
+  }
+  40% {
+    opacity: 1;
+    transform: rotate(-150deg) scale(1.03);
+  }
+  100% {
+    opacity: 0.25;
+    transform: rotate(-360deg) scale(1);
+  }
+}
+
+@keyframes orbitIdleGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: rotate(0deg);
+  }
+  50% {
+    opacity: 0.85;
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes orbitCaptionIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.orbit-slide-in-next {
+  animation: orbitSlideInNext 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbit-slide-in-prev {
+  animation: orbitSlideInPrev 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbit-slide-out-next {
+  animation: orbitSlideOutNext 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbit-slide-out-prev {
+  animation: orbitSlideOutPrev 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbit-bezel-sweep-next {
+  animation: orbitBezelSweepNext 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbit-bezel-sweep-prev {
+  animation: orbitBezelSweepPrev 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbit-idle-halo {
+  animation: orbitIdleGlow 16s linear infinite;
+}
+
+.orbit-caption-in {
+  animation: orbitCaptionIn 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-slide-in-next,
+  .orbit-slide-in-prev,
+  .orbit-slide-out-next,
+  .orbit-slide-out-prev,
+  .orbit-bezel-sweep-next,
+  .orbit-bezel-sweep-prev,
+  .orbit-idle-halo,
+  .orbit-caption-in {
+    animation: none !important;
+  }
+}
+
