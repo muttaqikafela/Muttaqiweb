@@ -5,7 +5,6 @@ import {
   X,
   Plus,
   Eye,
-  EyeOff,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -29,15 +28,14 @@ import {
   Edit,
   Trash2,
   Lock,
-  Receipt,
-  Copy,
-  KeyRound
+  Receipt
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { extractItemType, extractItemGroup, resolveCurrentGroupName } from '../utils/drillDownHelpers';
 import { HajiIdCard } from './HajiIdCard';
 import { EditLogBadge } from './EditLogBadge';
+import { HajiProfileViewModal } from './HajiProfileViewModal';
 import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
 import { Badge, Button, Card, CardContent, Input } from '@/components/ui';
 import type { HajiFinanceRecord, InquiryItem, PilgrimExpenseCategory, PilgrimExpenseItem } from '../types';
@@ -154,7 +152,6 @@ export const AdminHajiList: React.FC = () => {
   const [quickJpgHaji, setQuickJpgHaji] = useState<InquiryItem | null>(null);
   const [printHaji, setPrintHaji] = useState<InquiryItem | null>(null);
   const [printMode, setPrintMode] = useState<'choose' | 'profile' | 'payment'>('choose');
-  const [showPasswordMap, setShowPasswordMap] = useState<Record<string, boolean>>({});
   const [expenseModalHaji, setExpenseModalHaji] = useState<InquiryItem | null>(null);
   const [expCategory, setExpCategory] = useState<PilgrimExpenseCategory>('air_ticket');
   const [expCustomCategory, setExpCustomCategory] = useState('');
@@ -206,15 +203,6 @@ export const AdminHajiList: React.FC = () => {
         deleteInquiry(haji.id);
       }
     });
-  };
-
-  const handleCopy = (text: string, label: string) => {
-    try {
-      navigator.clipboard.writeText(text);
-      showToast(`${label} ক্লিপবোর্ডে কপি করা হয়েছে!`);
-    } catch {
-      showToast(`${label}: ${text}`);
-    }
   };
 
   const getHajiRegType = (h: InquiryItem): 'hajj' | 'umrah' =>
@@ -1134,220 +1122,16 @@ export const AdminHajiList: React.FC = () => {
         )}
       </Card>
 
-      {/* Profile View Modal (portaled to document.body so it always centers on screen with zero scroll) */}
-      {activeProfileHaji &&
-        typeof document !== 'undefined' &&
-        createPortal((() => {
-        const fin = findFinanceForHaji(activeProfileHaji);
-        const total = fin ? Number(fin.finalTotalAmount || 0) : Number(activeProfileHaji.finalTotalAmount || 0);
-        const paid = fin ? Number(fin.totalDeposited || 0) : Number(activeProfileHaji.paidAmount || 0);
-        const due = fin ? Number(fin.dueAmount || 0) : Math.max(0, total - paid);
-        const expTotal = fin
-          ? stripUntouchedDefaultExpenses(fin.expenses).reduce((s, x) => s + (Number(x.amount) || 0), 0)
-          : 0;
-        const photo = getHajiPhoto(activeProfileHaji);
-        const displayId = getItemDisplayId(activeProfileHaji) || '—';
-        const isPassShown = !!showPasswordMap[activeProfileHaji.id];
-        const isApproved = activeProfileHaji.status === 'approved';
-        return (
-          <div
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto"
-            onClick={() => setSelectedProfileHaji(null)}
-          >
-            <div
-              className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-stone-200 overflow-hidden max-h-[90vh] flex flex-col my-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="bg-[#0d221c] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt={getItemDisplayName(activeProfileHaji)}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-[#DCB473] shrink-0"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-white/10 border border-[#DCB473]/50 flex items-center justify-center text-[#DCB473] shrink-0">
-                      <User className="w-5 h-5" />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <h3 className="text-base font-black truncate">{getItemDisplayName(activeProfileHaji)}</h3>
-                    <p className="text-xs text-[#DCB473] font-mono truncate">
-                      {displayId} · {getResolvedGroup(activeProfileHaji) || '—'}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProfileHaji(null)}
-                  className="p-2 rounded-full hover:bg-white/10 text-stone-200 cursor-pointer"
-                  aria-label="বন্ধ করুন"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="p-5 overflow-y-auto space-y-4 text-xs">
-                <div className="grid grid-cols-3 gap-2.5 text-center tabular-nums">
-                  <div className="rounded-xl bg-stone-50 border border-stone-200 p-2.5">
-                    <span className="block text-[10px] text-stone-500 font-semibold">নির্ধারিত</span>
-                    <b className="text-sm font-black text-[#0d221c]">{formatBDT(total)}</b>
-                  </div>
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
-                    <span className="block text-[10px] text-emerald-700 font-semibold">জমা</span>
-                    <b className="text-sm font-black text-emerald-700">{formatBDT(paid)}</b>
-                  </div>
-                  <div className="rounded-xl bg-rose-50 border border-rose-200 p-2.5">
-                    <span className="block text-[10px] text-rose-700 font-semibold">বকেয়া</span>
-                    <b className="text-sm font-black text-rose-700">{formatBDT(due)}</b>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 rounded-2xl p-4 border border-stone-200">
-                  <div>
-                    <span className="text-stone-500 block">মোবাইল</span>
-                    <b className="font-mono text-[#0d221c]">{activeProfileHaji.phone || '—'}</b>
-                  </div>
-                  <div>
-                    <span className="text-stone-500 block">পাসপোর্ট</span>
-                    <b className="font-mono text-[#0d221c]">{activeProfileHaji.passportNo || '—'}</b>
-                  </div>
-                  <div>
-                    <span className="text-stone-500 block">NID</span>
-                    <b className="font-mono text-[#0d221c]">{activeProfileHaji.nidNo || activeProfileHaji.passportOrNid || '—'}</b>
-                  </div>
-                  <div>
-                    <span className="text-stone-500 block">পিতা / মাতা</span>
-                    <b className="text-[#0d221c]">
-                      {activeProfileHaji.fatherNameBn || activeProfileHaji.fatherNameEn || '—'} /{' '}
-                      {activeProfileHaji.motherNameBn || activeProfileHaji.motherNameEn || '—'}
-                    </b>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="text-stone-500 block">ঠিকানা</span>
-                    <b className="text-[#0d221c]">
-                      {activeProfileHaji.presentAddress || activeProfileHaji.permanentAddress || '—'}
-                    </b>
-                  </div>
-                  {activeProfileHaji.hajiPassword && (
-                    <div className="sm:col-span-2 flex items-center justify-between gap-2 pt-2 border-t border-stone-200">
-                      <div className="flex items-center gap-2 font-mono">
-                        <KeyRound className="w-3.5 h-3.5 text-emerald-700" />
-                        <span>পাসওয়ার্ড: {isPassShown ? activeProfileHaji.hajiPassword : '••••••••'}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowPasswordMap((prev) => ({
-                              ...prev,
-                              [activeProfileHaji.id]: !prev[activeProfileHaji.id]
-                            }))
-                          }
-                          className="p-1 text-stone-600 hover:bg-stone-200 rounded cursor-pointer"
-                        >
-                          {isPassShown ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(activeProfileHaji.hajiPassword || '', 'পাসওয়ার্ড')}
-                          className="p-1 text-stone-600 hover:bg-stone-200 rounded cursor-pointer"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-              </div>
-
-              {/* Modal Footer Controls (matches হাজী নিবন্ধন; JPG download removed) */}
-              <div className="p-4 sm:p-5 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => openPrintSelector(activeProfileHaji)}
-                    className="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
-                  >
-                    <Printer className="w-4 h-4 text-[#C9A24B]" />
-                    <span>প্রিন্ট অপশন</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setIdCardHaji(activeProfileHaji)}
-                    className="px-4 py-2 bg-[#0B3D2E] hover:bg-[#163d33] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs border border-[#C9A24B]/30"
-                  >
-                    <IdCard className="w-4 h-4" />
-                    <span>হাজী আইডি কার্ড তৈরি</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openHajiExpenseModal(activeProfileHaji)}
-                    className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
-                  >
-                    <Receipt className="w-4 h-4 text-amber-700" />
-                    <span>হাজী বাবদ খরচ</span>
-                    {expTotal > 0 && (
-                      <span className="ml-0.5 px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-mono text-[10px]">
-                        {formatBDT(expTotal)}
-                      </span>
-                    )}
-                  </button>
-
-                  {canEditRecord('haji-registrations', isApproved) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const target = activeProfileHaji;
-                        setSelectedProfileHaji(null);
-                        openInquiryModal(target);
-                      }}
-                      className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Edit className="w-4 h-4" />
-                      <span>তথ্য সম্পাদনা (Edit)</span>
-                    </button>
-                  )}
-
-                  <EditLogBadge
-                    targetId={activeProfileHaji.id}
-                    secondaryIds={[activeProfileHaji.registrationRef, `fin-inq-${activeProfileHaji.id}`]}
-                    targetTitle={activeProfileHaji.nameBn || activeProfileHaji.name}
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap">
-                  {canDeleteRecord('haji-registrations', isApproved) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const target = activeProfileHaji;
-                        setSelectedProfileHaji(null);
-                        handleDelete(target);
-                      }}
-                      className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center gap-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      <span>মুছুন</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProfileHaji(null)}
-                    className="px-5 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-xl text-xs cursor-pointer"
-                  >
-                    বন্ধ করুন
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })(), document.body)}
+      {/* FULL HAJI PROFILE MODAL (identical compact full-view modal as হাজী নিবন্ধন) */}
+      <HajiProfileViewModal
+        haji={activeProfileHaji}
+        onClose={() => setSelectedProfileHaji(null)}
+        onOpenPrint={openPrintSelector}
+        onOpenIdCard={setIdCardHaji}
+        onOpenExpense={openHajiExpenseModal}
+        onOpenEdit={openInquiryModal}
+        onDelete={handleDelete}
+      />
 
       {/* Pilgrim Expense Modal (portaled above Profile Modal) */}
       {expenseModalHaji &&
