@@ -57,7 +57,8 @@ import {
   X,
   User,
   ExternalLink,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Package
 } from 'lucide-react';
 import {
   extractItemType,
@@ -65,6 +66,7 @@ import {
   extractItemYear,
   extractItemGroup
 } from '../utils/drillDownHelpers';
+import { stripUntouchedDefaultExpenses } from '../data/defaultFinanceData';
 import { prepareReceiptFile } from '../utils/receiptHelpers';
 import { SupabaseService } from '../services/supabaseService';
 import { EditLogBadge } from './EditLogBadge';
@@ -241,6 +243,8 @@ export const AdminFinanceManager: React.FC = () => {
   // Search & Filter state
   const [searchTerm, setSearchTerm] = useState('');
   const [yearFilter, setYearFilter] = useState('all');
+  const [reportYearFilter, setReportYearFilter] = useState<string>('all');
+  const [reportTypeFilter, setReportTypeFilter] = useState<'all' | 'hajj' | 'umrah'>('all');
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<'all' | 'paid' | 'partial' | 'due'>('all');
   const [officeFilterType, setOfficeFilterType] = useState<'all' | 'income' | 'expense'>('all');
 
@@ -476,6 +480,198 @@ export const AdminFinanceManager: React.FC = () => {
   const summary = useMemo(() => {
     return getFinanceSummary(yearFilter);
   }, [getFinanceSummary, yearFilter, hajiFinanceRecords, officeExpenses]);
+
+  // Ongoing / active package financial report for সার্বিক ব্যালেন্স শিট
+  const activePackageReports = useMemo(() => {
+    interface PackageReportRow {
+      key: string;
+      packageName: string;
+      year: string;
+      seasonText: string;
+      type: 'hajj' | 'umrah';
+      isRealGroup: boolean;
+      maxCapacity?: number;
+      pilgrimCount: number;
+      totalContract: number;
+      totalDeposited: number;
+      totalDue: number;
+      totalExpense: number;
+    }
+
+    const isPrimaryItem = (i: Partial<InquiryItem>) =>
+      i.registrationType === 'primary_haji' ||
+      i.serviceId === 'primary-haji-registration' ||
+      (!!i.registrationRef && i.registrationRef.startsWith('PRIM-'));
+
+    const isHajiOrUmrahItem = (i: Partial<InquiryItem>) =>
+      !isPrimaryItem(i) &&
+      (i.registrationType === 'haji' ||
+        i.registrationType === 'umrah' ||
+        i.serviceId === 'haji-full-registration' ||
+        i.serviceId === 'hajj-umrah' ||
+        /ওমরা|উমরা|umrah|হজ/i.test(`${i.serviceName || ''} ${i.serviceId || ''}`) ||
+        !!i.hajiUserId ||
+        (!!i.registrationRef &&
+          (i.registrationRef.startsWith('HAJI-') ||
+            i.registrationRef.startsWith('UMD') ||
+            i.registrationRef.startsWith('MUT-'))));
+
+    const inquiryById = new Map<string, InquiryItem>();
+    const inquiryByUid = new Map<string, InquiryItem>();
+    const inquiryByRef = new Map<string, InquiryItem>();
+    inquiries.forEach((inq) => {
+      if (inq.id) inquiryById.set(inq.id, inq);
+      if (inq.hajiUserId) inquiryByUid.set(inq.hajiUserId.trim().toLowerCase(), inq);
+      if (inq.registrationRef) inquiryByRef.set(inq.registrationRef.trim().toLowerCase(), inq);
+    });
+
+    const matchInquiry = (rec: HajiFinanceRecord): InquiryItem | undefined =>
+      (rec.inquiryId ? inquiryById.get(rec.inquiryId) : undefined) ||
+      (rec.hajiUserId ? inquiryByUid.get(rec.hajiUserId.trim().toLowerCase()) : undefined) ||
+      (rec.registrationRef ? inquiryByRef.get(rec.registrationRef.trim().toLowerCase()) : undefined);
+
+    const groupMetaByName = new Map<string, { maxCapacity?: number }>();
+    kafelaGroups.forEach((g) => {
+      if (g.name?.trim()) {
+        groupMetaByName.set(g.name.trim().toLowerCase(), { maxCapacity: g.maxCapacity });
+      }
+    });
+
+    const map = new Map<string, PackageReportRow>();
+    const coveredInquiryIds = new Set<string>();
+
+    const ensureRow = (
+      packageName: string,
+      year: string,
+      type: 'hajj' | 'umrah',
+      isRealGroup: boolean,
+      seasonHint?: string
+    ): PackageReportRow => {
+      const cleanName = packageName.trim() || (type === 'umrah' ? 'ওমরাহ্ প্যাকেজ' : 'মূল হজ প্যাকেজ');
+      const cleanYear = normalizeBengaliYear(year || seasonHint || cleanName);
+      const key = `${cleanYear}::${cleanName.toLowerCase()}::${type}`;
+      let row = map.get(key);
+      if (!row) {
+        const meta = groupMetaByName.get(cleanName.toLowerCase());
+        row = {
+          key,
+          packageName: cleanName,
+          year: cleanYear,
+          seasonText: `${cleanYear} ${cleanName} ${seasonHint || ''}`,
+          type,
+          isRealGroup,
+          maxCapacity: meta?.maxCapacity,
+          pilgrimCount: 0,
+          totalContract: 0,
+          totalDeposited: 0,
+          totalDue: 0,
+          totalExpense: 0
+        };
+        map.set(key, row);
+      } else if (seasonHint && !row.seasonText.includes(seasonHint)) {
+        row.seasonText = `${row.seasonText} ${seasonHint}`;
+      }
+      return row;
+    };
+
+    // 1. Aggregate from finance records
+    hajiFinanceRecords.forEach((rec) => {
+      const linked = matchInquiry(rec);
+      if (linked?.id) coveredInquiryIds.add(linked.id);
+      if (rec.inquiryId) coveredInquiryIds.add(rec.inquiryId);
+
+      const type: 'hajj' | 'umrah' = rec.hajiType === 'umrah' ? 'umrah' : 'hajj';
+      const groupName = extractItemGroup(linked || rec, inquiries, kafelaGroups);
+      const isRealGroup = Boolean(groupName && groupName !== 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ');
+      const displayName = isRealGroup
+        ? groupName
+        : (rec.packageName || linked?.serviceName || (type === 'umrah' ? 'ওমরাহ্ প্যাকেজ' : 'মূল হজ প্যাকেজ')).trim();
+      const year = extractItemYear(rec) || extractItemYear(linked || rec);
+      const realExpense = stripUntouchedDefaultExpenses(rec.expenses).reduce(
+        (sum, item) => sum + (Number(item.amount) || 0),
+        0
+      );
+
+      const row = ensureRow(displayName, year, type, isRealGroup, rec.yearSeason);
+      row.pilgrimCount += 1;
+      row.totalContract += Number(rec.finalTotalAmount || 0);
+      row.totalDeposited += Number(rec.totalDeposited || 0);
+      row.totalDue += Number(rec.dueAmount || 0);
+      row.totalExpense += realExpense;
+    });
+
+    // 2. Include Hajj/Umrah registrations not yet in finance ledger
+    inquiries.filter(isHajiOrUmrahItem).forEach((inq) => {
+      if (coveredInquiryIds.has(inq.id)) return;
+      const type = extractItemType(inq);
+      const groupName = extractItemGroup(inq, inquiries, kafelaGroups);
+      const isRealGroup = Boolean(groupName && groupName !== 'সাধারণ / আনঅ্যাসাইন্ড গ্রুপ');
+      const displayName = isRealGroup
+        ? groupName
+        : (inq.serviceName || (type === 'umrah' ? 'ওমরাহ্ প্যাকেজ' : 'মূল হজ প্যাকেজ')).trim();
+      const year = extractItemYear(inq);
+      const contract = Number(inq.finalTotalAmount || 0);
+      const paid = Number(inq.paidAmount || 0);
+      const due = inq.dueAmount !== undefined ? Number(inq.dueAmount || 0) : Math.max(0, contract - paid);
+
+      const row = ensureRow(displayName, year, type, isRealGroup, year);
+      row.pilgrimCount += 1;
+      row.totalContract += contract;
+      row.totalDeposited += paid;
+      row.totalDue += due;
+    });
+
+    // 3. Include active kafelaGroups with 0 pilgrims yet
+    kafelaGroups.forEach((g) => {
+      if (!g.name?.trim()) return;
+      const lowerName = g.name.trim().toLowerCase();
+      if (Array.from(map.values()).some((r) => r.packageName.toLowerCase() === lowerName)) return;
+      const inferredYear = normalizeBengaliYear(`${g.name} ${g.departureDate || ''} ${g.departureMonth || ''}`);
+      const inferredType: 'hajj' | 'umrah' = g.type === 'umrah' ? 'umrah' : 'hajj';
+      ensureRow(g.name, inferredYear, inferredType, true, g.departureMonth || inferredYear);
+    });
+
+    return Array.from(map.values()).sort((a, b) => {
+      if (b.year !== a.year) return b.year.localeCompare(a.year, 'bn');
+      if (b.pilgrimCount !== a.pilgrimCount) return b.pilgrimCount - a.pilgrimCount;
+      return a.packageName.localeCompare(b.packageName, 'bn');
+    });
+  }, [hajiFinanceRecords, inquiries, kafelaGroups]);
+
+  const availableReportYears = useMemo(
+    () => Array.from(new Set(activePackageReports.map((r) => r.year))).sort((a, b) => b.localeCompare(a, 'bn')),
+    [activePackageReports]
+  );
+
+  const filteredPackageReports = useMemo(() => {
+    return activePackageReports.filter((r) => {
+      if (yearFilter !== 'all') {
+        const matchesTop =
+          r.year.includes(yearFilter) ||
+          r.seasonText.includes(yearFilter) ||
+          (yearFilter === '২০২৬' && /2026|২০২৬/i.test(r.seasonText));
+        if (!matchesTop) return false;
+      }
+      if (reportYearFilter !== 'all' && r.year !== reportYearFilter) return false;
+      if (reportTypeFilter !== 'all' && r.type !== reportTypeFilter) return false;
+      return true;
+    });
+  }, [activePackageReports, yearFilter, reportYearFilter, reportTypeFilter]);
+
+  const filteredReportTotals = useMemo(
+    () =>
+      filteredPackageReports.reduce(
+        (acc, r) => ({
+          pilgrims: acc.pilgrims + r.pilgrimCount,
+          contract: acc.contract + r.totalContract,
+          deposited: acc.deposited + r.totalDeposited,
+          due: acc.due + r.totalDue,
+          expense: acc.expense + r.totalExpense
+        }),
+        { pilgrims: 0, contract: 0, deposited: 0, due: 0, expense: 0 }
+      ),
+    [filteredPackageReports]
+  );
 
   const findLinkedInquiry = (rec: HajiFinanceRecord): InquiryItem | undefined => {
     return inquiries.find(
@@ -2532,173 +2728,225 @@ export const AdminFinanceManager: React.FC = () => {
       )}
 
       {/* ======================================================== */}
-      {/* SUB-TAB 1: সার্বিক ব্যালেন্স শিট (Clean & Simple Overview) */}
+      {/* SUB-TAB 1: চলমান আর্থিক রিপোর্ট (Compact Active Packages) */}
       {/* ======================================================== */}
-      {activeTab === 'overview' && (() => {
-        const collectionPct =
-          summary.grandTotalContract > 0
-            ? Math.min(100, Math.round((summary.grandTotalDeposited / summary.grandTotalContract) * 100))
-            : 0;
-        const isProfit = summary.grandNetProfit >= 0;
-
-        return (
-          <div className="space-y-6">
-            {/* ১. নিবন্ধন ও বকেয়া হিসাব — পরিষ্কার ও সহজ সারসংক্ষেপ */}
-            <section className="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
-              <div className="px-5 sm:px-7 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-base sm:text-lg font-black text-[#0B3D2E]">
-                  নিবন্ধন ও বকেয়া হিসাব
-                </h3>
-
-                <div className="flex items-center gap-2.5">
-                  <div className="inline-flex items-center gap-2 bg-[#0B3D2E]/5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#0B3D2E]">
-                    <Users className="w-3.5 h-3.5 text-[#b58d3d]" />
-                    <span>মোট হজযাত্রী:</span>
-                    <span className="font-mono font-extrabold text-[#0B3D2E]">
-                      {summary.totalPilgrims} জন
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="px-3 py-1.5 bg-stone-50 hover:bg-stone-100 text-stone-700 rounded-xl text-xs font-bold border border-stone-200 flex items-center gap-1.5 transition-colors cursor-pointer"
-                    title="হিসাব প্রিন্ট করুন"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">প্রিন্ট</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-stone-100">
-                {/* রেজিস্ট্রেশনকৃত টাকা */}
-                <div className="p-5 sm:p-6 border-t-4 border-t-[#0B3D2E] flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-bold text-stone-500">রেজিস্ট্রেশনকৃত টাকা</p>
-                    <p className="text-2xl sm:text-3xl font-black text-[#0B3D2E] tracking-tight tabular-nums">
-                      {formatBDT(summary.grandTotalContract)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
-                    <span>মূল হজ: <b className="text-stone-800 tabular-nums">{formatBDT(summary.hajjTotalContract)}</b></span>
-                    <span>ওমরাহ্: <b className="text-stone-800 tabular-nums">{formatBDT(summary.umrahTotalContract)}</b></span>
-                  </div>
-                </div>
-
-                {/* পরিশোধিত টাকা */}
-                <div className="p-5 sm:p-6 border-t-4 border-t-emerald-600 flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-bold text-emerald-800">পরিশোধিত টাকা</p>
-                    <p className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight tabular-nums">
-                      {formatBDT(summary.grandTotalDeposited)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
-                    <span>মূল হজ: <b className="text-emerald-800 tabular-nums">{formatBDT(summary.hajjTotalDeposited)}</b></span>
-                    <span>ওমরাহ্: <b className="text-emerald-800 tabular-nums">{formatBDT(summary.umrahTotalDeposited)}</b></span>
-                  </div>
-                </div>
-
-                {/* বকেয়া (ডিউ) টাকা */}
-                <div className="p-5 sm:p-6 border-t-4 border-t-rose-500 flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-bold text-rose-700">বকেয়া (ডিউ) টাকা</p>
-                    <p className="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight tabular-nums">
-                      {formatBDT(summary.grandTotalDue)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
-                    <span>মূল হজ: <b className="text-rose-700 tabular-nums">{formatBDT(summary.hajjTotalDue)}</b></span>
-                    <span>ওমরাহ্: <b className="text-rose-700 tabular-nums">{formatBDT(summary.umrahTotalDue)}</b></span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Clean Collection Progress Bar */}
-              <div className="px-5 sm:px-7 py-3.5 bg-stone-50/80 border-t border-stone-100 flex items-center gap-3">
-                <span className="text-xs font-semibold text-stone-600 shrink-0">
-                  আদায়ের হার
-                </span>
-                <div className="flex-1 h-2 bg-stone-200/80 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#0B3D2E] to-emerald-600 rounded-full transition-all duration-300"
-                    style={{ width: `${collectionPct}%` }}
-                  />
-                </div>
-                <span className="text-xs font-extrabold text-[#0B3D2E] tabular-nums shrink-0">
-                  {collectionPct}%
-                </span>
-              </div>
-            </section>
-
-            {/* ২. সার্বিক আয়-ব্যয় ও লাভ/লস — এক নজরে */}
-            <section className="space-y-3" aria-labelledby="overall-finance-dashboard-heading">
+      {activeTab === 'overview' && (
+        <section
+          aria-labelledby="finance-active-report-heading"
+          className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden"
+        >
+          {/* Compact Header + Filters + Print */}
+          <div className="px-4 py-3.5 border-b border-stone-200 bg-[#0d221c] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <Package className="w-4 h-4 text-[#DCB473] shrink-0" />
               <h3
-                id="overall-finance-dashboard-heading"
-                className="text-base sm:text-lg font-black text-[#0B3D2E] px-1"
+                id="finance-active-report-heading"
+                className="text-sm sm:text-base font-black text-white truncate"
               >
-                সার্বিক আয়-ব্যয়
+                চলমান আর্থিক রিপোর্ট
               </h3>
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[#DCB473] text-[11px] font-bold shrink-0">
+                {filteredPackageReports.length}
+              </span>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                {/* মোট আয় */}
-                <article className="bg-white rounded-3xl border border-stone-200/90 border-t-4 border-t-emerald-600 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-emerald-800">মোট আয়</p>
-                      <ArrowDownRight className="w-4 h-4 text-emerald-600 shrink-0" />
-                    </div>
-                    <p className="text-2xl sm:text-3xl font-black tracking-tight text-emerald-700 tabular-nums">
-                      {formatBDT(summary.grandTotalIncome)}
-                    </p>
-                  </div>
-                  <div className="space-y-2 border-t border-stone-100 pt-3.5 text-xs text-stone-600">
-                    <p className="flex justify-between gap-2">
-                      <span>মূল হজ লেজার</span>
-                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.hajjTotalDeposited)}</b>
-                    </p>
-                    <p className="flex justify-between gap-2">
-                      <span>ওমরাহ্ লেজার</span>
-                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.umrahTotalDeposited)}</b>
-                    </p>
-                    <p className="flex justify-between gap-2">
-                      <span>অন্যান্য আয়</span>
-                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.totalOtherIncome)}</b>
-                    </p>
-                  </div>
-                </article>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setReportYearFilter('all')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  reportYearFilter === 'all'
+                    ? 'bg-[#DCB473] text-[#0d221c]'
+                    : 'bg-white/10 text-stone-200 hover:bg-white/20'
+                }`}
+              >
+                সব
+              </button>
+              {availableReportYears.map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => setReportYearFilter(yr)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    reportYearFilter === yr
+                      ? 'bg-[#DCB473] text-[#0d221c]'
+                      : 'bg-white/10 text-stone-200 hover:bg-white/20'
+                  }`}
+                >
+                  {yr}
+                </button>
+              ))}
 
-                {/* মোট ব্যয় */}
-                <article className="bg-white rounded-3xl border border-stone-200/90 border-t-4 border-t-rose-500 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-rose-700">মোট ব্যয়</p>
-                      <ArrowUpRight className="w-4 h-4 text-rose-600 shrink-0" />
-                    </div>
-                    <p className="text-2xl sm:text-3xl font-black tracking-tight text-rose-600 tabular-nums">
-                      {formatBDT(summary.grandTotalExpenses)}
-                    </p>
-                  </div>
-                  <div className="space-y-2 border-t border-stone-100 pt-3.5 text-xs text-stone-600">
-                    <p className="flex justify-between gap-2">
-                      <span>মূল হজ বাবদ খরচ</span>
-                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.hajjPilgrimsExpense)}</b>
-                    </p>
-                    <p className="flex justify-between gap-2">
-                      <span>ওমরাহ্ বাবদ খরচ</span>
-                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.umrahPilgrimsExpense)}</b>
-                    </p>
-                    <p className="flex justify-between gap-2">
-                      <span>অফিস ও অন্যান্য ব্যয়</span>
-                      <b className="text-stone-900 tabular-nums">{formatBDT(summary.totalOfficeExpense)}</b>
-                    </p>
-                  </div>
-                </article>
-              </div>
-            </section>
+              <span className="w-px h-4 bg-white/15 mx-0.5 hidden sm:inline-block" />
+
+              {(
+                [
+                  { id: 'all', label: 'সব' },
+                  { id: 'hajj', label: 'হজ' },
+                  { id: 'umrah', label: 'ওমরাহ্' }
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setReportTypeFilter(t.id)}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    reportTypeFilter === t.id
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-white/10 text-stone-200 hover:bg-white/20'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="ml-0.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer print:hidden"
+                title="প্রিন্ট"
+              >
+                <Printer className="w-3 h-3" />
+                <span className="hidden sm:inline">প্রিন্ট</span>
+              </button>
+            </div>
           </div>
-        );
-      })()}
+
+          {/* Compact Totals Bar */}
+          {filteredPackageReports.length > 0 && (
+            <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs tabular-nums">
+              <div>
+                <span className="text-[10px] text-stone-500 block font-semibold">হাজী</span>
+                <b className="font-black text-[#0d221c]">{filteredReportTotals.pilgrims}</b>
+              </div>
+              <div>
+                <span className="text-[10px] text-stone-500 block font-semibold">ধার্য</span>
+                <b className="font-black text-stone-800">{formatBDT(filteredReportTotals.contract)}</b>
+              </div>
+              <div>
+                <span className="text-[10px] text-emerald-700 block font-semibold">জমা</span>
+                <b className="font-black text-emerald-700">{formatBDT(filteredReportTotals.deposited)}</b>
+              </div>
+              <div>
+                <span className="text-[10px] text-rose-700 block font-semibold">বকেয়া</span>
+                <b className="font-black text-rose-700">{formatBDT(filteredReportTotals.due)}</b>
+              </div>
+              <div>
+                <span className="text-[10px] text-amber-800 block font-semibold">ব্যয়</span>
+                <b className="font-black text-amber-800">{formatBDT(filteredReportTotals.expense)}</b>
+              </div>
+            </div>
+          )}
+
+          {/* Compact Ongoing Package Cards */}
+          {filteredPackageReports.length === 0 ? (
+            <div className="p-6 text-center text-xs font-bold text-stone-400">
+              কোনো চলমান প্যাকেজ নেই
+            </div>
+          ) : (
+            <div className="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+              {filteredPackageReports.map((pkg) => {
+                const pkgRate =
+                  pkg.totalContract > 0
+                    ? Math.min(100, Math.round((pkg.totalDeposited / pkg.totalContract) * 100))
+                    : 0;
+                const isHajj = pkg.type === 'hajj';
+
+                return (
+                  <button
+                    key={pkg.key}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(pkg.type);
+                      setFinViewMode('drill');
+                      setFinDrillYear(pkg.year);
+                      setFinDrillGroup(pkg.isRealGroup ? pkg.packageName : null);
+                      setSearchTerm('');
+                    }}
+                    className={`w-full text-left rounded-2xl border p-3.5 space-y-2.5 transition-all hover:shadow-sm cursor-pointer ${
+                      isHajj
+                        ? 'border-amber-200 hover:border-amber-400 bg-white'
+                        : 'border-emerald-200 hover:border-emerald-400 bg-white'
+                    }`}
+                  >
+                    {/* Title Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              isHajj
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {isHajj ? 'হজ' : 'ওমরাহ্'}
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0d221c] text-[#DCB473]">
+                            <Calendar className="w-2.5 h-2.5" />
+                            {pkg.year}
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-black text-[#0d221c] truncate">
+                          {pkg.packageName}
+                        </h4>
+                      </div>
+
+                      <div className="shrink-0 text-right">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-stone-100 text-[#0d221c] text-xs font-black tabular-nums">
+                          {pkg.pilgrimCount}
+                          {pkg.maxCapacity ? `/${pkg.maxCapacity}` : ''}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 4-Number Grid */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] tabular-nums">
+                      <div className="bg-stone-50 rounded-lg px-2 py-1.5">
+                        <span className="block text-[10px] text-stone-500">ধার্য</span>
+                        <b className="font-black text-stone-900 block truncate">
+                          {formatBDT(pkg.totalContract)}
+                        </b>
+                      </div>
+                      <div className="bg-emerald-50/80 rounded-lg px-2 py-1.5">
+                        <span className="block text-[10px] text-emerald-700">জমা</span>
+                        <b className="font-black text-emerald-700 block truncate">
+                          {formatBDT(pkg.totalDeposited)}
+                        </b>
+                      </div>
+                      <div className="bg-rose-50/80 rounded-lg px-2 py-1.5">
+                        <span className="block text-[10px] text-rose-700">বকেয়া</span>
+                        <b className="font-black text-rose-700 block truncate">
+                          {formatBDT(pkg.totalDue)}
+                        </b>
+                      </div>
+                      <div className="bg-amber-50/80 rounded-lg px-2 py-1.5">
+                        <span className="block text-[10px] text-amber-800">ব্যয়</span>
+                        <b className="font-black text-amber-800 block truncate">
+                          {formatBDT(pkg.totalExpense)}
+                        </b>
+                      </div>
+                    </div>
+
+                    {/* Slim Progress Bar */}
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-600 rounded-full transition-all"
+                          style={{ width: `${pkgRate}%` }}
+                        />
+                      </div>
+                      <span className="text-[11px] font-bold text-[#0d221c] tabular-nums shrink-0">
+                        {pkgRate}%
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* ======================================================== */}
       {/* SUB-TAB 2: মূল হজ লেজার (Main Hajj) & SUB-TAB 3: ওমরাহ্  */}
