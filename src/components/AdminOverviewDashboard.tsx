@@ -599,129 +599,112 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
       )}
 
-      {/* 5. Active Packages & Year-wise Financial Report */}
+      {/* 5. Active Packages (Compact & Simple) */}
       {(canViewFinance || canViewRegistrations) && (
         <section
           aria-labelledby="active-package-report-heading"
           className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden"
         >
-          {/* Header + Year/Type Filters */}
-          <div className="p-4 sm:p-5 border-b border-stone-200 bg-gradient-to-r from-[#0d221c] to-[#163a30] text-white space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#DCB473] text-[#0d221c] flex items-center justify-center shrink-0">
-                  <Package className="w-4.5 h-4.5" />
-                </div>
-                <div className="min-w-0">
-                  <h3
-                    id="active-package-report-heading"
-                    className="text-sm sm:text-base font-black text-white leading-snug"
-                  >
-                    চলমান প্যাকেজ ও সালভিত্তিক আর্থিক রিপোর্ট
-                  </h3>
-                  <p className="text-[11px] text-stone-300">
-                    বর্তমান চালু প্যাকেজসমূহ, প্যাকেজ সাল এবং প্রতিটি প্যাকেজের আর্থিক হিসাব
-                  </p>
-                </div>
-              </div>
-
-              <span className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full bg-white/10 border border-[#DCB473]/40 text-[#DCB473] text-[11px] font-bold shrink-0">
-                <Calendar className="w-3.5 h-3.5" />
-                <span>মোট {filteredPackageReports.length}টি প্যাকেজ</span>
+          {/* Compact Header + Filters */}
+          <div className="px-4 py-3.5 border-b border-stone-200 bg-[#0d221c] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <Package className="w-4 h-4 text-[#DCB473] shrink-0" />
+              <h3
+                id="active-package-report-heading"
+                className="text-sm sm:text-base font-black text-white truncate"
+              >
+                চলমান প্যাকেজ
+              </h3>
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[#DCB473] text-[11px] font-bold shrink-0">
+                {filteredPackageReports.length}
               </span>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-white/10">
-              {/* Year Filter Chips */}
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedReportYear('all')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  selectedReportYear === 'all'
+                    ? 'bg-[#DCB473] text-[#0d221c]'
+                    : 'bg-white/10 text-stone-200 hover:bg-white/20'
+                }`}
+              >
+                সব
+              </button>
+              {availableReportYears.map((yr) => (
                 <button
+                  key={yr}
                   type="button"
-                  onClick={() => setSelectedReportYear('all')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    selectedReportYear === 'all'
+                  onClick={() => setSelectedReportYear(yr)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    selectedReportYear === yr
                       ? 'bg-[#DCB473] text-[#0d221c]'
                       : 'bg-white/10 text-stone-200 hover:bg-white/20'
                   }`}
                 >
-                  সকল সাল
+                  {yr}
                 </button>
-                {availableReportYears.map((yr) => (
-                  <button
-                    key={yr}
-                    type="button"
-                    onClick={() => setSelectedReportYear(yr)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      selectedReportYear === yr
-                        ? 'bg-[#DCB473] text-[#0d221c]'
-                        : 'bg-white/10 text-stone-200 hover:bg-white/20'
-                    }`}
-                  >
-                    {yr}
-                  </button>
-                ))}
-              </div>
+              ))}
 
-              {/* Type Filter Chips */}
-              <div className="flex items-center gap-1.5">
-                {(
-                  [
-                    { id: 'all', label: 'সব' },
-                    { id: 'hajj', label: 'মূল হজ' },
-                    { id: 'umrah', label: 'ওমরাহ্' }
-                  ] as const
-                ).map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setSelectedReportType(t.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                      selectedReportType === t.id
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-white/10 text-stone-200 hover:bg-white/20'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+              <span className="w-px h-4 bg-white/15 mx-0.5 hidden sm:inline-block" />
+
+              {(
+                [
+                  { id: 'all', label: 'সব' },
+                  { id: 'hajj', label: 'হজ' },
+                  { id: 'umrah', label: 'ওমরাহ্' }
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelectedReportType(t.id)}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    selectedReportType === t.id
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-white/10 text-stone-200 hover:bg-white/20'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Selected Year Summary Strip */}
+          {/* Compact Totals Bar */}
           {canViewFinance && filteredPackageReports.length > 0 && (
-            <div className="px-4 sm:px-5 py-3 bg-stone-50 border-b border-stone-200 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs tabular-nums">
+            <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs tabular-nums">
               <div>
-                <span className="text-[11px] text-stone-500 block font-semibold">
-                  মোট হাজী ({selectedReportYear === 'all' ? 'সব সাল' : selectedReportYear})
-                </span>
-                <b className="text-sm font-black text-[#0d221c]">{filteredReportTotals.pilgrims} জন</b>
+                <span className="text-[10px] text-stone-500 block font-semibold">হাজী</span>
+                <b className="font-black text-[#0d221c]">{filteredReportTotals.pilgrims}</b>
               </div>
               <div>
-                <span className="text-[11px] text-stone-500 block font-semibold">মোট ধার্য</span>
-                <b className="text-sm font-black text-stone-800">{formatBDT(filteredReportTotals.contract)}</b>
+                <span className="text-[10px] text-stone-500 block font-semibold">ধার্য</span>
+                <b className="font-black text-stone-800">{formatBDT(filteredReportTotals.contract)}</b>
               </div>
               <div>
-                <span className="text-[11px] text-emerald-700 block font-semibold">মোট জমা</span>
-                <b className="text-sm font-black text-emerald-700">{formatBDT(filteredReportTotals.deposited)}</b>
+                <span className="text-[10px] text-emerald-700 block font-semibold">জমা</span>
+                <b className="font-black text-emerald-700">{formatBDT(filteredReportTotals.deposited)}</b>
               </div>
               <div>
-                <span className="text-[11px] text-rose-700 block font-semibold">মোট বকেয়া</span>
-                <b className="text-sm font-black text-rose-700">{formatBDT(filteredReportTotals.due)}</b>
+                <span className="text-[10px] text-rose-700 block font-semibold">বকেয়া</span>
+                <b className="font-black text-rose-700">{formatBDT(filteredReportTotals.due)}</b>
               </div>
               <div>
-                <span className="text-[11px] text-amber-800 block font-semibold">মোট ব্যয়</span>
-                <b className="text-sm font-black text-amber-800">{formatBDT(filteredReportTotals.expense)}</b>
+                <span className="text-[10px] text-amber-800 block font-semibold">ব্যয়</span>
+                <b className="font-black text-amber-800">{formatBDT(filteredReportTotals.expense)}</b>
               </div>
             </div>
           )}
 
-          {/* Package Report Cards */}
+          {/* Compact Package Cards */}
           {filteredPackageReports.length === 0 ? (
-            <div className="p-8 text-center text-xs font-bold text-stone-400">
-              নির্বাচিত সাল বা ক্যাটাগরিতে কোনো চলমান প্যাকেজ পাওয়া যায়নি।
+            <div className="p-6 text-center text-xs font-bold text-stone-400">
+              কোনো প্যাকেজ নেই
             </div>
           ) : (
-            <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
               {filteredPackageReports.map((pkg) => {
                 const pkgRate =
                   pkg.totalContract > 0
@@ -730,126 +713,91 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 const isHajj = pkg.type === 'hajj';
 
                 return (
-                  <article
+                  <button
                     key={pkg.key}
-                    className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-shadow hover:shadow-md ${
+                    type="button"
+                    onClick={() => onNavigateTab('haji-list')}
+                    className={`w-full text-left rounded-2xl border p-3.5 space-y-2.5 transition-all hover:shadow-sm cursor-pointer ${
                       isHajj
-                        ? 'border-amber-200/90 bg-gradient-to-br from-amber-50/35 via-white to-white'
-                        : 'border-emerald-200/90 bg-gradient-to-br from-emerald-50/35 via-white to-white'
+                        ? 'border-amber-200 hover:border-amber-400 bg-white'
+                        : 'border-emerald-200 hover:border-emerald-400 bg-white'
                     }`}
                   >
-                    {/* Card Top: Title + Badges */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                    {/* Title Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 mb-1">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               isHajj
-                                ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                                : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >
-                            {isHajj ? 'মূল হজ' : 'ওমরাহ্ হজ'}
+                            {isHajj ? 'হজ' : 'ওমরাহ্'}
                           </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#0d221c] text-[#DCB473]">
-                            <Calendar className="w-3 h-3" />
-                            <span>প্যাকেজ সাল: {pkg.year}</span>
-                          </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            চলমান
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0d221c] text-[#DCB473]">
+                            <Calendar className="w-2.5 h-2.5" />
+                            {pkg.year}
                           </span>
                         </div>
-
-                        <h4 className="text-sm sm:text-base font-black text-[#0d221c] leading-snug break-words">
+                        <h4 className="text-sm font-black text-[#0d221c] truncate">
                           {pkg.packageName}
                         </h4>
-
-                        {(pkg.leader || pkg.departureLabel) && (
-                          <p className="text-[11px] text-stone-500">
-                            {pkg.leader ? `মোয়াল্লেম/গাইড: ${pkg.leader}` : ''}
-                            {pkg.leader && pkg.departureLabel ? ' · ' : ''}
-                            {pkg.departureLabel ? `সময়সূচি: ${pkg.departureLabel}` : ''}
-                          </p>
-                        )}
                       </div>
 
-                      <div className="text-right shrink-0 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5">
-                        <span className="block text-base sm:text-lg font-black text-[#0d221c] leading-none tabular-nums">
+                      <div className="shrink-0 text-right">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-stone-100 text-[#0d221c] text-xs font-black tabular-nums">
                           {pkg.pilgrimCount}
-                        </span>
-                        <span className="text-[10px] font-bold text-stone-500">
-                          {pkg.maxCapacity ? `/ ${pkg.maxCapacity} আসন` : 'জন হাজী'}
+                          {pkg.maxCapacity ? `/${pkg.maxCapacity}` : ''}
                         </span>
                       </div>
                     </div>
 
-                    {/* Financial Numbers Grid */}
+                    {/* 4-Number Grid */}
                     {canViewFinance && (
-                      <div className="space-y-2.5 pt-2.5 border-t border-stone-100">
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
-                          <div className="bg-stone-50 rounded-xl p-2 border border-stone-100">
-                            <span className="block text-[10px] font-semibold text-stone-500">ধার্য</span>
-                            <b className="text-xs sm:text-[13px] font-black text-stone-900 block truncate">
+                      <>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] tabular-nums">
+                          <div className="bg-stone-50 rounded-lg px-2 py-1.5">
+                            <span className="block text-[10px] text-stone-500">ধার্য</span>
+                            <b className="font-black text-stone-900 block truncate">
                               {formatBDT(pkg.totalContract)}
                             </b>
                           </div>
-                          <div className="bg-emerald-50/70 rounded-xl p-2 border border-emerald-100">
-                            <span className="block text-[10px] font-semibold text-emerald-700">জমা</span>
-                            <b className="text-xs sm:text-[13px] font-black text-emerald-700 block truncate">
+                          <div className="bg-emerald-50/80 rounded-lg px-2 py-1.5">
+                            <span className="block text-[10px] text-emerald-700">জমা</span>
+                            <b className="font-black text-emerald-700 block truncate">
                               {formatBDT(pkg.totalDeposited)}
                             </b>
                           </div>
-                          <div className="bg-rose-50/70 rounded-xl p-2 border border-rose-100">
-                            <span className="block text-[10px] font-semibold text-rose-700">বকেয়া</span>
-                            <b className="text-xs sm:text-[13px] font-black text-rose-700 block truncate">
+                          <div className="bg-rose-50/80 rounded-lg px-2 py-1.5">
+                            <span className="block text-[10px] text-rose-700">বকেয়া</span>
+                            <b className="font-black text-rose-700 block truncate">
                               {formatBDT(pkg.totalDue)}
                             </b>
                           </div>
-                          <div className="bg-amber-50/70 rounded-xl p-2 border border-amber-100">
-                            <span className="block text-[10px] font-semibold text-amber-800">ব্যয়</span>
-                            <b className="text-xs sm:text-[13px] font-black text-amber-800 block truncate">
+                          <div className="bg-amber-50/80 rounded-lg px-2 py-1.5">
+                            <span className="block text-[10px] text-amber-800">ব্যয়</span>
+                            <b className="font-black text-amber-800 block truncate">
                               {formatBDT(pkg.totalExpense)}
                             </b>
                           </div>
                         </div>
 
-                        {/* Collection Rate Bar */}
-                        <div className="flex items-center gap-2.5">
-                          <div className="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-1.5 bg-stone-100 rounded-full overflow-hidden">
                             <div
                               className="h-full bg-emerald-600 rounded-full transition-all"
                               style={{ width: `${pkgRate}%` }}
                             />
                           </div>
-                          <span className="text-[11px] font-bold text-stone-600 tabular-nums shrink-0">
-                            আদায় {pkgRate}%
+                          <span className="text-[11px] font-bold text-stone-500 tabular-nums shrink-0">
+                            {pkgRate}%
                           </span>
                         </div>
-                      </div>
+                      </>
                     )}
-
-                    {/* Quick Link Footer */}
-                    <div className="flex items-center justify-end gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => onNavigateTab('haji-list')}
-                        className="text-[11px] font-bold text-[#0d221c] hover:text-emerald-700 inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>হাজী তালিকা</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
-                      {canViewFinance && (
-                        <button
-                          type="button"
-                          onClick={() => onNavigateTab('finance')}
-                          className="text-[11px] font-bold text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>আর্থিক লেজার</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </article>
+                  </button>
                 );
               })}
             </div>
