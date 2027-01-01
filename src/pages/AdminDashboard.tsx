@@ -580,7 +580,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
   }
 
   return (
-    <div className="min-h-screen bg-stone-100/90 text-stone-800 pb-20">
+    <div className="min-h-screen admin-frosted-shell text-stone-800 pb-20">
       <div id="admin-dashboard-export-area" className="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 pt-6 sm:pt-8">
         {/* Navigation Dropdown System */}
         {(() => {

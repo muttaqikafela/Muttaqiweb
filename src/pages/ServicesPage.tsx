@@ -22,7 +22,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
   const { companyInfo } = useAdmin();
 
   return (
-    <div className="bg-background">
+    <div className="bg-transparent">
       <PageHeader
         title="আমাদের সেবাসমূহ"
         description="বিশ্বস্ততা ও সুনামের সাথে প্রতিটি সেবায় আমরা সর্বোচ্চ পেশাদারিত্ব ও সততা বজায় রাখি।"

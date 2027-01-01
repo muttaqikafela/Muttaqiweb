@@ -304,7 +304,7 @@ export const NoticeBoard: React.FC = () => {
   };
 
   return (
-    <section id="notice-board" className="py-14 bg-gradient-to-b from-[#f8faf8] via-white to-[#f4f7f4] relative">
+    <section id="notice-board" className="py-14 frosted-glass-section relative border-b border-white/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top Pinned Urgent Ticker */}

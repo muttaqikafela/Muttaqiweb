@@ -18,7 +18,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ setCurrentPage }) => {
   const { stats } = useAdmin();
 
   return (
-    <div className="bg-background">
+    <div className="bg-transparent">
       <PageHeader
         title="আমাদের সম্পর্কে"
         description="অভিজ্ঞ নেতৃত্ব, স্বচ্ছ ব্যবস্থাপনা ও আন্তরিক সেবার মাধ্যমে পবিত্র হজ্ব, ওমরাহ ও ভ্রমণ সহায়তা।"

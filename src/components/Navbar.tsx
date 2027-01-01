@@ -175,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E3E7E2] shadow-[0_1px_3px_rgba(9,42,32,0.04)]" style={{ fontFamily: 'var(--font-header)' }}>
+    <header className="sticky top-0 z-50 bg-white/70 backdrop-blur-xl border-b border-white/60 shadow-[0_4px_18px_rgba(9,42,32,0.05)]" style={{ fontFamily: 'var(--font-header)' }}>
       {/* Main Navbar */}
       <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-[78px] gap-2.5 sm:gap-4">

@@ -321,7 +321,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 return (
                   <Card
                     key={pkg.id}
-                    className="group relative gap-0 rounded-2xl p-5 sm:p-6 border border-border border-t-2 border-t-accent bg-card shadow-[0_12px_32px_rgba(7,31,23,0.12)] hover:border-accent/80 hover:shadow-[0_16px_38px_rgba(7,31,23,0.16)] transition-all duration-200"
+                    className="group relative gap-0 rounded-2xl p-5 sm:p-6 border border-t-2 border-t-accent frosted-glass-card hover:border-accent/80 hover:shadow-[0_16px_38px_rgba(7,31,23,0.16)] transition-all duration-200"
                   >
                     {/* Initially visible section (Price Summary + Action Buttons) */}
                     <div>
@@ -600,7 +600,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 3. Dynamic Gallery Picture Slider with clear full-view website logo background */}
-      <section className="motion-reveal relative py-2 sm:py-3 bg-white border-b border-stone-200 overflow-hidden">
+      <section className="motion-reveal relative py-2 sm:py-3 frosted-glass-section-soft border-b border-white/60 overflow-hidden">
         {siteSettings.logoUrl && (
           <div
             aria-hidden="true"
@@ -636,7 +636,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* 6. Approved Pilgrim Testimonials / Reviews Section */}
-      <section className="motion-reveal py-16 sm:py-20 bg-background border-t border-border">
+      <section className="motion-reveal py-16 sm:py-20 frosted-glass-section border-t border-white/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
             <h2 className="text-2xl sm:text-4xl font-bold text-primary">

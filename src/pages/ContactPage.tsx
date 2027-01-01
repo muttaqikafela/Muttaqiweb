@@ -64,7 +64,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ setCurrentPage }) => {
   };
 
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-transparent min-h-screen">
       <PageHeader
         title="যোগাযোগ করুন"
         description="হজ্ব, ওমরাহ, ভিসা বা যেকোনো ভ্রমণের বিষয়ে বিস্তারিত জানতে আমাদের সাথে যোগাযোগ করুন।"

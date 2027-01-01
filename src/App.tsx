@@ -216,12 +216,22 @@ function AppContent() {
     ? (activeHajiFinance.payments || []).filter((p) => p.status === 'pending').length
     : 0;
 
-  const themeBg = siteSettings?.theme?.background || '#F8F9F7';
   const themeText = siteSettings?.theme?.text || '#0B3D2E';
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: themeBg, color: themeText, fontFamily: 'var(--font-body)' }}>
+    <div className="min-h-screen flex flex-col relative overflow-x-clip" style={{ color: themeText, fontFamily: 'var(--font-body)' }}>
+      {/* Global animated frosted glass color canvas (homepage, public pages & admin panel) */}
+      <div className="frosted-animated-backdrop" aria-hidden="true">
+        <div className="frosted-aurora-base" />
+        <div className="frosted-orb frosted-orb-1" />
+        <div className="frosted-orb frosted-orb-2" />
+        <div className="frosted-orb frosted-orb-3" />
+        <div className="frosted-orb frosted-orb-4" />
+        <div className="frosted-glass-veil" />
+      </div>
+
       {/* Navigation Header with Login & Admin Controls */}
+      <div className="relative z-10 flex flex-col flex-1 min-h-screen">
       <Navbar
         currentPage={currentPage}
         setCurrentPage={handlePageChange}
@@ -353,6 +363,7 @@ function AppContent() {
         setCurrentPage={handlePageChange}
         onOpenLogin={() => setLoginModalOpen(true)}
       />
+      </div>
 
       {/* Service Detail Modal */}
       <ServiceDetailModal
