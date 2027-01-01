@@ -114,6 +114,178 @@ const getOrbitMetrics = (
 const MAX_ORBIT_THUMBS = 10;
 const AUTO_ROTATE_MS = 3200;
 
+interface MiniOrbitCircleProps {
+  slides: GalleryItem[];
+  centerIndex: number;
+  stageSize: number;
+  orbitSteps: number;
+  directionFactor?: 1 | -1;
+  showCaption?: boolean;
+  onSelectSlide: (slideIdx: number) => void;
+  onHoverChange: (hovering: boolean) => void;
+}
+
+const MiniOrbitCircle: React.FC<MiniOrbitCircleProps> = ({
+  slides,
+  centerIndex,
+  stageSize,
+  orbitSteps,
+  directionFactor = 1,
+  showCaption = false,
+  onSelectSlide,
+  onHoverChange
+}) => {
+  const total = slides.length;
+  if (total === 0) return null;
+
+  const safeCenter = ((centerIndex % total) + total) % total;
+  const activeSlide = slides[safeCenter];
+  const thumbCount = Math.min(total, stageSize >= 175 ? 6 : 5);
+  const stepDeg = 360 / thumbCount;
+
+  const thumb = Math.round(Math.max(20, Math.min(34, stageSize * 0.145)));
+  const edgePad = 3;
+  const radius = Math.floor(stageSize / 2 - thumb / 2 - edgePad);
+  const thumbGap = Math.max(5, Math.round(stageSize * 0.032));
+  const center = Math.max(66, Math.floor((radius - thumb / 2 - thumbGap) * 2));
+  const rotationDeg = orbitSteps * stepDeg * directionFactor * -1;
+
+  const miniSlots = Array.from({ length: thumbCount }, (_, slotIdx) => {
+    const slideIdx = ((safeCenter + slotIdx) % total + total) % total;
+    return {
+      slotIdx,
+      slideIdx,
+      slide: slides[slideIdx],
+      angle: slotIdx * stepDeg
+    };
+  });
+
+  return (
+    <div className="flex flex-col items-center select-none">
+      <div
+        className="relative"
+        style={{ width: stageSize, height: stageSize }}
+        onMouseEnter={() => onHoverChange(true)}
+        onMouseLeave={() => onHoverChange(false)}
+      >
+        {/* Outer golden orbital guide ring */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C9A24B]/45"
+          style={{ width: radius * 2, height: radius * 2 }}
+        />
+
+        {/* Subtle inner emerald ring */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0B3D2E]/12"
+          style={{
+            width: center + (radius * 2 - center) * 0.48,
+            height: center + (radius * 2 - center) * 0.48
+          }}
+        />
+
+        {/* Rotating upright mini thumbnails */}
+        <div
+          className="absolute inset-0 z-20 pointer-events-none will-change-transform"
+          style={{
+            transform: `rotate(${rotationDeg}deg)`,
+            transition: 'transform 900ms cubic-bezier(0.22, 1, 0.36, 1)'
+          }}
+        >
+          {miniSlots.map((slot) => {
+            const counterRotation = -slot.angle - rotationDeg;
+            const isHighlighted = slot.slotIdx === 0;
+            return (
+              <button
+                key={`mini-slot-${slot.slotIdx}`}
+                type="button"
+                onClick={() => onSelectSlide(slot.slideIdx)}
+                title={slot.slide.title}
+                aria-label={slot.slide.title}
+                className="pointer-events-auto absolute left-1/2 top-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] cursor-pointer will-change-transform"
+                style={{
+                  width: thumb,
+                  height: thumb,
+                  marginLeft: -thumb / 2,
+                  marginTop: -thumb / 2,
+                  transform: `rotate(${slot.angle}deg) translateY(-${radius}px) rotate(${counterRotation}deg)`,
+                  transition: 'transform 900ms cubic-bezier(0.22, 1, 0.36, 1)'
+                }}
+              >
+                <span
+                  className={`block w-full h-full rounded-full overflow-hidden bg-stone-200 transition-transform duration-300 hover:scale-110 ${
+                    isHighlighted
+                      ? 'ring-2 ring-[#C9A24B] shadow-[0_0_12px_rgba(201,162,75,0.65)]'
+                      : 'ring-1.5 ring-white shadow-[0_3px_10px_rgba(11,61,46,0.2)]'
+                  }`}
+                >
+                  <img
+                    src={slot.slide.image}
+                    alt={slot.slide.title}
+                    className="w-full h-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Central mini circular photo viewport */}
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 rounded-full flex items-center justify-center"
+          style={{ width: center + 10, height: center + 10 }}
+        >
+          <div
+            className="pointer-events-none absolute inset-0 rounded-full orbit-idle-halo"
+            style={{
+              background:
+                'conic-gradient(from 0deg, rgba(201,162,75,0.16), rgba(220,180,115,0.78), rgba(11,61,46,0.28), rgba(201,162,75,0.16))',
+              padding: '2px',
+              WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+              WebkitMaskComposite: 'xor',
+              maskComposite: 'exclude'
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => onSelectSlide(safeCenter)}
+            title={`${activeSlide.title} — বড় করে দেখুন`}
+            aria-label={activeSlide.title}
+            className="relative rounded-full overflow-hidden border-[3px] border-[#C9A24B]/90 bg-[#0B3D2E]/10 shadow-[0_12px_28px_rgba(11,61,46,0.22),0_0_18px_rgba(201,162,75,0.18)] cursor-pointer group/mini focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B]"
+            style={{ width: center, height: center }}
+          >
+            <img
+              key={`mini-center-${activeSlide.id}`}
+              src={activeSlide.image}
+              alt={activeSlide.title}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover/mini:scale-110"
+              loading="eager"
+              decoding="async"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 rounded-full"
+              style={{
+                boxShadow:
+                  'inset 0 2px 10px rgba(255,255,255,0.26), inset 0 -10px 18px rgba(7,33,25,0.26)'
+              }}
+            />
+          </button>
+        </div>
+      </div>
+
+      {showCaption && (
+        <span
+          className="mt-1.5 px-2.5 py-0.5 rounded-full bg-white/88 backdrop-blur-xs border border-[#C9A24B]/30 shadow-xs text-[10px] font-bold text-[#0B3D2E] truncate text-center"
+          style={{ maxWidth: Math.max(110, stageSize - 10) }}
+        >
+          {activeSlide.title}
+        </span>
+      )}
+    </div>
+  );
+};
+
 export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage }) => {
   const { galleryItems, showToast } = useAdmin();
 
@@ -299,6 +471,22 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
   const activeSlide = slides[currentIndex] || FALLBACK_SLIDES[0];
   const outgoingSlide = prevIndex !== null ? slides[prevIndex] : null;
 
+  // Side mini orbital gallery circles fill the empty white spaces on both sides of the main circle
+  const sideSpace = Math.max(0, (viewport.containerWidth - metrics.stage) / 2);
+  const showPrimarySides = total > 1 && viewport.width >= 768 && sideSpace >= 152;
+  const primaryMiniStage = showPrimarySides
+    ? Math.round(Math.max(138, Math.min(232, sideSpace - 24, metrics.stage * 0.45)))
+    : 0;
+  const showSecondarySides = showPrimarySides && total > 3 && sideSpace >= 305;
+  const secondaryMiniStage = showSecondarySides
+    ? Math.round(Math.max(108, Math.min(144, sideSpace - primaryMiniStage - 36)))
+    : 0;
+
+  const leftPrimaryIdx = (currentIndex + Math.max(1, Math.floor(total / 4))) % total;
+  const rightPrimaryIdx = (currentIndex + Math.max(2, Math.floor((total * 3) / 4))) % total;
+  const leftSecondaryIdx = (currentIndex + Math.max(2, Math.floor(total / 2) - 1)) % total;
+  const rightSecondaryIdx = (currentIndex + Math.max(3, Math.floor(total / 2) + 1)) % total;
+
   const ringSlots = useMemo(() => {
     if (total <= MAX_ORBIT_THUMBS) {
       return slides.map((slide, slideIdx) => ({
@@ -342,14 +530,115 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
       className="relative z-10 w-full flex flex-col items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] rounded-3xl"
       aria-label="মুত্তাকী গ্যালারি অরবিটাল স্লাইডার"
     >
-      {/* Responsive Orbital Circular Stage */}
+      {/* Full-width stage wrapper placing smaller orbital gallery circles in both empty side spaces */}
       <div
-        className="relative select-none mx-auto max-w-full"
-        style={{
-          width: metrics.stage,
-          height: metrics.stage
-        }}
+        className="relative w-full flex items-center justify-center"
+        style={{ minHeight: metrics.stage }}
       >
+        {/* Left side smaller orbital circle views */}
+        {showPrimarySides && (
+          <div
+            className="hidden md:block absolute left-0 top-0 bottom-0 z-10 pointer-events-none"
+            style={{ width: sideSpace }}
+            aria-label="বাম পাশের ছোট গ্যালারি সার্কেল"
+          >
+            {showSecondarySides && (
+              <div
+                className="absolute pointer-events-auto"
+                style={{
+                  left: Math.max(6, Math.round((sideSpace - primaryMiniStage - secondaryMiniStage) * 0.28)),
+                  top: Math.max(8, Math.round(metrics.stage * 0.05))
+                }}
+              >
+                <MiniOrbitCircle
+                  slides={slides}
+                  centerIndex={leftSecondaryIdx}
+                  stageSize={secondaryMiniStage}
+                  orbitSteps={orbitSteps}
+                  directionFactor={-1}
+                  onSelectSlide={(idx) => goToIndex(idx)}
+                  onHoverChange={setIsHoveringInteractive}
+                />
+              </div>
+            )}
+            <div
+              className="absolute pointer-events-auto"
+              style={{
+                right: showSecondarySides ? 16 : Math.max(8, Math.round((sideSpace - primaryMiniStage) / 2)),
+                top: showSecondarySides ? '58%' : '50%',
+                transform: 'translateY(-50%)'
+              }}
+            >
+              <MiniOrbitCircle
+                slides={slides}
+                centerIndex={leftPrimaryIdx}
+                stageSize={primaryMiniStage}
+                orbitSteps={orbitSteps}
+                directionFactor={-1}
+                showCaption={primaryMiniStage >= 165}
+                onSelectSlide={(idx) => goToIndex(idx)}
+                onHoverChange={setIsHoveringInteractive}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Right side smaller orbital circle views */}
+        {showPrimarySides && (
+          <div
+            className="hidden md:block absolute right-0 top-0 bottom-0 z-10 pointer-events-none"
+            style={{ width: sideSpace }}
+            aria-label="ডান পাশের ছোট গ্যালারি সার্কেল"
+          >
+            <div
+              className="absolute pointer-events-auto"
+              style={{
+                left: showSecondarySides ? 16 : Math.max(8, Math.round((sideSpace - primaryMiniStage) / 2)),
+                top: showSecondarySides ? '58%' : '50%',
+                transform: 'translateY(-50%)'
+              }}
+            >
+              <MiniOrbitCircle
+                slides={slides}
+                centerIndex={rightPrimaryIdx}
+                stageSize={primaryMiniStage}
+                orbitSteps={orbitSteps}
+                directionFactor={1}
+                showCaption={primaryMiniStage >= 165}
+                onSelectSlide={(idx) => goToIndex(idx)}
+                onHoverChange={setIsHoveringInteractive}
+              />
+            </div>
+            {showSecondarySides && (
+              <div
+                className="absolute pointer-events-auto"
+                style={{
+                  right: Math.max(6, Math.round((sideSpace - primaryMiniStage - secondaryMiniStage) * 0.28)),
+                  top: Math.max(8, Math.round(metrics.stage * 0.05))
+                }}
+              >
+                <MiniOrbitCircle
+                  slides={slides}
+                  centerIndex={rightSecondaryIdx}
+                  stageSize={secondaryMiniStage}
+                  orbitSteps={orbitSteps}
+                  directionFactor={1}
+                  onSelectSlide={(idx) => goToIndex(idx)}
+                  onHoverChange={setIsHoveringInteractive}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Responsive Orbital Circular Stage (Main Hero Circle) */}
+        <div
+          className="relative z-20 select-none mx-auto max-w-full"
+          style={{
+            width: metrics.stage,
+            height: metrics.stage
+          }}
+        >
         {/* Outer orbital guide track ring */}
         <div
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C9A24B]/50"
@@ -524,6 +813,7 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
             />
           </button>
         </div>
+      </div>
       </div>
 
       {/* Active Slide Title */}

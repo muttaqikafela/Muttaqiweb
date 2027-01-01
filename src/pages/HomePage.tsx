@@ -616,7 +616,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             />
           </div>
         )}
-        <div className="relative z-10 max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="relative z-10 max-w-[1600px] mx-auto px-2 sm:px-4 lg:px-6">
           <div id="home-gallery" className="relative w-full">
             <HomeImageSlider setCurrentPage={setCurrentPage} />
           </div>
