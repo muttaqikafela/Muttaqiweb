@@ -81,7 +81,46 @@ const getImageIdentity = (image: string) => {
   }
 };
 
-const AUTO_ROTATE_MS = 3500;
+const AUTO_ROTATE_MS = 4000;
+
+const HERO_ANIM_CLASSES = [
+  'mosaic-anim-iris',
+  'mosaic-anim-orbit-cw',
+  'mosaic-anim-iris-tr',
+  'mosaic-anim-orbit-ccw',
+  'mosaic-anim-zoom',
+  'mosaic-anim-iris-bl',
+  'mosaic-anim-arc'
+] as const;
+
+const TILE_ANIM_CLASSES = [
+  'mosaic-tile-iris',
+  'mosaic-tile-swirl-cw',
+  'mosaic-tile-swirl-ccw',
+  'mosaic-tile-drift'
+] as const;
+
+const pickNextHeroAnim = (prevAnim: string): string => {
+  const candidates = HERO_ANIM_CLASSES.filter((c) => c !== prevAnim);
+  return candidates[Math.floor(Math.random() * candidates.length)] || HERO_ANIM_CLASSES[0];
+};
+
+const buildTileMotionPlan = () => {
+  const order = [0, 1, 2, 3];
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const anims = [...TILE_ANIM_CLASSES];
+  for (let i = anims.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [anims[i], anims[j]] = [anims[j], anims[i]];
+  }
+  return Array.from({ length: 4 }, (_, slot) => ({
+    animClass: anims[slot],
+    delayMs: order[slot] * 95
+  }));
+};
 
 export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage }) => {
   const { galleryItems, showToast } = useAdmin();
@@ -101,15 +140,19 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
   const [currentIndex, setCurrentIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [transitionId, setTransitionId] = useState(0);
+  const [heroAnimClass, setHeroAnimClass] = useState<string>(HERO_ANIM_CLASSES[0]);
+  const [tileMotionPlan, setTileMotionPlan] = useState(() => buildTileMotionPlan());
   const [isPaused, setIsPaused] = useState(false);
 
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const currentIndexRef = useRef(0);
   const totalRef = useRef(slides.length);
+  const heroAnimRef = useRef<string>(HERO_ANIM_CLASSES[0]);
 
   currentIndexRef.current = currentIndex;
   totalRef.current = slides.length;
+  heroAnimRef.current = heroAnimClass;
 
   useEffect(() => {
     slides.forEach((s) => {
@@ -140,15 +183,20 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
     const normalized = ((targetIdx % count) + count) % count;
     if (normalized === curr) return;
 
+    const nextHeroAnim = pickNextHeroAnim(heroAnimRef.current);
     currentIndexRef.current = normalized;
+    heroAnimRef.current = nextHeroAnim;
+
     setPrevIndex(curr);
     setCurrentIndex(normalized);
+    setHeroAnimClass(nextHeroAnim);
+    setTileMotionPlan(buildTileMotionPlan());
     setTransitionId((id) => id + 1);
 
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     transitionTimerRef.current = setTimeout(() => {
       setPrevIndex(null);
-    }, 680);
+    }, 1150);
   }, []);
 
   const handleNext = useCallback(() => {
@@ -212,13 +260,15 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
     const tileCount = Math.min(4, total - 1);
     return Array.from({ length: tileCount }, (_, i) => {
       const idx = (currentIndex + i + 1) % total;
+      const prevIdxForSlot = prevIndex !== null ? (prevIndex + i + 1) % total : null;
       return {
         slot: i,
         slideIdx: idx,
-        slide: slides[idx]
+        slide: slides[idx],
+        prevSlide: prevIdxForSlot !== null ? slides[prevIdxForSlot] : null
       };
     });
-  }, [slides, total, currentIndex]);
+  }, [slides, total, currentIndex, prevIndex]);
 
   const dotIndices = useMemo(() => {
     if (total <= 9) return Array.from({ length: total }, (_, i) => i);
@@ -227,6 +277,8 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
     start = Math.max(0, Math.min(total - windowSize, start));
     return Array.from({ length: windowSize }, (_, i) => start + i);
   }, [total, currentIndex]);
+
+  const kenBurnsClass = transitionId % 2 === 0 ? 'mosaic-ken-burns-a' : 'mosaic-ken-burns-b';
 
   return (
     <div
@@ -243,90 +295,123 @@ export const HomeImageSlider: React.FC<HomeImageSliderProps> = ({ setCurrentPage
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        {/* Left: Large Featured Image with softly rounded corners */}
-        <button
-          type="button"
-          onClick={handleOpenGallery}
-          title="সম্পূর্ণ গ্যালারি দেখতে ক্লিক করুন"
+        {/* Left: Large Featured Image with softly rounded corners & golden orbital ring sweep */}
+        <div
           className={`${
             sideTiles.length > 0 ? 'lg:col-span-7 xl:col-span-7' : 'lg:col-span-12'
-          } relative w-full h-[250px] sm:h-[340px] lg:h-full rounded-[24px] sm:rounded-[30px] overflow-hidden border-2 border-[#C9A24B]/55 bg-[#0B3D2E]/10 shadow-[0_18px_42px_rgba(7,33,25,0.2)] group cursor-pointer text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C9A24B]/60`}
+          } relative p-[3px] rounded-[27px] sm:rounded-[33px] overflow-hidden shadow-[0_18px_42px_rgba(7,33,25,0.22)] bg-[#C9A24B]/45`}
         >
-          {/* Base persistent layer guarantees zero blank flash */}
-          <img
-            src={outgoingSlide?.image || activeSlide.image}
-            alt={activeSlide.title}
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover"
-            loading="eager"
-            decoding="async"
+          {/* Rotating golden halo sweep on every slide change (circle-view signature effect) */}
+          <div
+            key={`hero-halo-${transitionId}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-[45%] mosaic-golden-ring-sweep"
           />
 
-          {/* Outgoing smooth fade layer */}
-          {outgoingSlide && (
+          <button
+            type="button"
+            onClick={handleOpenGallery}
+            title="সম্পূর্ণ গ্যালারি দেখতে ক্লিক করুন"
+            className="relative block w-full h-[250px] sm:h-[340px] lg:h-full rounded-[24px] sm:rounded-[30px] overflow-hidden bg-[#0B3D2E]/15 group cursor-pointer text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C9A24B]/60"
+          >
+            {/* Base persistent layer guarantees zero blank flash */}
             <img
-              key={`mosaic-out-${transitionId}-${outgoingSlide.id}`}
-              src={outgoingSlide.image}
-              alt={outgoingSlide.title}
-              className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700"
+              src={outgoingSlide?.image || activeSlide.image}
+              alt={activeSlide.title}
+              referrerPolicy="no-referrer"
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover"
               loading="eager"
               decoding="async"
             />
-          )}
 
-          {/* Incoming active hero image */}
-          <img
-            key={`mosaic-in-${transitionId}-${activeSlide.id}`}
-            src={activeSlide.image}
-            alt={activeSlide.title}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] animate-in fade-in"
-            loading="eager"
-            decoding="async"
-          />
-
-          {/* Subtle bottom gradient for clean readable caption */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-4 sm:px-6 pt-14 pb-4 sm:pb-5 flex items-end justify-between gap-3">
-            <div className="min-w-0">
-              <h4 className="text-white font-black text-sm sm:text-lg leading-snug drop-shadow-sm line-clamp-1">
-                {activeSlide.title}
-              </h4>
-              {activeSlide.description && (
-                <p className="hidden sm:block text-white/85 text-xs mt-0.5 line-clamp-1">
-                  {activeSlide.description}
-                </p>
-              )}
+            {/* Incoming active hero image with random circular/orbital transition */}
+            <div
+              key={`mosaic-in-${transitionId}-${activeSlide.id}`}
+              className={`absolute inset-0 ${transitionId > 0 ? heroAnimClass : ''}`}
+            >
+              <img
+                src={activeSlide.image}
+                alt={activeSlide.title}
+                referrerPolicy="no-referrer"
+                className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
+                  isPaused ? '' : kenBurnsClass
+                }`}
+                loading="eager"
+                decoding="async"
+              />
             </div>
-            <span className="shrink-0 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] sm:text-[11px] font-bold">
-              {currentIndex + 1} / {total}
-            </span>
-          </div>
-        </button>
 
-        {/* Right: 2x2 Grid of 4 Smaller Gallery Live Photos */}
+            {/* Subtle bottom gradient for clean readable caption */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-4 sm:px-6 pt-14 pb-4 sm:pb-5 flex items-end justify-between gap-3">
+              <div
+                key={`mosaic-caption-${transitionId}-${activeSlide.id}`}
+                className={`min-w-0 ${transitionId > 0 ? 'mosaic-caption-enter' : ''}`}
+              >
+                <h4 className="text-white font-black text-sm sm:text-lg leading-snug drop-shadow-sm line-clamp-1">
+                  {activeSlide.title}
+                </h4>
+                {activeSlide.description && (
+                  <p className="hidden sm:block text-white/85 text-xs mt-0.5 line-clamp-1">
+                    {activeSlide.description}
+                  </p>
+                )}
+              </div>
+              <span className="shrink-0 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] sm:text-[11px] font-bold tabular-nums">
+                {currentIndex + 1} / {total}
+              </span>
+            </div>
+          </button>
+        </div>
+
+        {/* Right: 2x2 Grid of 4 Smaller Gallery Live Photos with staggered random orbital animations */}
         {sideTiles.length > 0 && (
           <div className="lg:col-span-5 xl:col-span-5 grid grid-cols-2 grid-rows-2 gap-3 sm:gap-4 h-[230px] sm:h-[300px] lg:h-full">
-            {sideTiles.map(({ slot, slideIdx, slide }) => (
-              <button
-                key={`side-tile-${slot}-${slide.id}`}
-                type="button"
-                onClick={() => goToIndex(slideIdx)}
-                title={`${slide.title} — বড় করে দেখুন`}
-                aria-label={slide.title}
-                className="relative w-full h-full rounded-[16px] sm:rounded-[20px] overflow-hidden border border-white/80 bg-[#0B3D2E]/10 shadow-[0_10px_26px_rgba(7,33,25,0.14)] group/tile cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B]"
-              >
-                <img
-                  src={slide.image}
-                  alt={slide.title}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/tile:scale-105 animate-in fade-in"
-                  loading="eager"
-                  decoding="async"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-2.5 py-2 opacity-0 group-hover/tile:opacity-100 transition-opacity duration-200">
-                  <p className="text-white text-[10px] sm:text-[11px] font-bold line-clamp-1">
-                    {slide.title}
-                  </p>
-                </div>
-              </button>
-            ))}
+            {sideTiles.map(({ slot, slideIdx, slide, prevSlide }) => {
+              const motion = tileMotionPlan[slot] || {
+                animClass: TILE_ANIM_CLASSES[slot % TILE_ANIM_CLASSES.length],
+                delayMs: slot * 95
+              };
+              return (
+                <button
+                  key={`side-tile-slot-${slot}`}
+                  type="button"
+                  onClick={() => goToIndex(slideIdx)}
+                  title={`${slide.title} — বড় করে দেখুন`}
+                  aria-label={slide.title}
+                  className="relative w-full h-full rounded-[16px] sm:rounded-[20px] overflow-hidden border border-white/80 bg-[#0B3D2E]/10 shadow-[0_10px_26px_rgba(7,33,25,0.14)] group/tile cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B]"
+                >
+                  {/* Persistent base layer so each tile cross-transitions without flashing */}
+                  <img
+                    src={prevSlide?.image || slide.image}
+                    alt={slide.title}
+                    referrerPolicy="no-referrer"
+                    className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                  />
+
+                  {/* Incoming tile layer with staggered random iris/swirl/drift animation */}
+                  <img
+                    key={`side-img-${slot}-${transitionId}-${slide.id}`}
+                    src={slide.image}
+                    alt={slide.title}
+                    referrerPolicy="no-referrer"
+                    style={transitionId > 0 ? { animationDelay: `${motion.delayMs}ms` } : undefined}
+                    className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/tile:scale-105 ${
+                      transitionId > 0 ? motion.animClass : ''
+                    }`}
+                    loading="eager"
+                    decoding="async"
+                  />
+
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-2.5 py-2 opacity-0 group-hover/tile:opacity-100 transition-opacity duration-200">
+                    <p className="text-white text-[10px] sm:text-[11px] font-bold line-clamp-1">
+                      {slide.title}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

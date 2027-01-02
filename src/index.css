@@ -1495,6 +1495,276 @@
   animation: orbitCaptionIn 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Gallery Live View Mosaic — Circular & Orbital-Inspired Random Animations */
+@keyframes mosaicIrisCenter {
+  0% {
+    opacity: 0.2;
+    clip-path: circle(8% at 50% 50%);
+    transform: scale(1.12);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(135% at 50% 50%);
+    transform: scale(1);
+  }
+}
+
+@keyframes mosaicIrisTopRight {
+  0% {
+    opacity: 0.25;
+    clip-path: circle(6% at 88% 18%);
+    transform: scale(1.1);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 88% 18%);
+    transform: scale(1);
+  }
+}
+
+@keyframes mosaicIrisBottomLeft {
+  0% {
+    opacity: 0.25;
+    clip-path: circle(6% at 15% 84%);
+    transform: scale(1.1);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 15% 84%);
+    transform: scale(1);
+  }
+}
+
+@keyframes mosaicOrbitCW {
+  0% {
+    opacity: 0;
+    transform: scale(1.11) rotate(2.6deg);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0px);
+  }
+}
+
+@keyframes mosaicOrbitCCW {
+  0% {
+    opacity: 0;
+    transform: scale(1.11) rotate(-2.6deg);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0px);
+  }
+}
+
+@keyframes mosaicDepthZoom {
+  0% {
+    opacity: 0;
+    transform: scale(1.16);
+    filter: blur(4px) brightness(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px) brightness(1);
+  }
+}
+
+@keyframes mosaicArcGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(3%, 2.5%, 0) scale(1.09) rotate(-1.2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes mosaicTileIris {
+  0% {
+    opacity: 0.15;
+    clip-path: circle(10% at 50% 50%);
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(120% at 50% 50%);
+    transform: scale(1);
+  }
+}
+
+@keyframes mosaicTileSwirlCW {
+  0% {
+    opacity: 0;
+    transform: scale(1.14) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes mosaicTileSwirlCCW {
+  0% {
+    opacity: 0;
+    transform: scale(1.14) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes mosaicTileDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8%, 0) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mosaicGoldenSweep {
+  0% {
+    opacity: 0.9;
+    transform: rotate(0deg) scale(1.35);
+  }
+  70% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(360deg) scale(1.35);
+  }
+}
+
+@keyframes mosaicCaptionReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mosaicKenBurnsA {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.045) translate3d(-0.8%, -0.5%, 0);
+  }
+}
+
+@keyframes mosaicKenBurnsB {
+  0% {
+    transform: scale(1.04) translate3d(0.6%, 0.4%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.mosaic-anim-iris {
+  animation: mosaicIrisCenter 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: clip-path, transform, opacity;
+}
+
+.mosaic-anim-iris-tr {
+  animation: mosaicIrisTopRight 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: clip-path, transform, opacity;
+}
+
+.mosaic-anim-iris-bl {
+  animation: mosaicIrisBottomLeft 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: clip-path, transform, opacity;
+}
+
+.mosaic-anim-orbit-cw {
+  animation: mosaicOrbitCW 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.mosaic-anim-orbit-ccw {
+  animation: mosaicOrbitCCW 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.mosaic-anim-zoom {
+  animation: mosaicDepthZoom 960ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.mosaic-anim-arc {
+  animation: mosaicArcGlide 940ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.mosaic-tile-iris {
+  animation: mosaicTileIris 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: clip-path, transform, opacity;
+}
+
+.mosaic-tile-swirl-cw {
+  animation: mosaicTileSwirlCW 740ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.mosaic-tile-swirl-ccw {
+  animation: mosaicTileSwirlCCW 740ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.mosaic-tile-drift {
+  animation: mosaicTileDrift 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.mosaic-golden-ring-sweep {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(240, 198, 77, 0.85) 55deg,
+    rgba(255, 240, 185, 0.95) 80deg,
+    transparent 130deg,
+    transparent 210deg,
+    rgba(201, 162, 75, 0.65) 265deg,
+    transparent 325deg
+  );
+  animation: mosaicGoldenSweep 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.mosaic-caption-enter {
+  animation: mosaicCaptionReveal 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.mosaic-ken-burns-a {
+  animation: mosaicKenBurnsA 4.6s ease-out forwards;
+}
+
+.mosaic-ken-burns-b {
+  animation: mosaicKenBurnsB 4.6s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orbit-slide-in-next,
   .orbit-slide-in-prev,
@@ -1504,6 +1774,21 @@
   .orbit-bezel-sweep-prev,
   .orbit-idle-halo,
   .orbit-caption-in,
+  .mosaic-anim-iris,
+  .mosaic-anim-iris-tr,
+  .mosaic-anim-iris-bl,
+  .mosaic-anim-orbit-cw,
+  .mosaic-anim-orbit-ccw,
+  .mosaic-anim-zoom,
+  .mosaic-anim-arc,
+  .mosaic-tile-iris,
+  .mosaic-tile-swirl-cw,
+  .mosaic-tile-swirl-ccw,
+  .mosaic-tile-drift,
+  .mosaic-golden-ring-sweep,
+  .mosaic-caption-enter,
+  .mosaic-ken-burns-a,
+  .mosaic-ken-burns-b,
   .frosted-aurora-base,
   .frosted-orb-1,
   .frosted-orb-2,
