@@ -53,7 +53,10 @@ import {
   Clock,
   Utensils,
   Users,
-  UserCheck
+  UserCheck,
+  Moon,
+  Coins,
+  HeartHandshake
 } from 'lucide-react';
 
 const PACKAGE_FEATURE_ICONS = [Building2, Plane, Utensils, ShieldCheck];
@@ -641,7 +644,90 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 7. Call to Action (CTA) Banner */}
+      {/* 7. Five Pillars of Islam (ইসলামের পাঁচটি স্তম্ভ) — directly above Prayer Times */}
+      <section className="motion-reveal py-12 sm:py-16 frosted-glass-section border-t border-white/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2">
+            <p className="text-xs sm:text-sm font-bold text-[#8B6B23] tracking-wider">
+              أَرْكَانُ الإِسْلَامِ
+            </p>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B3D2E]">
+              ইসলামের পাঁচটি স্তম্ভ
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4F5D57]">
+              একজন মুমিনের ঈমান, ইবাদত ও পূর্ণাঙ্গ জীবনব্যবস্থার মূল পাঁচটি ভিত্তি।
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            {[
+              {
+                num: '১',
+                arabic: 'الشَّهَادَة',
+                title: 'কালিমা (ঈমান)',
+                desc: 'আল্লাহ ছাড়া কোনো উপাস্য নেই এবং মুহাম্মদ (সা.) আল্লাহর রাসূল—এই সাক্ষ্য দেওয়া।',
+                Icon: HeartHandshake
+              },
+              {
+                num: '২',
+                arabic: 'الصَّلَاة',
+                title: 'নামাজ (সালাত)',
+                desc: 'দৈনিক পাঁচ ওয়াক্ত ফরজ নামাজ যথাসময়ে ও একাগ্রতার সাথে আদায় করা।',
+                Icon: Clock
+              },
+              {
+                num: '৩',
+                arabic: 'الصَّوْم',
+                title: 'রোজা (সাওম)',
+                desc: 'পবিত্র রমজান মাসে সুবহে সাদিক থেকে সূর্যাস্ত পর্যন্ত সিয়াম সাধনা করা।',
+                Icon: Moon
+              },
+              {
+                num: '৪',
+                arabic: 'الزَّكَاة',
+                title: 'জাকাত',
+                desc: 'নিসাব পরিমাণ সম্পদের নির্ধারিত অংশ অসহায় ও দরিদ্রদের মাঝে দান করা।',
+                Icon: Coins
+              },
+              {
+                num: '৫',
+                arabic: 'الحَجّ',
+                title: 'হজ',
+                desc: 'সামর্থ্যবান মুসলিমদের জন্য জীবনে অন্তত একবার পবিত্র মক্কায় হজ পালন করা।',
+                Icon: Compass
+              }
+            ].map(({ num, arabic, title, desc, Icon }) => (
+              <div
+                key={num}
+                className="group relative bg-primary text-primary-foreground rounded-2xl p-5 border border-[#C9A24B]/40 shadow-[0_12px_28px_rgba(7,33,25,0.16)] flex flex-col items-center text-center gap-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#F0C64D]"
+              >
+                <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-[#C9A24B]/20 border border-[#C9A24B]/50 text-[#EAC471] text-[11px] font-black flex items-center justify-center">
+                  {num}
+                </span>
+                <div className="w-12 h-12 rounded-2xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 text-[#EAC471] flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:scale-110">
+                  <Icon className="w-6 h-6" />
+                </div>
+                <p className="text-base font-bold text-[#EAC471] leading-none mt-0.5">
+                  {arabic}
+                </p>
+                <h3 className="text-base font-extrabold text-white leading-snug">
+                  {title}
+                </h3>
+                <p className="text-[11.5px] text-emerald-50/90 leading-relaxed">
+                  {desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Prayer Times Schedule */}
+      <div className="motion-reveal">
+        <PrayerTimes />
+      </div>
+
+      {/* 9. Call to Action (CTA) Banner — moved below Prayer Times */}
       <section className="motion-reveal py-16 bg-primary text-primary-foreground border-t border-accent/25">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <p className="text-xs sm:text-sm font-semibold text-accent tracking-wide">
@@ -697,11 +783,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         isOpen={isPrimaryRegOpen}
         onClose={() => setIsPrimaryRegOpen(false)}
       />
-
-      {/* 8. Prayer Times Schedule */}
-      <div className="motion-reveal">
-        <PrayerTimes />
-      </div>
 
       {/* Review Submission Dialog (shadcn/ui) */}
       <Dialog open={reviewModalOpen} onOpenChange={setReviewModalOpen}>
