@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLiquidIndicator, useScrollReveal } from '../utils/liquidMotion';
 import { PageId, ServiceItem, PricingItem } from '../types';
 import { useAdmin } from '../context/AdminContext';
@@ -532,51 +533,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </div>
                     </div>
 
-                    {/* Rolled-Scroll & Colored Ribbon Lock Toggle Button */}
-                    <button
-                      type="button"
-                      onClick={() => togglePackageCurtain(pkg.id)}
-                      aria-expanded={isCurtainOpen}
-                      aria-label={isCurtainOpen ? 'প্যাকেজ রোল করে বন্ধ করুন' : 'রিবন খুলে পূর্ণ বিবরণ দেখুন'}
-                      className={`package-scroll-toggle mt-3.5 w-full cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] focus-visible:ring-offset-2 rounded-full ${
-                        isCurtainOpen ? 'is-open' : ''
-                      }`}
-                    >
-                      <div className="package-scroll-cylinder w-full h-10 flex items-center justify-center px-4">
-                        {/* Subtle rolled paper ridge lines */}
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-4 top-1.5 h-px bg-white/70 rounded-full pointer-events-none"
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-4 bottom-1.5 h-px bg-[#8B6B23]/25 rounded-full pointer-events-none"
-                        />
-
-                        {/* Colored Ribbon Wings & Tails (untie and sweep out on click) */}
-                        <span aria-hidden="true" className="package-ribbon-wing left" />
-                        <span aria-hidden="true" className="package-ribbon-wing right" />
-                        <span aria-hidden="true" className="package-ribbon-tail left" />
-                        <span aria-hidden="true" className="package-ribbon-tail right" />
-
-                        {/* Center Colored Silk Ribbon Lock Band */}
-                        <span aria-hidden="true" className="package-ribbon-band" />
-
-                        {/* Label */}
-                        {isCurtainOpen ? (
-                          <span className="relative z-10 text-xs font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
-                            <span>রোল করে বন্ধ করুন</span>
-                            <ChevronUp className="w-4 h-4 text-[#8B6B23]" />
-                          </span>
-                        ) : (
-                          <span className="package-ribbon-label relative z-10 text-xs font-extrabold text-[#0B3D2E] flex items-center gap-1.5">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#0B3D2E]" />
-                            <span>মোর</span>
-                            <ChevronDown className="w-3.5 h-3.5 text-[#0B3D2E]" />
-                          </span>
-                        )}
-                      </div>
-                    </button>
                   </Card>
                 );
               })}
@@ -868,190 +824,185 @@ export const HomePage: React.FC<HomePageProps> = ({
             setSelectedPackage(null);
           };
 
-          return (
+          if (typeof document === 'undefined') return null;
+
+          return createPortal(
             <div
               role="dialog"
               aria-modal="true"
-              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200"
+              className="fixed inset-0 z-[130] bg-black/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-in fade-in duration-200"
               onClick={closeModal}
             >
               <div
-                className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-2 border-[#C9A24B]/50 max-h-[92vh] overflow-y-auto relative animate-in zoom-in-95 duration-200 text-stone-800"
+                className="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-5 shadow-2xl border-2 border-[#C9A24B]/60 max-h-[94vh] overflow-y-auto relative animate-in zoom-in-95 duration-200 text-stone-800 space-y-3"
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Close Button */}
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="absolute top-5 right-5 p-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 transition-colors cursor-pointer"
-                  title="বন্ধ করুন"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-
-                {/* Header / Badges */}
-                <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="px-3.5 py-1 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-xs font-bold shadow-xs">
-                    {activePkg.durationDays ? `${activePkg.durationDays} দিনের সফর` : 'কাফেলা সফর'}
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
-                    মুত্তাকী প্রিমিয়াম কাফেলা
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
-                    {activePkg.unit || 'জনপ্রতি'}
-                  </span>
+                {/* Compact Header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#0B3D2E] text-[#C9A24B] text-[10px] font-bold">
+                        {activePkg.durationDays ? `${activePkg.durationDays} দিনের সফর` : 'কাফেলা সফর'}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-200">
+                        মুত্তাকী প্রিমিয়াম কাফেলা
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200">
+                        {activePkg.unit || 'জনপ্রতি'}
+                      </span>
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-black text-[#0B3D2E] leading-tight">
+                      {activePkg.title}
+                    </h3>
+                    {activePkg.subtitle && (
+                      <p className="text-[11px] font-bold text-[#8d6928] mt-0.5 flex items-center gap-1">
+                        <Compass className="w-3.5 h-3.5 text-[#C9A24B] shrink-0" />
+                        <span>{activePkg.subtitle}</span>
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="shrink-0 p-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 transition-colors cursor-pointer"
+                    title="বন্ধ করুন"
+                    aria-label="বন্ধ করুন"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
 
-                <h3 className="text-2xl sm:text-3xl font-bold text-[#0B3D2E] mb-2">
-                  {activePkg.title}
-                </h3>
-
-                {activePkg.subtitle && (
-                  <p className="text-sm font-bold text-[#8d6928] mb-4 flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-[#C9A24B]" />
-                    <span>{activePkg.subtitle}</span>
+                {activePkg.description && (
+                  <p className="text-xs text-stone-600 leading-snug line-clamp-2">
+                    {activePkg.description}
                   </p>
                 )}
 
-                <p className="text-sm text-stone-600 leading-relaxed mb-5">
-                  {activePkg.description}
-                </p>
-
-                {/* Selected Hotel & Flight Customization Box */}
-                <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 mb-5 space-y-2.5">
-                  <span className="text-xs font-bold text-[#0B3D2E] uppercase tracking-wider block flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-600" />
-                    <span>আপনার নির্বাচিত আবাসন ও বিমান বিবরণ:</span>
-                  </span>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div className="p-2.5 bg-white rounded-xl border border-stone-200">
-                      <div className="flex items-center gap-2 font-bold text-stone-900 mb-0.5">
-                        <Building2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>হোটেল ক্যাটাগরি:</span>
+                {/* Compact Selected Hotel & Flight + Price Row */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+                  <div className="md:col-span-7 p-2.5 rounded-xl bg-amber-50/75 border border-amber-200/90 space-y-1.5">
+                    <span className="text-[10px] font-bold text-[#0B3D2E] flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-amber-600" />
+                      <span>নির্বাচিত আবাসন ও বিমান বিবরণ</span>
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                      <div className="p-2 bg-white rounded-lg border border-stone-200">
+                        <div className="flex items-center gap-1 font-bold text-stone-900">
+                          <Building2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>হোটেল</span>
+                        </div>
+                        <p className="text-emerald-800 font-semibold leading-tight mt-0.5 line-clamp-1">{hotel.name}</p>
+                        <span className="text-[10px] text-stone-500">দূরত্ব: {hotel.distance}</span>
                       </div>
-                      <p className="text-emerald-800 font-semibold">{hotel.name}</p>
-                      <span className="text-[11px] text-stone-500">দূরত্ব: {hotel.distance}</span>
+                      <div className="p-2 bg-white rounded-lg border border-stone-200">
+                        <div className="flex items-center gap-1 font-bold text-stone-900">
+                          <Plane className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <span>বিমান</span>
+                        </div>
+                        <p className="text-blue-800 font-semibold leading-tight mt-0.5 line-clamp-1">{plane.name}</p>
+                        <span className="text-[10px] text-stone-500">রুট: {plane.route}</span>
+                      </div>
                     </div>
-
-                    <div className="p-2.5 bg-white rounded-xl border border-stone-200">
-                      <div className="flex items-center gap-2 font-bold text-stone-900 mb-0.5">
-                        <Plane className="w-4 h-4 text-blue-600 shrink-0" />
-                        <span>বিমান ও এয়ারলাইন্স:</span>
-                      </div>
-                      <p className="text-blue-800 font-semibold">{plane.name}</p>
-                      <span className="text-[11px] text-stone-500">রুট: {plane.route}</span>
+                    <div className="flex items-center justify-between text-[10.5px] text-stone-700 pt-0.5">
+                      <span className="font-semibold flex items-center gap-1">
+                        <Users className="w-3 h-3 text-purple-700" />
+                        <span>যাত্রী: <strong>{travelers} জন</strong></span>
+                      </span>
+                      <span className="text-emerald-700 font-bold">
+                        জনপ্রতি: ৳{perPersonPrice.toLocaleString('bn-BD')}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 text-xs text-stone-700">
-                    <span className="font-semibold flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-purple-700" />
-                      <span>যাত্রী সংখ্যা: <strong>{travelers} জন</strong></span>
+                  {/* Compact Pricing Summary Card */}
+                  <div className="md:col-span-5 p-3 rounded-xl bg-gradient-to-r from-[#0B3D2E] to-[#0f3a2c] text-white flex flex-col justify-center shadow-sm border border-[#C9A24B]/45">
+                    <span className="text-[10px] text-[#C9A24B] font-semibold">
+                      মোট প্রাক্কলিত চুক্তি মূল্য
                     </span>
-                    <span className="text-emerald-700 font-semibold">
-                      জনপ্রতি হিসেব: ৳{perPersonPrice.toLocaleString('bn-BD')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Pricing Summary Card */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-[#0B3D2E] to-[#0f3a2c] text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 shadow-md border border-[#C9A24B]/40">
-                  <div>
-                    <span className="text-xs text-[#C9A24B] uppercase tracking-wider font-semibold block">
-                      পছন্দ অনুযায়ী মোট প্রাক্কলিত চুক্তি মূল্য
-                    </span>
-                    <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="text-3xl sm:text-4xl font-extrabold text-white font-mono">
+                    <div className="flex items-baseline gap-1.5 mt-0.5">
+                      <span className="text-2xl sm:text-3xl font-extrabold text-white font-mono">
                         ৳{totalPrice.toLocaleString('bn-BD')}
                       </span>
-                      {travelers > 1 ? (
-                        <span className="text-xs text-stone-300">
-                          (মোট {travelers} জনের খরচ)
-                        </span>
-                      ) : (
-                        <span className="text-xs text-stone-300">
-                          / {activePkg.unit || 'জনপ্রতি'}
-                        </span>
-                      )}
+                      <span className="text-[10.5px] text-stone-200">
+                        {travelers > 1 ? `(${travelers} জন)` : `/ ${activePkg.unit || 'জনপ্রতি'}`}
+                      </span>
                     </div>
-                  </div>
-                  <div className="text-left sm:text-right text-[11px] text-stone-300 border-t sm:border-t-0 sm:border-l border-white/20 pt-2 sm:pt-0 sm:pl-4">
-                    <span className="text-emerald-300 font-bold block">✓ কোনো গোপন চার্জ নেই</span>
-                    <span>হোটেল, ফ্লাইট ও ক্যাটারিং অন্তর্ভুক্ত</span>
+                    <span className="text-[10px] text-emerald-300 font-bold mt-1">
+                      ✓ কোনো গোপন চার্জ নেই · হোটেল, ফ্লাইট ও খাবারসহ
+                    </span>
                   </div>
                 </div>
 
-                {/* Comprehensive Inclusions Checklist */}
-                <div className="space-y-3 mb-6">
-                  <h4 className="font-extrabold text-sm text-[#0B3D2E] uppercase tracking-wider flex items-center gap-2 border-b border-stone-200 pb-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>প্যাকেজে অন্তর্ভুক্ত সুবিধাসমূহ (Inclusions)</span>
+                {/* Compact 3-column Inclusions Checklist (fits without scrolling on desktop) */}
+                <div className="space-y-1.5">
+                  <h4 className="font-extrabold text-xs text-[#0B3D2E] flex items-center gap-1.5 border-b border-stone-200 pb-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>প্যাকেজে অন্তর্ভুক্ত সুবিধাসমূহ</span>
                   </h4>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-stone-700">
-                    <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                      <Building2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px] text-stone-700">
+                    <div className="flex items-start gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
+                      <Building2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block text-stone-900">মানসম্মত আবাসন ও হোটেল</strong>
-                        <span>মক্কায় হারাম শরীফের কাছে এবং মদিনায় মসজিদে নববীর সন্নিকটে আরামদায়ক হোটেল।</span>
+                        <strong className="block text-stone-900 leading-tight">মানসম্মত হোটেল</strong>
+                        <span className="text-[10px] leading-snug block">হারাম ও মসজিদে নববীর সন্নিকটে আবাসন।</span>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                      <Plane className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
+                      <Plane className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block text-stone-900">নিশ্চিত বিমান টিকিট</strong>
-                        <span>বাংলাদেশ বিমান অথবা সাউদিয়া এয়ারলাইন্সের কনফার্মড রিটার্ন এয়ার টিকিট।</span>
+                        <strong className="block text-stone-900 leading-tight">নিশ্চিত বিমান টিকিট</strong>
+                        <span className="text-[10px] leading-snug block">কনফার্মড রিটার্ন এয়ার টিকিট।</span>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                      <Utensils className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
+                      <Utensils className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block text-stone-900">৩ বেলা দেশীয় পুষ্টিকর খাবার</strong>
-                        <span>সকাল, দুপুর ও রাতে অভিজ্ঞ বাবুর্চি দ্বারা প্রস্তুতকৃত মানসম্মত বুফে বা ক্যাটারিং।</span>
+                        <strong className="block text-stone-900 leading-tight">৩ বেলা দেশীয় খাবার</strong>
+                        <span className="text-[10px] leading-snug block">সকাল, দুপুর ও রাতে পুষ্টিকর খাবার।</span>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                      <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
+                      <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block text-stone-900">ভিসা ও ট্রাভেল ইনস্যুরেন্স</strong>
-                        <span>সৌদি সরকারের অনুমোদিত বায়োমেট্রিক ওমরাহ/হজ ভিসা ও পূর্ণ স্বাস্থ্য বীমা।</span>
+                        <strong className="block text-stone-900 leading-tight">ভিসা ও ইনস্যুরেন্স</strong>
+                        <span className="text-[10px] leading-snug block">বায়োমেট্রিক ভিসা ও স্বাস্থ্য বীমা।</span>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                      <Compass className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
+                      <Compass className="w-3.5 h-3.5 text-purple-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block text-stone-900">ঐতিহাসিক পবিত্র স্থান জিয়ারত</strong>
-                        <span>মক্কা ও মদিনার পুণ্যময় স্থানসমূহ (জাবালে নূর, সাওর, মিনা, বদর) গাইডসহ দর্শন।</span>
+                        <strong className="block text-stone-900 leading-tight">পবিত্র স্থান জিয়ারত</strong>
+                        <span className="text-[10px] leading-snug block">মক্কা ও মদিনার ঐতিহাসিক স্থান দর্শন।</span>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                      <Award className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
+                      <Award className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block text-stone-900">বিজ্ঞ আলেম ও মোয়াল্লিম গাইড</strong>
-                        <span>শরিয়াহ সম্মত তাওয়াফ, সায়ী ও হজের সকল রুকন সম্পাদনে সার্বক্ষণিক দিকনির্দেশনা।</span>
+                        <strong className="block text-stone-900 leading-tight">আলেম ও মোয়াল্লিম গাইড</strong>
+                        <span className="text-[10px] leading-snug block">তাওয়াফ, সায়ী ও রুকনে পূর্ণ সহায়তা।</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Quick Action Buttons */}
-                <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-stone-200">
+                {/* Single-Row Compact Action Buttons */}
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-stone-200">
                   <button
                     type="button"
                     onClick={() => {
                       closeModal();
                       onOpenInquiry('haji-full-registration');
                     }}
-                    className="flex-1 py-3 px-5 bg-gradient-to-r from-[#0B3D2E] to-[#0a382a] hover:from-[#0a382a] hover:to-[#0f4634] text-[#C9A24B] font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+                    className="flex-1 min-w-[180px] py-2.5 px-4 bg-gradient-to-r from-[#0B3D2E] to-[#0a382a] hover:from-[#0a382a] hover:to-[#0f4634] text-[#C9A24B] font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md whitespace-nowrap"
                   >
-                    <span>এই প্যাকেজে আবেদন ও প্রাক-নিবন্ধন</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <span>আজই প্রাক-নিবন্ধন করুন</span>
+                    <ChevronRight className="w-4 h-4 shrink-0" />
                   </button>
 
                   <a
@@ -1062,10 +1013,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-3 px-4 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                    className="shrink-0 py-2.5 px-3 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs whitespace-nowrap"
                   >
-                    <MessageCircle className="w-4 h-4 fill-white" />
-                    <span>হোয়াটসঅ্যাপে বুকিং বার্তা</span>
+                    <MessageCircle className="w-3.5 h-3.5 fill-white shrink-0" />
+                    <span>হোয়াটসঅ্যাপ</span>
                   </a>
 
                   <a
@@ -1073,14 +1024,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                       siteSettings.footer?.whatsapp || companyInfo.whatsapp,
                       companyInfo.phone1
                     )}
-                    className="py-3 px-4 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="shrink-0 py-2.5 px-3 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
                   >
-                    <Phone className="w-4 h-4 text-emerald-700" />
+                    <Phone className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                     <span>কল করুন</span>
                   </a>
                 </div>
               </div>
-            </div>
+            </div>,
+            document.body
           );
         })()
       )}
