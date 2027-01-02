@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLiquidIndicator, useScrollReveal } from '../utils/liquidMotion';
 import { PageId, ServiceItem, PricingItem } from '../types';
@@ -44,6 +44,7 @@ import {
   Award,
   Layers,
   ChevronRight,
+  ChevronLeft,
   ChevronDown,
   ChevronUp,
   Eye,
@@ -189,6 +190,19 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   // Backward compatibility modal state
   const [selectedPackage, setSelectedPackage] = useState<PricingItem | null>(null);
+
+  // Interactive gallery-view state for Five Pillars of Islam
+  const [activePillarIdx, setActivePillarIdx] = useState(0);
+  const [isPillarHovered, setIsPillarHovered] = useState(false);
+
+  useEffect(() => {
+    if (isPillarHovered) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActivePillarIdx((prev) => (prev + 1) % 5);
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, [isPillarHovered]);
 
   const getPackageCustom = (pkgId: string) => {
     return (
@@ -644,88 +658,190 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 7. Five Pillars of Islam (ইসলামের পাঁচটি স্তম্ভ) — directly above Prayer Times */}
-      <section className="motion-reveal py-12 sm:py-16 frosted-glass-section border-t border-white/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2">
-            <p className="text-xs sm:text-sm font-bold text-[#8B6B23] tracking-wider">
-              أَرْكَانُ الإِسْلَامِ
-            </p>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B3D2E]">
-              ইসলামের পাঁচটি স্তম্ভ
-            </h2>
-            <p className="text-xs sm:text-sm text-[#4F5D57]">
-              একজন মুমিনের ঈমান, ইবাদত ও পূর্ণাঙ্গ জীবনব্যবস্থার মূল পাঁচটি ভিত্তি।
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
-            {[
-              {
-                num: '১',
-                arabic: 'الشَّهَادَة',
-                title: 'কালিমা (ঈমান)',
-                desc: 'আল্লাহ ছাড়া কোনো উপাস্য নেই এবং মুহাম্মদ (সা.) আল্লাহর রাসূল—এই সাক্ষ্য দেওয়া।',
-                Icon: HeartHandshake
-              },
-              {
-                num: '২',
-                arabic: 'الصَّلَاة',
-                title: 'নামাজ (সালাত)',
-                desc: 'দৈনিক পাঁচ ওয়াক্ত ফরজ নামাজ যথাসময়ে ও একাগ্রতার সাথে আদায় করা।',
-                Icon: Clock
-              },
-              {
-                num: '৩',
-                arabic: 'الصَّوْم',
-                title: 'রোজা (সাওম)',
-                desc: 'পবিত্র রমজান মাসে সুবহে সাদিক থেকে সূর্যাস্ত পর্যন্ত সিয়াম সাধনা করা।',
-                Icon: Moon
-              },
-              {
-                num: '৪',
-                arabic: 'الزَّكَاة',
-                title: 'জাকাত',
-                desc: 'নিসাব পরিমাণ সম্পদের নির্ধারিত অংশ অসহায় ও দরিদ্রদের মাঝে দান করা।',
-                Icon: Coins
-              },
-              {
-                num: '৫',
-                arabic: 'الحَجّ',
-                title: 'হজ',
-                desc: 'সামর্থ্যবান মুসলিমদের জন্য জীবনে অন্তত একবার পবিত্র মক্কায় হজ পালন করা।',
-                Icon: Compass
-              }
-            ].map(({ num, arabic, title, desc, Icon }) => (
-              <div
-                key={num}
-                className="group relative bg-primary text-primary-foreground rounded-2xl p-5 border border-[#C9A24B]/40 shadow-[0_12px_28px_rgba(7,33,25,0.16)] flex flex-col items-center text-center gap-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#F0C64D]"
-              >
-                <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-[#C9A24B]/20 border border-[#C9A24B]/50 text-[#EAC471] text-[11px] font-black flex items-center justify-center">
-                  {num}
-                </span>
-                <div className="w-12 h-12 rounded-2xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 text-[#EAC471] flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:scale-110">
-                  <Icon className="w-6 h-6" />
-                </div>
-                <p className="text-base font-bold text-[#EAC471] leading-none mt-0.5">
-                  {arabic}
-                </p>
-                <h3 className="text-base font-extrabold text-white leading-snug">
-                  {title}
-                </h3>
-                <p className="text-[11.5px] text-emerald-50/90 leading-relaxed">
-                  {desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Prayer Times Schedule */}
+      {/* 7. Prayer Times Schedule */}
       <div className="motion-reveal">
         <PrayerTimes />
       </div>
+
+      {/* 8. Five Pillars of Islam (ইসলামের পাঁচটি স্তম্ভ) — gallery mosaic view below Prayer Times */}
+      {(() => {
+        const pillars = [
+          {
+            num: '১',
+            arabic: 'الشَّهَادَة',
+            title: 'কালিমা (ঈমান)',
+            shortDesc: 'আল্লাহর একত্ববাদ ও রাসূল (সা.)-এর রিসালাতের সাক্ষ্য',
+            desc: 'আল্লাহ ছাড়া কোনো উপাস্য নেই এবং হযরত মুহাম্মদ (সা.) আল্লাহর রাসূল—অন্তরে দৃঢ় বিশ্বাস স্থাপন ও মুখে এই সাক্ষ্য দেওয়াই ইসলামের প্রথম ও সর্বপ্রধান ভিত্তি।',
+            Icon: HeartHandshake
+          },
+          {
+            num: '২',
+            arabic: 'الصَّلَاة',
+            title: 'নামাজ (সালাত)',
+            shortDesc: 'দৈনিক পাঁচ ওয়াক্ত ফরজ নামাজ আদায়',
+            desc: 'দৈনিক পাঁচ ওয়াক্ত ফরজ নামাজ যথাসময়ে, পবিত্রতা ও একাগ্রতার সাথে আদায় করা একজন মুমিনের সাথে আল্লাহর সরাসরি সংযোগ স্থাপন করে।',
+            Icon: Clock
+          },
+          {
+            num: '৩',
+            arabic: 'الصَّوْم',
+            title: 'রোজা (সাওম)',
+            shortDesc: 'রমজান মাসে সিয়াম সাধনা ও আত্মশুদ্ধি',
+            desc: 'পবিত্র রমজান মাসে সুবহে সাদিক থেকে সূর্যাস্ত পর্যন্ত পানাহার ও ইন্দ্রিয় ত্যাগের মাধ্যমে তাকওয়া, ধৈর্য ও আত্মশুদ্ধি অর্জন করা।',
+            Icon: Moon
+          },
+          {
+            num: '৪',
+            arabic: 'الزَّكَاة',
+            title: 'জাকাত',
+            shortDesc: 'নিসাব সম্পদের নির্ধারিত অংশ দান',
+            desc: 'নিসাব পরিমাণ সম্পদের মালিকদের জন্য প্রতি বছর নির্ধারিত অংশ অসহায়, দরিদ্র ও হকদারদের মাঝে বিতরণ করে সমাজে সাম্য প্রতিষ্ঠা করা।',
+            Icon: Coins
+          },
+          {
+            num: '৫',
+            arabic: 'الحَجّ',
+            title: 'হজ',
+            shortDesc: 'পবিত্র মক্কায় বাইতুল্লাহর জিয়ারত ও হজ',
+            desc: 'আর্থিক ও শারীরিকভাবে সামর্থ্যবান প্রত্যেক মুসলিমের জন্য জীবনে অন্তত একবার পবিত্র মক্কায় গিয়ে কাবা শরীফ তাওয়াফ ও হজের রুকনসমূহ পালন করা।',
+            Icon: Compass
+          }
+        ];
+
+        const activePillar = pillars[activePillarIdx] || pillars[0];
+        const ActiveIcon = activePillar.Icon;
+        const sidePillars = Array.from({ length: 4 }, (_, i) => {
+          const idx = (activePillarIdx + i + 1) % pillars.length;
+          return { idx, pillar: pillars[idx] };
+        });
+
+        return (
+          <section className="motion-reveal py-10 sm:py-14 frosted-glass-section border-t border-white/60">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-1.5">
+                <p className="text-xs sm:text-sm font-bold text-[#8B6B23] tracking-wider">
+                  أَرْكَانُ الإِسْلَامِ
+                </p>
+                <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B3D2E]">
+                  ইসলামের পাঁচটি স্তম্ভ
+                </h2>
+                <p className="text-xs sm:text-sm text-[#4F5D57]">
+                  যেকোনো ছোট কার্ডে ক্লিক করে বড় ভিউতে বিস্তারিত দেখুন।
+                </p>
+              </div>
+
+              {/* Gallery-Style 1 Big + 2x2 Mosaic View */}
+              <div
+                className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-stretch lg:h-[390px] xl:h-[420px]"
+                onMouseEnter={() => setIsPillarHovered(true)}
+                onMouseLeave={() => setIsPillarHovered(false)}
+              >
+                {/* Left: Large Featured Pillar Card */}
+                <div
+                  key={`pillar-main-${activePillar.num}`}
+                  className="lg:col-span-7 relative bg-primary text-primary-foreground rounded-[24px] sm:rounded-[30px] p-6 sm:p-8 border-2 border-[#C9A24B]/65 shadow-[0_18px_42px_rgba(7,33,25,0.22)] flex flex-col justify-between overflow-hidden animate-in fade-in duration-500"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A24B]/20 border border-[#C9A24B]/55 text-[#EAC471] text-xs font-bold">
+                      স্তম্ভ {activePillar.num} / ৫
+                    </span>
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#C9A24B]/20 border border-[#C9A24B]/55 text-[#EAC471] flex items-center justify-center shadow-inner shrink-0">
+                      <ActiveIcon className="w-7 h-7 sm:w-8 sm:h-8" />
+                    </div>
+                  </div>
+
+                  <div className="my-4 sm:my-0 space-y-2">
+                    <p className="text-2xl sm:text-3xl font-bold text-[#EAC471] leading-none">
+                      {activePillar.arabic}
+                    </p>
+                    <h3 className="text-2xl sm:text-4xl font-black text-white leading-tight">
+                      {activePillar.title}
+                    </h3>
+                    <p className="text-xs sm:text-base text-emerald-50/90 leading-relaxed max-w-xl">
+                      {activePillar.desc}
+                    </p>
+                  </div>
+
+                  {/* Compact gallery navigation controls inside the featured card */}
+                  <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/15">
+                    <div className="flex items-center gap-1.5">
+                      {pillars.map((p, idx) => (
+                        <button
+                          key={p.num}
+                          type="button"
+                          onClick={() => setActivePillarIdx(idx)}
+                          aria-label={p.title}
+                          className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                            idx === activePillarIdx
+                              ? 'w-7 bg-[#EAC471] shadow-[0_0_8px_rgba(234,196,113,0.75)]'
+                              : 'w-2 bg-white/35 hover:bg-white/60'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActivePillarIdx((prev) => (prev + 4) % 5)}
+                        aria-label="পূর্ববর্তী স্তম্ভ"
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#C9A24B] text-white hover:text-[#072119] border border-white/25 flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActivePillarIdx((prev) => (prev + 1) % 5)}
+                        aria-label="পরবর্তী স্তম্ভ"
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#C9A24B] text-white hover:text-[#072119] border border-white/25 flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: 2x2 Gallery Grid of the other 4 Pillars */}
+                <div className="lg:col-span-5 grid grid-cols-2 grid-rows-2 gap-3.5 sm:gap-4">
+                  {sidePillars.map(({ idx, pillar }) => {
+                    const SmallIcon = pillar.Icon;
+                    return (
+                      <div
+                        key={`pillar-tile-${pillar.num}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setActivePillarIdx(idx)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setActivePillarIdx(idx);
+                          }
+                        }}
+                        className="group relative bg-primary text-primary-foreground rounded-[18px] sm:rounded-[22px] p-4 border border-[#C9A24B]/45 shadow-[0_10px_26px_rgba(7,33,25,0.16)] flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F0C64D]"
+                      >
+                        <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#C9A24B]/20 border border-[#C9A24B]/50 text-[#EAC471] text-[10px] font-black flex items-center justify-center">
+                          {pillar.num}
+                        </span>
+                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#C9A24B]/20 border border-[#C9A24B]/50 text-[#EAC471] flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                          <SmallIcon className="w-5 h-5" />
+                        </div>
+                        <p className="text-sm sm:text-base font-bold text-[#EAC471] leading-none mt-0.5">
+                          {pillar.arabic}
+                        </p>
+                        <h4 className="text-sm sm:text-base font-extrabold text-white leading-tight">
+                          {pillar.title}
+                        </h4>
+                        <p className="hidden sm:block text-[10.5px] text-emerald-50/85 leading-snug line-clamp-2">
+                          {pillar.shortDesc}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* 9. Call to Action (CTA) Banner — moved below Prayer Times */}
       <section className="motion-reveal py-16 bg-primary text-primary-foreground border-t border-accent/25">
