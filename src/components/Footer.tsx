@@ -29,53 +29,40 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
   return (
     <footer className="bg-[#0B3D2E] text-stone-200 pt-16 pb-8 border-t border-[#C9A24B]/25" style={{ fontFamily: 'var(--font-footer)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-          {/* Brand & Mission */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#C9A24B] flex items-center justify-center text-[#0B3D2E] shrink-0">
-                <Compass className="w-5 h-5" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+          {/* 1. Brand & Mission + Alhamdulillah Quote */}
+          <div className="space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#C9A24B] flex items-center justify-center text-[#0B3D2E] shrink-0">
+                  <Compass className="w-5 h-5" />
+                </div>
+                <span className="text-lg font-bold text-white leading-snug">
+                  {siteSettings.siteNameBn}
+                </span>
               </div>
-              <span className="text-lg font-bold text-white leading-snug">
-                {siteSettings.siteNameBn}
-              </span>
+              <p className="text-sm text-stone-300 leading-relaxed">
+                {f.intro}
+              </p>
             </div>
-            <p className="text-sm text-stone-300 leading-relaxed">
-              {f.intro}
-            </p>
-            <div className="pt-2">
-              <span className="text-xs tracking-wide text-[#C9A24B] font-semibold block mb-2.5">
-                যোগাযোগের তথ্য
-              </span>
-              <ul className="space-y-2.5 text-sm">
-                <li>
-                  <a
-                    href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
-                    className="flex items-start gap-2.5 hover:text-[#C9A24B] transition-colors"
-                  >
-                    <Phone className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
-                    <span>{f.phone || [companyInfo.phone1Display, companyInfo.phone2Display].filter(Boolean).join(' / ')}</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`mailto:${companyInfo.email}`}
-                    className="flex items-start gap-2.5 hover:text-[#C9A24B] transition-colors"
-                  >
-                    <Mail className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
-                    <span>{f.email || companyInfo.email}</span>
-                  </a>
-                </li>
-                <li className="flex items-start gap-2.5 text-stone-300">
-                  <MapPin className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
-                  <span>{f.address || companyInfo.address}</span>
-                </li>
-              </ul>
+
+            <div className="pt-1">
+              <h3 className="text-white text-base font-semibold mb-3 pb-2 border-b border-white/10">
+                আলহামদুলিল্লাহ
+              </h3>
+              <div className="bg-[#0B3D2E] p-5 rounded-xl border border-[#C9A24B]/25">
+                <p className="text-sm text-stone-100 leading-relaxed">
+                  &ldquo;হজ্ব শুধু মাইল দূরত্বের যাত্রা নয়; এটি হৃদয়ের যাত্রা, বিশ্বাসের যাত্রা এবং আত্মার রূপান্তর।&rdquo;
+                </p>
+                <div className="mt-3 pt-3 border-t border-white/10 text-xs text-[#C9A24B] font-medium text-right">
+                  — মুত্তাকী কাফেলা পরিবার
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
+          {/* 2. Quick Links + Office Hours */}
+          <div className="flex flex-col">
             <h3 className="text-white text-base font-semibold mb-4 pb-2 border-b border-white/10">
               দ্রুত লিংক
             </h3>
@@ -142,48 +129,6 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
                 </li>
               ) : null}
             </ul>
-          </div>
-
-          {/* Social & Resources */}
-          <div>
-            <h3 className="text-white text-base font-semibold mb-4 pb-2 border-b border-white/10">
-              দরকারী লিংক
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <a
-                  href={f.facebook || companyInfo.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 hover:text-[#C9A24B] transition-colors"
-                >
-                  <FacebookIcon className="w-4 h-4 text-blue-400" />
-                  <span>ফেসবুক পেজ (মুত্তাকী কাফেলা)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={f.youtube || companyInfo.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 hover:text-[#C9A24B] transition-colors"
-                >
-                  <YoutubeIcon className="w-4 h-4 text-red-400" />
-                  <span>ইউটিউব চ্যানেল (@muttaqi.kafela)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={f.whatsapp || companyInfo.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 hover:text-emerald-400 transition-colors"
-                >
-                  <Phone className="w-4 h-4 text-emerald-400" />
-                  <span>সরাসরি হোয়াটসঅ্যাপে চ্যাট করুন</span>
-                </a>
-              </li>
-            </ul>
 
             <div className="mt-6 p-4 rounded-xl bg-white/5 border border-white/10 text-xs">
               <span className="text-[#C9A24B] font-semibold block mb-1">অফিস সময়সূচী:</span>
@@ -192,21 +137,78 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, onOpenLogin }) =
             </div>
           </div>
 
-          {/* Alhamdulillah Quote */}
-          <div>
+          {/* 3. Address & Contact + Useful Links */}
+          <div className="flex flex-col">
             <h3 className="text-white text-base font-semibold mb-4 pb-2 border-b border-white/10">
-              আলহামদুলিল্লাহ
+              যোগাযোগ ও ঠিকানা
             </h3>
-            <div className="bg-[#0B3D2E] p-5 rounded-xl border border-[#C9A24B]/25">
-              <p className="text-sm text-stone-100 leading-relaxed">
-                &ldquo;হজ্ব শুধু মাইল দূরত্বের যাত্রা নয়; এটি হৃদয়ের যাত্রা, বিশ্বাসের যাত্রা এবং আত্মার রূপান্তর।&rdquo;
-              </p>
-              <div className="mt-3 pt-3 border-t border-white/10 text-xs text-[#C9A24B] font-medium text-right">
-                — মুত্তাকী কাফেলা পরিবার
-              </div>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a
+                  href={toTelHref(companyInfo.phone1, companyInfo.phone1Display)}
+                  className="flex items-start gap-2.5 hover:text-[#C9A24B] transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
+                  <span>{f.phone || [companyInfo.phone1Display, companyInfo.phone2Display].filter(Boolean).join(' / ')}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${companyInfo.email}`}
+                  className="flex items-start gap-2.5 hover:text-[#C9A24B] transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
+                  <span>{f.email || companyInfo.email}</span>
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5 text-stone-300">
+                <MapPin className="w-4 h-4 text-[#C9A24B] mt-0.5 shrink-0" />
+                <span>{f.address || companyInfo.address}</span>
+              </li>
+            </ul>
+
+            <div className="mt-6 pt-4 border-t border-white/10">
+              <span className="text-xs tracking-wide text-[#C9A24B] font-semibold block mb-2.5">
+                দরকারী লিংক
+              </span>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <a
+                    href={f.facebook || companyInfo.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 hover:text-[#C9A24B] transition-colors"
+                  >
+                    <FacebookIcon className="w-4 h-4 text-blue-400" />
+                    <span>ফেসবুক পেজ (মুত্তাকী কাফেলা)</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={f.youtube || companyInfo.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 hover:text-[#C9A24B] transition-colors"
+                  >
+                    <YoutubeIcon className="w-4 h-4 text-red-400" />
+                    <span>ইউটিউব চ্যানেল (@muttaqi.kafela)</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={f.whatsapp || companyInfo.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 hover:text-emerald-400 transition-colors"
+                  >
+                    <Phone className="w-4 h-4 text-emerald-400" />
+                    <span>সরাসরি হোয়াটসঅ্যাপে চ্যাট করুন</span>
+                  </a>
+                </li>
+              </ul>
             </div>
 
-            <div className="mt-5 flex items-center justify-between">
+            <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
               <span className="text-xs text-stone-400">শীর্ষে ফিরে যান</span>
               <button
                 onClick={scrollToTop}
