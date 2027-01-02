@@ -4,7 +4,8 @@ import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { PrimaryHajiRegistrationModal } from './PrimaryHajiRegistrationModal';
 import { FALLBACK_SLIDES } from './HomeImageSlider';
-import { Moon, UserCheck, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Moon, UserCheck, Phone, ChevronLeft, ChevronRight } from 'lucide-react';
+import { toTelHref } from '../utils/phone';
 
 interface HeroProps {
   setCurrentPage: (page: PageId) => void;
@@ -134,8 +135,8 @@ export const Hero: React.FC<HeroProps> = () => {
           {siteSettings.body.heroText}
         </p>
 
-        {/* Primary Registration CTA */}
-        <div className="flex justify-center">
+        {/* Primary Registration CTA & Direct Contact Numbers */}
+        <div className="flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={() => setIsPrimaryRegOpen(true)}
@@ -144,6 +145,34 @@ export const Hero: React.FC<HeroProps> = () => {
             <UserCheck className="w-5 h-5 shrink-0" />
             <span>হাজী প্রাথমিক রেজিস্ট্রেশন</span>
           </button>
+
+          {(() => {
+            const firstPhone = (companyInfo.phone1Display || companyInfo.phone1 || '').trim();
+            const secondPhone = (companyInfo.phone2Display || companyInfo.phone2 || '').trim();
+            if (!firstPhone && !secondPhone) return null;
+            return (
+              <div className="flex flex-wrap justify-center items-center gap-2.5 sm:gap-3">
+                {firstPhone && (
+                  <a
+                    href={toTelHref(companyInfo.phone1, firstPhone)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/45 hover:bg-[#0B3D2E]/85 backdrop-blur-sm border border-[#C9A24B]/60 text-white hover:text-[#F1D88A] font-bold text-xs sm:text-sm tabular-nums shadow-md transition-colors whitespace-nowrap"
+                  >
+                    <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C9A24B] shrink-0" />
+                    <span>{firstPhone}</span>
+                  </a>
+                )}
+                {secondPhone && (
+                  <a
+                    href={toTelHref(companyInfo.phone2, secondPhone)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/45 hover:bg-[#0B3D2E]/85 backdrop-blur-sm border border-[#C9A24B]/60 text-white hover:text-[#F1D88A] font-bold text-xs sm:text-sm tabular-nums shadow-md transition-colors whitespace-nowrap"
+                  >
+                    <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C9A24B] shrink-0" />
+                    <span>{secondPhone}</span>
+                  </a>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
 
