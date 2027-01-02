@@ -39,6 +39,12 @@ import {
   DEFAULT_NOTICES
 } from '../data/defaultNotices';
 import {
+  parseAppHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT
+} from '../utils/adminRoutes';
+import {
   COMPANY_INFO as DEFAULT_COMPANY_INFO,
   SERVICES as DEFAULT_SERVICES,
   PRAYER_SCHEDULE as DEFAULT_PRAYER_SCHEDULE,
@@ -2550,25 +2556,41 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const openServiceModal = (s: ServiceItem | 'new' = 'new') => {
     setEditingServiceModal(s);
+    setModalQueryOnCurrentRoute('service-edit', s === 'new' ? 'new' : s.id, undefined, 'push');
   };
-  const closeServiceModal = () => setEditingServiceModal(null);
+  const closeServiceModal = () => {
+    setEditingServiceModal(null);
+    clearModalIfActive('service-edit', 'replace');
+  };
 
   const openGalleryModal = (g: GalleryItem | 'new' = 'new') => {
     // Sub-Admin is permitted to directly post/edit Gallery photos without Super Admin approval
     setEditingGalleryModal(g);
+    setModalQueryOnCurrentRoute('gallery-edit', g === 'new' ? 'new' : g.id, undefined, 'push');
   };
-  const closeGalleryModal = () => setEditingGalleryModal(null);
+  const closeGalleryModal = () => {
+    setEditingGalleryModal(null);
+    clearModalIfActive('gallery-edit', 'replace');
+  };
 
   const openTeamModal = (t: TeamMember | 'new' = 'new') => {
     // Sub-Admin is permitted to directly add/edit Board of Directors without Super Admin approval
     setEditingTeamModal(t);
+    setModalQueryOnCurrentRoute('team-edit', t === 'new' ? 'new' : t.id, undefined, 'push');
   };
-  const closeTeamModal = () => setEditingTeamModal(null);
+  const closeTeamModal = () => {
+    setEditingTeamModal(null);
+    clearModalIfActive('team-edit', 'replace');
+  };
 
   const openReviewModal = (r: ReviewItem | 'new' = 'new') => {
     setEditingReviewModal(r);
+    setModalQueryOnCurrentRoute('review-edit', r === 'new' ? 'new' : r.id, undefined, 'push');
   };
-  const closeReviewModal = () => setEditingReviewModal(null);
+  const closeReviewModal = () => {
+    setEditingReviewModal(null);
+    clearModalIfActive('review-edit', 'replace');
+  };
 
   const openInquiryModal = (i: InquiryItem | 'new-haji' = 'new-haji') => {
     if (isSubAdminReadOnly() && (i === 'new-haji' || isHajiOrUmrahInquiry(i))) {
@@ -2576,8 +2598,85 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return;
     }
     setEditingInquiryModal(i);
+    setModalQueryOnCurrentRoute('inquiry-edit', i === 'new-haji' ? 'new-haji' : i.id, undefined, 'push');
   };
-  const closeInquiryModal = () => setEditingInquiryModal(null);
+  const closeInquiryModal = () => {
+    setEditingInquiryModal(null);
+    clearModalIfActive('inquiry-edit', 'replace');
+  };
+
+  // Sync global edit modals from URL hash (direct navigation + Back/Forward)
+  useEffect(() => {
+    const syncGlobalModalsFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || !isAdminLoggedIn) {
+        return;
+      }
+
+      if (parsed.modal === 'service-edit') {
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          setEditingServiceModal('new');
+        } else {
+          const found = services.find((item) => item.id === parsed.modalId);
+          if (found) setEditingServiceModal(found);
+        }
+      } else {
+        setEditingServiceModal((prev) => (prev ? null : prev));
+      }
+
+      if (parsed.modal === 'gallery-edit') {
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          setEditingGalleryModal('new');
+        } else {
+          const found = galleryItems.find((item) => item.id === parsed.modalId);
+          if (found) setEditingGalleryModal(found);
+        }
+      } else {
+        setEditingGalleryModal((prev) => (prev ? null : prev));
+      }
+
+      if (parsed.modal === 'team-edit') {
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          setEditingTeamModal('new');
+        } else {
+          const found = teamMembers.find((item) => item.id === parsed.modalId);
+          if (found) setEditingTeamModal(found);
+        }
+      } else {
+        setEditingTeamModal((prev) => (prev ? null : prev));
+      }
+
+      if (parsed.modal === 'review-edit') {
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          setEditingReviewModal('new');
+        } else {
+          const found = reviews.find((item) => item.id === parsed.modalId);
+          if (found) setEditingReviewModal(found);
+        }
+      } else {
+        setEditingReviewModal((prev) => (prev ? null : prev));
+      }
+
+      if (parsed.modal === 'inquiry-edit') {
+        if (!parsed.modalId || parsed.modalId === 'new-haji' || parsed.modalId === 'new') {
+          if (!isSubAdminReadOnly()) setEditingInquiryModal('new-haji');
+        } else {
+          const found = inquiries.find((item) => item.id === parsed.modalId);
+          if (found) setEditingInquiryModal(found);
+        }
+      } else {
+        setEditingInquiryModal((prev) => (prev ? null : prev));
+      }
+    };
+
+    syncGlobalModalsFromRoute();
+    window.addEventListener('hashchange', syncGlobalModalsFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncGlobalModalsFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncGlobalModalsFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncGlobalModalsFromRoute);
+    };
+  }, [isAdminLoggedIn, services, galleryItems, teamMembers, reviews, inquiries]);
 
   // Sync state changes with localStorage
   useEffect(() => {

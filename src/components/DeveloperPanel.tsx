@@ -1,4 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import {
+  parseAppHash,
+  setModalQueryOnCurrentRoute,
+  ROUTE_CHANGE_EVENT,
+  DEV_SUB_TABS
+} from '../utils/adminRoutes';
 import { useAdmin } from '../context/AdminContext';
 import { useSite, type AdSlot, type DeveloperCredit } from '../context/SiteContext';
 import {
@@ -70,7 +76,31 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
     developerChangePassword
   } = useSite();
 
-  const [tab, setTab] = useState<'credit' | 'ads' | 'global' | 'source' | 'password'>('credit');
+  const [tab, setTab] = useState<'credit' | 'ads' | 'global' | 'source' | 'password'>(() => {
+    const parsed = parseAppHash();
+    const sub = parsed.params.sub;
+    if (sub && (DEV_SUB_TABS as readonly string[]).includes(sub)) {
+      return sub as 'credit' | 'ads' | 'global' | 'source' | 'password';
+    }
+    return 'credit';
+  });
+
+  useEffect(() => {
+    const syncDevSubTab = () => {
+      const parsed = parseAppHash();
+      if (parsed.modal !== 'developer') return;
+      const sub = parsed.params.sub;
+      if (sub && (DEV_SUB_TABS as readonly string[]).includes(sub)) {
+        setTab(sub as 'credit' | 'ads' | 'global' | 'source' | 'password');
+      }
+    };
+    window.addEventListener('hashchange', syncDevSubTab);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncDevSubTab);
+    return () => {
+      window.removeEventListener('hashchange', syncDevSubTab);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncDevSubTab);
+    };
+  }, []);
   const [credit, setCredit] = useState<DeveloperCredit>(developerCredit);
   const [savingCredit, setSavingCredit] = useState(false);
 
@@ -245,7 +275,11 @@ export const DeveloperPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =
             return (
               <button
                 key={t.id}
-                onClick={() => setTab(t.id as 'credit' | 'ads' | 'global' | 'source' | 'password')}
+                onClick={() => {
+                  const next = t.id as 'credit' | 'ads' | 'global' | 'source' | 'password';
+                  setTab(next);
+                  setModalQueryOnCurrentRoute('developer', null, { sub: next }, 'push');
+                }}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   active
                     ? 'bg-[#0B3D2E] text-[#C9A24B] shadow-md'

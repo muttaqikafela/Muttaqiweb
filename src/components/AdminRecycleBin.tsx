@@ -1,4 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import {
+  parseAppHash,
+  buildAdminHash,
+  navigateToHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT,
+  RECYCLE_SUB_TABS
+} from '../utils/adminRoutes';
 import { createPortal } from 'react-dom';
 import {
   Trash2,
@@ -64,7 +73,13 @@ export const AdminRecycleBin: React.FC = () => {
   const devMode = Boolean((isDeveloper || canManageEditLogs || canEditRecycleBin) && hasDeveloperSession());
   const canRestoreOrClean = Boolean(isSubAdmin || devMode);
 
-  const [activeSubTab, setActiveSubTab] = useState<'recycle' | 'edit-logs'>('recycle');
+  const [activeSubTab, setActiveSubTab] = useState<'recycle' | 'edit-logs'>(() => {
+    const parsed = parseAppHash();
+    if (parsed.adminTab === 'recycle-bin' && parsed.subTab && (RECYCLE_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+      return parsed.subTab as 'recycle' | 'edit-logs';
+    }
+    return 'recycle';
+  });
   const [searchTerm, setSearchTerm] = useState('');
   const [entityFilter, setEntityFilter] = useState<string>('all');
 
@@ -148,6 +163,7 @@ export const AdminRecycleBin: React.FC = () => {
     }
     setPayloadJsonError(null);
     setShowAdvancedPayload(false);
+    setModalQueryOnCurrentRoute('recycle-edit', item.id, undefined, 'push');
   };
 
   const handleSaveRecycleEdit = (e: React.FormEvent) => {
@@ -174,6 +190,7 @@ export const AdminRecycleBin: React.FC = () => {
       payload: parsedPayload
     });
     setEditingRecycleItem(null);
+    clearModalIfActive('recycle-edit', 'replace');
   };
 
   // Developer Edit Log Handlers
@@ -183,6 +200,7 @@ export const AdminRecycleBin: React.FC = () => {
       ...entry,
       diffs: (entry.diffs || []).map((d) => ({ ...d }))
     });
+    setModalQueryOnCurrentRoute('log-edit', entry.id, undefined, 'push');
   };
 
   const handleLogDiffChange = (idx: number, field: keyof EditLogDiff, value: string) => {
@@ -214,7 +232,56 @@ export const AdminRecycleBin: React.FC = () => {
     if (!devMode || !editingLog) return;
     updateEditLog(editingLog);
     setEditingLog(null);
+    clearModalIfActive('log-edit', 'replace');
   };
+
+  const syncedRecycleRouteRef = useRef<string>('');
+  useEffect(() => {
+    const syncRecycleFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || parsed.adminTab !== 'recycle-bin') return;
+      if (parsed.subTab && (RECYCLE_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+        setActiveSubTab(parsed.subTab as 'recycle' | 'edit-logs');
+      }
+      if (!devMode) return;
+      if (parsed.modal === 'recycle-edit' && parsed.modalId) {
+        const key = `${parsed.modal}:${parsed.modalId}`;
+        if (syncedRecycleRouteRef.current !== key) {
+          const found = recycleBin.find((r) => r.id === parsed.modalId);
+          if (found) {
+            syncedRecycleRouteRef.current = key;
+            setEditingRecycleItem({ ...found });
+            try {
+              setRecyclePayloadJson(JSON.stringify(found.payload || {}, null, 2));
+            } catch {
+              setRecyclePayloadJson('{}');
+            }
+          }
+        }
+      } else if (parsed.modal === 'log-edit' && parsed.modalId) {
+        const key = `${parsed.modal}:${parsed.modalId}`;
+        if (syncedRecycleRouteRef.current !== key) {
+          const found = editLogs.find((l) => l.id === parsed.modalId);
+          if (found) {
+            syncedRecycleRouteRef.current = key;
+            setEditingLog({ ...found, diffs: (found.diffs || []).map((d) => ({ ...d })) });
+          }
+        }
+      } else {
+        syncedRecycleRouteRef.current = '';
+        if (editingRecycleItem) setEditingRecycleItem(null);
+        if (editingLog) setEditingLog(null);
+      }
+    };
+
+    syncRecycleFromRoute();
+    window.addEventListener('hashchange', syncRecycleFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncRecycleFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRecycleFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncRecycleFromRoute);
+    };
+  }, [devMode, recycleBin, editLogs, editingRecycleItem, editingLog]);
 
   const handleDeleteLog = (entry: EditLogEntry) => {
     if (!devMode) return;
@@ -336,6 +403,7 @@ export const AdminRecycleBin: React.FC = () => {
             type="button"
             onClick={() => {
               setActiveSubTab('recycle');
+              navigateToHash(buildAdminHash({ tab: 'recycle-bin', subTab: 'recycle' }), 'push');
               setEntityFilter('all');
             }}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer ${
@@ -361,6 +429,7 @@ export const AdminRecycleBin: React.FC = () => {
             type="button"
             onClick={() => {
               setActiveSubTab('edit-logs');
+              navigateToHash(buildAdminHash({ tab: 'recycle-bin', subTab: 'edit-logs' }), 'push');
               setEntityFilter('all');
             }}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer ${
@@ -658,7 +727,10 @@ export const AdminRecycleBin: React.FC = () => {
         createPortal(
           <div
             className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
-            onClick={() => setEditingRecycleItem(null)}
+            onClick={() => {
+              setEditingRecycleItem(null);
+              clearModalIfActive('recycle-edit', 'replace');
+            }}
           >
             <form
               onSubmit={handleSaveRecycleEdit}
@@ -675,7 +747,10 @@ export const AdminRecycleBin: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setEditingRecycleItem(null)}
+                  onClick={() => {
+                    setEditingRecycleItem(null);
+                    clearModalIfActive('recycle-edit', 'replace');
+                  }}
                   className="p-1.5 rounded-lg text-stone-300 hover:text-white hover:bg-white/10 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -789,7 +864,10 @@ export const AdminRecycleBin: React.FC = () => {
               <div className="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-end gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setEditingRecycleItem(null)}
+                  onClick={() => {
+                    setEditingRecycleItem(null);
+                    clearModalIfActive('recycle-edit', 'replace');
+                  }}
                   className="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer"
                 >
                   বাতিল
@@ -814,7 +892,10 @@ export const AdminRecycleBin: React.FC = () => {
         createPortal(
           <div
             className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
-            onClick={() => setEditingLog(null)}
+            onClick={() => {
+              setEditingLog(null);
+              clearModalIfActive('log-edit', 'replace');
+            }}
           >
             <form
               onSubmit={handleSaveLogEdit}
@@ -831,7 +912,10 @@ export const AdminRecycleBin: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setEditingLog(null)}
+                  onClick={() => {
+                    setEditingLog(null);
+                    clearModalIfActive('log-edit', 'replace');
+                  }}
                   className="p-1.5 rounded-lg text-stone-300 hover:text-white hover:bg-white/10 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -962,7 +1046,10 @@ export const AdminRecycleBin: React.FC = () => {
               <div className="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-end gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setEditingLog(null)}
+                  onClick={() => {
+                    setEditingLog(null);
+                    clearModalIfActive('log-edit', 'replace');
+                  }}
                   className="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer"
                 >
                   বাতিল

@@ -1,4 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  parseAppHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT
+} from '../utils/adminRoutes';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
 import { SubAdminUser, SubAdminModuleRole } from '../types';
@@ -154,6 +160,7 @@ export const AdminSubAdminManager: React.FC = () => {
     });
     setFormError('');
     setModalOpen(true);
+    setModalQueryOnCurrentRoute('staff-edit', 'new', { role }, 'push');
   };
 
   const handleOpenEditModal = (sub: SubAdminUser) => {
@@ -187,7 +194,70 @@ export const AdminSubAdminManager: React.FC = () => {
     });
     setFormError('');
     setModalOpen(true);
+    setModalQueryOnCurrentRoute('staff-edit', sub.id, undefined, 'push');
   };
+
+  const syncedStaffRouteRef = useRef<string>('');
+  useEffect(() => {
+    const syncStaffModalFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || parsed.adminTab !== 'sub-admins') return;
+      if (parsed.modal === 'staff-edit') {
+        const key = `${parsed.modal}:${parsed.modalId || 'new'}:${parsed.params.role || ''}`;
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          if (syncedStaffRouteRef.current !== key || !modalOpen) {
+            syncedStaffRouteRef.current = key;
+            const roleParam: 'sub_admin' | 'employee' = parsed.params.role === 'employee' || (isSubAdmin && !isDeveloper) ? 'employee' : 'sub_admin';
+            setEditingSubAdmin(null);
+            setFormData((prev) => ({ ...prev, role: roleParam }));
+            setFormError('');
+            setModalOpen(true);
+          }
+        } else {
+          const found = subAdmins.find((s) => s.id === parsed.modalId);
+          if (found && syncedStaffRouteRef.current !== key) {
+            syncedStaffRouteRef.current = key;
+            const isEmp = isEmployeeRecord(found);
+            const resolvedRole: 'sub_admin' | 'employee' = isEmp ? 'employee' : 'sub_admin';
+            const perms = found.permissions && found.permissions.length > 0 ? found.permissions : ['haji-registrations'];
+            const roles: Record<string, SubAdminModuleRole> = {};
+            perms.forEach((p) => {
+              roles[p] = found.moduleRoles?.[p] || 'editor';
+            });
+            setEditingSubAdmin(found);
+            setFormData({
+              role: resolvedRole,
+              englishName: found.englishName || '',
+              username: found.username || (found.email || '').split('@')[0] || '',
+              designation: found.designation || (isEmp ? 'কর্মচারী' : 'সাব-এডমিন'),
+              email: found.email || '',
+              password: found.password || '',
+              phone: found.phone || '',
+              photoUrl: found.photoUrl || '',
+              permissions: perms,
+              canAdd: found.canAdd !== undefined ? found.canAdd : true,
+              canEdit: found.canEdit !== undefined ? found.canEdit : true,
+              canDelete: found.canDelete !== undefined ? found.canDelete : isEmp,
+              moduleRoles: roles
+            });
+            setFormError('');
+            setModalOpen(true);
+          }
+        }
+      } else {
+        syncedStaffRouteRef.current = '';
+        if (modalOpen) setModalOpen(false);
+      }
+    };
+
+    syncStaffModalFromRoute();
+    window.addEventListener('hashchange', syncStaffModalFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncStaffModalFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncStaffModalFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncStaffModalFromRoute);
+    };
+  }, [subAdmins, modalOpen, isSubAdmin, isDeveloper]);
 
   const handleStaffPhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -375,6 +445,7 @@ export const AdminSubAdminManager: React.FC = () => {
     }
 
     setModalOpen(false);
+    clearModalIfActive('staff-edit', 'replace');
   };
 
   const handleDelete = (sub: SubAdminUser) => {
@@ -836,7 +907,10 @@ export const AdminSubAdminManager: React.FC = () => {
           <div className={`bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl relative border-2 max-h-[92vh] overflow-y-auto ${formData.role === 'employee' ? 'border-blue-400' : 'border-purple-300'}`}>
             <button
               type="button"
-              onClick={() => setModalOpen(false)}
+              onClick={() => {
+                setModalOpen(false);
+                clearModalIfActive('staff-edit', 'replace');
+              }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -1256,7 +1330,10 @@ export const AdminSubAdminManager: React.FC = () => {
               <div className="flex justify-end gap-2.5 pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => {
+                    setModalOpen(false);
+                    clearModalIfActive('staff-edit', 'replace');
+                  }}
                   className="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-semibold cursor-pointer"
                 >
                   বাতিল

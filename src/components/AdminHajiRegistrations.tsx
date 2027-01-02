@@ -1,4 +1,13 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import {
+  parseAppHash,
+  buildAdminHash,
+  navigateToHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT,
+  HAJI_REG_SUB_TABS
+} from '../utils/adminRoutes';
 import { createPortal } from 'react-dom';
 import { HajiFinanceRecord, InquiryItem, KafelaGroup, PaymentMethod, PaymentRecord, PilgrimExpenseCategory, PilgrimExpenseItem } from '../types';
 import { useAdmin } from '../context/AdminContext';
@@ -210,6 +219,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
     setExpVoucher('');
     setExpNote('');
     setExpenseModalHaji(haji);
+    setModalQueryOnCurrentRoute('haji-expense', haji.id, undefined, 'push');
   };
 
   useEffect(() => {
@@ -282,6 +292,81 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
     category: 'হজ্ব ও ওমরাহ',
     departureDate: ''
   });
+
+  const syncedHajiRegRouteRef = useRef<string>('');
+  useEffect(() => {
+    const syncHajiRegFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || parsed.adminTab !== 'haji-registrations') return;
+      if (parsed.subTab && (HAJI_REG_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+        if (parsed.subTab === 'primary') {
+          setDrillType(null);
+          setShowPrimaryHajiView(true);
+        } else {
+          setShowPrimaryHajiView(false);
+          setDrillType(parsed.subTab as 'hajj' | 'umrah');
+        }
+      }
+      if (parsed.modal === 'haji-profile' && parsed.modalId) {
+        const key = `${parsed.modal}:${parsed.modalId}`;
+        if (syncedHajiRegRouteRef.current !== key) {
+          const found = inquiries.find((i) => i.id === parsed.modalId || i.hajiUserId === parsed.modalId || i.registrationRef === parsed.modalId);
+          if (found) {
+            syncedHajiRegRouteRef.current = key;
+            setSelectedProfileHaji(found);
+          }
+        }
+      } else if (parsed.modal === 'haji-expense' && parsed.modalId) {
+        const key = `${parsed.modal}:${parsed.modalId}`;
+        if (syncedHajiRegRouteRef.current !== key) {
+          const found = inquiries.find((i) => i.id === parsed.modalId || i.hajiUserId === parsed.modalId || i.registrationRef === parsed.modalId);
+          if (found) {
+            syncedHajiRegRouteRef.current = key;
+            setExpenseModalHaji(found);
+          }
+        }
+      } else if (parsed.modal === 'group-edit') {
+        const key = `${parsed.modal}:${parsed.modalId || 'new'}`;
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          if (syncedHajiRegRouteRef.current !== key || !groupModalOpen) {
+            syncedHajiRegRouteRef.current = key;
+            setEditingGroup(null);
+            setGroupModalOpen(true);
+          }
+        } else {
+          const foundGroup = kafelaGroups.find((g) => g.id === parsed.modalId);
+          if (foundGroup && syncedHajiRegRouteRef.current !== key) {
+            syncedHajiRegRouteRef.current = key;
+            setEditingGroup(foundGroup);
+            setGroupFormData({
+              name: foundGroup.name,
+              leader: foundGroup.leader || '',
+              maxCapacity: foundGroup.maxCapacity || 50,
+              category: foundGroup.category || 'হজ্ব ও ওমরাহ',
+              departureDate: foundGroup.departureDate || ''
+            });
+            setGroupModalOpen(true);
+          }
+        }
+      } else {
+        syncedHajiRegRouteRef.current = '';
+        if (selectedProfileHaji) setSelectedProfileHaji(null);
+        if (expenseModalHaji) setExpenseModalHaji(null);
+        if (groupModalOpen) {
+          setGroupModalOpen(false);
+          setEditingGroup(null);
+        }
+      }
+    };
+
+    syncHajiRegFromRoute();
+    window.addEventListener('hashchange', syncHajiRegFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncHajiRegFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncHajiRegFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncHajiRegFromRoute);
+    };
+  }, [inquiries, kafelaGroups, selectedProfileHaji, expenseModalHaji, groupModalOpen]);
 
   // Groups Occupancy calculations (প্রকৃত রেজিস্টার্ড হাজীদের ভিত্তিতে গতিশীল হিসাব)
   const groupsOccupancy = useMemo(
@@ -836,6 +921,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       departureDate: ''
     });
     setGroupModalOpen(true);
+    setModalQueryOnCurrentRoute('group-edit', 'new', undefined, 'push');
   };
 
   const handleOpenEditGroup = (group: KafelaGroup) => {
@@ -848,6 +934,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       departureDate: group.departureDate || ''
     });
     setGroupModalOpen(true);
+    setModalQueryOnCurrentRoute('group-edit', group.id, undefined, 'push');
   };
 
   const handleSaveGroup = (e: React.FormEvent) => {
@@ -890,6 +977,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
     }
     setEditingGroup(null);
     setGroupModalOpen(false);
+    clearModalIfActive('group-edit', 'replace');
   };
 
   const handleDeleteGroup = (group: KafelaGroup) => {
@@ -1009,7 +1097,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       return (
                         <div
                           key={haji.id}
-                          onClick={() => setSelectedProfileHaji(haji)}
+                          onClick={() => {
+                            setSelectedProfileHaji(haji);
+                            setModalQueryOnCurrentRoute('haji-profile', haji.id, undefined, 'push');
+                          }}
                           className="p-3 hover:bg-emerald-50/60 transition-colors cursor-pointer flex flex-wrap items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -1046,7 +1137,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           >
                             <button
                               type="button"
-                              onClick={() => setSelectedProfileHaji(haji)}
+                              onClick={() => {
+                                setSelectedProfileHaji(haji);
+                                setModalQueryOnCurrentRoute('haji-profile', haji.id, undefined, 'push');
+                              }}
                               className="px-2.5 py-1.5 rounded-lg bg-[#0B3D2E] hover:bg-[#184035] text-[#C9A24B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3 h-3" />
@@ -1109,6 +1203,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             <div
               onClick={() => {
                 setShowPrimaryHajiView(false);
+                navigateToHash(buildAdminHash({ tab: 'haji-registrations', subTab: 'hajj' }), 'push');
                 setDrillType('hajj');
                 setDrillYear(null);
                 setDrillGroup(null);
@@ -1140,6 +1235,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             <div
               onClick={() => {
                 setShowPrimaryHajiView(false);
+                navigateToHash(buildAdminHash({ tab: 'haji-registrations', subTab: 'umrah' }), 'push');
                 setDrillType('umrah');
                 setDrillYear(null);
                 setDrillGroup(null);
@@ -1174,6 +1270,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                 setDrillYear(null);
                 setDrillGroup(null);
                 setShowPrimaryHajiView(true);
+                navigateToHash(buildAdminHash({ tab: 'haji-registrations', subTab: 'primary' }), 'push');
               }}
               className="group bg-gradient-to-br from-teal-50/80 via-white to-stone-50 border-2 border-teal-300 hover:border-[#0B3D2E] hover:shadow-lg p-6 rounded-3xl transition-all cursor-pointer flex flex-col justify-between"
             >
@@ -1218,7 +1315,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => setShowPrimaryHajiView(false)}
+              onClick={() => {
+                setShowPrimaryHajiView(false);
+                navigateToHash(buildAdminHash({ tab: 'haji-registrations' }), 'push');
+              }}
               className="px-4 py-2 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-stone-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -1711,7 +1811,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                       <td className="py-2.5 px-2.5 align-top break-words">
                         <button
                           type="button"
-                          onClick={() => setSelectedProfileHaji(haji)}
+                          onClick={() => {
+                            setSelectedProfileHaji(haji);
+                            setModalQueryOnCurrentRoute('haji-profile', haji.id, undefined, 'push');
+                          }}
                           className="text-left group/btn cursor-pointer focus:outline-none flex items-start gap-2.5 w-full"
                           title="সম্পূর্ণ প্রোফাইল দেখতে ক্লিক করুন"
                         >
@@ -1916,7 +2019,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                           />
                           <button
                             type="button"
-                            onClick={() => setSelectedProfileHaji(haji)}
+                            onClick={() => {
+                              setSelectedProfileHaji(haji);
+                              setModalQueryOnCurrentRoute('haji-profile', haji.id, undefined, 'push');
+                            }}
                             className="p-1 text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
                             title="সম্পূর্ণ প্রোফাইল দেখুন"
                           >
@@ -2043,7 +2149,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => setSelectedProfileHaji(haji)}
+                    onClick={() => {
+                      setSelectedProfileHaji(haji);
+                      setModalQueryOnCurrentRoute('haji-profile', haji.id, undefined, 'push');
+                    }}
                     className="text-left w-full group/btn cursor-pointer mb-2 flex items-start gap-2.5"
                   >
                     <div className="w-11 h-11 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
@@ -2175,7 +2284,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   <div className="flex items-center justify-between pt-2 border-t border-stone-100">
                     <button
                       type="button"
-                      onClick={() => setSelectedProfileHaji(haji)}
+                      onClick={() => {
+                        setSelectedProfileHaji(haji);
+                        setModalQueryOnCurrentRoute('haji-profile', haji.id, undefined, 'push');
+                      }}
                       className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" /> সম্পূর্ণ প্রোফাইল
@@ -2259,7 +2371,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       {/* FULL HAJI PROFILE MODAL (shared compact full-view modal) */}
       <HajiProfileViewModal
         haji={activeProfileHaji}
-        onClose={() => setSelectedProfileHaji(null)}
+        onClose={() => {
+          setSelectedProfileHaji(null);
+          clearModalIfActive('haji-profile', 'replace');
+        }}
         onOpenPrint={openPrintSelector}
         onOpenIdCard={setIdCardHaji}
         onOpenExpense={openHajiExpenseModal}
@@ -2270,7 +2385,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
       {/* Pilgrim Expense Modal (exact same form as আয়-ব্যয় কস্ট ক্যালকুলেটর) */}
       <ManualPilgrimExpenseModal
         isOpen={Boolean(activeExpenseHaji)}
-        onClose={() => setExpenseModalHaji(null)}
+        onClose={() => {
+          setExpenseModalHaji(null);
+          clearModalIfActive('haji-expense', 'replace');
+        }}
         preselectedInquiry={activeExpenseHaji}
         pilgrimExpenseType={activeExpenseHaji ? getRegistrationType(activeExpenseHaji) : null}
       />
@@ -3292,7 +3410,10 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative border-2 border-purple-300">
             <button
               type="button"
-              onClick={() => setGroupModalOpen(false)}
+              onClick={() => {
+                setGroupModalOpen(false);
+                clearModalIfActive('group-edit', 'replace');
+              }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -3396,6 +3517,7 @@ export const AdminHajiRegistrations: React.FC<AdminHajiRegistrationsProps> = ({
                   onClick={() => {
                     setEditingGroup(null);
                     setGroupModalOpen(false);
+                    clearModalIfActive('group-edit', 'replace');
                   }}
                   className="px-4 py-2 text-stone-600 hover:bg-stone-100 rounded-xl font-semibold cursor-pointer"
                 >

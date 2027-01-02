@@ -1,4 +1,10 @@
-import React, { useState, useId } from 'react';
+import React, { useState, useId, useEffect, useRef } from 'react';
+import {
+  parseAppHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT
+} from '../utils/adminRoutes';
 import {
   Bell,
   Pin,
@@ -308,6 +314,7 @@ export const AdminNoticeManager: React.FC = () => {
     setFormIsActive(true);
     setHasPhoto(false);
     setIsEditorOpen(true);
+    setModalQueryOnCurrentRoute('notice-edit', 'new', undefined, 'push');
   };
 
   const handleOpenEditModal = (notice: NoticeItem) => {
@@ -321,7 +328,59 @@ export const AdminNoticeManager: React.FC = () => {
     setFormIsActive(notice.isActive !== false);
     setHasPhoto(!!notice.imageUrl);
     setIsEditorOpen(true);
+    setModalQueryOnCurrentRoute('notice-edit', notice.id, undefined, 'push');
   };
+
+  const syncedNoticeRouteRef = useRef<string>('');
+  useEffect(() => {
+    const syncNoticeModalFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || parsed.adminTab !== 'notices') return;
+      if (parsed.modal === 'notice-edit') {
+        const key = `${parsed.modal}:${parsed.modalId || 'new'}`;
+        if (syncedNoticeRouteRef.current === key && isEditorOpen) return;
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          syncedNoticeRouteRef.current = key;
+          setEditingNotice(null);
+          setFormTitle('');
+          setFormContent('');
+          setFormCategory('general');
+          setFormDate(new Date().toISOString().split('T')[0]);
+          setFormImageUrl('');
+          setFormIsPinned(false);
+          setFormIsActive(true);
+          setHasPhoto(false);
+          setIsEditorOpen(true);
+        } else {
+          const found = notices.find((n) => n.id === parsed.modalId);
+          if (found) {
+            syncedNoticeRouteRef.current = key;
+            setEditingNotice(found);
+            setFormTitle(found.title);
+            setFormContent(found.content);
+            setFormCategory(found.category);
+            setFormDate(found.date);
+            setFormImageUrl(found.imageUrl || '');
+            setFormIsPinned(!!found.isPinned);
+            setFormIsActive(found.isActive !== false);
+            setHasPhoto(!!found.imageUrl);
+            setIsEditorOpen(true);
+          }
+        }
+      } else {
+        syncedNoticeRouteRef.current = '';
+        if (isEditorOpen) setIsEditorOpen(false);
+      }
+    };
+
+    syncNoticeModalFromRoute();
+    window.addEventListener('hashchange', syncNoticeModalFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncNoticeModalFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncNoticeModalFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncNoticeModalFromRoute);
+    };
+  }, [notices, isEditorOpen]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -375,6 +434,7 @@ export const AdminNoticeManager: React.FC = () => {
     }
 
     setIsEditorOpen(false);
+    clearModalIfActive('notice-edit', 'replace');
   };
 
   const handleDeleteNotice = (notice: NoticeItem) => {
@@ -1148,7 +1208,10 @@ export const AdminNoticeManager: React.FC = () => {
       {isEditorOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-          onClick={() => setIsEditorOpen(false)}
+          onClick={() => {
+            setIsEditorOpen(false);
+            clearModalIfActive('notice-edit', 'replace');
+          }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1165,7 +1228,10 @@ export const AdminNoticeManager: React.FC = () => {
                 </p>
               </div>
               <button
-                onClick={() => setIsEditorOpen(false)}
+                onClick={() => {
+                  setIsEditorOpen(false);
+                  clearModalIfActive('notice-edit', 'replace');
+                }}
                 className="p-1.5 text-stone-300 hover:text-white rounded-full hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
@@ -1306,7 +1372,10 @@ export const AdminNoticeManager: React.FC = () => {
               <div className="pt-3 border-t border-stone-200 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsEditorOpen(false)}
+                  onClick={() => {
+                    setIsEditorOpen(false);
+                    clearModalIfActive('notice-edit', 'replace');
+                  }}
                   className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold"
                 >
                   বাতিল

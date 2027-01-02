@@ -1,4 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  parseAppHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT
+} from '../utils/adminRoutes';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -130,6 +136,23 @@ export const LiveChatWidget: React.FC = () => {
   const { siteSettings } = useSite();
 
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const syncChatRoute = () => {
+      if (!isAdminLoggedIn) return;
+      const parsed = parseAppHash();
+      if (parsed.page === 'admin' && parsed.modal === 'chat-inbox') {
+        setIsOpen(true);
+      }
+    };
+    syncChatRoute();
+    window.addEventListener('hashchange', syncChatRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncChatRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncChatRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncChatRoute);
+    };
+  }, [isAdminLoggedIn]);
   const [draft, setDraft] = useState('');
   const [showContactBar, setShowContactBar] = useState(false);
   const [cloudApiActive, setCloudApiActive] = useState(false);
@@ -654,7 +677,10 @@ export const LiveChatWidget: React.FC = () => {
                   )}
                   <button
                     type="button"
-                    onClick={() => setIsOpen(false)}
+                    onClick={() => {
+                      setIsOpen(false);
+                      clearModalIfActive('chat-inbox', 'replace');
+                    }}
                     title="বন্ধ করুন"
                     aria-label="চ্যাট বন্ধ করুন"
                     className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
@@ -832,7 +858,10 @@ export const LiveChatWidget: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setIsOpen(false)}
+                    onClick={() => {
+                      setIsOpen(false);
+                      clearModalIfActive('chat-inbox', 'replace');
+                    }}
                     title="বন্ধ করুন"
                     aria-label="চ্যাট বন্ধ করুন"
                     className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
@@ -993,7 +1022,14 @@ export const LiveChatWidget: React.FC = () => {
       {/* Floating Launcher Pill */}
       <button
         type="button"
-        onClick={() => setIsOpen((v) => !v)}
+        onClick={() => {
+          const next = !isOpen;
+          setIsOpen(next);
+          if (isAdminLoggedIn) {
+            if (next) setModalQueryOnCurrentRoute('chat-inbox', null, undefined, 'push');
+            else clearModalIfActive('chat-inbox', 'replace');
+          }
+        }}
         aria-expanded={isOpen}
         aria-label={
           isAdminLoggedIn

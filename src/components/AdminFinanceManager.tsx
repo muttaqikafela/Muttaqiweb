@@ -1,4 +1,13 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import {
+  parseAppHash,
+  buildAdminHash,
+  navigateToHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT,
+  FINANCE_SUB_TABS
+} from '../utils/adminRoutes';
 import { createPortal } from 'react-dom';
 import { useAdmin } from '../context/AdminContext';
 import { useSite } from '../context/SiteContext';
@@ -207,7 +216,13 @@ export const AdminFinanceManager: React.FC = () => {
 
   // Sub-tabs grouped under Overview, Income Calculator, and Cost Calculator
   type FinanceTab = 'overview' | 'hajj' | 'umrah' | 'other-income' | 'pilgrim-expenses' | 'other-expense';
-  const [activeTab, setActiveTab] = useState<FinanceTab>('overview');
+  const [activeTab, setActiveTab] = useState<FinanceTab>(() => {
+    const parsed = parseAppHash();
+    if (parsed.adminTab === 'finance' && parsed.subTab && (FINANCE_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+      return parsed.subTab as FinanceTab;
+    }
+    return 'overview';
+  });
   const [pilgrimExpenseType, setPilgrimExpenseType] = useState<HajjType | null>(null);
   const [isGeneratingExpensePdf, setIsGeneratingExpensePdf] = useState(false);
   const inlineOfficeFormRef = useRef<HTMLFormElement | null>(null);
@@ -1330,6 +1345,7 @@ export const AdminFinanceManager: React.FC = () => {
   // Open Payment Modal (টাকা জমা গ্রহণ ও মানি রিসিট আপলোড)
   const handleOpenPaymentModal = (record: HajiFinanceRecord) => {
     setPaymentModalHaji(record);
+    setModalQueryOnCurrentRoute('pilgrim-payment', record.id, undefined, 'push');
     setPaymentAmountInput(record.dueAmount > 0 ? record.dueAmount : 0);
     setPaymentDateInput(new Date().toISOString().split('T')[0]);
     setPaymentMethodInput('bank');
@@ -1365,12 +1381,14 @@ export const AdminFinanceManager: React.FC = () => {
     });
 
     setPaymentModalHaji(null);
+    clearModalIfActive('pilgrim-payment', 'replace');
   };
 
   // Open Haji Financial Account Edit Modal (উভয় শীটে সিঙ্কসহ রেজিস্ট্রেশন ফি, ছাড় ও জমার হিসাব সম্পাদনা)
   const handleOpenFinanceEditModal = (record: HajiFinanceRecord) => {
     const liveRec = hajiFinanceRecords.find((r) => r.id === record.id) || record;
     setEditFinanceHaji(liveRec);
+    setModalQueryOnCurrentRoute('pilgrim-finance-edit', liveRec.id, undefined, 'push');
     const grossPrice =
       Number(liveRec.packagePrice || 0) ||
       Number(liveRec.finalTotalAmount || 0) + Number(liveRec.discountAmount || 0);
@@ -1468,11 +1486,13 @@ export const AdminFinanceManager: React.FC = () => {
     );
 
     setEditFinanceHaji(null);
+    clearModalIfActive('pilgrim-finance-edit', 'replace');
   };
 
   // Open Expense Editing Modal
   const handleOpenExpenseModal = (record: HajiFinanceRecord) => {
     setExpenseModalHaji(record);
+    setModalQueryOnCurrentRoute('pilgrim-expense', record.id, undefined, 'push');
     const expenses = Array.isArray(record.expenses) ? record.expenses : [];
     setEditedExpenses(JSON.parse(JSON.stringify(expenses)));
   };
@@ -1533,6 +1553,7 @@ export const AdminFinanceManager: React.FC = () => {
       }));
     updatePilgrimExpenses(expenseModalHaji.id, cleanedExpenses);
     setExpenseModalHaji(null);
+    clearModalIfActive('pilgrim-expense', 'replace');
   };
 
   const handleManualExpenseReceiptUpload = async (lineKey: string, file: File | null) => {
@@ -1765,6 +1786,7 @@ export const AdminFinanceManager: React.FC = () => {
     });
 
     setIsAddPilgrimModalOpen(false);
+    clearModalIfActive('add-pilgrim', 'replace');
     setNewPilgrimName('');
     setNewPilgrimPhone('');
     setNewPilgrimNid('');
@@ -1789,6 +1811,7 @@ export const AdminFinanceManager: React.FC = () => {
     setIsOfficeReceiptRemoved(false);
     setOfficeExpCategory(entryType === 'income' ? 'consultancy_fee' : 'rent');
     setIsOfficeExpModalOpen(true);
+    setModalQueryOnCurrentRoute('office-expense', null, { type: entryType, overhead: overheadType }, 'push');
   };
 
   const openOfficeExpenseEditor = (expense: OfficeExpense) => {
@@ -1808,6 +1831,7 @@ export const AdminFinanceManager: React.FC = () => {
     setOfficeReceiptMimeType(expense.receiptMimeType || '');
     setIsOfficeReceiptRemoved(false);
     setIsOfficeExpModalOpen(true);
+    setModalQueryOnCurrentRoute('office-expense-edit', expense.id, undefined, 'push');
   };
 
   const handleOfficeReceiptUpload = async (file: File | null) => {
@@ -1862,6 +1886,7 @@ export const AdminFinanceManager: React.FC = () => {
     }
 
     setIsOfficeExpModalOpen(false);
+    clearModalIfActive(['office-expense', 'office-expense-edit'], 'replace');
     setOfficeExpTitle('');
     setOfficeExpAmount(0);
     setOfficeExpVoucher('');
@@ -1878,6 +1903,127 @@ export const AdminFinanceManager: React.FC = () => {
     if (editingOfficeExpense) showToast('এন্ট্রিটি সফলভাবে আপডেট হয়েছে!');
     else showToast(`${savedEntryType === 'income' ? 'অন্যান্য আয়' : 'অন্যান্য ব্যয়'} সফলভাবে সংরক্ষিত হয়েছে!`);
   };
+
+  const navigateFinanceTab = (tab: FinanceTab) => {
+    setActiveTab(tab);
+    navigateToHash(buildAdminHash({ tab: 'finance', subTab: tab }), 'push');
+  };
+
+  const syncedFinanceRouteRef = useRef<string>('');
+  useEffect(() => {
+    const syncFinanceFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || parsed.adminTab !== 'finance') return;
+
+      if (parsed.subTab && (FINANCE_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+        setActiveTab(parsed.subTab as FinanceTab);
+      }
+
+      const key = `${parsed.modal || ''}:${parsed.modalId || ''}`;
+      if (parsed.modal === 'add-pilgrim') {
+        if (!isAddPilgrimModalOpen) setIsAddPilgrimModalOpen(true);
+      } else if (isAddPilgrimModalOpen) {
+        setIsAddPilgrimModalOpen(false);
+      }
+
+      if (parsed.modal === 'manual-expense') {
+        if (!isManualPilgrimExpenseModalOpen) setIsManualPilgrimExpenseModalOpen(true);
+      } else if (isManualPilgrimExpenseModalOpen) {
+        setIsManualPilgrimExpenseModalOpen(false);
+      }
+
+      if (parsed.modal === 'office-expense') {
+        if (syncedFinanceRouteRef.current !== key || !isOfficeExpModalOpen) {
+          syncedFinanceRouteRef.current = key;
+          setEditingOfficeExpense(null);
+          setOfficeEntryType(parsed.params.type === 'income' ? 'income' : 'expense');
+          setIsOfficeExpModalOpen(true);
+        }
+      } else if (parsed.modal === 'office-expense-edit' && parsed.modalId) {
+        const foundExp = officeExpenses.find((e) => e.id === parsed.modalId);
+        if (foundExp && syncedFinanceRouteRef.current !== key) {
+          syncedFinanceRouteRef.current = key;
+          setEditingOfficeExpense(foundExp);
+          setOfficeEntryType(foundExp.entryType === 'income' ? 'income' : 'expense');
+          setOfficeExpTitle(foundExp.title);
+          setOfficeExpCategory(foundExp.category);
+          setOfficeExpAmount(Number(foundExp.amount) || 0);
+          setOfficeExpDate(foundExp.date || new Date().toISOString().split('T')[0]);
+          setOfficeExpType(foundExp.expenseType || 'general');
+          setOfficeExpVoucher(foundExp.voucherNo || '');
+          setOfficeExpPayer(foundExp.paidBy || '');
+          setOfficeExpNote(foundExp.note || '');
+          setIsOfficeExpModalOpen(true);
+        }
+      } else if (isOfficeExpModalOpen) {
+        setIsOfficeExpModalOpen(false);
+      }
+
+      if (parsed.modal === 'pilgrim-payment' && parsed.modalId) {
+        const foundRec = hajiFinanceRecords.find((r) => r.id === parsed.modalId);
+        if (foundRec && syncedFinanceRouteRef.current !== key) {
+          syncedFinanceRouteRef.current = key;
+          setPaymentModalHaji(foundRec);
+          setPaymentAmountInput(foundRec.dueAmount > 0 ? foundRec.dueAmount : 0);
+        }
+      } else if (paymentModalHaji && parsed.modal !== 'receipt') {
+        setPaymentModalHaji(null);
+      }
+
+      if (parsed.modal === 'pilgrim-expense' && parsed.modalId) {
+        const foundRec = hajiFinanceRecords.find((r) => r.id === parsed.modalId);
+        if (foundRec && syncedFinanceRouteRef.current !== key) {
+          syncedFinanceRouteRef.current = key;
+          setExpenseModalHaji(foundRec);
+          setEditedExpenses(JSON.parse(JSON.stringify(Array.isArray(foundRec.expenses) ? foundRec.expenses : [])));
+        }
+      } else if (expenseModalHaji) {
+        setExpenseModalHaji(null);
+      }
+
+      if (parsed.modal === 'pilgrim-profile' && parsed.modalId) {
+        const foundRec = hajiFinanceRecords.find((r) => r.id === parsed.modalId);
+        if (foundRec && syncedFinanceRouteRef.current !== key) {
+          syncedFinanceRouteRef.current = key;
+          setProfilePilgrim(foundRec);
+        }
+      } else if (profilePilgrim && parsed.modal !== 'receipt') {
+        setProfilePilgrim(null);
+      }
+
+      if (parsed.modal === 'pilgrim-finance-edit' && parsed.modalId) {
+        const foundRec = hajiFinanceRecords.find((r) => r.id === parsed.modalId);
+        if (foundRec && syncedFinanceRouteRef.current !== key) {
+          syncedFinanceRouteRef.current = key;
+          setEditFinanceHaji(foundRec);
+        }
+      } else if (editFinanceHaji) {
+        setEditFinanceHaji(null);
+      }
+
+      if (!parsed.modal) {
+        syncedFinanceRouteRef.current = '';
+      }
+    };
+
+    syncFinanceFromRoute();
+    window.addEventListener('hashchange', syncFinanceFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncFinanceFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncFinanceFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncFinanceFromRoute);
+    };
+  }, [
+    hajiFinanceRecords,
+    officeExpenses,
+    isAddPilgrimModalOpen,
+    isManualPilgrimExpenseModalOpen,
+    isOfficeExpModalOpen,
+    paymentModalHaji,
+    expenseModalHaji,
+    profilePilgrim,
+    editFinanceHaji
+  ]);
 
   const resetInlineOfficeForm = (targetType: 'income' | 'expense') => {
     setEditingOfficeExpense(null);
@@ -1936,10 +2082,10 @@ export const AdminFinanceManager: React.FC = () => {
                     } else if (finDrillYear !== null) {
                       setFinDrillYear(null);
                     } else {
-                      setActiveTab('overview');
+                      navigateFinanceTab('overview');
                     }
                   } else {
-                    setActiveTab('overview');
+                    navigateFinanceTab('overview');
                   }
                 }}
                 title="পিছনে যান"
@@ -1954,7 +2100,7 @@ export const AdminFinanceManager: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setActiveTab('overview');
+                navigateFinanceTab('overview');
                 setSearchTerm('');
               }}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -1976,7 +2122,7 @@ export const AdminFinanceManager: React.FC = () => {
               type="button"
               onClick={() => {
                 if (activeTab !== 'hajj' && activeTab !== 'umrah' && activeTab !== 'other-income') {
-                  setActiveTab('hajj');
+                  navigateFinanceTab('hajj');
                   setFinDrillYear(null);
                   setFinDrillGroup(null);
                   setSearchTerm('');
@@ -2001,7 +2147,7 @@ export const AdminFinanceManager: React.FC = () => {
               type="button"
               onClick={() => {
                 if (activeTab !== 'pilgrim-expenses' && activeTab !== 'other-expense') {
-                  setActiveTab('pilgrim-expenses');
+                  navigateFinanceTab('pilgrim-expenses');
                   setPilgrimExpenseType(null);
                   setSearchTerm('');
                 }
@@ -2039,7 +2185,7 @@ export const AdminFinanceManager: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setActiveTab('hajj');
+                navigateFinanceTab('hajj');
                 setFinDrillYear(null);
                 setFinDrillGroup(null);
                 setSearchTerm('');
@@ -2062,7 +2208,7 @@ export const AdminFinanceManager: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setActiveTab('umrah');
+                navigateFinanceTab('umrah');
                 setFinDrillYear(null);
                 setFinDrillGroup(null);
                 setSearchTerm('');
@@ -2085,7 +2231,7 @@ export const AdminFinanceManager: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setActiveTab('other-income');
+                navigateFinanceTab('other-income');
                 resetInlineOfficeForm('income');
                 setSearchTerm('');
               }}
@@ -2107,7 +2253,7 @@ export const AdminFinanceManager: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setActiveTab('pilgrim-expenses');
+                navigateFinanceTab('pilgrim-expenses');
                 setPilgrimExpenseType(null);
                 setSearchTerm('');
               }}
@@ -2124,7 +2270,7 @@ export const AdminFinanceManager: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setActiveTab('other-expense');
+                navigateFinanceTab('other-expense');
                 resetInlineOfficeForm('expense');
                 setSearchTerm('');
               }}
@@ -2186,6 +2332,7 @@ export const AdminFinanceManager: React.FC = () => {
                       onClick={() => {
                         setNewPilgrimType(activeTab === 'umrah' ? 'umrah' : 'hajj');
                         setIsAddPilgrimModalOpen(true);
+                        setModalQueryOnCurrentRoute('add-pilgrim', null, undefined, 'push');
                       }}
                       className="px-2.5 py-1 rounded-lg bg-[#C9A24B] hover:bg-[#e5c284] text-[#0B3D2E] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
                     >
@@ -2209,7 +2356,10 @@ export const AdminFinanceManager: React.FC = () => {
                       return (
                         <div
                           key={rec.id}
-                          onClick={() => setProfilePilgrim(rec)}
+                          onClick={() => {
+                            setProfilePilgrim(rec);
+                            setModalQueryOnCurrentRoute('pilgrim-profile', rec.id, undefined, 'push');
+                          }}
                           className="p-3 hover:bg-emerald-50/60 transition-colors cursor-pointer flex flex-wrap items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -2246,7 +2396,10 @@ export const AdminFinanceManager: React.FC = () => {
                           >
                             <button
                               type="button"
-                              onClick={() => setProfilePilgrim(rec)}
+                              onClick={() => {
+                                setProfilePilgrim(rec);
+                                setModalQueryOnCurrentRoute('pilgrim-profile', rec.id, undefined, 'push');
+                              }}
                               className="px-2.5 py-1.5 rounded-lg bg-[#0B3D2E] hover:bg-[#184035] text-[#C9A24B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3 h-3" />
@@ -2459,7 +2612,10 @@ export const AdminFinanceManager: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => setProfilePilgrim(record)}
+                        onClick={() => {
+                          setProfilePilgrim(record);
+                          setModalQueryOnCurrentRoute('pilgrim-profile', record.id, undefined, 'push');
+                        }}
                         className="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs flex items-center gap-1.5 border border-stone-200 cursor-pointer transition-colors"
                       >
                         <User className="w-3.5 h-3.5" />
@@ -2580,6 +2736,7 @@ export const AdminFinanceManager: React.FC = () => {
                       setManualExpenseDate(new Date().toISOString().split('T')[0]);
                       setManualExpenseNote('');
                       setIsManualPilgrimExpenseModalOpen(true);
+                      setModalQueryOnCurrentRoute('manual-expense', null, undefined, 'push');
                     }}
                     className="px-3 py-2 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
@@ -2863,7 +3020,7 @@ export const AdminFinanceManager: React.FC = () => {
                     key={pkg.key}
                     type="button"
                     onClick={() => {
-                      setActiveTab(pkg.type);
+                      navigateFinanceTab(pkg.type);
                       setFinViewMode('drill');
                       setFinDrillYear(pkg.year);
                       setFinDrillGroup(pkg.isRealGroup ? pkg.packageName : null);
@@ -3222,7 +3379,10 @@ export const AdminFinanceManager: React.FC = () => {
                             <>
                               <button
                                 type="button"
-                                onClick={() => setProfilePilgrim(record)}
+                                onClick={() => {
+                                  setProfilePilgrim(record);
+                                  setModalQueryOnCurrentRoute('pilgrim-profile', record.id, undefined, 'push');
+                                }}
                                 className={`w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center shrink-0 cursor-pointer border shadow-2xs ${
                                   record.hajiType === 'hajj'
                                     ? 'bg-amber-50 text-amber-900 border-amber-200'
@@ -3245,7 +3405,10 @@ export const AdminFinanceManager: React.FC = () => {
                                 <div className="flex flex-wrap items-center gap-2">
                                   <button
                                     type="button"
-                                    onClick={() => setProfilePilgrim(record)}
+                                    onClick={() => {
+                                      setProfilePilgrim(record);
+                                      setModalQueryOnCurrentRoute('pilgrim-profile', record.id, undefined, 'push');
+                                    }}
                                     className="font-extrabold text-stone-900 text-base hover:text-emerald-700 hover:underline cursor-pointer text-left flex items-center gap-1.5 group uppercase"
                                     title="হাজীর সম্পূর্ণ প্রোফাইল, তথ্য ও মানি রিসিট দেখতে ক্লিক করুন"
                                   >
@@ -3354,7 +3517,10 @@ export const AdminFinanceManager: React.FC = () => {
                           compact
                         />
                         <button
-                          onClick={() => setProfilePilgrim(record)}
+                          onClick={() => {
+                            setProfilePilgrim(record);
+                            setModalQueryOnCurrentRoute('pilgrim-profile', record.id, undefined, 'push');
+                          }}
                           className="px-2.5 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-xs"
                           title="হাজীর সম্পূর্ণ প্রোফাইল ও বিবরণী দেখুন"
                         >
@@ -4198,7 +4364,10 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setEditFinanceHaji(null)}
+                  onClick={() => {
+                    setEditFinanceHaji(null);
+                    clearModalIfActive('pilgrim-finance-edit', 'replace');
+                  }}
                   className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -4299,7 +4468,10 @@ export const AdminFinanceManager: React.FC = () => {
                 <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
                   <button
                     type="button"
-                    onClick={() => setEditFinanceHaji(null)}
+                    onClick={() => {
+                      setEditFinanceHaji(null);
+                      clearModalIfActive('pilgrim-finance-edit', 'replace');
+                    }}
                     className="px-4 py-2 text-xs font-bold text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-xl cursor-pointer transition-colors"
                   >
                     বাতিল
@@ -4335,7 +4507,10 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
               </div>
               <button
-                onClick={() => setPaymentModalHaji(null)}
+                onClick={() => {
+                  setPaymentModalHaji(null);
+                  clearModalIfActive('pilgrim-payment', 'replace');
+                }}
                 className="text-stone-400 hover:text-stone-700 text-lg cursor-pointer"
               >
                 ✕
@@ -4521,7 +4696,10 @@ export const AdminFinanceManager: React.FC = () => {
               <div className="pt-2 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setPaymentModalHaji(null)}
+                  onClick={() => {
+                    setPaymentModalHaji(null);
+                    clearModalIfActive('pilgrim-payment', 'replace');
+                  }}
                   className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
                 >
                   বাতিল
@@ -4554,7 +4732,10 @@ export const AdminFinanceManager: React.FC = () => {
                 </p>
               </div>
               <button
-                onClick={() => setExpenseModalHaji(null)}
+                onClick={() => {
+                  setExpenseModalHaji(null);
+                  clearModalIfActive('pilgrim-expense', 'replace');
+                }}
                 className="text-stone-400 hover:text-stone-700 text-lg cursor-pointer"
               >
                 ✕
@@ -4633,7 +4814,10 @@ export const AdminFinanceManager: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setExpenseModalHaji(null)}
+                  onClick={() => {
+                    setExpenseModalHaji(null);
+                    clearModalIfActive('pilgrim-expense', 'replace');
+                  }}
                   className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
                 >
                   বাতিল
@@ -4653,7 +4837,10 @@ export const AdminFinanceManager: React.FC = () => {
 
       <ManualPilgrimExpenseModal
         isOpen={isManualPilgrimExpenseModalOpen}
-        onClose={() => setIsManualPilgrimExpenseModalOpen(false)}
+        onClose={() => {
+          setIsManualPilgrimExpenseModalOpen(false);
+          clearModalIfActive('manual-expense', 'replace');
+        }}
         pilgrimExpenseType={pilgrimExpenseType}
         candidates={manualExpenseCandidates}
         getDisplayId={getUnifiedHajiId}
@@ -4680,7 +4867,10 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
               </div>
               <button
-                onClick={() => setIsAddPilgrimModalOpen(false)}
+                onClick={() => {
+                  setIsAddPilgrimModalOpen(false);
+                  clearModalIfActive('add-pilgrim', 'replace');
+                }}
                 className="text-stone-400 hover:text-stone-700 text-lg cursor-pointer"
               >
                 ✕
@@ -4834,7 +5024,10 @@ export const AdminFinanceManager: React.FC = () => {
               <div className="pt-2 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddPilgrimModalOpen(false)}
+                  onClick={() => {
+                    setIsAddPilgrimModalOpen(false);
+                    clearModalIfActive('add-pilgrim', 'replace');
+                  }}
                   className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
                 >
                   বাতিল
@@ -4885,6 +5078,7 @@ export const AdminFinanceManager: React.FC = () => {
                 onClick={() => {
                   setIsOfficeExpModalOpen(false);
                   setIsOfficeOverheadEntry(false);
+                  clearModalIfActive(['office-expense', 'office-expense-edit'], 'replace');
                 }}
                 className="text-stone-400 hover:text-stone-700 text-lg cursor-pointer"
               >
@@ -5078,6 +5272,7 @@ export const AdminFinanceManager: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setIsOfficeExpModalOpen(false);
+                    clearModalIfActive(['office-expense', 'office-expense-edit'], 'replace');
                     setIsOfficeOverheadEntry(false);
                   }}
                   className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
@@ -5766,7 +5961,10 @@ export const AdminFinanceManager: React.FC = () => {
                     <span className="hidden sm:inline">প্রিন্ট</span>
                   </button>
                   <button
-                    onClick={() => setProfilePilgrim(null)}
+                    onClick={() => {
+                      setProfilePilgrim(null);
+                      clearModalIfActive('pilgrim-profile', 'replace');
+                    }}
                     className="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 text-lg cursor-pointer transition-colors"
                   >
                     <X className="w-5 h-5" />
@@ -6250,7 +6448,10 @@ export const AdminFinanceManager: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setProfilePilgrim(null)}
+                  onClick={() => {
+                    setProfilePilgrim(null);
+                    clearModalIfActive('pilgrim-profile', 'replace');
+                  }}
                   className="px-5 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-xl cursor-pointer transition-colors"
                 >
                   বন্ধ করুন
@@ -6293,7 +6494,10 @@ export const AdminFinanceManager: React.FC = () => {
                 </a>
                 <button
                   type="button"
-                  onClick={() => setReceiptViewer(null)}
+                  onClick={() => {
+                    setReceiptViewer(null);
+                    clearModalIfActive('receipt', 'replace');
+                  }}
                   className="p-1.5 text-stone-400 hover:text-white rounded-xl hover:bg-stone-800 cursor-pointer transition-colors"
                 >
                   <X className="w-5 h-5" />

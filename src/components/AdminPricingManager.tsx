@@ -1,4 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import {
+  parseAppHash,
+  buildAdminHash,
+  navigateToHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT,
+  PRICING_SUB_TABS
+} from '../utils/adminRoutes';
 import { useAdmin } from '../context/AdminContext';
 import { PricingCategory, PricingItem, KafelaGroup } from '../types';
 import { getAllGroupsOccupancy, MAX_PILGRIMS_PER_GROUP } from '../data/kafelaGroups';
@@ -68,7 +77,13 @@ export const AdminPricingManager: React.FC = () => {
     canApproveRecords
   } = useAdmin();
 
-  const [activeTab, setActiveTab] = useState<PricingTab>('package');
+  const [activeTab, setActiveTab] = useState<PricingTab>(() => {
+    const parsed = parseAppHash();
+    if (parsed.adminTab === 'pricing' && parsed.subTab && (PRICING_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+      return parsed.subTab as PricingTab;
+    }
+    return 'package';
+  });
   const [searchTerm, setSearchTerm] = useState('');
 
   // Editing state for pricing items modal
@@ -224,6 +239,7 @@ export const AdminPricingManager: React.FC = () => {
       features: cat === 'package' ? [...DEFAULT_PACKAGE_FEATURES] : []
     });
     setIsNewItemModalOpen(true);
+    setModalQueryOnCurrentRoute('pricing-edit', 'new', { category: cat }, 'push');
   };
 
   const handleSaveNewItem = (e: React.FormEvent) => {
@@ -245,6 +261,7 @@ export const AdminPricingManager: React.FC = () => {
     });
 
     setIsNewItemModalOpen(false);
+    clearModalIfActive('pricing-edit', 'replace');
   };
 
   const handleSaveEdit = (e: React.FormEvent) => {
@@ -258,6 +275,7 @@ export const AdminPricingManager: React.FC = () => {
       features: editingItem.category === 'package' ? normalizePackageFeatures(editingItem.features) : undefined
     });
     setEditingItem(null);
+    clearModalIfActive('pricing-edit', 'replace');
   };
 
   const handleDeleteItem = (item: PricingItem) => {
@@ -296,6 +314,7 @@ export const AdminPricingManager: React.FC = () => {
       departureMonth: `কাফেলা গ্রুপ - ${nextLetter} (Group-${nextLetter})`
     });
     setIsGroupModalOpen(true);
+    setModalQueryOnCurrentRoute('group-edit', 'new', undefined, 'push');
   };
 
   const handleOpenEditGroup = (group: KafelaGroup) => {
@@ -310,7 +329,86 @@ export const AdminPricingManager: React.FC = () => {
       departureMonth: group.departureMonth || ''
     });
     setIsGroupModalOpen(true);
+    setModalQueryOnCurrentRoute('group-edit', group.id, undefined, 'push');
   };
+
+  const syncedPricingRouteRef = useRef<string>('');
+  useEffect(() => {
+    const syncPricingFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || parsed.adminTab !== 'pricing') return;
+      if (parsed.subTab && (PRICING_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+        setActiveTab(parsed.subTab as PricingTab);
+      }
+
+      if (parsed.modal === 'pricing-edit') {
+        const key = `${parsed.modal}:${parsed.modalId || 'new'}`;
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          if (syncedPricingRouteRef.current !== key || !isNewItemModalOpen) {
+            syncedPricingRouteRef.current = key;
+            const cat = (parsed.params.category as PricingCategory) || (activeTab !== 'group' ? (activeTab as PricingCategory) : 'package');
+            setNewItemForm((prev) => ({ ...prev, category: cat }));
+            setEditingItem(null);
+            setIsNewItemModalOpen(true);
+          }
+        } else {
+          const allItems = [
+            ...pricingConfig.packages,
+            ...pricingConfig.rooms,
+            ...pricingConfig.airfares,
+            ...pricingConfig.incidentals
+          ];
+          const found = allItems.find((i) => i.id === parsed.modalId);
+          if (found && syncedPricingRouteRef.current !== key) {
+            syncedPricingRouteRef.current = key;
+            setIsNewItemModalOpen(false);
+            setEditingItem({ ...found });
+          }
+        }
+      } else if (parsed.modal === 'group-edit') {
+        const key = `${parsed.modal}:${parsed.modalId || 'new'}`;
+        if (!parsed.modalId || parsed.modalId === 'new') {
+          if (syncedPricingRouteRef.current !== key || !isGroupModalOpen) {
+            syncedPricingRouteRef.current = key;
+            setEditingGroup(null);
+            setIsGroupModalOpen(true);
+          }
+        } else {
+          const foundGroup = kafelaGroups.find((g) => g.id === parsed.modalId);
+          if (foundGroup && syncedPricingRouteRef.current !== key) {
+            syncedPricingRouteRef.current = key;
+            setEditingGroup(foundGroup);
+            setGroupForm({
+              name: foundGroup.name,
+              type: foundGroup.type,
+              category: foundGroup.category || 'হজ্ব ও ওমরাহ কাফেলা',
+              leader: foundGroup.leader,
+              maxCapacity: foundGroup.maxCapacity || MAX_PILGRIMS_PER_GROUP,
+              departureDate: foundGroup.departureDate || '',
+              departureMonth: foundGroup.departureMonth || ''
+            });
+            setIsGroupModalOpen(true);
+          }
+        }
+      } else {
+        syncedPricingRouteRef.current = '';
+        if (isNewItemModalOpen) setIsNewItemModalOpen(false);
+        if (editingItem) setEditingItem(null);
+        if (isGroupModalOpen) {
+          setIsGroupModalOpen(false);
+          setEditingGroup(null);
+        }
+      }
+    };
+
+    syncPricingFromRoute();
+    window.addEventListener('hashchange', syncPricingFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncPricingFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncPricingFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncPricingFromRoute);
+    };
+  }, [pricingConfig, kafelaGroups, isNewItemModalOpen, editingItem, isGroupModalOpen, activeTab]);
 
   const handleSaveGroup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -358,6 +456,7 @@ export const AdminPricingManager: React.FC = () => {
     }
     setEditingGroup(null);
     setIsGroupModalOpen(false);
+    clearModalIfActive('group-edit', 'replace');
   };
 
   const handleDeleteGroup = (group: KafelaGroup) => {
@@ -450,7 +549,10 @@ export const AdminPricingManager: React.FC = () => {
             return (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => {
+                  setActiveTab(tab);
+                  navigateToHash(buildAdminHash({ tab: 'pricing', subTab: tab }), 'push');
+                }}
                 className={`text-left px-3.5 py-3 rounded-2xl transition-all cursor-pointer border flex items-center justify-between gap-2 ${
                   isSelected
                     ? 'bg-white/20 border-[#C9A24B] text-white shadow-sm ring-1 ring-[#C9A24B]/50'
@@ -787,7 +889,10 @@ export const AdminPricingManager: React.FC = () => {
                         <>
                           {canEditRecord('pricing', true) && (
                             <button
-                              onClick={() => setEditingItem({ ...item })}
+                              onClick={() => {
+                                setEditingItem({ ...item });
+                                setModalQueryOnCurrentRoute('pricing-edit', item.id, undefined, 'push');
+                              }}
                               className="p-2 text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors cursor-pointer"
                               title="মূল্য ও তথ্য সম্পাদনা"
                             >
@@ -826,6 +931,7 @@ export const AdminPricingManager: React.FC = () => {
               onClick={() => {
                 setIsGroupModalOpen(false);
                 setEditingGroup(null);
+                clearModalIfActive('group-edit', 'replace');
               }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
             >
@@ -957,6 +1063,7 @@ export const AdminPricingManager: React.FC = () => {
                   onClick={() => {
                     setIsGroupModalOpen(false);
                     setEditingGroup(null);
+                    clearModalIfActive('group-edit', 'replace');
                   }}
                   className="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-xl cursor-pointer"
                 >
@@ -980,7 +1087,10 @@ export const AdminPricingManager: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] max-h-[calc(100vh-2rem)] overflow-y-auto">
             <button
-              onClick={() => setEditingItem(null)}
+              onClick={() => {
+                setEditingItem(null);
+                clearModalIfActive('pricing-edit', 'replace');
+              }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
             >
               <X className="w-5 h-5" />
@@ -1120,7 +1230,10 @@ export const AdminPricingManager: React.FC = () => {
               <div className="flex items-center justify-end gap-2 pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setEditingItem(null)}
+                  onClick={() => {
+                    setEditingItem(null);
+                    clearModalIfActive('pricing-edit', 'replace');
+                  }}
                   className="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-xl"
                 >
                   বাতিল
@@ -1143,7 +1256,10 @@ export const AdminPricingManager: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border-2 border-[#C9A24B] max-h-[calc(100vh-2rem)] overflow-y-auto">
             <button
-              onClick={() => setIsNewItemModalOpen(false)}
+              onClick={() => {
+                setIsNewItemModalOpen(false);
+                clearModalIfActive('pricing-edit', 'replace');
+              }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
             >
               <X className="w-5 h-5" />
@@ -1310,7 +1426,10 @@ export const AdminPricingManager: React.FC = () => {
               <div className="flex items-center justify-end gap-2 pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setIsNewItemModalOpen(false)}
+                  onClick={() => {
+                    setIsNewItemModalOpen(false);
+                    clearModalIfActive('pricing-edit', 'replace');
+                  }}
                   className="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-xl"
                 >
                   বাতিল

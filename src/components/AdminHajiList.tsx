@@ -1,4 +1,10 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
+import {
+  parseAppHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT
+} from '../utils/adminRoutes';
 import { createPortal } from 'react-dom';
 import {
   Search,
@@ -171,7 +177,47 @@ export const AdminHajiList: React.FC = () => {
     setExpVoucher('');
     setExpNote('');
     setExpenseModalHaji(haji);
+    setModalQueryOnCurrentRoute('haji-expense', haji.id, undefined, 'push');
   };
+
+  const syncedHajiListRouteRef = useRef<string>('');
+  useEffect(() => {
+    const syncHajiListModalsFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin' || parsed.adminTab !== 'haji-list') return;
+      if (parsed.modal === 'haji-profile' && parsed.modalId) {
+        const key = `${parsed.modal}:${parsed.modalId}`;
+        if (syncedHajiListRouteRef.current !== key) {
+          const found = inquiries.find((i) => i.id === parsed.modalId || i.hajiUserId === parsed.modalId || i.registrationRef === parsed.modalId);
+          if (found) {
+            syncedHajiListRouteRef.current = key;
+            setSelectedProfileHaji(found);
+          }
+        }
+      } else if (parsed.modal === 'haji-expense' && parsed.modalId) {
+        const key = `${parsed.modal}:${parsed.modalId}`;
+        if (syncedHajiListRouteRef.current !== key) {
+          const found = inquiries.find((i) => i.id === parsed.modalId || i.hajiUserId === parsed.modalId || i.registrationRef === parsed.modalId);
+          if (found) {
+            syncedHajiListRouteRef.current = key;
+            setExpenseModalHaji(found);
+          }
+        }
+      } else {
+        syncedHajiListRouteRef.current = '';
+        if (selectedProfileHaji) setSelectedProfileHaji(null);
+        if (expenseModalHaji) setExpenseModalHaji(null);
+      }
+    };
+
+    syncHajiListModalsFromRoute();
+    window.addEventListener('hashchange', syncHajiListModalsFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncHajiListModalsFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncHajiListModalsFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncHajiListModalsFromRoute);
+    };
+  }, [inquiries, selectedProfileHaji, expenseModalHaji]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -819,7 +865,10 @@ export const AdminHajiList: React.FC = () => {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setSelectedProfileHaji(h)}
+                                onClick={() => {
+                                  setSelectedProfileHaji(h);
+                                  setModalQueryOnCurrentRoute('haji-profile', h.id, undefined, 'push');
+                                }}
                                 className="p-1 text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
                                 title="সম্পূর্ণ প্রোফাইল দেখুন"
                                 aria-label="Open profile"
@@ -1039,7 +1088,10 @@ export const AdminHajiList: React.FC = () => {
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <button
                           type="button"
-                          onClick={() => setSelectedProfileHaji(h)}
+                          onClick={() => {
+                            setSelectedProfileHaji(h);
+                            setModalQueryOnCurrentRoute('haji-profile', h.id, undefined, 'push');
+                          }}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0d221c] text-[#DCB473] text-[11px] font-bold cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -1126,7 +1178,10 @@ export const AdminHajiList: React.FC = () => {
       {/* FULL HAJI PROFILE MODAL (identical compact full-view modal as হাজী নিবন্ধন) */}
       <HajiProfileViewModal
         haji={activeProfileHaji}
-        onClose={() => setSelectedProfileHaji(null)}
+        onClose={() => {
+          setSelectedProfileHaji(null);
+          clearModalIfActive('haji-profile', 'replace');
+        }}
         onOpenPrint={openPrintSelector}
         onOpenIdCard={setIdCardHaji}
         onOpenExpense={openHajiExpenseModal}
@@ -1137,7 +1192,10 @@ export const AdminHajiList: React.FC = () => {
       {/* Pilgrim Expense Modal (exact same form as আয়-ব্যয় কস্ট ক্যালকুলেটর) */}
       <ManualPilgrimExpenseModal
         isOpen={Boolean(expenseModalHaji)}
-        onClose={() => setExpenseModalHaji(null)}
+        onClose={() => {
+          setExpenseModalHaji(null);
+          clearModalIfActive('haji-expense', 'replace');
+        }}
         preselectedInquiry={
           expenseModalHaji
             ? inquiries.find((i) => i.id === expenseModalHaji.id) || expenseModalHaji

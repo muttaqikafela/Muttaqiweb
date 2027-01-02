@@ -87,6 +87,15 @@ import { EditLogBadge } from '../components/EditLogBadge';
 import { DeveloperPanel } from '../components/DeveloperPanel';
 import { AdminPasswordRecoveryPanel } from '../components/AdminPasswordRecoveryPanel';
 import { useSite, DEFAULT_SITE_SETTINGS } from '../context/SiteContext';
+import {
+  parseAppHash,
+  buildAdminHash,
+  navigateToHash,
+  setModalQueryOnCurrentRoute,
+  clearModalIfActive,
+  ROUTE_CHANGE_EVENT,
+  HAJI_REG_SUB_TABS
+} from '../utils/adminRoutes';
 
 interface AdminDashboardProps {
   setCurrentPage: (page: PageId) => void;
@@ -241,12 +250,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
     }
   };
 
-  const [activeTab, setActiveTab] = useState<TabType>('approvals');
-  const [initialHajiRegView, setInitialHajiRegView] = useState<'hajj' | 'umrah' | 'primary' | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    const parsed = parseAppHash();
+    return (parsed.adminTab as TabType) || 'approvals';
+  });
+  const [initialHajiRegView, setInitialHajiRegView] = useState<'hajj' | 'umrah' | 'primary' | null>(() => {
+    const parsed = parseAppHash();
+    if (parsed.adminTab === 'haji-registrations' && parsed.subTab && (HAJI_REG_SUB_TABS as readonly string[]).includes(parsed.subTab)) {
+      return parsed.subTab as 'hajj' | 'umrah' | 'primary';
+    }
+    return null;
+  });
   const [tabHistory, setTabHistory] = useState<TabType[]>([]);
   const isGoingBackRef = useRef(false);
-  const prevTabRef = useRef<TabType>('approvals');
+  const prevTabRef = useRef<TabType>(activeTab);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  const navigateAdminTab = (tab: TabType, subTab?: string | null, mode: 'push' | 'replace' = 'push') => {
+    setActiveTab(tab);
+    navigateToHash(buildAdminHash({ tab, subTab: subTab || null }), mode);
+  };
 
   useEffect(() => {
     const prev = prevTabRef.current;
@@ -265,7 +288,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
       const prevTab = tabHistory[tabHistory.length - 1];
       setTabHistory((h) => h.slice(0, -1));
       isGoingBackRef.current = true;
-      setActiveTab(prevTab);
+      navigateAdminTab(prevTab, null, 'push');
     } else if (onGoBack) {
       onGoBack();
     } else {
@@ -358,6 +381,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
       });
     }
     setShowProfileModal(true);
+    setModalQueryOnCurrentRoute('profile', null, undefined, 'push');
   };
 
   const handleProfilePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -394,6 +418,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         return;
       }
       setShowProfileModal(false);
+      clearModalIfActive('profile', 'replace');
     } else if (isEmployee) {
       const res = updateOwnSubAdminProfile({
         photoUrl: profileForm.photoUrl
@@ -403,12 +428,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         return;
       }
       setShowProfileModal(false);
+      clearModalIfActive('profile', 'replace');
     } else {
       updateAdminProfile({
         name: profileForm.name,
         photoUrl: profileForm.photoUrl
       });
       setShowProfileModal(false);
+      clearModalIfActive('profile', 'replace');
     }
   };
 
@@ -534,7 +561,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
       const allowed = activeSubAdmin?.permissions || [];
       if (activeTab === 'sub-admins' || (!allowed.includes('all') && !allowed.includes(activeTab))) {
         const fallback = (allowed.find((p) => p !== 'sub-admins') as TabType) || 'haji-registrations';
-        setActiveTab(fallback);
+        navigateAdminTab(fallback, null, 'replace');
       }
     }
   }, [isSubAdmin, isEmployee, isDeveloper, activeSubAdmin, activeTab]);
@@ -566,14 +593,104 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
     updateStats(statsForm);
   };
 
+  // Sync activeTab, registration sub-view, and local AdminDashboard modals from URL hash
   useEffect(() => {
-    if (!isAdminLoggedIn && !isDeveloper) {
-      if (window.location.hash !== '#home') {
-        window.location.hash = 'home';
+    const syncDashboardFromRoute = () => {
+      const parsed = parseAppHash();
+      if (parsed.page !== 'admin') return;
+
+      if (parsed.adminTab) {
+        setActiveTab(parsed.adminTab as TabType);
+        if (
+          parsed.adminTab === 'haji-registrations' &&
+          parsed.subTab &&
+          (HAJI_REG_SUB_TABS as readonly string[]).includes(parsed.subTab)
+        ) {
+          setInitialHajiRegView(parsed.subTab as 'hajj' | 'umrah' | 'primary');
+        }
+      } else {
+        navigateToHash(buildAdminHash({ tab: activeTab }), 'replace');
       }
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  }, [isAdminLoggedIn, isDeveloper]);
+
+      if (parsed.modal === 'profile') {
+        if (!showProfileModal) {
+          setProfileError(null);
+          setShowProfilePassword(false);
+          if (isSubAdmin || isEmployee) {
+            setProfileForm({
+              name: activeSubAdmin?.englishName || '',
+              englishName: activeSubAdmin?.englishName || '',
+              username: activeSubAdmin?.username || '',
+              email: activeSubAdmin?.email || '',
+              phone: activeSubAdmin?.phone || '',
+              designation: activeSubAdmin?.designation || '',
+              photoUrl: activeSubAdmin?.photoUrl || '',
+              password: activeSubAdmin?.password || activeSubAdmin?.initialPassword || ''
+            });
+          } else {
+            setProfileForm({
+              name: adminCredentials.name || 'Super Admin',
+              englishName: adminCredentials.name || 'Super Admin',
+              username: '',
+              email: adminCredentials.email || '',
+              phone: '',
+              designation: isDeveloper ? 'ওয়েবসাইট ডেভেলপার' : 'সুপার এডমিন',
+              photoUrl: adminCredentials.photoUrl || '',
+              password: ''
+            });
+          }
+          setShowProfileModal(true);
+        }
+      } else if (showProfileModal) {
+        setShowProfileModal(false);
+      }
+
+      if (parsed.modal === 'change-password') {
+        setShowSubAdminPassModal(true);
+      } else if (showSubAdminPassModal) {
+        setShowSubAdminPassModal(false);
+      }
+
+      if (parsed.modal === 'developer' && isDeveloper) {
+        setShowDevPanel(true);
+      } else if (showDevPanel) {
+        setShowDevPanel(false);
+      }
+
+      if (parsed.modal === 'approval-history') {
+        setShowApprovalHistory(true);
+      } else if (!parsed.modal && showApprovalHistory) {
+        setShowApprovalHistory(false);
+      }
+
+      if (parsed.modal === 'approval-inspect' && parsed.modalId) {
+        const req = subAdminApprovalRequests.find((r) => r.id === parsed.modalId);
+        if (req) setInspectingApprovalRequest(req);
+      } else if (inspectingApprovalRequest) {
+        setInspectingApprovalRequest(null);
+      }
+    };
+
+    syncDashboardFromRoute();
+    window.addEventListener('hashchange', syncDashboardFromRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncDashboardFromRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncDashboardFromRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncDashboardFromRoute);
+    };
+  }, [
+    isDeveloper,
+    isSubAdmin,
+    isEmployee,
+    activeSubAdmin,
+    adminCredentials,
+    subAdminApprovalRequests,
+    showProfileModal,
+    showSubAdminPassModal,
+    showDevPanel,
+    showApprovalHistory,
+    inspectingApprovalRequest
+  ]);
 
   if (!isAdminLoggedIn && !isDeveloper) {
     return null;
@@ -811,7 +928,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                             role="tab"
                             aria-selected={isActive}
                             data-liquid-active={isActive ? 'true' : undefined}
-                            onClick={() => setActiveTab(tab.id as TabType)}
+                            onClick={() => navigateAdminTab(tab.id as TabType)}
                             className={`relative z-10 w-full flex items-center justify-between gap-[6px] px-[10px] py-[8px] rounded-xl text-left text-[14px] font-bold transition-colors duration-200 cursor-pointer leading-snug ${
                               isActive
                                 ? 'text-[#0B3D2E]'
@@ -889,7 +1006,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                         aria-label="অ্যাডমিন বিভাগ নির্বাচন করুন"
                         value={activeTab}
                         onChange={(e) => {
-                          setActiveTab(e.target.value as TabType);
+                          navigateAdminTab(e.target.value as TabType);
                         }}
                         className="w-full appearance-none bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs sm:text-sm font-bold py-2.5 pl-3.5 pr-10 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#0B3D2E] focus:border-[#0B3D2E] cursor-pointer transition-colors"
                       >
@@ -930,7 +1047,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                             role="tab"
                             aria-selected={isActive}
                             data-liquid-active={isActive ? 'true' : undefined}
-                            onClick={() => setActiveTab(tab.id as TabType)}
+                            onClick={() => navigateAdminTab(tab.id as TabType)}
                             className={`relative z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
                               isActive
                                 ? 'text-[#0B3D2E]'
@@ -1085,10 +1202,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
           const hasAllAccess = isDeveloper || !isEmployee || perms.includes('all');
           return (
             <AdminOverviewDashboard
-              onNavigateTab={(tab) => setActiveTab(tab)}
+              onNavigateTab={(tab) => navigateAdminTab(tab)}
               onOpenRegistrationView={(view) => {
                 setInitialHajiRegView(view);
-                setActiveTab('haji-registrations');
+                navigateAdminTab('haji-registrations', view);
               }}
               canViewFinance={hasAllAccess || perms.includes('finance') || perms.includes('dashboard')}
               canViewRegistrations={
@@ -1142,7 +1259,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                 {reviewedAdminActionRequests.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setShowApprovalHistory(!showApprovalHistory)}
+                    onClick={() => {
+                      const next = !showApprovalHistory;
+                      setShowApprovalHistory(next);
+                      if (next) {
+                        setModalQueryOnCurrentRoute('approval-history', null, undefined, 'push');
+                      } else {
+                        clearModalIfActive('approval-history', 'replace');
+                      }
+                    }}
                     className="px-3.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto"
                   >
                     <History className="w-3.5 h-3.5 text-stone-500" />
@@ -1207,6 +1332,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                           onClick={() => {
                             setInspectingApprovalRequest(req);
                             setReviewNoteInput('');
+                            setModalQueryOnCurrentRoute('approval-inspect', req.id, undefined, 'push');
                           }}
                           className="px-3.5 py-2 bg-[#0B3D2E] hover:bg-[#0B3D2E] text-[#C9A24B] font-bold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                         >
@@ -1304,7 +1430,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('haji-registrations')}
+                  onClick={() => navigateAdminTab('haji-registrations')}
                   className="px-4 py-2 bg-gradient-to-r from-[#0B3D2E] to-[#1a4438] hover:from-[#14352c] hover:to-[#225749] text-[#C9A24B] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 self-start sm:self-auto"
                 >
                   <Compass className="w-3.5 h-3.5" />
@@ -1788,7 +1914,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('finance')}
+                  onClick={() => navigateAdminTab('finance')}
                   className="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 self-start sm:self-auto"
                 >
                   <Calculator className="w-3.5 h-3.5 text-[#C9A24B]" />
@@ -3288,7 +3414,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         })()}
       </div>
 
-            {isDeveloper && showDevPanel && (<DeveloperPanel onClose={() => setShowDevPanel(false)} />)}
+            {/* DeveloperPanel rendered once below to avoid duplicate portals */}
 
       {/* DOCUMENT PREVIEW MODAL */}
       {previewDoc && (
@@ -3350,7 +3476,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] space-y-4">
             <button
-              onClick={() => setShowSubAdminPassModal(false)}
+              onClick={() => {
+                setShowSubAdminPassModal(false);
+                clearModalIfActive('change-password', 'replace');
+              }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -3443,6 +3572,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                 const ok = subAdminChangePassword(subAdminNewPass);
                 if (ok) {
                   setShowSubAdminPassModal(false);
+                  clearModalIfActive('change-password', 'replace');
                 }
               }}
               className="space-y-3"
@@ -3488,7 +3618,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowSubAdminPassModal(false)}
+                  onClick={() => {
+                    setShowSubAdminPassModal(false);
+                    clearModalIfActive('change-password', 'replace');
+                  }}
                   className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   বাতিল
@@ -3512,7 +3645,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border-2 border-[#C9A24B] max-h-[92vh] overflow-y-auto space-y-4">
             <button
               type="button"
-              onClick={() => setShowProfileModal(false)}
+              onClick={() => {
+                setShowProfileModal(false);
+                clearModalIfActive('profile', 'replace');
+              }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -3758,7 +3894,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
               <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-stone-100">
                 <button
                   type="button"
-                  onClick={() => setShowProfileModal(false)}
+                  onClick={() => {
+                    setShowProfileModal(false);
+                    clearModalIfActive('profile', 'replace');
+                  }}
                   className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                   বাতিল
@@ -3783,7 +3922,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
           <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl relative border-2 border-amber-300 max-h-[92vh] overflow-y-auto space-y-4">
             <button
               type="button"
-              onClick={() => setInspectingApprovalRequest(null)}
+              onClick={() => {
+                setInspectingApprovalRequest(null);
+                clearModalIfActive('approval-inspect', 'replace');
+              }}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -3892,7 +4034,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-200">
               <button
                 type="button"
-                onClick={() => setInspectingApprovalRequest(null)}
+                onClick={() => {
+                  setInspectingApprovalRequest(null);
+                  clearModalIfActive('approval-inspect', 'replace');
+                }}
                 className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 বন্ধ করুন
@@ -3904,6 +4049,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   onClick={() => {
                     rejectAdminAction(inspectingApprovalRequest.id, reviewNoteInput || 'সাব-এডমিন কর্তৃক বাতিল');
                     setInspectingApprovalRequest(null);
+                    clearModalIfActive('approval-inspect', 'replace');
                   }}
                   className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
@@ -3916,6 +4062,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
                   onClick={() => {
                     approveAdminAction(inspectingApprovalRequest.id, reviewNoteInput || 'সাব-এডমিন কর্তৃক অনুমোদিত');
                     setInspectingApprovalRequest(null);
+                    clearModalIfActive('approval-inspect', 'replace');
                   }}
                   className="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
@@ -3928,7 +4075,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentPage, 
         </div>
       )}
 
-      {showDevPanel && isDeveloper && <DeveloperPanel onClose={() => setShowDevPanel(false)} />}
+      {showDevPanel && isDeveloper && (
+        <DeveloperPanel
+          onClose={() => {
+            setShowDevPanel(false);
+            clearModalIfActive('developer', 'replace');
+          }}
+        />
+      )}
     </div>
   );
 };

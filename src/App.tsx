@@ -25,6 +25,13 @@ import { ScrollNavigationButtons } from './components/ScrollNavigationButtons';
 import { LiveChatWidget } from './components/LiveChatWidget';
 import { Button, Toaster, TooltipProvider } from '@/components/ui';
 import { CheckCircle, AlertTriangle, RotateCcw, Home, User, Receipt, ArrowLeft } from 'lucide-react';
+import {
+  parseAppHash,
+  navigateToHash,
+  setPendingAdminRoute,
+  consumePendingAdminRoute,
+  ROUTE_CHANGE_EVENT
+} from './utils/adminRoutes';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -122,34 +129,63 @@ function AppContent() {
   const [loginModalOpen, setLoginModalOpen] = useState<boolean>(false);
   const [hajiProfileOpen, setHajiProfileOpen] = useState<boolean>(false);
 
-  // Hash-based router listener
+  // Hash-based router listener (supports nested #admin/<tab>/<subTab>?modal=..., #login, #profile)
   useEffect(() => {
-    const handleHashChange = () => {
-      const rawHash = (window.location.hash || '').replace(/^#/, '').split('?')[0].trim().toLowerCase();
-      if (['home', 'services', 'about', 'gallery', 'contact', 'admin'].includes(rawHash)) {
-        setCurrentPage(rawHash as PageId);
-      } else if (!rawHash) {
+    const syncFromHash = () => {
+      const parsed = parseAppHash();
+
+      if (parsed.isLoginRoute) {
         setCurrentPage('home');
+        setLoginModalOpen(true);
+        return;
       }
+
+      if (parsed.isHajiProfileRoute) {
+        setCurrentPage('home');
+        if (activeHajiSession) {
+          setHajiProfileOpen(true);
+        } else {
+          setLoginModalOpen(true);
+        }
+        return;
+      }
+
+      if (parsed.page === 'admin') {
+        const fullHash = window.location.hash || '#admin/approvals';
+        if (!isAdminLoggedIn) {
+          // Keep intended deep route so login lands directly on the requested page/modal
+          setPendingAdminRoute(fullHash);
+          setCurrentPage('admin');
+          setLoginModalOpen(true);
+          return;
+        }
+        setCurrentPage('admin');
+        return;
+      }
+
+      setCurrentPage(parsed.page);
     };
 
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncFromHash);
+    };
+  }, [isAdminLoggedIn, activeHajiSession]);
 
   // Direct silent redirect to homepage on any logout (admin or haji)
   useEffect(() => {
     const handleSilentLogoutRedirect = () => {
+      setPendingAdminRoute(null);
       setLoginModalOpen(false);
       setHajiProfileOpen(false);
       setSelectedService(null);
       setInquiryModalOpen(false);
       setPageHistory([]);
       setCurrentPage('home');
-      if (window.location.hash !== '#home') {
-        window.location.hash = 'home';
-      }
+      navigateToHash('#home', 'replace');
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
 
@@ -166,7 +202,17 @@ function AppContent() {
       setPageHistory((prev) => [...prev.slice(-19), currentPage]);
     }
     setCurrentPage(page);
-    window.location.hash = page;
+    if (page === 'admin') {
+      const parsed = parseAppHash();
+      if (parsed.page === 'admin' && parsed.adminTab) {
+        // Keep existing deep admin route
+        navigateToHash(window.location.hash, 'push');
+      } else {
+        navigateToHash('#admin/dashboard', 'push');
+      }
+    } else {
+      navigateToHash(`#${page}`, 'push');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -175,11 +221,11 @@ function AppContent() {
       const prevPage = pageHistory[pageHistory.length - 1];
       setPageHistory((prev) => prev.slice(0, -1));
       setCurrentPage(prevPage);
-      window.location.hash = prevPage;
+      navigateToHash(prevPage === 'admin' ? '#admin/dashboard' : `#${prevPage}`, 'push');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (currentPage !== 'home') {
       setCurrentPage('home');
-      window.location.hash = 'home';
+      navigateToHash('#home', 'push');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (window.history.length > 1) {
       window.history.back();
@@ -196,7 +242,15 @@ function AppContent() {
   };
 
   const handleLoginSuccess = () => {
-    handlePageChange('admin');
+    setLoginModalOpen(false);
+    const pendingRoute = consumePendingAdminRoute();
+    setCurrentPage('admin');
+    if (pendingRoute) {
+      navigateToHash(pendingRoute, 'replace');
+    } else {
+      navigateToHash('#admin/approvals', 'push');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleHajiLoginSuccess = () => {
@@ -236,8 +290,14 @@ function AppContent() {
         currentPage={currentPage}
         setCurrentPage={handlePageChange}
         onOpenInquiry={handleOpenInquiry}
-        onOpenLogin={() => setLoginModalOpen(true)}
-        onOpenHajiProfile={() => setHajiProfileOpen(true)}
+        onOpenLogin={() => {
+          setLoginModalOpen(true);
+          navigateToHash('#login', 'push');
+        }}
+        onOpenHajiProfile={() => {
+          setHajiProfileOpen(true);
+          navigateToHash('#profile', 'push');
+        }}
       />
 
       {/* Slim Logged-in Haji Profile Bar on Homepage & Public Pages */}
@@ -382,7 +442,17 @@ function AppContent() {
       {/* Admin & Haji Login Modal */}
       <AdminLoginModal
         isOpen={loginModalOpen}
-        onClose={() => setLoginModalOpen(false)}
+        onClose={() => {
+          setLoginModalOpen(false);
+          const parsed = parseAppHash();
+          if (parsed.isLoginRoute) {
+            navigateToHash('#home', 'replace');
+          } else if (parsed.page === 'admin' && !isAdminLoggedIn) {
+            setPendingAdminRoute(null);
+            setCurrentPage('home');
+            navigateToHash('#home', 'replace');
+          }
+        }}
         onSuccess={handleLoginSuccess}
         onHajiSuccess={handleHajiLoginSuccess}
       />
@@ -391,7 +461,13 @@ function AppContent() {
       {activeHajiSession && hajiProfileOpen && (
         <HajiPortalModal
           haji={activeHajiSession}
-          onClose={() => setHajiProfileOpen(false)}
+          onClose={() => {
+            setHajiProfileOpen(false);
+            const parsed = parseAppHash();
+            if (parsed.isHajiProfileRoute) {
+              navigateToHash('#home', 'replace');
+            }
+          }}
           onLogout={() => {
             setHajiProfileOpen(false);
             hajiLogout();
